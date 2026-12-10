@@ -24,3 +24,9 @@ shot LS_a
 sh logcat -d -b crash | tail -30
 sh pidof com.noaisu.loliSnatcher.mod69; echo pid
 sh getprop ro.product.cpu.abilist
+=== inst20783
+host git fetch -q origin research69 && git checkout -q origin/research69 -- .maestro69 && rm -rf apks/69-* && grep -E '^69-' .maestro69/apps.txt > /tmp/a69.txt && cp .maestro69/apps.txt /tmp/all.txt && cp /tmp/a69.txt .maestro69/apps.txt && bash .maestro69/get_apks.sh; cp /tmp/all.txt .maestro69/apps.txt; for f in apks/69-*.apk; do echo $f; adb install -r -g "$f" </dev/null 2>&1 | tail -1; done
+sh am force-stop com.noaisu.loliSnatcher.mod69
+sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+shot R1
