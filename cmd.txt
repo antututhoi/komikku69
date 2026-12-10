@@ -37,3 +37,9 @@ host export GH_TOKEN=$(git config --get http.https://github.com/.extraheader | s
 sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
 sleep 8
 shot R1
+=== imp20909
+sh pm list packages | grep -E 'mod69|gor69'
+sh dumpsys package com.noaisu.loliSnatcher.mod69 | grep -m1 primaryCpuAbi
+tapt Import configuration
+sleep 3
+shot R2
