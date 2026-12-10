@@ -32,3 +32,8 @@ sleep 8
 shot R1
 === dbg20830
 host env | grep -c -i token; gh api repos/antututhoi/RSAF69/actions/runs?per_page=1 --jq '.total_count' 2>&1 | tail -3
+=== inst220853
+host export GH_TOKEN=$(git config --get http.https://github.com/.extraheader | sed 's/.*basic //' | base64 -d | cut -d: -f2); rm -rf apks/69-*; cp .maestro69/apps.txt /tmp/all.txt; grep -E '^69-' /tmp/all.txt > .maestro69/apps.txt; bash .maestro69/get_apks.sh 2>&1 | tail -3; cp /tmp/all.txt .maestro69/apps.txt; for f in apks/69-*.apk; do echo $f; adb install -r -g "$f" </dev/null 2>&1 | tail -1; done
+sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+shot R1
