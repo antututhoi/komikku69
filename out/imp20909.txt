@@ -1,0 +1,25 @@
+# block imp20909  focus: com.google.android.documentsui/com.android.documentsui.picker.PickActivity  time: 16:42:03
+! package:com.noaisu.loliSnatcher.mod69
+package:com.chiller3.rsaf.mod69
+package:com.gor69.mediahelper
+package:app.komikku.mod69
+
+!     primaryCpuAbi=x86_64
+
+! tapt 'Import configuration' at 289,1148
+[S   ]  540,1264 t='' d='' id=
+[S   ]  540,317  t='' d='' id=
+[Ck  ]  191,317  t='Images' d='' id=
+[Ck  ]  456,317  t='Audio' d='' id=
+[Ck  ]  716,317  t='Videos' d='' id=
+[Ck  ]  971,317  t='Documents' d='' id=
+[    ]  476,459  t='Recent files' d='' id=header_title
+[C   ]  953,459  t='' d='Grid view' id=sub_menu_grid
+[C   ]   73,191  t='' d='Show roots' id=
+[    ]  271,190  t='Recent' d='' id=
+[C   ]  890,191  t='' d='Search' id=option_menu_search
+[CL  ] 1017,191  t='' d='More options' id=
+[C   ]  540,634  t='' d='' id=item_root
+[    ]  240,605  t='u.xml' d='' id=title
+[    ]  432,666  t='4:16 PM, 12.64 kB, XML document' d='' id=metadata
+[C   ]  985,632  t='' d='Preview the file u.xml' id=preview_icon
