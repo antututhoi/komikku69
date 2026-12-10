@@ -1,2 +1,7 @@
 === L19602
 sh pm list packages -3
+=== R19619
+sh pm grant com.chiller3.rsaf.mod69 android.permission.POST_NOTIFICATIONS
+launch com.chiller3.rsaf.mod69
+sleep 6
+shot R_a
