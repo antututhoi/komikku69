@@ -1,0 +1,53 @@
+# block R19667  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:21:19
+! 
+!   bash arg: -p
+  bash arg: com.chiller3.rsaf.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=10ms (0ms mobile, 0ms wifi, 10ms not connected)
+
+! --------- beginning of crash
+12-10 16:21:11.375  6250  6273 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 6273 (ler3.rsaf.mod69), pid 6250 (ler3.rsaf.mod69)
+12-10 16:21:11.676  6278  6278 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-10 16:21:11.676  6278  6278 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-10 16:21:11.676  6278  6278 F DEBUG   : Revision: '0'
+12-10 16:21:11.676  6278  6278 F DEBUG   : ABI: 'x86_64'
+12-10 16:21:11.676  6278  6278 F DEBUG   : Timestamp: 2026-12-10 16:21:11.497225814+0000
+12-10 16:21:11.677  6278  6278 F DEBUG   : Process uptime: 1s
+12-10 16:21:11.677  6278  6278 F DEBUG   : Cmdline: com.chiller3.rsaf.mod69
+12-10 16:21:11.677  6278  6278 F DEBUG   : pid: 6250, tid: 6273, name: ler3.rsaf.mod69  >>> com.chiller3.rsaf.mod69 <<<
+12-10 16:21:11.677  6278  6278 F DEBUG   : uid: 10195
+12-10 16:21:11.677  6278  6278 F DEBUG   : signal 4 (SIGILL), code -6 (SI_TKILL), fault addr --------
+12-10 16:21:11.677  6278  6278 F DEBUG   :     rax 0000000000000000  rbx 000079fcd3c8d050  rcx 000079fcc417df77  rdx 0000000000000004
+12-10 16:21:11.677  6278  6278 F DEBUG   :     r8  0000000000000001  r9  0000000000000001  r10 00007ffdcb19f0a0  r11 0000000000000206
+12-10 16:21:11.677  6278  6278 F DEBUG   :     r12 0000000000000700  r13 000000000000000c  r14 0000000000000012  r15 000079f9c54f65d8
+12-10 16:21:11.677  6278  6278 F DEBUG   :     rdi 000000000000186a  rsi 0000000000001881
+12-10 16:21:11.677  6278  6278 F DEBUG   :     rbp 000079fcd3c8d050  rsp 000079f97ac95838  rip 000079fcc417df77
+12-10 16:21:11.677  6278  6278 F DEBUG   : 2 total frames
+12-10 16:21:11.677  6278  6278 F DEBUG   : backtrace:
+12-10 16:21:11.678  6278  6278 F DEBUG   :       #00 pc 00000000000b7f77  /apex/com.android.runtime/lib64/bionic/libc.so (tgkill+7) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-10 16:21:11.678  6278  6278 F DEBUG   :       #01 pc 00000000003c7cc9  <anonymous:79f9d2332000>
+
+! IV09p10t9p9teRqVS4iWVQeoDAH9aZl/BSpa2bFFFFXKBRRRQBEcUW7z6U5jGXjYSKM9xS8uNPSDXJb/AHlnuYwcY6CmvIodGRujDBqg6rZFg20ES2z+r5X/AK50n5E4ef8ATo+JeYcv5s+4IUmRd20gcsGtWbh2yJZkfYW64FbNiMKMVKLCuN7EYxzzWEJrobrBCafodrp58yLc8g6H2rakAeJwwOMGvR71DN5EKgsBlm/+RXnJE08folXkCS2etRWyy12KZ5WtOKJHHp+15Vf7i1FzbI7ZdeoB7UveKFaPU5VLqJopNysO/wBaYnCt5Fq2gQToD+7hl9j3q9J4yikNNtFU1PhiydjOCAw5lfeqdqCrEojUdDTL1pTEr7egpZ37eZfMO2amG32Zc8qejTgiXzHRR63YDP1rrLSLU2Wk2Vox3GCBIyR32qB+lc8eGWhtrPF1oNpaC3f9onbHIBeYH3nH510kKa4l2xHmelIUUUVsLhRRRQAVEatpZn8yW3A8x0KspOM8uv1qXoqKlUsMtNuHlFDs1KnaeqnBr7vbzZEyr7Vs30JttUnQ5wzbwfg14XlokttKe7LXNrM5R2YpUkzW0hUjtXkcbmnOWJ9uwrN3bQvCEWXylPdDzAqEg0y+tVikuLqW6gBPm25OB8YI5ipyJeHzZ7pYGGWXIYElemQD7VMTldk22t4YtuI+GbeO/aaO4eZCcku+SatHCEkFtZGGHkMZxWjxemlK8h06xd/Vjm+xFXGOQ74OD0rz8O7DabiS8ufNZvSsa/ur9/c1Np+uWyk96RvcQuTExA96XuiaXLq/Elvp6Nta4k27sZ2/NNHXwgjdQAMv+AqG8L9OW647e4VT5VjAzbh03N6Rn7ifwq3DvRn5LxORm8HcKWfC1g8Nu3m3Ex3T3BUAyHty7Ae1WCiin0sHLbyFFFFBAUUUUAFFFFAETr1iZ41uIhmWLsB+8KhYn3pjNW81RphLHczmH1KJGGzv17Up5ErOR/xLbTl/DaG1WOQMHrmvG7W0aMKQdo5ge1eME63LYJww5EHqK95VgEYTv3NLTldDuiq8QWNtPGdkwJHbNRelSppUkSIcZbJqS4jgSEmUOAO5pcX2ryNevsY7RyqyVVpkctqdl017WA0Lyg8ueKuXgtbW68OXF7H6rm4uGEz/ANPIAfH+aRV9qM1yQAxCjpTs8BpS/Cl3Ef8A1XjAfeqn9aZ4pUvAh5F+yGXRRRTImFFFFABRRRQAVqarqNtpWnz314+yCBCzH9B8mtulz413Ekeh2NupxHNcEv8AO0cv71KWXghvCFzxR4v6/qdzLbaUwsYCxRFhGZGzyGW9/pimjpKt+zIZGLuVG5mOST71z5wjbx3XG1nFMNyeeWxnuASPzFdEab/BFJ+TX7KToeHOJdBc2UU7AtuR+zocEVEX9hq8JLW88UyjoJFIP5VY5B6awTuTnWQwxUcQLrk4ZZ9oX2QVTJ7KWNsONvPp708NRtYQjttyW5nPOl1eQpPrPlyD0joBV5orcZ2VQWDhckVo3N7faXPDc6fdTW00T5DxOVIq96pbRRoNq45VStaRcsMdVzVor9jHlj9Tonwq4wbi7h3zLvaNQtW8q5C8txxyYD5H51dK5q8IdZu9J45t7K0KeRqAEU6uucgZII9jzP410rTjWBBbCiiioA//2Q==,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=sarah taylor,group_id=web37667,response_id=d13ef1ce-f011-4e3f-952e-d696d6ddca92,support_query_builder=false,}
+12-10 16:21:11.939   518   536 V WindowManager:     info={id=13 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a0f90db Task{ff64ef8 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x4066ef9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{c8f68a0 Task{ade28a5 #10 type=standard A=10195:com.chiller3.rsaf.mod69}}} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0xd2668d2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{e070dae token=android.os.Binder@58cc629})/@0x296dde8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-10 16:21:12.196   518   539 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{aaa269c u0 com.chiller3.rsaf.mod69/com.chiller3.rsaf.settings.SettingsActivity t10 f} isExiting}
+12-10 16:21:12.263   518   591 W InputManager-JNI: Input channel object 'f2daa21 Splash Screen com.chiller3.rsaf.mod69 (client)' was disposed without first being removed with the input manager!
+
+[S   ]  540,1200 t='' d='' id=workspace
+[L   ]  561,359  t='' d='' id=smartspace_card_pager
+[C   ]  561,359  t='' d='' id=
+[C   ]  561,323  t='Thu, Dec 10' d='Thu, Dec 10' id=date
+[CL  ]  414,1615 t='Gmail' d='Gmail' id=
+[CL  ]  666,1615 t='Photos' d='Photos' id=
+[CL  ]  918,1615 t='YouTube' d='YouTube' id=
+[    ]  540,1232 t='' d='Home' id=
+[CL  ]  162,1970 t='Phone' d='Phone' id=
+[CL  ]  414,1970 t='Messages' d='Messages' id=
+[CL  ]  666,1970 t='Chrome' d='Chrome' id=
+[CL  ]  918,1970 t='69-RSAF' d='Predicted app: 69-RSAF' id=
+[CL  ]  539,2207 t='' d='Search' id=search_container_hotseat
+[C   ]  149,2207 t='' d='Google app' id=g_icon
+[C   ]  804,2207 t='' d='Voice search' id=mic_icon
+[C   ]  930,2207 t='' d='Google Lens' id=lens_icon
