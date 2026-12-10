@@ -1,0 +1,27 @@
+# block L120987  focus: com.noaisu.loliSnatcher.mod69/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher  time: 16:43:24
+!   bash arg: -p
+  bash arg: com.noaisu.loliSnatcher.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=44ms (0ms mobile, 0ms wifi, 44ms not connected)
+
+[S   ]  540,1200 t='' d='' id=
+[    ]  540,1295 t='' d='Set up your first source
+Add a booru config or restore a bac' id=
+[C   ]  329,674  t='' d='System' id=
+[C   ]  563,674  t='' d='Light' id=
+[C   ]  774,674  t='' d='Dark' id=
+[C   ]  540,847  t='' d='Language
+System' id=
+[C   ]  540,1115 t='' d='Add new booru
+Connect a site by adding its URL and search se' id=
+[C   ]  540,1377 t='' d='Restore or manage backups
+Bring back settings, boorus, tabs,' id=
+[C   ]  540,1619 t='' d='Open settings
+Adjust app behavior before setting up sources' id=
+[C   ]  540,2092 t='' d='How to add a booru config and how they work
+Instructions for' id=
+[C   ]  540,2331 t='' d='Restoring data from a backup
+Instructions for users migratin' id=
