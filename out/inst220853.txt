@@ -1,0 +1,48 @@
+# block inst220853  focus: com.chiller3.rsaf.mod69/com.chiller3.rsaf.settings.SettingsActivity  time: 16:41:40
+!   Henkyou Mob Kizoku no Uchi ni Totsuidekita Akuyaku Reijou ga, Mechakucha Dekiru Ii Yome nandaga?
+seed.tachibk 20 titles
+seed_kotatsu.zip 20 titles
+apks/69-Komikku.apk
+Success
+apks/69-LoliSnatcher.apk
+Success
+apks/69-Media Helper.apk
+Success
+apks/69-RSAF.apk
+Success
+
+!   bash arg: -p
+  bash arg: com.chiller3.rsaf.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=14ms (0ms mobile, 0ms wifi, 14ms not connected)
+
+[S   ]  540,1348 t='' d='' id=
+[    ]  186,380  t='Permissions' d='' id=
+[C   ]  540,522  t='' d='' id=
+[    ]  365,496  t='Disable battery optimization' d='' id=
+[    ]  428,554  t='Needed to upload files in the background.' d='' id=
+[    ]  157,706  t='Remotes' d='' id=
+[C   ]  540,848  t='' d='' id=
+[    ]  218,822  t='Add a remote' d='' id=
+[    ]  410,880  t='Add a new rclone remote configuration.' d='' id=
+[    ]  195,1032 t='Configuration' d='' id=
+[C   ]  540,1174 t='' d='' id=
+[    ]  289,1148 t='Import configuration' d='' id=
+[    ]  440,1206 t='Import an existing rclone configuration file.' d='' id=
+[C   ]  540,1368 t='' d='' id=
+[    ]  288,1342 t='Export configuration' d='' id=
+[    ]  443,1400 t='Export current rclone configuration to a file.' d='' id=
+[    ]  156,1552 t='Behavior' d='' id=
+[Cxk ]  540,1737 t='' d='' id=
+[    ]  263,1657 t='Add file extension' d='' id=
+[    ]  455,1768 t='When creating a new file, automatically add the file extension corresponding to ' d='' id=
+[Ck  ]  540,2042 t='' d='' id=
+[    ]  352,1936 t='Pretend to be local storage' d='' id=
+[    ]  455,2074 t='Present the rclone remotes as local storage to the Storage Access Framework. Thi' d='' id=
+[Ck  ]  540,2305 t='' d='' id=
+[    ]  350,2273 t='Allow local storage access' d='' id=
+[    ]  455,2352 t='Allows wrapper remotes, like crypt, to access local storage under /sdcard.' d='' id=
+[    ]  152,212  t='69-RSAF' d='' id=
