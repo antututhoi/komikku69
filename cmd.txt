@@ -85,3 +85,7 @@ sleep 2
 back
 sleep 6
 shot L4
+=== L521088
+tap 300 223
+sleep 4
+shot L5
