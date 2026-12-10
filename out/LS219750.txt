@@ -1,0 +1,46 @@
+# block LS219750  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:22:38
+! pp.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:177)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: Caused by: java.util.concurrent.ExecutionException: java.lang.UnsatisfiedLinkError: dlopen failed: "/data/data/com.noaisu.loliSnatcher.mod69/app_lib/libflutter.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.util.concurrent.FutureTask.get(FutureTask.java:191)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at j10.a(r8-map-id-25b1114fa4f5741ca82aebbcef7370fe6d2a84126d1f7e6fdd306cc39e38f533:41)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	... 24 more
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: dlopen failed: "/data/data/com.noaisu.loliSnatcher.mod69/app_lib/libflutter.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.lang.Runtime.load0(Runtime.java:933)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.lang.System.load(System.java:1625)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at io.flutter.embedding.engine.FlutterJNI.loadLibrary(r8-map-id-25b1114fa4f5741ca82aebbcef7370fe6d2a84126d1f7e6fdd306cc39e38f533:398)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at h10.call(r8-map-id-25b1114fa4f5741ca82aebbcef7370fe6d2a84126d1f7e6fdd306cc39e38f533:17)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-10 16:22:06.465  6353  6353 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+
+! pid
+
+! x86_64,arm64-v8a
+
+[S   ]  540,1200 t='' d='' id=workspace
+[L   ]  561,359  t='' d='' id=smartspace_card_pager
+[C   ]  561,359  t='' d='' id=
+[C   ]  561,323  t='Thu, Dec 10' d='Thu, Dec 10' id=date
+[CL  ]  414,1615 t='Gmail' d='Gmail' id=
+[CL  ]  666,1615 t='Photos' d='Photos' id=
+[CL  ]  918,1615 t='YouTube' d='YouTube' id=
+[    ]  540,1232 t='' d='Home' id=
+[CL  ]  162,1970 t='Phone' d='Phone' id=
+[CL  ]  414,1970 t='Messages' d='Messages' id=
+[CL  ]  666,1970 t='Chrome' d='Chrome' id=
+[CL  ]  918,1970 t='69-RSAF' d='Predicted app: 69-RSAF' id=
+[CL  ]  539,2207 t='' d='Search' id=search_container_hotseat
+[C   ]  149,2207 t='' d='Google app' id=g_icon
+[C   ]  804,2207 t='' d='Voice search' id=mic_icon
+[C   ]  930,2207 t='' d='Google Lens' id=lens_icon
