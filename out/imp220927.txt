@@ -1,0 +1,41 @@
+# block imp220927  focus: com.google.android.documentsui/com.android.documentsui.picker.PickActivity  time: 16:42:37
+! tapt 'Show roots' at 73,191
+! tapt 'Downloads' at 441,642
+! tapt 'tour' at 221,738
+! tapt 'Preview the file rclone.conf' at 466,738
+[S   ]  540,1264 t='' d='' id=
+[    ]  133,317  t='Downloads' d='' id=breadcrumb_text
+[    ]  395,317  t='tour' d='' id=breadcrumb_text
+[S   ]  540,443  t='' d='' id=
+[Ck  ]  191,443  t='Images' d='' id=
+[Ck  ]  456,443  t='Audio' d='' id=
+[Ck  ]  716,443  t='Videos' d='' id=
+[Ck  ]  971,443  t='Documents' d='' id=
+[    ]  476,585  t='Files in Downloads' d='' id=header_title
+[C   ]  953,585  t='' d='List view' id=sub_menu_list
+[C   ]   73,191  t='' d='Show roots' id=
+[    ]  237,190  t='tour' d='' id=
+[C   ]  890,191  t='' d='Search' id=option_menu_search
+[CL  ] 1017,191  t='' d='More options' id=
+[C   ]  296,975  t='' d='' id=item_root
+[C   ]  466,738  t='' d='Preview the file rclone.conf' id=preview_icon
+[    ]  288,1186 t='rclone.conf' d='' id=title
+[    ]  228,1233 t='25 B' d='' id=details
+[    ]  330,1233 t='4:14 PM' d='' id=date
+[C   ]  783,975  t='' d='' id=item_root
+[C   ]  953,738  t='' d='Preview the file seed_kotatsu.zip' id=preview_icon
+[    ]  822,1186 t='seed_kotatsu.zip' d='' id=title
+[    ]  736,1233 t='3.40 kB' d='' id=details
+[    ]  859,1233 t='4:14 PM' d='' id=date
+[C   ]  296,1598 t='' d='' id=item_root
+[C   ]  466,1361 t='' d='Preview the file seed_kotatsu2.zip' id=preview_icon
+[    ]  345,1809 t='seed_kotatsu2.zip' d='' id=title
+[    ]  249,1856 t='5.01 kB' d='' id=details
+[    ]  372,1856 t='4:14 PM' d='' id=date
+[C   ]  783,1598 t='' d='' id=item_root
+[C   ]  953,1361 t='' d='Preview the file seed.tachibk' id=preview_icon
+[    ]  788,1809 t='seed.tachibk' d='' id=title
+[    ]  745,1856 t='95.58 kB' d='' id=details
+[    ]  877,1856 t='4:14 PM' d='' id=date
+[C   ]  296,2160 t='' d='' id=item_root
+[C   ]  466,1984 t='' d='Preview the file seed2.tachibk' id=preview_icon
