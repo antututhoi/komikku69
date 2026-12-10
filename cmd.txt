@@ -20,3 +20,7 @@ sh pm grant com.noaisu.loliSnatcher.mod69 android.permission.POST_NOTIFICATIONS
 sh monkey -p com.noaisu.loliSnatcher.mod69 -c android.intent.category.LAUNCHER 1
 sleep 15
 shot LS_a
+=== LS219750
+sh logcat -d -b crash | tail -30
+sh pidof com.noaisu.loliSnatcher.mod69; echo pid
+sh getprop ro.product.cpu.abilist
