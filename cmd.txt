@@ -77,3 +77,11 @@ sleep 1
 tap 856 2221
 sleep 8
 shot L3
+=== L421061
+tap 794 1471
+sleep 4
+back
+sleep 2
+back
+sleep 6
+shot L4
