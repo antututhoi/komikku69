@@ -1,0 +1,29 @@
+# block L221010  focus: com.noaisu.loliSnatcher.mod69/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher  time: 16:43:42
+[C   ]   74,202  t='' d='Back' id=
+[    ]  613,201  t='' d='Booru Editor' id=
+[S   ]  540,1337 t='' d='' id=
+[    ]  540,413  t='' d='Booru name' id=
+[C   ]  529,443  t='' d='' id=
+[C   ]  943,443  t='' d='' id=
+[    ]  540,688  t='' d='Booru URL' id=
+[C   ]  529,719  t='' d='' id=
+[C   ]  943,719  t='' d='' id=
+[C   ]  540,922  t='' d='Open webview
+to login or obtain cookies' id=
+[C   ]  540,1145 t='' d='Booru type
+Autodetect' id=
+[    ]  540,1410 t='' d='Favicon URL' id=
+[C   ]  477,1441 t='' d='' id=
+[C   ]  838,1441 t='' d='' id=
+[C   ]  985,1409 t='' d='' id=
+[C   ]  540,1700 t='' d='Default tags
+Default search for booru' id=
+[C   ]  954,1741 t='' d='' id=
+[    ]  540,1922 t='' d='Fields below may be required for some boorus' id=
+[    ]  540,2131 t='' d='User ID' id=
+[C   ]  529,2162 t='' d='' id=
+[C   ]  943,2162 t='' d='' id=
+[    ]  540,2335 t='' d='API Key' id=
+[C   ]  529,2387 t='' d='' id=
+[C   ]  943,2387 t='' d='' id=
+[C   ]  856,2221 t='' d='Save Booru' id=
