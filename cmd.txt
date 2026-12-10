@@ -61,3 +61,7 @@ shot R4
 sh monkey -p com.noaisu.loliSnatcher.mod69 -c android.intent.category.LAUNCHER 1
 sleep 12
 shot L1
+=== L221010
+tap 540 1115
+sleep 3
+shot L2
