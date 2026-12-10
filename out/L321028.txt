@@ -1,0 +1,7 @@
+# block L321028  focus: com.noaisu.loliSnatcher.mod69/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher  time: 16:44:15
+[    ]  540,1015 t='' d='Confirm saving this booru config' id=
+[    ]  584,1172 t='' d='safebooru (https://safebooru.org)' id=
+[    ]  540,1285 t='' d='Selected/Detected booru type: Gelbooru' id=
+[C   ]  549,1471 t='' d='Cancel' id=
+[C   ]  794,1471 t='' d='Confirm' id=
+[C   ]  540,1200 t='' d='Dismiss' id=
