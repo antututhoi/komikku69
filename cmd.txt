@@ -57,3 +57,7 @@ shot R3
 tapt 25 B
 sleep 4
 shot R4
+=== L120987
+sh monkey -p com.noaisu.loliSnatcher.mod69 -c android.intent.category.LAUNCHER 1
+sleep 12
+shot L1
