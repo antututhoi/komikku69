@@ -30,3 +30,5 @@ sh am force-stop com.noaisu.loliSnatcher.mod69
 sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
 sleep 8
 shot R1
+=== dbg20830
+host env | grep -c -i token; gh api repos/antututhoi/RSAF69/actions/runs?per_page=1 --jq '.total_count' 2>&1 | tail -3
