@@ -12,6 +12,6 @@ Futon | AppFuton/Futon | kotatsu
 Komikku | komikku-app/komikku | mihon
 TachiyomiAZ | az4521/TachiyomiAZ | mihon
 Yokai | null2264/yokai-nightly | mihon
-69-LoliSnatcher | artifact:antututhoi/LoliSnatcher_Droid69 | other
-69-Media Helper | artifact:antututhoi/69-media-helper | other
-69-RSAF | artifact:antututhoi/RSAF69 | other
+69-LoliSnatcher | artifact:antututhoi/LoliSnatcher_Droid69#x86_64 | other
+69-Media Helper | artifact:antututhoi/69-media-helper#x86_64 | other
+69-RSAF | artifact:antututhoi/RSAF69#x86_64 | other

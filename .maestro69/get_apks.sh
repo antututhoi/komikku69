@@ -8,12 +8,14 @@ grep -v '^#' .maestro69/apps.txt | while IFS='|' read -r name repo kind; do
   pat=""
   if [[ "$repo" == artifact:* ]]; then
     # artifact:OWNER/REPO = the APK from that repo's newest successful build (Actions artifact)
-    arepo="${repo#artifact:}"
+    arepo="${repo#artifact:}"; apat=""
+    # artifact:OWNER/REPO#PATTERN = pick the APK whose name contains PATTERN
+    if [[ "$arepo" == *"#"* ]]; then apat="${arepo#*#}"; arepo="${arepo%%#*}"; fi
     run=$(gh api "repos/$arepo/actions/runs?status=success&per_page=1" --jq '.workflow_runs[0].id' 2>/dev/null)
     aid=$(gh api "repos/$arepo/actions/runs/$run/artifacts" --jq '.artifacts[0].id' 2>/dev/null)
     rm -rf /tmp/art && mkdir -p /tmp/art
     if [ -n "$aid" ] && gh api "repos/$arepo/actions/artifacts/$aid/zip" > /tmp/art/a.zip 2>/tmp/art/err && unzip -qo /tmp/art/a.zip -d /tmp/art; then
-      f=$(find /tmp/art -name '*.apk' | head -1)
+      f=$(find /tmp/art -name "*${apat}*.apk" | head -1)
       [ -n "$f" ] && cp "$f" "apks/$name.apk" && echo "$name: run $run $(basename "$f")" | tee -a out69/apps-found.txt
     else
       echo "$name: artifact download failed (run $run): $(head -c 300 /tmp/art/err)" | tee -a out69/apps-found.txt
