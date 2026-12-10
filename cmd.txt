@@ -53,3 +53,7 @@ sleep 2
 tapt rclone.conf
 sleep 4
 shot R3
+=== imp320964
+tapt 25 B
+sleep 4
+shot R4
