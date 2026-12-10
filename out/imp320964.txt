@@ -1,0 +1,29 @@
+# block imp320964  focus: com.chiller3.rsaf.mod69/com.chiller3.rsaf.settings.SettingsActivity  time: 16:42:58
+! tapt '25 B' at 228,1233
+[S   ]  540,1348 t='' d='' id=
+[    ]  186,380  t='Permissions' d='' id=
+[C   ]  540,522  t='' d='' id=
+[    ]  365,496  t='Disable battery optimization' d='' id=
+[    ]  428,554  t='Needed to upload files in the background.' d='' id=
+[    ]  157,706  t='Remotes' d='' id=
+[C   ]  540,848  t='' d='' id=
+[    ]  218,822  t='Add a remote' d='' id=
+[    ]  410,880  t='Add a new rclone remote configuration.' d='' id=
+[C   ]  540,1042 t='' d='' id=
+[    ]  178,1016 t='ggcr com' d='' id=
+[    ]  367,1074 t='In memory object storage system.' d='' id=
+[    ]  195,1226 t='Configuration' d='' id=
+[C   ]  540,1368 t='' d='' id=
+[    ]  289,1342 t='Import configuration' d='' id=
+[    ]  440,1400 t='Import an existing rclone configuration file.' d='' id=
+[C   ]  540,1562 t='' d='' id=
+[    ]  288,1536 t='Export configuration' d='' id=
+[    ]  443,1594 t='Export current rclone configuration to a file.' d='' id=
+[    ]  156,1746 t='Behavior' d='' id=
+[Cxk ]  540,1931 t='' d='' id=
+[    ]  263,1851 t='Add file extension' d='' id=
+[    ]  455,1962 t='When creating a new file, automatically add the file extension corresponding to ' d='' id=
+[Ck  ]  540,2236 t='' d='' id=
+[    ]  352,2130 t='Pretend to be local storage' d='' id=
+[    ]  455,2268 t='Present the rclone remotes as local storage to the Storage Access Framework. Thi' d='' id=
+[    ]  152,212  t='69-RSAF' d='' id=
