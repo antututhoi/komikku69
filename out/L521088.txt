@@ -1,0 +1,12 @@
+# block L521088  focus: com.noaisu.loliSnatcher.mod69/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher  time: 16:44:59
+[C   ]  540,1264 t='' d='' id=
+[C   ]  540,1605 t='' d='Booru' id=
+[C   ]  975,904  t='' d='Close' id=
+[C   ]  540,1080 t='' d='safebooru
+ Gelbooru' id=
+[C   ]  540,1222 t='' d='Favourites
+ Favourites' id=
+[C   ]  540,1363 t='' d='Downloads
+ Downloads' id=
+[C   ]  900,2243 t='' d='Return' id=
+[C   ]  540,64   t='' d='Scrim' id=
