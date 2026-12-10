@@ -15,3 +15,8 @@ sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
 sleep 6
 sh logcat -d -b crash | tail -30
 sh logcat -d | grep -iE "rsaf|FATAL|linker|abi" | tail -25
+=== LS19721
+sh pm grant com.noaisu.loliSnatcher.mod69 android.permission.POST_NOTIFICATIONS
+sh monkey -p com.noaisu.loliSnatcher.mod69 -c android.intent.category.LAUNCHER 1
+sleep 15
+shot LS_a
