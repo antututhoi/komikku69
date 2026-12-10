@@ -65,3 +65,15 @@ shot L1
 tap 540 1115
 sleep 3
 shot L2
+=== L321028
+tap 540 413
+sleep 1
+text safebooru
+tap 540 688
+sleep 1
+text https://safebooru.org
+key 4
+sleep 1
+tap 856 2221
+sleep 8
+shot L3
