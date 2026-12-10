@@ -43,3 +43,13 @@ sh dumpsys package com.noaisu.loliSnatcher.mod69 | grep -m1 primaryCpuAbi
 tapt Import configuration
 sleep 3
 shot R2
+=== imp220927
+tapt Show roots
+sleep 2
+tapt Downloads
+sleep 2
+tapt tour
+sleep 2
+tapt rclone.conf
+sleep 4
+shot R3
