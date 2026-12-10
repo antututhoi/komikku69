@@ -1,0 +1,76 @@
+# block inst20783  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:40:19
+! 69-Komikku: no APK found
+69-LoliSnatcher: artifact download failed (run ): 
+69-Media Helper: artifact download failed (run ): 
+69-RSAF: artifact download failed (run ): 
+MangaDex ext https://github.com/keiyoushi/extensions/releases/download/6352961-0/tachiyomi-all.mangadex-v1.6.7.apk source id 2499283573021220255
+   chapters 100
+  Kage no Jitsuryokusha ni Naritakute!
+   chapters 0
+  Tensei Shitara Slime datta Ken
+   chapters 16
+  Kumo desu ga, Nani ka?
+   chapters 214
+  Ki ni Natteru Hito ga Otoko ja Nakatta
+   chapters 570
+  Mairimashita! Iruma-kun
+   chapters 106
+  Mieruko-chan
+   chapters 40
+  Akuyaku Reijou Level 99 ~Watashi wa Ura Boss desuga Maou de wa Arimasen~
+   chapters 9
+  Kaoru Hana wa Rin to Saku
+   chapters 85
+  Osoraku Kanojo wa Ore no Aniki o Neratteru
+   chapters 84
+  Maou no Ore ga Dorei Elf o Yome ni Shitanda ga, Dou Medereba ii?
+   chapters 0
+  SPY×FAMILY
+   chapters 152
+  Haimiya-senpai wa Kowakute Kawaii
+   chapters 4
+  Jeonjijeok Dokja Sijeom
+   chapters 42
+  Tsuihou Sareru Tabi ni Skill o Te ni Ireta Ore ga, 100 no Isekai de 2-shuume Musou
+   chapters 85
+  Tensei Kizoku no Isekai Boukenroku ~Jichou wo Shiranai Kamigami no Shito~
+   chapters 103
+  Chiyu Mahou no Machigatta Tsukaikata ~Senjou wo Kakeru Kaifuku Youin~
+   chapters 152
+  The New Gate
+   chapters 1
+  Blue Lock
+   chapters 42
+  Assassin de Aru Ore no Sutetasu ga Yuusha Yori mo Akiraka ni Tsuyoi Nodaga
+   chapters 24
+  Henkyou Mob Kizoku no Uchi ni Totsuidekita Akuyaku Reijou ga, Mechakucha Dekiru Ii Yome nandaga?
+seed.tachibk 20 titles
+seed_kotatsu.zip 20 titles
+apks/69-*.apk
+adb: failed to stat apks/69-*.apk: No such file or directory
+
+! 
+!   bash arg: -p
+  bash arg: com.chiller3.rsaf.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=18ms (0ms mobile, 0ms wifi, 18ms not connected)
+
+[S   ]  540,1200 t='' d='' id=workspace
+[L   ]  561,359  t='' d='' id=smartspace_card_pager
+[C   ]  561,359  t='' d='' id=
+[C   ]  561,323  t='Thu, Dec 10' d='Thu, Dec 10' id=date
+[CL  ]  414,1615 t='Gmail' d='Gmail' id=
+[CL  ]  666,1615 t='Photos' d='Photos' id=
+[CL  ]  918,1615 t='YouTube' d='YouTube' id=
+[    ]  540,1232 t='' d='Home' id=
+[CL  ]  162,1970 t='Phone' d='Phone' id=
+[CL  ]  414,1970 t='Messages' d='Messages' id=
+[CL  ]  666,1970 t='Chrome' d='Chrome' id=
+[CL  ]  918,1970 t='69-RSAF' d='Predicted app: 69-RSAF' id=
+[CL  ]  539,2207 t='' d='Search' id=search_container_hotseat
+[C   ]  149,2207 t='' d='Google app' id=g_icon
+[C   ]  804,2207 t='' d='Voice search' id=mic_icon
+[C   ]  930,2207 t='' d='Google Lens' id=lens_icon
