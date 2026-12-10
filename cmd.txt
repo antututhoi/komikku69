@@ -5,3 +5,7 @@ sh pm grant com.chiller3.rsaf.mod69 android.permission.POST_NOTIFICATIONS
 launch com.chiller3.rsaf.mod69
 sleep 6
 shot R_a
+=== R19643
+sh monkey -p com.chiller3.rsaf.mod69 -c android.intent.category.LAUNCHER 1
+sleep 7
+shot R_a
