@@ -57,6 +57,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         prefs = AquaSettings.prefs(this)
         dp = resources.displayMetrics.density
         ui = pickUi(AquaSettings.load(this).theme)
+        build()
+        // status bar style: only after the screen exists (it crashed when done before)
         window.statusBarColor = ui.bg
         window.navigationBarColor = ui.bg
         if (Build.VERSION.SDK_INT >= 30) {
@@ -68,7 +70,6 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                     android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
             )
         }
-        build()
     }
 
     private fun pickUi(theme: String): Ui {
