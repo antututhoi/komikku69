@@ -87,3 +87,8 @@ up
 tapt ^Black$
 sleep 3
 sh logcat -d -b crash | tail -20
+=== a14
+down
+down
+down
+sleep 2
