@@ -57,3 +57,8 @@ sleep 1
 tapt ^Full visibility
 sleep 4
 sh logcat -d -b crash | tail -20
+=== b7
+home
+sleep 2
+host adb exec-out screencap -p > /tmp/f3.png && ffmpeg -loglevel error -y -i /tmp/f3.png -q:v 3 /tmp/ctlout/out/b7_full.jpg
+sh dumpsys window windows | grep -i -m3 'aquarium'
