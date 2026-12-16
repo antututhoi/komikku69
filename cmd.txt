@@ -6,3 +6,9 @@ sleep 4
 sh logcat -d -b crash | tail -60
 === a2
 host ls -la apks; grep -n Aquarium .maestro69/apps.txt; cat .research69/session.txt
+=== a3
+host export GH_TOKEN=$(git config --get http.https://github.com/.extraheader | sed 's/.*basic //' | base64 -d | cut -d: -f2); id=$(gh api 'repos/antututhoi/69-aquarium/actions/artifacts?per_page=1' --jq '.artifacts[0].id'); echo art $id; gh api repos/antututhoi/69-aquarium/actions/artifacts/$id/zip > /tmp/aq.zip; rm -rf /tmp/aq; mkdir /tmp/aq; unzip -o -q /tmp/aq.zip -d /tmp/aq; ls /tmp/aq; adb install -r -g /tmp/aq/*.apk < /dev/null 2>&1 | tail -2
+sh logcat -c
+launch com.gor69.aquarium
+sleep 4
+sh logcat -d -b crash | tail -60
