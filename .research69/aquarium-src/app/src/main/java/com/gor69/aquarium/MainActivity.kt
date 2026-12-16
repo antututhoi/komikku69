@@ -206,10 +206,10 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(px(12), px(10), px(12), px(8))
+                setPadding(px(4), px(10), px(4), px(8))
                 background = round(if (sel) ui.accent else ui.chip, 16f)
                 val dots = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                for (c in cols.take(4)) dots.addView(dot(c, 12), LinearLayout.LayoutParams(px(12), px(12)).apply { marginEnd = px(3) })
+                for (c in cols.take(3)) dots.addView(dot(c, 11), LinearLayout.LayoutParams(px(11), px(11)).apply { marginStart = px(1); marginEnd = px(1) })
                 addView(dots)
                 addView(text(name, 12.5f, if (sel) ui.onAccent else ui.text, bold = sel).apply { setPadding(0, px(6), 0, 0) })
                 setOnClickListener {
@@ -217,12 +217,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                     fillColors()
                 }
             }
-            chips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = px(8) })
+            // all 5 fit on screen, nothing hidden off the edge
+            chips.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = px(3); marginEnd = px(3)
+            })
         }
-        colorsBox.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chips)
-        })
+        colorsBox.addView(chips)
 
         if (s.palette == "Custom") {
             colorsBox.addView(divider())
