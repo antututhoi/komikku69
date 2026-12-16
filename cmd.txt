@@ -29,3 +29,15 @@ sh logcat -d -b crash | tail -30
 === a7
 host which ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null 2>&1; which ffmpeg)
 sleep 2
+=== a8
+sh logcat -c
+tapt Start aquarium
+sleep 3
+home
+sleep 2
+rec swim 6
+tapt Chrome
+sleep 4
+shot over
+sh logcat -d -b crash | tail -30
+sh dumpsys activity services com.gor69.aquarium | grep -m3 -i 'ServiceRecord\|isForeground'
