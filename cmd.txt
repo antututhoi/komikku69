@@ -92,3 +92,11 @@ down
 down
 down
 sleep 2
+=== a15
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 800 gradle --no-daemon -q assembleRelease 2>&1 | tail -8; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
+sh logcat -c
+stop com.gor69.aquarium
+launch com.gor69.aquarium
+up
+sleep 2
+sh logcat -d -b crash | tail -10
