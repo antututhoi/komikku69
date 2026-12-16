@@ -62,3 +62,15 @@ home
 sleep 2
 host adb exec-out screencap -p > /tmp/f3.png && ffmpeg -loglevel error -y -i /tmp/f3.png -q:v 3 /tmp/ctlout/out/b7_full.jpg
 sh dumpsys window windows | grep -i -m3 'aquarium'
+=== b8
+launch com.gor69.aquarium
+sleep 2
+up
+up
+up
+up
+up
+up
+up
+up
+sleep 1
