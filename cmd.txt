@@ -41,3 +41,13 @@ sleep 4
 shot over
 sh logcat -d -b crash | tail -30
 sh dumpsys activity services com.gor69.aquarium | grep -m3 -i 'ServiceRecord\|isForeground'
+=== a9
+sh logcat -c
+launch com.gor69.aquarium
+up
+sleep 1
+tapt ^Custom$
+sleep 2
+shot custom
+tapt hold to remove
+sleep 1
