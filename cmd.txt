@@ -63,3 +63,21 @@ tap 150 1810
 sleep 2
 shot dialog
 sh logcat -d -b crash | tail -20
+=== a12
+sh logcat -c
+hold 540 1591 700
+key 67
+sleep 0.5
+sh input keyevent --longpress 67
+tap 540 1591
+key 123
+sh for i in 1 2 3 4 5 6 7 8; do input keyevent 67; done
+text FF5A5A
+sleep 1
+tapt ^Save$
+sleep 2
+up
+tapt ^Black$
+sleep 3
+shot black
+sh logcat -d -b crash | tail -20
