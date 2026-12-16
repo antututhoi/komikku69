@@ -94,3 +94,10 @@ home
 sleep 2
 tapt Chrome
 sleep 3
+=== c1
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 800 gradle --no-daemon -q assembleRelease 2>&1 | tail -8; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
+launch com.gor69.aquarium
+sleep 6
+host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/c1_zoom.jpg
+sleep 2
+host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/c1_zoom2.jpg
