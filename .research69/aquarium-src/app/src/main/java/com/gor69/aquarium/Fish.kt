@@ -234,12 +234,26 @@ class Fish(
         x = x.coerceIn(-length, w + length)
         y = y.coerceIn(-length, h + length)
         sx[0] = x; sy[0] = y
+        // body follows the head, but each joint can only bend so far (no curling into a U)
+        var pdx = -cos(heading)
+        var pdy = -sin(heading)
         for (i in 1..n) {
-            val vx = sx[i] - sx[i - 1]
-            val vy = sy[i] - sy[i - 1]
+            var vx = sx[i] - sx[i - 1]
+            var vy = sy[i] - sy[i - 1]
             val d = max(0.001f, hypot(vx, vy))
-            sx[i] = sx[i - 1] + vx / d * segLen
-            sy[i] = sy[i - 1] + vy / d * segLen
+            vx /= d; vy /= d
+            val cross = pdx * vy - pdy * vx
+            val dot = pdx * vx + pdy * vy
+            val ang = atan2(cross, dot)
+            if (abs(ang) > MAX_BEND) {
+                val a = if (ang > 0) MAX_BEND else -MAX_BEND
+                val ca = cos(a); val sa = sin(a)
+                vx = pdx * ca - pdy * sa
+                vy = pdx * sa + pdy * ca
+            }
+            sx[i] = sx[i - 1] + vx * segLen
+            sy[i] = sy[i - 1] + vy * segLen
+            pdx = vx; pdy = vy
         }
 
         // ---- tail beat, side fins, flowing fins ----
@@ -463,10 +477,10 @@ class Fish(
         p.alpha = 95
         c.drawPath(ridge, p)
         p.color = Color.WHITE
-        p.alpha = 60
-        c.drawCircle(pointX(0.24f, 0.35f), pointY(0.24f, 0.35f), halfAt(0.24f) * 0.45f, p)
-        p.alpha = 35
-        c.drawCircle(pointX(0.42f, 0.4f), pointY(0.42f, 0.4f), halfAt(0.42f) * 0.35f, p)
+        p.alpha = 34
+        c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
+        p.alpha = 18
+        c.drawCircle(pointX(0.4f, 0.35f), pointY(0.4f, 0.35f), halfAt(0.4f) * 0.3f, p)
 
         // eyes
         val er = max(1.3f * density, length * 0.028f)
@@ -565,6 +579,8 @@ class Fish(
         private const val CRUISE = 0
         private const val HOVER = 1
         private const val DART = 2
+        /** max bend per body joint (radians) */
+        private const val MAX_BEND = 0.2f
         private val EYE_SIDES = floatArrayOf(0.78f, -0.78f)
         private val BARBEL_SIDES = floatArrayOf(1f, -1f)
         private val BAND_T = floatArrayOf(0.2f, 0.47f, 0.76f)
