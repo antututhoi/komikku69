@@ -51,3 +51,9 @@ sleep 2
 shot custom
 tapt hold to remove
 sleep 1
+=== a10
+swipe 900 1580 200 1580 300
+tapt ^Custom$
+sleep 2
+shot custom
+tapt ^$ 0
