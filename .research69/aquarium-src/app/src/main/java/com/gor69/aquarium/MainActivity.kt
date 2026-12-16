@@ -140,16 +140,60 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 prefs.edit().putFloat("size", it / 100f).apply()
             },
             divider(),
-            slider(R.drawable.ic_opacity, "Visibility", 20, 80, (s.opacity * 100).toInt(), { "$it%" }) {
+            slider(R.drawable.ic_opacity, "Visibility", 20, if (s.fullMode) 100 else 80,
+                (s.opacity * 100).toInt().coerceAtMost(if (s.fullMode) 100 else 80), { "$it%" }) {
                 prefs.edit().putFloat("opacity", it / 100f).apply()
             },
+            divider(),
+            speciesPicker(s),
         ))
+        if (!s.fullMode) {
+            col.addView(text("Up to 80% in normal mode. Turn on Full visibility below for 100%.", 12.5f, ui.sub).apply {
+                setPadding(px(6), px(8), px(6), 0)
+            })
+        }
 
         // colors
         col.addView(section("Colors"))
         colorsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(card(colorsBox))
         fillColors()
+
+        // shadow
+        col.addView(section("Shadow"))
+        col.addView(card(
+            toggleRow(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn) {
+                prefs.edit().putBoolean("shadowOn", it).apply()
+            },
+            divider(),
+            slider(R.drawable.ic_size, "Distance", 0, 40, s.shadowDist.toInt(), { "$it" }) {
+                prefs.edit().putFloat("shadowDist", it.toFloat()).apply()
+            },
+            divider(),
+            slider(R.drawable.ic_blur, "Blur", 0, 20, s.shadowBlur.toInt(), { if (it == 0) "Sharp" else "$it" }) {
+                prefs.edit().putFloat("shadowBlur", it.toFloat()).apply()
+            },
+            divider(),
+            slider(R.drawable.ic_opacity, "Darkness", 0, 90, (s.shadowDark * 100).toInt(), { "$it%" }) {
+                prefs.edit().putFloat("shadowDark", it / 100f).apply()
+            },
+        ))
+
+        // display mode
+        col.addView(section("Display"))
+        col.addView(card(
+            toggleRow(R.drawable.ic_eye, "Full visibility (100%)", s.fullMode) { on ->
+                prefs.edit().putBoolean("fullMode", on).apply()
+                if (!on && prefs.getFloat("opacity", 0.8f) > 0.8f) prefs.edit().putFloat("opacity", 0.8f).apply()
+                if (on && !AquaAccessibilityService.isEnabled(this)) askAccessibility()
+                if (!on && prefs.getBoolean("running", false)) startForegroundService(Intent(this, AquariumService::class.java))
+                recreate()
+            },
+        ))
+        col.addView(text(
+            "Full visibility shows the fish at 100% and your touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen.",
+            12.5f, ui.sub,
+        ).apply { setPadding(px(6), px(8), px(6), 0) })
 
         // battery
         col.addView(section("Battery"))
@@ -197,11 +241,19 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         val head = row(R.drawable.ic_palette, "Color set")
         colorsBox.addView(head)
         val chips = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             setPadding(0, px(4), 0, px(10))
         }
-        for (name in Palettes.names) {
-            val cols = if (name == "Custom") s.custom.toIntArray() else Palettes.colors(name)
+        var rowBox: LinearLayout? = null
+        for ((idx, name) in Palettes.names.withIndex()) {
+            if (idx % 3 == 0) {
+                rowBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
+                chips.addView(rowBox)
+            }
+            val cols = when (name) {
+                "Custom" -> s.custom.toIntArray()
+                else -> Palettes.colors(name)
+            }
             val sel = name == s.palette
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -211,14 +263,17 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 val dots = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 for (c in cols.take(3)) dots.addView(dot(c, 11), LinearLayout.LayoutParams(px(11), px(11)).apply { marginStart = px(1); marginEnd = px(1) })
                 addView(dots)
-                addView(text(name, 12.5f, if (sel) ui.onAccent else ui.text, bold = sel).apply { setPadding(0, px(6), 0, 0) })
+                addView(text(name, 12.5f, if (sel) ui.onAccent else ui.text, bold = sel).apply {
+                    setPadding(0, px(6), 0, 0)
+                    gravity = Gravity.CENTER
+                })
                 setOnClickListener {
                     prefs.edit().putString("palette", name).apply()
                     fillColors()
                 }
             }
-            // all 5 fit on screen, nothing hidden off the edge
-            chips.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            // 3 per row, nothing hidden off the edge
+            rowBox!!.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = px(3); marginEnd = px(3)
             })
         }
@@ -375,35 +430,108 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     private fun refresh() {
-        val can = Settings.canDrawOverlays(this)
-        val on = AquariumService.running
+        val st = AquaSettings.load(this)
+        val on = st.running
+        val can = if (st.fullMode) AquaAccessibilityService.isEnabled(this) else Settings.canDrawOverlays(this)
         startText.text = when {
-            !can -> "Allow to show over apps"
             on -> "Stop aquarium"
+            !can && st.fullMode -> "Turn on full visibility"
+            !can -> "Allow to show over apps"
             else -> "Start aquarium"
         }
         startIcon.setImageResource(if (on) R.drawable.ic_stop else R.drawable.ic_play)
         startIcon.imageTintList = ColorStateList.valueOf(ui.onAccent)
-        permText.text = if (can) {
-            if (on) "Swimming over your apps · touches go through" else "Ready"
-        } else {
-            "Needs the \"Display over other apps\" permission"
+        permText.text = when {
+            on && !can && st.fullMode -> "Waiting for 69-Aquarium to be turned on in Accessibility"
+            on -> "Swimming over your apps · touches go through"
+            !can && st.fullMode -> "Needs 69-Aquarium turned on in Accessibility"
+            !can -> "Needs the \"Display over other apps\" permission"
+            else -> if (st.fullMode) "Ready · full visibility" else "Ready"
         }
     }
 
     private fun toggle() {
-        if (!Settings.canDrawOverlays(this)) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        val st = AquaSettings.load(this)
+        if (st.running) {
+            prefs.edit().putBoolean("running", false).apply()
+            startService(Intent(this, AquariumService::class.java).setAction(AquariumService.ACTION_STOP))
+            refresh()
             return
         }
-        if (AquariumService.running) {
-            startService(Intent(this, AquariumService::class.java).setAction(AquariumService.ACTION_STOP))
-            AquariumService.running = false
+        if (st.fullMode) {
+            prefs.edit().putBoolean("running", true).apply()
+            if (!AquaAccessibilityService.isEnabled(this)) askAccessibility()
         } else {
+            if (!Settings.canDrawOverlays(this)) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                return
+            }
+            prefs.edit().putBoolean("running", true).apply()
             startForegroundService(Intent(this, AquariumService::class.java))
-            AquariumService.running = true
         }
         refresh()
+    }
+
+    /** Explains and opens Accessibility settings (needed for full visibility). */
+    private fun askAccessibility() {
+        val black = ui.bg == Color.BLACK
+        AlertDialog.Builder(this, if (black) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+            .setTitle("Turn on full visibility")
+            .setMessage(
+                "1. Tap Open settings\n" +
+                    "2. Installed apps → 69-Aquarium → turn it on\n\n" +
+                    "If Samsung says it's restricted: App info → ⋮ (top right) → Allow restricted settings, then try again.",
+            )
+            .setPositiveButton("Open settings") { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton("Later", null)
+            .show()
+    }
+
+    /** Fish types: tap to switch each on or off (at least one stays on). */
+    private fun speciesPicker(s: AquaSettings): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(row(R.drawable.ic_fishline, "Fish types"))
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, px(10))
+        }
+        val chosen = s.species.toMutableSet()
+        var rowBox: LinearLayout? = null
+        val all = Species.entries
+        for ((idx, sp) in all.withIndex()) {
+            if (idx % 3 == 0) {
+                rowBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
+                grid.addView(rowBox)
+            }
+            val t = text(sp.label, 13f, ui.text, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(px(4), px(10), px(4), px(10))
+            }
+            fun paint() {
+                val on = sp in chosen
+                t.background = round(if (on) ui.accent else ui.chip, 14f)
+                t.setTextColor(if (on) ui.onAccent else ui.text)
+            }
+            paint()
+            t.setOnClickListener {
+                if (sp in chosen) {
+                    if (chosen.size > 1) chosen.remove(sp)
+                } else {
+                    chosen.add(sp)
+                }
+                paint()
+                prefs.edit().putString("species", all.filter { it in chosen }.joinToString(",") { it.name }).apply()
+            }
+            rowBox!!.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = px(3); marginEnd = px(3)
+            })
+        }
+        // fill the last row so chips keep the same width
+        while ((rowBox?.childCount ?: 3) < 3) rowBox!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+        box.addView(grid)
+        return box
     }
 
     // ---------------------------------------------------------------- small parts
