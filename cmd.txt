@@ -81,3 +81,9 @@ tapt ^Black$
 sleep 3
 shot black
 sh logcat -d -b crash | tail -20
+=== a13
+up
+up
+tapt ^Black$
+sleep 3
+sh logcat -d -b crash | tail -20
