@@ -4,3 +4,5 @@ sh logcat -c
 launch com.gor69.aquarium
 sleep 4
 sh logcat -d -b crash | tail -60
+=== a2
+host ls -la apks; grep -n Aquarium .maestro69/apps.txt; cat .research69/session.txt
