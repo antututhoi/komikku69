@@ -10,3 +10,19 @@ sleep 1
 host adb exec-out screencap -p > /tmp/full.png && ffmpeg -loglevel error -y -i /tmp/full.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/b2_zoom.jpg
 sleep 1
 host adb exec-out screencap -p > /tmp/full2.png && ffmpeg -loglevel error -y -i /tmp/full2.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/b2_zoom2.jpg
+=== b3
+sh appops set com.gor69.aquarium SYSTEM_ALERT_WINDOW allow
+tapt Start aquarium
+sleep 3
+home
+sleep 2
+key 26
+sleep 6
+key 26
+sleep 2
+sh wm dismiss-keyguard
+sleep 2
+home
+sleep 1
+rec after 5
+sh dumpsys power | grep -m1 'mWakefulness='
