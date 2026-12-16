@@ -74,3 +74,13 @@ up
 up
 up
 sleep 1
+=== b9
+sh logcat -c
+tap 541 974
+sleep 4
+sh logcat -d -b crash | tail -20
+sh settings get secure enabled_accessibility_services
+home
+sleep 2
+host adb exec-out screencap -p > /tmp/f3.png && ffmpeg -loglevel error -y -i /tmp/f3.png -q:v 3 /tmp/ctlout/out/b9_full.jpg
+sh dumpsys window windows | grep -i -A2 'u0 69-Aquarium' | head -8
