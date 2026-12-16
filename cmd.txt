@@ -26,3 +26,17 @@ home
 sleep 1
 rec after 5
 sh dumpsys power | grep -m1 'mWakefulness='
+=== b4
+sh logcat -c
+sh settings put secure enabled_accessibility_services com.gor69.aquarium/com.gor69.aquarium.AquaAccessibilityService
+sh settings put secure accessibility_enabled 1
+sleep 2
+launch com.gor69.aquarium
+sleep 2
+swipe 540 2000 540 400 300
+swipe 540 2000 540 400 300
+sleep 1
+tapt Full visibility
+sleep 3
+shot mode
+sh logcat -d -b crash | tail -20
