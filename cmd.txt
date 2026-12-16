@@ -57,3 +57,9 @@ tapt ^Custom$
 sleep 2
 shot custom
 tapt ^$ 0
+=== a11
+sh logcat -c
+tap 150 1810
+sleep 2
+shot dialog
+sh logcat -d -b crash | tail -20
