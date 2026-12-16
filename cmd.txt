@@ -40,3 +40,12 @@ tapt Full visibility
 sleep 3
 shot mode
 sh logcat -d -b crash | tail -20
+=== b5
+up
+up
+up
+up
+sleep 1
+tapt Full visibility
+sleep 3
+sh logcat -d -b crash | tail -20
