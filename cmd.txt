@@ -5,3 +5,8 @@ sh logcat -c
 launch com.gor69.aquarium
 sleep 4
 sh logcat -d -b crash | tail -30
+=== b2
+sleep 1
+host adb exec-out screencap -p > /tmp/full.png && ffmpeg -loglevel error -y -i /tmp/full.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/b2_zoom.jpg
+sleep 1
+host adb exec-out screencap -p > /tmp/full2.png && ffmpeg -loglevel error -y -i /tmp/full2.png -vf crop=1000:600:40:360 -q:v 3 /tmp/ctlout/out/b2_zoom2.jpg
