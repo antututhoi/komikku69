@@ -1,0 +1,6 @@
+=== a1
+sh pm list packages | grep aquarium
+sh logcat -c
+launch com.gor69.aquarium
+sleep 4
+sh logcat -d -b crash | tail -60
