@@ -15,3 +15,4 @@ Yokai | null2264/yokai-nightly | mihon
 69-LoliSnatcher | artifact:antututhoi/LoliSnatcher_Droid69#x86_64 | other
 69-Media Helper | artifact:antututhoi/69-media-helper#x86_64 | other
 69-RSAF | artifact:antututhoi/RSAF69#x86_64 | other
+69-Aquarium | artifact:antututhoi/69-aquarium | other
