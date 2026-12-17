@@ -123,7 +123,6 @@ data class AquaSettings(
     val plantShade: Boolean,
     /** side view shadow: 0 = drop shadow like the top view, 1 = on the tank bottom under each fish */
     val sideShadow: Int,
-    val sideDbg: Int = 0,
     // display
     /** 0.2..1. Normal mode is held at 0.8 (Android blocks touches through more solid layers). */
     val opacity: Float,
@@ -284,7 +283,6 @@ data class AquaSettings(
                 shadowAngle = ((p.getInt("shadowAngle", 59) % 360) + 360) % 360,
                 plantShade = p.getBoolean("plantShade", true),
                 sideShadow = p.getInt("sideShadow", 0).coerceIn(0, 1),
-                sideDbg = p.getInt("sideDbg", 0),
                 opacity = p.getFloat("opacity", 0.8f).coerceIn(0.2f, 1f),
                 fullMode = p.getBoolean("fullMode", false),
                 pixel = p.getInt("pixel", 0).let { if (it in PIXEL_STEPS) it else 0 },

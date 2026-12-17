@@ -1059,7 +1059,6 @@ object SideArt {
             Tail.WHIP -> { line(s, lk.tail, a, max(d, L * 0.012f)); c.drawLine(pedX, 0f, pedX - tl * 1.6f, lag * L * 0.05f, s) }
             Tail.NONE -> {}
         }
-        if (st.sideDbg and 1 != 0) path.rewind()
         if (!path.isEmpty) {
             soft(c, p, path, lk.tail, a, bx, 0f)
             // fin rays, fading out
@@ -1076,7 +1075,7 @@ object SideArt {
         // ---- back fin and belly fin (see-through, with rays, fluttering, soft edges)
         val flut = sin(sf.finPhase) * 0.04f
         fun fin(t0: Float, t1: Float, h: Float, top: Boolean, sail: Boolean) {
-            if (h <= 0f || st.sideDbg and 2 != 0) return
+            if (h <= 0f) return
             val i0 = (t0 * n).toInt().coerceIn(0, n); val i1 = (t1 * n).toInt().coerceIn(0, n)
             val sgn = if (top) -1f else 1f
             val ys = if (top) ty else by
@@ -1108,7 +1107,7 @@ object SideArt {
         fin(sh.aS, sh.aE, sh.aH, false, sh.pelvLong && sh.aH > 0.6f)
         // belly (pelvic) fins: small soft drops, or long threads
         val iP = (0.32f * n).toInt()
-        if (st.sideDbg and 4 != 0) {} else if (sh.pelvLong) {
+        if (sh.pelvLong) {
             line(s, lk.fin, a * 0.7f, max(0.8f, d * 0.8f))
             path.rewind(); path.moveTo(tx[iP], by[iP])
             path.quadTo(tx[iP] - L * 0.08f, by[iP] + H * 0.5f, tx[iP] - L * 0.22f, by[iP] + H * 0.85f + flut * H * 2f)
@@ -1132,17 +1131,18 @@ object SideArt {
         path.close()
         fill(p, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f))
         c.drawPath(path, p)
+        // dark back, pale belly (light from above): the body shape squeezed toward its back and its belly,
+        // drawn faint on top, so the shading follows the body's own curves with no hard lines
+        val topY = -H / 2f
+        val botY = H / 2f * sh.belly
+        fill(p, Palettes.mix(bodyCol, Color.BLACK, 0.5f), a * 0.16f)
+        c.save(); c.scale(1f, 0.55f, 0f, topY); c.drawPath(path, p); c.restore()
+        c.save(); c.scale(1f, 0.3f, 0f, topY); c.drawPath(path, p); c.restore()
+        fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.55f), a * 0.2f)
+        c.save(); c.scale(0.96f, 0.5f, nose * 0.3f, botY); c.drawPath(path, p); c.restore()
+        c.save(); c.scale(0.9f, 0.26f, nose * 0.3f, botY); c.drawPath(path, p); c.restore()
         c.save()
         c.clipPath(path)
-        // dark back, pale belly (light from above): soft round layers, no hard lines
-        val midX = (nose + pedX) / 2f
-        val half = if (st.sideDbg and 8 != 0) 0f else (nose - pedX) / 2f
-        fill(p, Palettes.mix(bodyCol, Color.BLACK, 0.5f), a * 0.16f)
-        r.set(midX - half * 1.2f, -H * 1.05f, midX + half * 1.2f, -H * 0.12f); c.drawOval(r, p)
-        r.set(midX - half * 1.1f, -H * 1.05f, midX + half * 1.1f, -H * 0.26f); c.drawOval(r, p)
-        fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.55f), a * 0.2f)
-        r.set(midX - half * 1.2f, H * 0.08f, midX + half * 1.2f, H * 1.1f); c.drawOval(r, p)
-        r.set(midX - half * 1.05f, H * 0.2f, midX + half * 1.05f, H * 1.1f); c.drawOval(r, p)
         pattern(c, p, s, r, f, sh, L, H, lk, nose, pedX, d, a)
         if (sh.scales) {
             // scales, with a shimmer moving along the body
