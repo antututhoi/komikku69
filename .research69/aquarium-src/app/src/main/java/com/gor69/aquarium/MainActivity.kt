@@ -461,7 +461,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             }
             paintChip(chip, isOn(i))
             chip.setOnClickListener { onTap(i, chip) }
-            row!!.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+            chip.minimumHeight = px(88)
+            row!!.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
         }
         while ((row?.childCount ?: 3) < 3) row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = px(3); marginEnd = px(3) })
         return grid
@@ -968,8 +969,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         v.setOnFocusChangeListener { _, has ->
             if (has) { v.setText(raw(cur)); v.post { v.selectAll() } } else commit()
         }
-        v.setOnEditorActionListener { _, a, _ ->
-            if (a == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+        v.setOnEditorActionListener { _, a, ev ->
+            val enter = ev != null && ev.keyCode == android.view.KeyEvent.KEYCODE_ENTER && ev.action == android.view.KeyEvent.ACTION_DOWN
+            if (a == android.view.inputmethod.EditorInfo.IME_ACTION_DONE || enter) {
                 commit()
                 v.clearFocus()
                 (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(v.windowToken, 0)
