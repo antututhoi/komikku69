@@ -47,7 +47,10 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         override fun onDisplayAdded(id: Int) {}
         override fun onDisplayRemoved(id: Int) {}
         override fun onDisplayChanged(id: Int) {
-            if (id == Display.DEFAULT_DISPLAY) applyRunState()
+            if (id == Display.DEFAULT_DISPLAY) {
+                applyRunState()
+                onSharedPreferenceChanged(null, null) // re-place the area after rotation
+            }
         }
     }
 
@@ -79,9 +82,26 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     private fun shouldDraw() = screenOn() && !(settings.pauseInSaver && pm.isPowerSaveMode)
 
-    private fun params() = WindowManager.LayoutParams(
-        WindowManager.LayoutParams.MATCH_PARENT,
-        WindowManager.LayoutParams.MATCH_PARENT,
+    /** full screen size (to place the window on the chosen area) */
+    private fun screen(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val b = wm.maximumWindowMetrics.bounds
+            return b.width() to b.height()
+        }
+        val m = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(m)
+        return m.widthPixels to m.heightPixels
+    }
+
+    /** the window covers only the area the fish may use (less to draw = less battery) */
+    private fun params(): WindowManager.LayoutParams {
+        val (sw, sh) = screen()
+        val s = settings
+        val full = s.fullArea
+        return WindowManager.LayoutParams(
+        if (full) WindowManager.LayoutParams.MATCH_PARENT else (sw * (1f - s.areaLeft - s.areaRight)).toInt().coerceAtLeast(48),
+        if (full) WindowManager.LayoutParams.MATCH_PARENT else (sh * (1f - s.areaTop - s.areaBottom)).toInt().coerceAtLeast(48),
         windowType,
         WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -94,6 +114,42 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         alpha = layerAlpha()
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         title = "69-Aquarium"
+        if (!full) {
+            x = (sw * s.areaLeft).toInt()
+            y = (sh * s.areaTop).toInt()
+        }
+    }
+    }
+
+    // ---- taps anywhere on the phone (fish get startled). Android only tells us *that* a tap
+    // happened, not where, and the tap still goes to the app below.
+    private var watcher: View? = null
+
+    private fun watchTaps(on: Boolean) {
+        if (on && watcher == null) {
+            val w = object : View(ctx) {
+                @android.annotation.SuppressLint("ClickableViewAccessibility")
+                override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+                    if (e.actionMasked == android.view.MotionEvent.ACTION_OUTSIDE) view?.tapAnywhere()
+                    return false
+                }
+            }
+            val lp = WindowManager.LayoutParams(
+                1, 1, windowType,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                alpha = 0f
+                title = "69-Aquarium taps"
+            }
+            if (runCatching { wm.addView(w, lp) }.isSuccess) watcher = w
+        } else if (!on && watcher != null) {
+            runCatching { wm.removeView(watcher) }
+            watcher = null
+        }
     }
 
     /** touches pass through a normal overlay only when it is at most 80% visible (Android 12+) */
@@ -106,6 +162,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         v.settings = settings
         wm.addView(v, params())
         view = v
+        watchTaps(settings.reactTouch)
         if (!registered) {
             registered = true
             AquaSettings.prefs(ctx).registerOnSharedPreferenceChangeListener(this)
@@ -137,6 +194,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     fun hide() {
         main.removeCallbacks(watchdog)
+        watchTaps(false)
         if (registered) {
             registered = false
             AquaSettings.prefs(ctx).unregisterOnSharedPreferenceChangeListener(this)
@@ -167,11 +225,12 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val v = view ?: return
         v.settings = settings
         val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
-        val a = layerAlpha()
-        if (lp.alpha != a) {
-            lp.alpha = a
+        val want = params()
+        if (lp.alpha != want.alpha || lp.width != want.width || lp.height != want.height || lp.x != want.x || lp.y != want.y) {
+            lp.alpha = want.alpha; lp.width = want.width; lp.height = want.height; lp.x = want.x; lp.y = want.y
             runCatching { wm.updateViewLayout(v, lp) }
         }
+        watchTaps(settings.reactTouch)
         applyRunState()
     }
 }

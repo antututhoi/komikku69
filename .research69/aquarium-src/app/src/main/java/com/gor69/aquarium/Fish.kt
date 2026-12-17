@@ -13,69 +13,81 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 private const val TAU = (2 * PI).toFloat()
 private const val PIf = PI.toFloat()
 
 /**
- * One fish, seen from above.
+ * One fish (or ray, jellyfish, dragon...), seen from above.
  *
- * Movement: each fish picks its own random places to go, sometimes stops and hovers (fanning its
- * side fins), sometimes darts. Swimming is "burst and coast": a few tail kicks, then a glide.
- * Only schooling types (neon tetras, a little guppies) stay together.
- *
- * Body: a chain of points that follows the head (bends in turns) + a travelling wave to the tail.
- * Tail and long fins lag behind with a spring, so they flow. Nothing is allocated per frame.
+ * Movement is smooth on purpose: turning has momentum (eases in and out), speed eases, the tail
+ * beats slower for big fish. Each fish picks its own places to go and switches between cruising,
+ * hovering, darting, resting, playing chase, coming up for air, nibbling plants and eating.
+ * The body is a chain of points that follows the head; each joint can only bend so far.
+ * Tails and long fins lag behind with springs, so they flow. Nothing is allocated per frame.
  */
 class Fish(
     var x: Float,
     var y: Float,
     val species: Species,
-    /** body length in px */
-    val length: Float,
+    length: Float,
     var look: FishLook,
-    seed: Int,
+    val seed: Int,
 ) {
     private val rnd = Random(seed)
+    var length = length
+        private set
 
-    // ---------------------------------------------------------------- movement state
+    // ---------------------------------------------------------------- movement
     var heading = rnd.nextFloat() * TAU
-    var speed = length * 0.4f
-    /** 0 = deep (far from the glass), 1 = near the glass: bigger shadow offset, drawn on top */
-    var z = rnd.nextFloat()
+    var speed = length * 0.3f
+    private var angVel = 0f
+    /** 0 = deep, 1 = at the surface (shadow further away, drawn on top) */
+    var z = rnd.nextFloat() * 0.7f
     private var zTarget = z
     private var tx = x
     private var ty = y
-    private var mode = CRUISE
+    var mode = CRUISE
+        private set
     private var modeTimer = rnd.nextFloat() * 3f
-    private var thrust = 0.5f
+    private var thrust = 0.4f
+    private var thrustGoal = 0.4f
     private var kickTimer = rnd.nextFloat()
     private var wanderAng = rnd.nextFloat() * TAU
-    private val pace = 0.75f + rnd.nextFloat() * 0.5f
+    private var wanderVel = 0f
+    private val pace = 0.8f + rnd.nextFloat() * 0.4f
+    /** curious fish come to your finger, shy ones swim away */
+    private val curious = rnd.nextFloat() < 0.55f
+    private var other: Fish? = null
+    private var food = -1
+    private var gulped = false
+    private var time = rnd.nextFloat() * 100f
 
     // ---------------------------------------------------------------- body
-    private val n = SEGMENTS
-    private val segLen = length / n
+    private val n = species.segments
+    private var segLen = length / n
     private val sx = FloatArray(n + 1)
     private val sy = FloatArray(n + 1)
     private var phase = rnd.nextFloat() * 10f
     private var finPhase = rnd.nextFloat() * 10f
-    private var bodyWave = 0.5f
-    private var turnRate = 0f
-    // tail spring (flowing fins)
+    private var breath = rnd.nextFloat() * 10f
+    private var mouthOpen = 0f
+    private var bodyWave = 0.4f
     private var tailOff = 0f
     private var tailVel = 0f
     private var finOpen = 0.6f
+    private var puff = 0f
+    private var puffGoal = 0f
+    private var sparkTimer = 0f
 
-    // per-frame outline (reused)
     private val cx = FloatArray(n + 1)
     private val cy = FloatArray(n + 1)
     private val nx = FloatArray(n + 1)
     private val ny = FloatArray(n + 1)
     private val half = FloatArray(n + 1)
 
-    // paths (reused)
     val body = Path()
     val tail = Path()
     private val ridge = Path()
@@ -83,118 +95,246 @@ class Fish(
     private val finR = Path()
     private val pelL = Path()
     private val pelR = Path()
+    private val dorsalP = Path()
     private val line = Path()
+    private val ex = FloatArray(11)
+    private val ey = FloatArray(11)
+    private val hsv = FloatArray(3)
 
-    // pattern (fixed per fish)
-    private val spotT = FloatArray(5)
-    private val spotS = FloatArray(5)
-    private val spotR = FloatArray(5)
-    private val spotDark = BooleanArray(5)
-    private var spots = 0
+    // pattern (fixed per fish): blobs at (t, side, radius, color 0 = mark / 1 = mark2 / 2 = light)
+    private val bt = FloatArray(16)
+    private val bs = FloatArray(16)
+    private val br = FloatArray(16)
+    private val bc = IntArray(16)
+    private var blobs = 0
+    private var pr = Random(0)
 
     init {
         for (i in 0..n) {
             sx[i] = x - cos(heading) * segLen * i
             sy[i] = y - sin(heading) * segLen * i
         }
-        spots = when (species.pattern) {
-            Pattern.KOI -> 2 + rnd.nextInt(3)
-            Pattern.SPECKLE -> 5
-            else -> if (species == Species.GOLDFISH && rnd.nextFloat() < 0.35f) 3 else 0
-        }
-        for (i in 0 until spots) {
-            spotT[i] = 0.12f + rnd.nextFloat() * 0.68f
-            spotS[i] = (rnd.nextFloat() - 0.5f) * 1.2f
-            spotR[i] = if (species.pattern == Pattern.SPECKLE) 0.25f + rnd.nextFloat() * 0.2f else 0.55f + rnd.nextFloat() * 0.6f
-            spotDark[i] = species.pattern == Pattern.KOI && look.mark2 != 0 && rnd.nextFloat() < 0.3f
+        makePattern()
+    }
+
+    private fun blob(t: Float, s: Float, r: Float, col: Int) {
+        if (blobs >= bt.size) return
+        bt[blobs] = t; bs[blobs] = s; br[blobs] = r; bc[blobs] = col; blobs++
+    }
+
+    /** a patch made of 3 overlapping circles, so its edge looks natural */
+    private fun patch(t: Float, s: Float, r: Float, col: Int) {
+        blob(t, s, r, col)
+        blob(t + (pr.nextFloat() - 0.5f) * 0.09f, s + (pr.nextFloat() - 0.5f) * 0.6f, r * (0.6f + pr.nextFloat() * 0.3f), col)
+        blob(t + (pr.nextFloat() - 0.5f) * 0.09f, s + (pr.nextFloat() - 0.5f) * 0.6f, r * (0.5f + pr.nextFloat() * 0.3f), col)
+    }
+
+    private fun makePattern() {
+        blobs = 0
+        pr = Random(seed xor 0x5f3759) // same pattern every time for this fish
+        fun f() = pr.nextFloat()
+        when (species.pattern) {
+            Pattern.KOHAKU -> repeat(2 + pr.nextInt(2)) { patch(0.12f + f() * 0.6f, (f() - 0.5f) * 0.8f, 0.7f + f() * 0.5f, 0) }
+            Pattern.SANKE -> {
+                repeat(2) { patch(0.12f + f() * 0.6f, (f() - 0.5f) * 0.8f, 0.6f + f() * 0.5f, 0) }
+                repeat(3) { blob(0.2f + f() * 0.6f, (f() - 0.5f) * 1.4f, 0.25f + f() * 0.2f, 1) }
+            }
+            Pattern.SHOWA -> {
+                repeat(2) { patch(0.1f + f() * 0.6f, (f() - 0.5f) * 0.8f, 0.6f + f() * 0.4f, 0) }
+                repeat(2) { patch(0.2f + f() * 0.6f, (f() - 0.5f) * 1.2f, 0.4f + f() * 0.3f, 1) }
+            }
+            Pattern.TANCHO -> blob(0.09f, 0f, 0.75f, 0)
+            Pattern.CALICO -> if (look.mark != 0) {
+                repeat(2 + pr.nextInt(2)) { patch(0.1f + f() * 0.7f, (f() - 0.5f) * 1f, 0.45f + f() * 0.4f, 0) }
+            }
+            Pattern.SPECKLE -> repeat(8) { blob(0.15f + f() * 0.75f, (f() - 0.5f) * 1.5f, 0.2f + f() * 0.18f, 0) }
+            Pattern.DOTS -> repeat(12) { blob(0.1f + f() * 0.85f, (f() - 0.5f) * 1.6f, 0.14f + f() * 0.12f, if (f() < 0.3f && look.mark2 != 0) 1 else 0) }
+            else -> {}
         }
     }
 
-    fun recolor(l: FishLook): Fish {
+    fun recolor(l: FishLook) {
         look = l
-        return this
+        makePattern()
+    }
+
+    /** new size, same fish and same place */
+    fun resize(newLen: Float) {
+        if (abs(newLen - length) < 0.5f) return
+        length = newLen
+        segLen = newLen / n
+        for (i in 1..n) {
+            val vx = sx[i] - sx[i - 1]
+            val vy = sy[i] - sy[i - 1]
+            val d = max(0.001f, hypot(vx, vy))
+            sx[i] = sx[i - 1] + vx / d * segLen
+            sy[i] = sy[i - 1] + vy / d * segLen
+        }
+    }
+
+    // ================================================================ reactions from outside
+
+    /** a tap on the glass: dart away (from a point, or anywhere), puffers puff up */
+    fun startle(px: Float, py: Float, hasPoint: Boolean, pond: Pond) {
+        if (species.special == Special.PUFF) puffGoal = 1f
+        if (species.kind == Kind.JELLY) return
+        val away = if (hasPoint) atan2(y - py, x - px) else heading + (rnd.nextFloat() - 0.5f) * 2f
+        mode = DART
+        modeTimer = 0.5f + rnd.nextFloat() * 0.5f
+        tx = (x + cos(away) * length * 4f).coerceIn(pond.left, pond.right)
+        ty = (y + sin(away) * length * 4f).coerceIn(pond.top, pond.bottom)
+        zTarget = rnd.nextFloat() * 0.4f
+    }
+
+    fun beChased(by: Fish, seconds: Float) {
+        if (mode == REST || species.kind != Kind.FISH) return
+        other = by
+        mode = FLEE
+        modeTimer = seconds
     }
 
     // ================================================================ behaviour
 
-    private fun newTarget(w: Float, h: Float) {
-        val m = length * 1.2f
-        tx = m + rnd.nextFloat() * max(1f, w - 2 * m)
-        ty = m + rnd.nextFloat() * max(1f, h - 2 * m)
+    private fun newTarget(p: Pond) {
+        val m = length * 0.8f
+        tx = p.left + m + rnd.nextFloat() * max(1f, p.width - 2 * m)
+        ty = p.top + m + rnd.nextFloat() * max(1f, p.height - 2 * m)
     }
 
-    fun update(dt: Float, w: Float, h: Float, fish: List<Fish>) {
-        // ---- what to do next ----
-        modeTimer -= dt
-        if (modeTimer <= 0f) {
-            val r = rnd.nextFloat()
-            when {
-                mode != HOVER && r < species.calm * 0.35f -> { mode = HOVER; modeTimer = 1.5f + rnd.nextFloat() * 4f }
-                r < 0.07f -> { mode = DART; modeTimer = 0.35f + rnd.nextFloat() * 0.5f; newTarget(w, h) }
-                else -> { mode = CRUISE; modeTimer = 3f + rnd.nextFloat() * 7f; newTarget(w, h) }
+    private fun choose(p: Pond) {
+        val r = rnd.nextFloat()
+        val s = p.settings
+        other = null
+        food = -1
+        gulped = false
+        when {
+            s.surface && species.kind == Kind.FISH && r < 0.10f -> {
+                mode = SURFACE; modeTimer = 3f + rnd.nextFloat() * 2f; zTarget = 1f; newTarget(p)
             }
-            if (rnd.nextFloat() < 0.3f) zTarget = rnd.nextFloat()
+            s.chase && species.kind == Kind.FISH && species.school < 0.5f && r < 0.17f && p.fish.size > 1 -> {
+                val o = p.fish[rnd.nextInt(p.fish.size)]
+                if (o !== this && o.species.kind == Kind.FISH && o.mode != CHASE) {
+                    val secs = 2.5f + rnd.nextFloat() * 3f
+                    other = o; mode = CHASE; modeTimer = secs
+                    o.beChased(this, secs)
+                } else { mode = CRUISE; modeTimer = 3f; newTarget(p) }
+            }
+            s.nibble && p.plantCount() > 0 && species.kind == Kind.FISH && r < 0.27f -> {
+                val k = rnd.nextInt(p.plantCount())
+                tx = p.plantX(k); ty = p.plantY(k)
+                mode = PECK; modeTimer = 6f + rnd.nextFloat() * 3f
+            }
+            s.rest && r < 0.27f + species.calm * 0.12f -> {
+                mode = REST; modeTimer = 4f + rnd.nextFloat() * 7f; zTarget = rnd.nextFloat() * 0.2f
+                if (p.plantCount() > 0 && rnd.nextBoolean()) { val k = rnd.nextInt(p.plantCount()); tx = p.plantX(k); ty = p.plantY(k) } else newTarget(p)
+            }
+            r < 0.30f + species.calm * 0.3f -> { mode = HOVER; modeTimer = 1.5f + rnd.nextFloat() * 3.5f }
+            r < 0.36f + species.calm * 0.3f && species.kind == Kind.FISH -> { mode = DART; modeTimer = 0.4f + rnd.nextFloat() * 0.5f; newTarget(p) }
+            else -> { mode = CRUISE; modeTimer = 4f + rnd.nextFloat() * 8f; newTarget(p) }
         }
-        if (mode == CRUISE && hypot(tx - x, ty - y) < length * 1.2f) {
-            if (rnd.nextFloat() < species.calm * 0.5f) { mode = HOVER; modeTimer = 1f + rnd.nextFloat() * 3f } else newTarget(w, h)
-        }
-        z += (zTarget - z) * min(1f, 0.25f * dt)
+        if (mode != SURFACE && mode != REST && rnd.nextFloat() < 0.4f) zTarget = 0.15f + rnd.nextFloat() * 0.6f
+    }
 
-        // ---- thrust: burst and coast ----
+    fun update(dt: Float, p: Pond) {
+        time += dt
+        modeTimer -= dt
+        if (modeTimer <= 0f) choose(p)
+
+        // food close by? go eat
+        if (food < 0 && mode != CHASE && mode != FLEE && species.kind == Kind.FISH) {
+            val k = p.nearestFood(x, y, length * 8f)
+            if (k >= 0 && rnd.nextFloat() < 2.5f * dt) { food = k; mode = EAT; modeTimer = 6f }
+        }
+        if (mode == EAT) {
+            if (!p.foodAlive(food)) { food = -1; modeTimer = 0f } else {
+                tx = p.foodX(food); ty = p.foodY(food); zTarget = 0.9f
+                if (hypot(tx - x, ty - y) < length * 0.3f) { p.eatFood(food, x, y); mouthOpen = 1f; food = -1; modeTimer = 0.5f }
+            }
+        }
+        // finger in the preview
+        if (p.fingerDown && species.kind != Kind.JELLY && mode != CHASE) {
+            val d = hypot(p.fingerX - x, p.fingerY - y)
+            if (d < length * 5f) {
+                if (curious) { tx = p.fingerX; ty = p.fingerY; if (mode != EAT) { mode = FOLLOW; modeTimer = 0.6f } }
+                else if (d < length * 2.5f && mode != DART) startle(p.fingerX, p.fingerY, true, p)
+            }
+        }
+        when (mode) {
+            CHASE -> { val o = other; if (o != null) { tx = o.x; ty = o.y } else modeTimer = 0f }
+            FLEE -> { val o = other; if (o != null) {
+                val a = atan2(y - o.y, x - o.x)
+                tx = (x + cos(a) * length * 3f).coerceIn(p.left, p.right)
+                ty = (y + sin(a) * length * 3f).coerceIn(p.top, p.bottom)
+            } }
+            SURFACE -> if (z > 0.92f && !gulped) {
+                gulped = true; mouthOpen = 1f
+                p.ripple(headX(), headY(), length * 0.9f)
+                modeTimer = min(modeTimer, 0.8f)
+                zTarget = 0.3f
+            }
+            CRUISE -> if (hypot(tx - x, ty - y) < length * 0.9f) {
+                if (rnd.nextFloat() < species.calm * 0.5f) { mode = HOVER; modeTimer = 1f + rnd.nextFloat() * 2.5f } else newTarget(p)
+            }
+            else -> {}
+        }
+        z += (zTarget - z) * min(1f, (if (mode == SURFACE) 0.8f else 0.3f) * dt)
+
+        // ---- thrust (eased): burst and coast ----
         kickTimer -= dt
         if (kickTimer <= 0f) {
-            if (thrust < 0.3f) {
-                thrust = 0.45f + 0.4f * rnd.nextFloat()
-                kickTimer = 0.5f + rnd.nextFloat() * 1.4f
-            } else {
-                thrust = if (rnd.nextFloat() < 0.5f) 0.06f else 0.22f
-                kickTimer = 0.4f + rnd.nextFloat() * 1.3f
-            }
+            if (thrustGoal < 0.3f) { thrustGoal = 0.45f + 0.35f * rnd.nextFloat(); kickTimer = 0.7f + rnd.nextFloat() * 1.5f }
+            else { thrustGoal = if (rnd.nextFloat() < 0.5f) 0.08f else 0.22f; kickTimer = 0.6f + rnd.nextFloat() * 1.4f }
         }
-        val push = when (mode) {
-            HOVER -> 0.05f
-            DART -> 1f
-            else -> thrust
+        val near = hypot(tx - x, ty - y) < length
+        val goal = when (mode) {
+            HOVER -> 0.06f
+            REST -> if (near) 0.03f else 0.3f
+            DART, FLEE -> 1f
+            CHASE -> 0.8f
+            PECK -> if (near) 0.1f else thrustGoal
+            FOLLOW, EAT -> 0.6f
+            else -> thrustGoal
         }
-        val targetSpeed = length * species.speed * pace * when (mode) {
-            HOVER -> 0.08f
-            DART -> 3.2f
-            else -> 0.25f + 1.5f * push
-        }
-        val k = if (targetSpeed > speed) 2.5f else 0.8f
+        thrust += (goal - thrust) * min(1f, 3f * dt)
+        var targetSpeed = length * species.speed * pace * (0.12f + 1.0f * thrust) * (if (mode == DART || mode == FLEE) 2.4f else 1f)
+        if (species.kind == Kind.JELLY) targetSpeed *= 0.4f + 1.6f * max(0f, sin(phase))
+        if (mode == PECK && near) targetSpeed = length * 0.15f * max(0f, sin(time * 7f))
+        val k = if (targetSpeed > speed) 1.8f else 0.7f
         speed += (targetSpeed - speed) * min(1f, k * dt)
 
-        // ---- where to steer ----
-        wanderAng += (rnd.nextFloat() - 0.5f) * 3f * dt
+        // ---- where to go ----
+        wanderVel += ((rnd.nextFloat() - 0.5f) * 3f - wanderVel * 1.5f) * dt
+        wanderAng += wanderVel * dt
         var dx = 0f
         var dy = 0f
-        if (mode != HOVER) {
+        if ((mode != HOVER && mode != REST) || !near) {
             val d = max(1f, hypot(tx - x, ty - y))
             dx += (tx - x) / d
             dy += (ty - y) / d
         }
-        dx += cos(wanderAng) * 0.45f
-        dy += sin(wanderAng) * 0.45f
+        val wanderW = if (mode == CHASE || mode == EAT || mode == FOLLOW) 0.1f else 0.35f
+        dx += cos(wanderAng) * wanderW
+        dy += sin(wanderAng) * wanderW
 
         var sepX = 0f; var sepY = 0f; var aliX = 0f; var aliY = 0f; var cohX = 0f; var cohY = 0f; var c = 0
         val view = length * 4f
-        for (o in fish) {
+        val ghost = species.special == Special.GHOST
+        for (o in p.fish) {
             if (o === this) continue
             val ox = o.x - x
             val oy = o.y - y
             val d = hypot(ox, oy)
             if (d < 0.01f) continue
-            // keep a little space (more when at the same depth)
-            val near = (length + o.length) * 0.55f * (1.2f - 0.6f * abs(z - o.z))
-            if (d < near) {
-                val s = (near - d) / near
-                sepX -= ox / d * s
-                sepY -= oy / d * s
+            if (!ghost && o !== other) {
+                val nr = (length + o.length) * 0.45f * (1.1f - 0.7f * abs(z - o.z))
+                if (d < nr) { val s = (nr - d) / nr; sepX -= ox / d * s * s; sepY -= oy / d * s * s }
             }
-            if (species.school > 0f && o.species == species && d < view) {
-                c++
-                aliX += cos(o.heading); aliY += sin(o.heading)
-                cohX += ox; cohY += oy
+            if (species.school > 0f && o.species === species && d < view) {
+                c++; aliX += cos(o.heading); aliY += sin(o.heading); cohX += ox; cohY += oy
+            }
+            // everyone likes the lucky golden fish a little
+            if (o.species.special == Special.LUCKY && species.special != Special.LUCKY && d < view * 2f && d > length * 2f) {
+                dx += ox / d * 0.12f; dy += oy / d * 0.12f
             }
         }
         if (c > 0) {
@@ -202,51 +342,48 @@ class Fish(
             dx += (aliX / c * 0.6f + cohX / c / view * 0.8f) * s
             dy += (aliY / c * 0.6f + cohY / c / view * 0.8f) * s
         }
-        dx += sepX * 1.8f
-        dy += sepY * 1.8f
+        dx += sepX * 1.5f
+        dy += sepY * 1.5f
+        val m = length * 1.1f
+        if (x < p.left + m) dx += (p.left + m - x) / m * 2.5f
+        if (x > p.right - m) dx -= (x - (p.right - m)) / m * 2.5f
+        if (y < p.top + m) dy += (p.top + m - y) / m * 2.5f
+        if (y > p.bottom - m) dy -= (y - (p.bottom - m)) / m * 2.5f
 
-        val m = length * 1.3f
-        if (x < m) dx += (m - x) / m * 3f
-        if (x > w - m) dx -= (x - (w - m)) / m * 3f
-        if (y < m) dy += (m - y) / m * 3f
-        if (y > h - m) dy -= (y - (h - m)) / m * 3f
-
-        // ---- turn (limited so it stays smooth) ----
-        var turn = 0f
+        // ---- turn with momentum (eases in and out) ----
         if (dx != 0f || dy != 0f) {
             var diff = atan2(dy, dx) - heading
             while (diff > PIf) diff -= TAU
             while (diff < -PIf) diff += TAU
-            val maxTurn = when (mode) {
-                HOVER -> 0.7f
-                DART -> 4.5f
-                else -> 1.1f + 2f * push
-            } * dt
-            turn = diff.coerceIn(-maxTurn, maxTurn)
-            heading += turn
+            val maxRate = when (mode) {
+                HOVER, REST -> 0.6f
+                DART, FLEE -> 3.5f
+                CHASE -> 2.4f
+                else -> 0.8f + 1.4f * thrust
+            } * (if (species.kind == Kind.SERPENT) 0.6f else 1f)
+            val want = (diff * 2.2f).coerceIn(-maxRate, maxRate)
+            angVel += (want - angVel) * min(1f, 3.5f * dt)
+        } else {
+            angVel *= 1f - min(1f, 2f * dt)
         }
-        turnRate += (turn / max(dt, 0.001f) - turnRate) * min(1f, 6f * dt)
-        speed *= 1f - min(0.4f, abs(turn) * 0.5f)
+        heading += angVel * dt
+        speed *= 1f - min(0.3f, abs(angVel) * dt * 0.4f)
 
-        // ---- move: head first, body follows ----
-        x += cos(heading) * speed * dt
-        y += sin(heading) * speed * dt
-        x = x.coerceIn(-length, w + length)
-        y = y.coerceIn(-length, h + length)
+        // ---- move: head first, body follows (joints bend only so far) ----
+        x = (x + cos(heading) * speed * dt).coerceIn(p.left - length, p.right + length)
+        y = (y + sin(heading) * speed * dt).coerceIn(p.top - length, p.bottom + length)
         sx[0] = x; sy[0] = y
-        // body follows the head, but each joint can only bend so far (no curling into a U)
         var pdx = -cos(heading)
         var pdy = -sin(heading)
+        val maxBend = if (species.kind == Kind.SERPENT) 0.32f else 0.2f
         for (i in 1..n) {
             var vx = sx[i] - sx[i - 1]
             var vy = sy[i] - sy[i - 1]
             val d = max(0.001f, hypot(vx, vy))
             vx /= d; vy /= d
-            val cross = pdx * vy - pdy * vx
-            val dot = pdx * vx + pdy * vy
-            val ang = atan2(cross, dot)
-            if (abs(ang) > MAX_BEND) {
-                val a = if (ang > 0) MAX_BEND else -MAX_BEND
+            val ang = atan2(pdx * vy - pdy * vx, pdx * vx + pdy * vy)
+            if (abs(ang) > maxBend) {
+                val a = if (ang > 0) maxBend else -maxBend
                 val ca = cos(a); val sa = sin(a)
                 vx = pdx * ca - pdy * sa
                 vy = pdx * sa + pdy * ca
@@ -256,31 +393,68 @@ class Fish(
             pdx = vx; pdy = vy
         }
 
-        // ---- tail beat, side fins, flowing fins ----
-        val freq = (1.0f + 3.4f * push + 0.6f * speed / length) * (1.2f - 0.25f * (length / (length + 60f)))
+        // ---- tail beat (slower for big fish), fins, breathing ----
+        val sizeF = sqrt(p.baseLen / max(1f, length)).coerceIn(0.55f, 1.6f)
+        val freq = when (species.kind) {
+            Kind.JELLY -> 0.6f
+            Kind.SERPENT -> 0.5f + 0.8f * thrust
+            Kind.RAY -> 0.5f + 0.9f * thrust
+            else -> (0.8f + 2.4f * thrust) * sizeF
+        }
         phase += dt * freq * TAU
-        bodyWave = 0.12f + 0.9f * push + min(0.6f, abs(turnRate) * 0.12f)
-        // side fins: paddle when slow, fold back when fast
-        val slow = 1f - min(1f, speed / (length * 1.2f))
-        finPhase += dt * (1.2f + 2.4f * slow) * TAU
-        finOpen += ((0.25f + 0.95f * slow) - finOpen) * min(1f, 3f * dt)
-        // tail spring: follows the beat and swings out in turns
-        val flick = sin(phase - 5.6f) * 0.5f * bodyWave.coerceIn(0.15f, 1f) - turnRate * 0.08f
-        val stiff = if (species.tail == Tail.VEIL || species.tail == Tail.TWIN) 55f else 120f
-        tailVel += ((flick - tailOff) * stiff - tailVel * 9f) * dt
+        bodyWave = 0.15f + 0.85f * thrust + min(0.5f, abs(angVel) * 0.25f)
+        val slow = 1f - min(1f, speed / (length * 0.9f))
+        finPhase += dt * (0.9f + 1.6f * slow) * TAU
+        finOpen += ((0.3f + 0.9f * slow) - finOpen) * min(1f, 2.5f * dt)
+        breath += dt * (if (mode == DART || mode == FLEE) 2.2f else 1.1f) * TAU
+        mouthOpen = max(0f, mouthOpen - dt * 1.6f)
+        val flick = sin(phase - 5.6f) * 0.45f * bodyWave.coerceIn(0.15f, 1f) - angVel * 0.18f
+        val stiff = if (species.tail == Tail.VEIL || species.tail == Tail.TWIN) 45f else 100f
+        tailVel += ((flick - tailOff) * stiff - tailVel * 8f) * dt
         tailOff += tailVel * dt
+        if (puffGoal > 0f && puff > 0.95f && rnd.nextFloat() < 0.4f * dt) puffGoal = 0f
+        puff += (puffGoal - puff) * min(1f, (if (puffGoal > puff) 4f else 0.7f) * dt)
+        if (species.special == Special.PUFF && puffGoal == 0f && rnd.nextFloat() < 0.01f * dt) puffGoal = 1f
+
+        // ---- particles of special fish ----
+        sparkTimer -= dt
+        if (sparkTimer <= 0f) {
+            when (species.special) {
+                Special.SPARKLE -> { p.particle(tailX(), tailY(), look.mark, Pond.SPARK, length * 0.06f); sparkTimer = 0.12f }
+                Special.EMBER -> { p.particle(tailX(), tailY(), if (rnd.nextBoolean()) 0xFFFFB347.toInt() else 0xFFFF6A2A.toInt(), Pond.EMBER, length * 0.05f); sparkTimer = 0.15f }
+                Special.LUCKY -> { p.particle(x + (rnd.nextFloat() - 0.5f) * length * 0.4f, y + (rnd.nextFloat() - 0.5f) * length * 0.4f, 0xFFFFF0A0.toInt(), Pond.SPARK, length * 0.04f); sparkTimer = 0.5f }
+                else -> sparkTimer = 10f
+            }
+        }
     }
+
+    private fun headX() = cx[0] + (cx[0] - cx[1]) * 0.5f
+    private fun headY() = cy[0] + (cy[0] - cy[1]) * 0.5f
+    private fun tailX() = sx[n]
+    private fun tailY() = sy[n]
 
     // ================================================================ shapes
 
     private fun widthAt(t: Float): Float {
         val p = species.widePos
-        return if (t < p) 0.5f + 0.5f * sin(t / p * PIf / 2) else 1f - ((t - p) / (1 - p)).pow(1.4f) * 0.84f
+        return when (species.kind) {
+            Kind.SERPENT -> if (t < 0.08f) 0.7f + 0.3f * (t / 0.08f) else 1f - ((t - 0.08f) / 0.92f).pow(2f) * 0.75f
+            Kind.RAY -> if (t < p) 0.25f + 0.75f * sin(t / p * PIf / 2) else max(0.05f, 1f - ((t - p) / (0.72f - p)).coerceIn(0f, 1f).pow(0.9f) * 0.95f)
+            else -> if (t < p) 0.55f + 0.45f * sin(t / p * PIf / 2) else 1f - ((t - p) / (1 - p)).pow(1.35f) * 0.82f
+        }
     }
 
     /** Works out the outline for this frame (call once before drawing). */
     fun shape() {
-        val amp = length * 0.08f * bodyWave.coerceIn(0.1f, 1.2f)
+        val waveK = when (species.kind) {
+            Kind.SERPENT -> 0.11f
+            Kind.RAY -> 0.015f
+            Kind.JELLY -> 0.06f
+            else -> 0.065f
+        }
+        val amp = length * waveK * bodyWave.coerceIn(0.1f, 1.2f)
+        val wavelen = if (species.kind == Kind.SERPENT) 9f else 5.2f
+        val puffW = 1f + 0.85f * puff
         for (i in 0..n) {
             val t = i / n.toFloat()
             val a = if (i == 0) 0 else i - 1
@@ -290,27 +464,37 @@ class Fish(
             val d = max(0.001f, hypot(dx, dy))
             dx /= d; dy /= d
             nx[i] = -dy; ny[i] = dx
-            val wave = amp * t.pow(1.6f) * sin(phase - t * 5.2f)
+            // most of the wave is in the back; the head yaws a little the other way
+            val wave = amp * (t.pow(1.6f) - 0.06f * (1f - t)) * sin(phase - t * wavelen)
             cx[i] = sx[i] + nx[i] * wave
             cy[i] = sy[i] + ny[i] * wave
-            half[i] = length * species.width * widthAt(t)
+            var h = length * species.width * widthAt(t)
+            if (species.kind == Kind.RAY) h *= 1f + 0.1f * sin(phase * 1.3f - t * 7f)
+            if (species.special == Special.PUFF) h *= 1f + (puffW - 1f) * (1f - abs(t - 0.4f) * 1.6f).coerceIn(0f, 1f)
+            if (species.kind == Kind.FISH && species.special != Special.PUFF && t < 0.25f) h *= 1f + 0.03f * sin(breath)
+            half[i] = h
         }
+        if (species.kind == Kind.JELLY) return
         outline(body, 1f)
-        outline(ridge, 0.36f)
+        outline(ridge, 0.34f)
         buildTail()
-        buildFin(finL, species.widePos * 0.65f, 1f, species.pectoral, 0f)
-        buildFin(finR, species.widePos * 0.65f, -1f, species.pectoral, PIf)
-        if (species.pelvic > 0f) {
-            val ribbon = species.pelvic > 0.2f
-            buildFin(pelL, 0.5f, 1f, species.pelvic, 0.8f, ribbon)
-            buildFin(pelR, 0.5f, -1f, species.pelvic, 0.8f + PIf, ribbon)
+        val fp = species.widePos * 0.65f
+        if (species.pectoral > 0f) {
+            buildFin(finL, fp, 1f, species.pectoral, 0f, false)
+            buildFin(finR, fp, -1f, species.pectoral, PIf, false)
         }
+        if (species.pelvic > 0f) {
+            buildFin(pelL, 0.5f, 1f, species.pelvic, 0.8f, species.ribbons)
+            buildFin(pelR, 0.5f, -1f, species.pelvic, 0.8f + PIf, species.ribbons)
+        }
+        if (species.dorsal > 0f) buildDorsal()
     }
 
     private fun outline(p: Path, scale: Float) {
         p.rewind()
-        val hx = cx[0] + (cx[0] - cx[1]) * 0.42f
-        val hy = cy[0] + (cy[0] - cy[1]) * 0.42f
+        val nose = if (species.kind == Kind.SERPENT) 0.3f else 0.42f
+        val hx = cx[0] + (cx[0] - cx[1]) * nose
+        val hy = cy[0] + (cy[0] - cy[1]) * nose
         fun lx(i: Int) = cx[i] + nx[i] * half[i] * scale
         fun ly(i: Int) = cy[i] + ny[i] * half[i] * scale
         fun rx(i: Int) = cx[i] - nx[i] * half[i] * scale
@@ -326,15 +510,28 @@ class Fish(
         p.close()
     }
 
-    private val ex = FloatArray(11)
-    private val ey = FloatArray(11)
-
     private fun buildTail() {
         tail.rewind()
+        if (species.tail == Tail.NONE) return
         var dx = cx[n] - cx[n - 1]
         var dy = cy[n] - cy[n - 1]
         val d = max(0.001f, hypot(dx, dy))
         dx /= d; dy /= d
+        val rootX = cx[n]
+        val rootY = cy[n]
+        val len = length * species.tailLen
+        if (species.tail == Tail.WHIP) {
+            val a = atan2(dy, dx) + tailOff * 0.6f
+            val mx = rootX + cos(a) * len * 0.5f
+            val my = rootY + sin(a) * len * 0.5f
+            val a2 = a + tailOff * 0.8f
+            val w = max(half[n], length * 0.012f)
+            tail.moveTo(rootX + nx[n] * w, rootY + ny[n] * w)
+            tail.quadTo(mx, my, rootX + cos(a2) * len, rootY + sin(a2) * len)
+            tail.quadTo(mx, my, rootX - nx[n] * w, rootY - ny[n] * w)
+            tail.close()
+            return
+        }
         val base = atan2(dy, dx) + tailOff
         val fork: Float
         val round: Float
@@ -343,18 +540,14 @@ class Fish(
             Tail.FORK -> { fork = 0.5f; round = 0.08f; ripple = 0.03f }
             Tail.FAN -> { fork = 0f; round = 0.3f; ripple = 0.05f }
             Tail.VEIL -> { fork = 0.06f; round = 0.18f; ripple = 0.12f }
-            Tail.TWIN -> { fork = 0.38f; round = 0.05f; ripple = 0.09f }
+            else -> { fork = 0.38f; round = 0.05f; ripple = 0.09f }
         }
-        val len = length * species.tailLen
         val spread = species.tailSpread * (0.85f + 0.15f * finOpen)
-        val rootX = cx[n]
-        val rootY = cy[n]
         val m = ex.size - 1
         for (i in 0..m) {
-            val u = i / (m / 2f) - 1f // -1..1
+            val u = i / (m / 2f) - 1f
             val au = abs(u)
             val r = len * (1f - fork * (1f - au).pow(1.5f)) * (1f - round * u * u)
-            // outer parts flow behind more (cloth-like) and ripple
             val bend = tailOff * (0.5f * au) + sin(phase * 0.8f - au * 3f + u) * ripple * (0.4f + au)
             val a = base + u * spread + bend
             ex[i] = rootX + cos(a) * r
@@ -369,8 +562,7 @@ class Fish(
         tail.close()
     }
 
-    /** side fin: teardrop from the body edge; [side] 1 = left, -1 = right */
-    private fun buildFin(p: Path, t: Float, side: Float, size: Float, phaseOff: Float, ribbon: Boolean = false) {
+    private fun buildFin(p: Path, t: Float, side: Float, size: Float, phaseOff: Float, ribbon: Boolean) {
         p.rewind()
         val fi = (t * n).coerceIn(0f, n - 0.001f)
         val i = fi.toInt()
@@ -382,28 +574,24 @@ class Fish(
         val hw = half[i] + (half[i + 1] - half[i]) * f
         val rootX = bx + ox * hw * 0.85f
         val rootY = by + oy * hw * 0.85f
-        // backwards along the body
-        val backX = -(ny[i])
+        val backX = -ny[i]
         val backY = nx[i]
-        val paddle = sin(finPhase + phaseOff) * 0.35f * finOpen
-        val open = if (ribbon) 0.25f + 0.2f * finOpen else finOpen * 1.05f + paddle
+        val paddle = sin(finPhase + phaseOff) * 0.32f * finOpen
+        val open = if (ribbon) 0.22f + 0.2f * finOpen + paddle * 0.3f else finOpen * 1.05f + paddle
         val ca = cos(open); val sa = sin(open)
-        // rotate "back" toward the outside by `open`
         var dx = backX * ca + ox * sa
         var dy = backY * ca + oy * sa
         if (ribbon) {
-            // long trailing ribbon (betta): bends with the tail swing
-            val b = tailOff * side * 0.6f
+            val b = tailOff * side * 0.7f
             val cb = cos(b); val sb = sin(b)
             val rx = dx * cb - dy * sb
             dy = dx * sb + dy * cb
             dx = rx
         }
         val len = length * size
-        val wid = len * (if (ribbon) 0.28f else 0.45f)
+        val wid = len * (if (ribbon) 0.26f else 0.45f)
         val tipX = rootX + dx * len
         val tipY = rootY + dy * len
-        // perpendicular to the fin
         val px = -dy
         val py = dx
         p.moveTo(rootX - backX * wid * 0.3f, rootY - backY * wid * 0.3f)
@@ -412,100 +600,233 @@ class Fish(
         p.close()
     }
 
-    // ================================================================ drawing
+    /** thin fin along the back (seen from above), sways a little */
+    private fun buildDorsal() {
+        dorsalP.rewind()
+        val w = length * species.dorsal
+        val t0 = 0.28f
+        val t1 = 0.68f
+        var t = t0
+        dorsalP.moveTo(pointX(t, 0f), pointY(t, 0f))
+        while (t < t1) {
+            t += 0.05f
+            val k = sin((t - t0) / (t1 - t0) * PIf)
+            val sway = sin(phase - t * 4f) * 0.4f * k
+            dorsalP.lineTo(pointX(t, 0f) + nxAt(t) * w * (k * 0.5f + sway), pointY(t, 0f) + nyAt(t) * w * (k * 0.5f + sway))
+        }
+        while (t > t0) {
+            t -= 0.05f
+            val k = sin((t - t0) / (t1 - t0) * PIf)
+            val sway = sin(phase - t * 4f) * 0.4f * k
+            dorsalP.lineTo(pointX(t, 0f) + nxAt(t) * w * (-k * 0.5f + sway), pointY(t, 0f) + nyAt(t) * w * (-k * 0.5f + sway))
+        }
+        dorsalP.close()
+    }
+
+    // ================================================================ drawing helpers
+
+    private fun idx(t: Float): Int = (t * n).coerceIn(0f, n - 0.001f).toInt()
+    private fun frac(t: Float): Float = (t * n).coerceIn(0f, n - 0.001f) - idx(t)
+    private fun nxAt(t: Float) = nx[idx(t)]
+    private fun nyAt(t: Float) = ny[idx(t)]
 
     private fun pointX(t: Float, side: Float): Float {
-        val fi = (t * n).coerceIn(0f, n - 0.001f); val i = fi.toInt(); val f = fi - i
+        val i = idx(t); val f = frac(t)
         val hw = half[i] + (half[i + 1] - half[i]) * f
         return cx[i] + (cx[i + 1] - cx[i]) * f + nx[i] * hw * side
     }
 
     private fun pointY(t: Float, side: Float): Float {
-        val fi = (t * n).coerceIn(0f, n - 0.001f); val i = fi.toInt(); val f = fi - i
+        val i = idx(t); val f = frac(t)
         val hw = half[i] + (half[i + 1] - half[i]) * f
         return cy[i] + (cy[i + 1] - cy[i]) * f + ny[i] * hw * side
     }
 
     private fun halfAt(t: Float): Float {
-        val fi = (t * n).coerceIn(0f, n - 0.001f); val i = fi.toInt(); val f = fi - i
+        val i = idx(t); val f = frac(t)
         return half[i] + (half[i + 1] - half[i]) * f
     }
 
-    /** Draws the fish (after [shape]). [p] fill paint, [s] stroke paint. */
-    fun draw(c: Canvas, p: Paint, s: Paint, density: Float) {
-        val lk = look
-        // fins and tail under the body
-        p.color = lk.tail
-        p.alpha = 215
-        c.drawPath(tail, p)
-        p.color = lk.fin
-        p.alpha = 200
-        if (species.pelvic > 0f) {
-            c.drawPath(pelL, p)
-            c.drawPath(pelR, p)
+    /** how see-through this fish is right now (ghost koi / shadow eel) */
+    private fun alphaMul(): Float = when (species.special) {
+        Special.GHOST -> 0.2f + 0.6f * (0.5f + 0.5f * sin(time * 0.35f + seed % 7))
+        Special.SHADOW -> 0.3f + 0.7f * z
+        else -> 1f
+    }
+
+    private fun bodyColor(): Int {
+        if (species.special != Special.RAINBOW) return look.body
+        hsv[0] = (time * 25f + (seed and 0xFFFF) % 360) % 360f
+        hsv[1] = 0.55f
+        hsv[2] = 0.95f
+        return Color.HSVToColor(hsv)
+    }
+
+    private fun fill(c: Canvas, path: Path, p: Paint, col: Int, alpha: Float) {
+        p.color = col
+        p.alpha = (Color.alpha(col) * alpha).toInt().coerceIn(0, 255)
+        c.drawPath(path, p)
+    }
+
+    // ================================================================ drawing
+
+    /** The fish's shadow on the screen below. */
+    fun drawShadow(c: Canvas, p: Paint) {
+        if (species.kind == Kind.JELLY) {
+            c.drawCircle(cx[0], cy[0], length * species.width, p)
+            return
         }
-        c.drawPath(finL, p)
-        c.drawPath(finR, p)
-        // fin rays on the tail (fine detail)
-        s.color = Palettes.mix(lk.tail, Color.BLACK, 0.25f)
-        s.alpha = 70
-        s.strokeWidth = max(0.6f, density * 0.6f)
-        val m = ex.size - 1
-        val rx = cx[n]
-        val ry = cy[n]
-        var i = 1
-        while (i < m) {
-            c.drawLine(rx, ry, rx + (ex[i] - rx) * 0.92f, ry + (ey[i] - ry) * 0.92f, s)
-            i += 2
+        c.drawPath(tail, p)
+        c.drawPath(body, p)
+        if (species.pectoral > 0f) { c.drawPath(finL, p); c.drawPath(finR, p) }
+    }
+
+    fun draw(c: Canvas, p: Paint, s: Paint, pond: Pond) {
+        val st = pond.settings
+        val dens = pond.density
+        val am = alphaMul()
+        val lk = look
+        val bodyCol = bodyColor()
+        val outlineW = st.fishOutline * dens
+        val outlineCol = Palettes.mix(bodyCol, Color.BLACK, 0.65f)
+
+        if (species.kind == Kind.JELLY) { drawJelly(c, p, s, pond, am); return }
+
+        if (species.special == Special.GLOW) {
+            val k = 0.5f + 0.5f * pond.night
+            p.color = lk.mark
+            for (r in 3 downTo 1) {
+                p.alpha = (18 * k * (4 - r) * am).toInt()
+                c.drawCircle(pointX(0.4f, 0f), pointY(0.4f, 0f), length * (0.25f + 0.18f * r), p)
+            }
+        }
+
+        // fins and tail under the body
+        if (species.tail != Tail.NONE) fill(c, tail, p, if (species.special == Special.RAINBOW) Palettes.mix(bodyCol, Color.WHITE, 0.3f) else lk.tail, 0.88f * am)
+        if (species.pelvic > 0f) { fill(c, pelL, p, lk.fin, 0.8f * am); fill(c, pelR, p, lk.fin, 0.8f * am) }
+        if (species.pectoral > 0f) { fill(c, finL, p, lk.fin, 0.85f * am); fill(c, finR, p, lk.fin, 0.85f * am) }
+        if (outlineW > 0f) {
+            s.color = outlineCol; s.alpha = (220 * am).toInt(); s.strokeWidth = outlineW
+            if (species.tail != Tail.NONE) c.drawPath(tail, s)
+            if (species.pectoral > 0f) { c.drawPath(finL, s); c.drawPath(finR, s) }
+            if (species.pelvic > 0f) { c.drawPath(pelL, s); c.drawPath(pelR, s) }
+        }
+        if (species.tail != Tail.WHIP && species.tail != Tail.NONE) {
+            s.color = Palettes.mix(lk.tail, Color.BLACK, 0.3f)
+            s.alpha = (60 * am).toInt()
+            s.strokeWidth = max(0.6f, dens * 0.6f)
+            val m = ex.size - 1
+            var i = 1
+            while (i < m) {
+                c.drawLine(cx[n], cy[n], cx[n] + (ex[i] - cx[n]) * 0.9f, cy[n] + (ey[i] - cy[n]) * 0.9f, s)
+                i += 2
+            }
         }
 
         // body
-        p.color = lk.body
-        p.alpha = 255
-        c.drawPath(body, p)
+        val crystal = species.special == Special.CRYSTAL
+        fill(c, body, p, bodyCol, (if (crystal) 0.45f else 1f) * am)
 
-        // pattern, kept inside the body
-        if (spots > 0 || species.pattern == Pattern.BANDS || species.pattern == Pattern.NEON) {
+        if (blobs > 0 || species.pattern in CLIPPED) {
             c.save()
             c.clipPath(body)
-            drawPattern(c, p, s, density)
+            drawPattern(c, p, s, pond, am)
             c.restore()
         }
 
-        // shading: darker back ridge, light sheen on the front
-        p.color = Palettes.mix(lk.body, Color.BLACK, 0.35f)
-        p.alpha = 95
-        c.drawPath(ridge, p)
+        // shading: darker back, soft shine
+        fill(c, ridge, p, Palettes.mix(bodyCol, Color.BLACK, 0.4f), 0.32f * am)
         p.color = Color.WHITE
-        p.alpha = 34
+        p.alpha = (30 * am).toInt()
         c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
-        p.alpha = 18
-        c.drawCircle(pointX(0.4f, 0.35f), pointY(0.4f, 0.35f), halfAt(0.4f) * 0.3f, p)
+        if (crystal || species.pattern == Pattern.OGON) {
+            val t = 0.15f + ((time * 0.25f) % 1f) * 0.7f
+            p.alpha = (70 * am).toInt()
+            c.drawCircle(pointX(t, 0.2f), pointY(t, 0.2f), halfAt(t) * 0.35f, p)
+        }
+        if (species.dorsal > 0f) fill(c, dorsalP, p, Palettes.mix(lk.fin, Color.BLACK, 0.12f), 0.85f * am)
 
-        // eyes
-        val er = max(1.3f * density, length * 0.028f)
-        for (side in EYE_SIDES) {
-            val ex0 = pointX(0.09f, side)
-            val ey0 = pointY(0.09f, side)
-            p.color = 0xFF121416.toInt()
-            p.alpha = 255
-            c.drawCircle(ex0, ey0, er, p)
-            p.color = Color.WHITE
-            p.alpha = 200
-            c.drawCircle(ex0 - er * 0.3f, ey0 - er * 0.3f, er * 0.35f, p)
+        if (species.special == Special.WEN) {
+            p.color = lk.mark
+            p.alpha = (235 * am).toInt()
+            for (k in 0..3) {
+                val sd = (k - 1.5f) * 0.35f
+                val t = 0.06f + (k % 2) * 0.05f
+                c.drawCircle(pointX(t, sd), pointY(t, sd), halfAt(0.08f) * 0.45f, p)
+            }
+        }
+        if (outlineW > 0f || crystal) {
+            s.color = if (crystal) Color.WHITE else outlineCol
+            s.alpha = ((if (crystal) 170 else 230) * am).toInt()
+            s.strokeWidth = max(outlineW, if (crystal) dens else 0f)
+            c.drawPath(body, s)
         }
 
-        // barbels (whiskers), swaying
+        // gills + mouth (breathing)
+        if (st.mouth && species.kind != Kind.RAY) {
+            val open = 0.35f + 0.25f * (0.5f + 0.5f * sin(breath)) + 0.6f * mouthOpen
+            s.color = Palettes.mix(bodyCol, Color.BLACK, 0.5f)
+            s.alpha = (80 * am).toInt()
+            s.strokeWidth = max(0.6f, dens * 0.7f)
+            val gt = 0.16f + 0.01f * sin(breath)
+            for (side in SIDES) {
+                c.drawLine(pointX(gt, side * 0.95f), pointY(gt, side * 0.95f), pointX(gt + 0.03f, side * 0.45f), pointY(gt + 0.03f, side * 0.45f), s)
+            }
+            p.color = 0xFF2A1A1A.toInt()
+            p.alpha = (200 * am).toInt()
+            val mr = max(dens * 0.7f, half[0] * 0.24f) * open
+            c.drawCircle(cx[0] + (cx[0] - cx[1]) * 0.38f, cy[0] + (cy[0] - cy[1]) * 0.38f, mr, p)
+        }
+
+        if (st.eyes) {
+            if (species.special == Special.BUBBLE_EYE) {
+                val wob = 1f + 0.08f * sin(phase * 1.3f)
+                p.color = lk.mark
+                for (side in SIDES) {
+                    p.alpha = (170 * am).toInt()
+                    c.drawCircle(pointX(0.12f, side * 1.05f), pointY(0.12f, side * 1.05f), halfAt(0.12f) * 0.62f * wob, p)
+                }
+            }
+            val er = max(1.2f * dens, length * species.eye)
+            val et = if (species.kind == Kind.RAY) 0.16f else 0.09f
+            val es = if (species.kind == Kind.RAY) 0.3f else 0.78f
+            for (side in SIDES) {
+                val ex0 = pointX(et, side * es)
+                val ey0 = pointY(et, side * es)
+                p.color = 0xFF121416.toInt()
+                p.alpha = (255 * am).toInt()
+                c.drawCircle(ex0, ey0, er, p)
+                p.color = Color.WHITE
+                p.alpha = (200 * am).toInt()
+                c.drawCircle(ex0 - er * 0.3f, ey0 - er * 0.3f, er * 0.35f, p)
+            }
+        }
+
+        if (species.special == Special.PUFF && puff > 0.3f) {
+            s.color = Palettes.mix(lk.body, Color.BLACK, 0.4f)
+            s.alpha = (200 * puff * am).toInt()
+            s.strokeWidth = max(0.8f, dens * 0.8f)
+            var t = 0.12f
+            while (t < 0.8f) {
+                for (side in SIDES) {
+                    val x0 = pointX(t, side)
+                    val y0 = pointY(t, side)
+                    c.drawLine(x0, y0, x0 + nxAt(t) * side * length * 0.06f * puff, y0 + nyAt(t) * side * length * 0.06f * puff, s)
+                }
+                t += 0.09f
+            }
+        }
+
         if (species.barbels > 0f) {
             s.color = Palettes.mix(lk.body, Color.BLACK, 0.3f)
-            s.alpha = 200
-            s.strokeWidth = max(0.8f, density * 0.9f)
+            s.alpha = (200 * am).toInt()
+            s.strokeWidth = max(0.8f, dens * 0.9f)
             val hx = cx[0] + (cx[0] - cx[1]) * 0.35f
             val hy = cy[0] + (cy[0] - cy[1]) * 0.35f
             val fx = (cx[0] - cx[1]) / segLen
             val fy = (cy[0] - cy[1]) / segLen
             val bl = length * species.barbels
-            for (side in BARBEL_SIDES) {
+            for (side in SIDES) {
                 val sway = sin(finPhase * 0.7f + side) * 0.25f
                 val ox = nx[0] * side
                 val oy = ny[0] * side
@@ -520,69 +841,137 @@ class Fish(
         }
     }
 
-    private fun drawPattern(c: Canvas, p: Paint, s: Paint, density: Float) {
+    private fun drawPattern(c: Canvas, p: Paint, s: Paint, pond: Pond, am: Float) {
         val lk = look
+        val dens = pond.density
         when (species.pattern) {
-            Pattern.BANDS -> {
-                for (k in 0..2) {
-                    val t = BAND_T[k]
-                    val w = length * (if (k == 2) 0.05f else 0.075f)
-                    val x0 = pointX(t, 1.3f)
-                    val y0 = pointY(t, 1.3f)
-                    val x1 = pointX(t, -1.3f)
-                    val y1 = pointY(t, -1.3f)
-                    s.color = lk.mark2
-                    s.alpha = 255
-                    s.strokeWidth = w + max(1.5f, density * 1.6f)
-                    c.drawLine(x0, y0, x1, y1, s)
-                    s.color = lk.mark
-                    s.strokeWidth = w
-                    c.drawLine(x0, y0, x1, y1, s)
-                }
+            Pattern.BANDS -> for (k in 0..2) {
+                val t = BAND_T[k]
+                val w = length * (if (k == 2) 0.05f else 0.075f)
+                val x0 = pointX(t, 1.3f)
+                val y0 = pointY(t, 1.3f)
+                val x1 = pointX(t, -1.3f)
+                val y1 = pointY(t, -1.3f)
+                s.color = lk.mark2; s.alpha = (255 * am).toInt(); s.strokeWidth = w + max(1.5f, dens * 1.6f)
+                c.drawLine(x0, y0, x1, y1, s)
+                s.color = lk.mark; s.alpha = (255 * am).toInt(); s.strokeWidth = w
+                c.drawLine(x0, y0, x1, y1, s)
             }
             Pattern.NEON -> {
-                // red back half, glowing line along the back
-                s.color = lk.mark2
-                s.alpha = 230
-                s.strokeWidth = halfAt(0.6f) * 2.2f
-                spine(0.55f, 1f)
-                c.drawPath(line, s)
-                s.color = lk.mark
-                s.alpha = 255
-                s.strokeWidth = halfAt(0.3f) * 0.55f
-                spine(0.1f, 0.72f)
-                c.drawPath(line, s)
+                s.color = lk.mark2; s.alpha = (230 * am).toInt(); s.strokeWidth = halfAt(0.6f) * 2.2f
+                spine(0.55f, 1f, 0f); c.drawPath(line, s)
+                s.color = lk.mark; s.alpha = (255 * am).toInt(); s.strokeWidth = halfAt(0.3f) * 0.55f
+                spine(0.1f, 0.72f, 0f); c.drawPath(line, s)
             }
-            else -> {
-                for (k in 0 until spots) {
-                    val t = spotT[k]
-                    p.color = if (spotDark[k]) lk.mark2 else lk.mark
-                    p.alpha = if (species.pattern == Pattern.SPECKLE) 170 else 255
-                    c.drawCircle(pointX(t, spotS[k]), pointY(t, spotS[k]), halfAt(t) * spotR[k], p)
-                }
+            Pattern.STRIPES -> {
+                s.color = lk.mark; s.alpha = (220 * am).toInt(); s.strokeWidth = halfAt(0.35f) * 0.28f
+                for (side in STRIPE_SIDES) { spine(0.12f, 0.95f, side); c.drawPath(line, s) }
             }
+            Pattern.OGON -> {
+                s.color = lk.mark; s.alpha = (110 * am).toInt(); s.strokeWidth = halfAt(0.3f) * 0.6f
+                spine(0.05f, 0.9f, 0f); c.drawPath(line, s)
+            }
+            Pattern.ASAGI -> {
+                s.color = lk.mark2; s.alpha = (230 * am).toInt(); s.strokeWidth = halfAt(0.4f) * 0.5f
+                spine(0.15f, 0.85f, 1f); c.drawPath(line, s)
+                spine(0.15f, 0.85f, -1f); c.drawPath(line, s)
+                scales(c, s, lk.mark, 150, am, dens)
+            }
+            Pattern.SCALES -> scales(c, s, lk.mark, 90, am, dens)
+            else -> {}
+        }
+        for (k in 0 until blobs) {
+            val t = bt[k]
+            p.color = when (bc[k]) { 0 -> lk.mark; 1 -> lk.mark2; else -> Palettes.mix(lk.body, Color.WHITE, 0.5f) }
+            p.alpha = ((if (species.pattern == Pattern.SPECKLE) 170 else 245) * am).toInt()
+            c.drawCircle(pointX(t, bs[k]), pointY(t, bs[k]), halfAt(t) * br[k], p)
         }
     }
 
-    private fun spine(t0: Float, t1: Float) {
+    /** scale texture: rows of small rings */
+    private fun scales(c: Canvas, s: Paint, col: Int, alpha: Int, am: Float, dens: Float) {
+        s.color = col
+        s.alpha = (alpha * am).toInt()
+        s.strokeWidth = max(0.5f, dens * 0.5f)
+        var t = 0.18f
+        var row = 0
+        while (t < 0.88f) {
+            val r = halfAt(t) * 0.32f
+            if (r < dens * 0.8f) break
+            var side = -0.75f + (row % 2) * 0.3f
+            while (side <= 0.8f) {
+                c.drawCircle(pointX(t, side), pointY(t, side), r, s)
+                side += 0.6f
+            }
+            t += 0.07f
+            row++
+        }
+    }
+
+    private fun spine(t0: Float, t1: Float, side: Float) {
         line.rewind()
         var t = t0
-        line.moveTo(pointX(t, 0f), pointY(t, 0f))
+        line.moveTo(pointX(t, side), pointY(t, side))
         while (t < t1) {
-            t = min(t1, t + 0.08f)
-            line.lineTo(pointX(t, 0f), pointY(t, 0f))
+            t = min(t1, t + 0.06f)
+            line.lineTo(pointX(t, side), pointY(t, side))
+        }
+    }
+
+    private fun drawJelly(c: Canvas, p: Paint, s: Paint, pond: Pond, am: Float) {
+        val lk = look
+        val r = length * species.width * (1f + 0.14f * sin(phase))
+        val bx = cx[0]
+        val by = cy[0]
+        if (species.special == Special.GLOW) {
+            p.color = lk.mark
+            for (k in 3 downTo 1) { p.alpha = (16 * k * (0.5f + 0.5f * pond.night) * am).toInt(); c.drawCircle(bx, by, r * (1.2f + 0.35f * k), p) }
+        }
+        s.color = lk.fin
+        s.strokeWidth = max(0.8f, pond.density * 0.9f)
+        for (k in 0..4) {
+            val off = (k - 2) * 0.35f
+            line.rewind()
+            line.moveTo(bx + nx[0] * r * off, by + ny[0] * r * off)
+            for (i in 1..n) {
+                val w = sin(phase * 0.7f - i * 0.8f + k) * r * 0.25f
+                val o = r * off * (1f - i / n.toFloat()) + w
+                line.lineTo(cx[i] + nx[i] * o, cy[i] + ny[i] * o)
+            }
+            s.alpha = (150 * am).toInt()
+            c.drawPath(line, s)
+        }
+        p.color = lk.body
+        p.alpha = (Color.alpha(lk.body) * am).toInt()
+        c.drawCircle(bx, by, r, p)
+        p.color = lk.mark
+        p.alpha = (110 * am).toInt()
+        c.drawCircle(bx, by, r * 0.45f, p)
+        s.color = Color.WHITE
+        s.alpha = (90 * am).toInt()
+        c.drawCircle(bx, by, r * 0.8f, s)
+        if (pond.settings.fishOutline > 0f) {
+            s.color = Palettes.mix(lk.body, Color.BLACK, 0.5f)
+            s.alpha = (200 * am).toInt()
+            s.strokeWidth = pond.settings.fishOutline * pond.density
+            c.drawCircle(bx, by, r, s)
         }
     }
 
     companion object {
-        const val SEGMENTS = 10
-        private const val CRUISE = 0
-        private const val HOVER = 1
-        private const val DART = 2
-        /** max bend per body joint (radians) */
-        private const val MAX_BEND = 0.2f
-        private val EYE_SIDES = floatArrayOf(0.78f, -0.78f)
-        private val BARBEL_SIDES = floatArrayOf(1f, -1f)
+        const val CRUISE = 0
+        const val HOVER = 1
+        const val DART = 2
+        const val CHASE = 3
+        const val FLEE = 4
+        const val PECK = 5
+        const val SURFACE = 6
+        const val REST = 7
+        const val EAT = 8
+        const val FOLLOW = 9
+        private val SIDES = floatArrayOf(1f, -1f)
+        private val STRIPE_SIDES = floatArrayOf(-0.55f, 0f, 0.55f)
         private val BAND_T = floatArrayOf(0.2f, 0.47f, 0.76f)
+        private val CLIPPED = setOf(Pattern.BANDS, Pattern.NEON, Pattern.STRIPES, Pattern.OGON, Pattern.ASAGI, Pattern.SCALES)
     }
 }
