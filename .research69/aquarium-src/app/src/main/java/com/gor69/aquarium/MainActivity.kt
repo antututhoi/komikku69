@@ -1010,6 +1010,10 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     override fun onResume() {
         super.onResume()
         put("appOpen", true)
+        // after an app update (or Android closing it) the fish are gone but the switch still says on: bring them back
+        AquaSettings.load(this).let { st ->
+            if (st.running && !st.fullMode && Settings.canDrawOverlays(this)) runCatching { startForegroundService(Intent(this, AquariumService::class.java)) }
+        }
         paintShizuku()
         prefs.registerOnSharedPreferenceChangeListener(this)
         preview.settings = AquaSettings.load(this)
