@@ -109,20 +109,20 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     // ---------------------------------------------------------------- where things go
 
-    /** screen size now */
+    /** screen size now (read from the display itself, it is always up to date) */
     @Suppress("DEPRECATION")
     private fun screen(): Pair<Int, Int> {
-        if (Build.VERSION.SDK_INT >= 30) {
-            val b = wm.maximumWindowMetrics.bounds
-            return b.width() to b.height()
+        val d = dm.getDisplay(Display.DEFAULT_DISPLAY)
+        if (d != null) {
+            val p = android.graphics.Point()
+            d.getRealSize(p)
+            if (p.x > 0) return p.x to p.y
         }
-        val m = android.util.DisplayMetrics()
-        wm.defaultDisplay.getRealMetrics(m)
-        return m.widthPixels to m.heightPixels
+        val b = wm.maximumWindowMetrics.bounds
+        return b.width() to b.height()
     }
 
-    @Suppress("DEPRECATION")
-    private fun rotation() = wm.defaultDisplay.rotation
+    private fun rotation() = dm.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
 
     /** the layout is made for the phone held upright; this is that size */
     private fun natural(): Pair<Int, Int> {
@@ -217,8 +217,11 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val lp = params()
         wm.addView(v, lp)
         view = v
-        v.post { placeArea(v, lp) }
         placeArea(v, lp)
+        // the window changes size when the phone turns: place the pond again
+        v.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or2, ob ->
+            if (r - l != or2 - ol || b - t != ob - ot) (v.layoutParams as? WindowManager.LayoutParams)?.let { placeArea(v, it) }
+        }
         if (!registered) {
             registered = true
             AquaSettings.prefs(ctx).registerOnSharedPreferenceChangeListener(this)
@@ -250,6 +253,9 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         runCatching { wm.addView(v, lp) }
         view = v
         placeArea(v, lp)
+        v.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or2, ob ->
+            if (r - l != or2 - ol || b - t != ob - ot) (v.layoutParams as? WindowManager.LayoutParams)?.let { placeArea(v, it) }
+        }
         applyRunState()
     }
 

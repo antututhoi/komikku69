@@ -113,6 +113,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private val tickRun = object : Runnable {
         override fun run() {
             paintShizuku()
+            paintSwim()
             ticker.postDelayed(this, 1000)
         }
     }
