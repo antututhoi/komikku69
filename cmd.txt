@@ -77,3 +77,17 @@ swipe 540 700 540 2000 300
 swipe 540 700 540 2000 300
 swipe 540 700 540 2000 300
 sleep 1
+=== e6
+tap 806 1571
+sleep 1
+key 123
+sh for i in 1 2 3; do input keyevent 67; done
+text 40
+tapt ^OK$
+sleep 3
+swipe 540 700 540 2000 300
+sleep 2
+host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:640:40:340 -q:v 3 /tmp/ctlout/out/e6_a.jpg
+sleep 4
+host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:640:40:340 -q:v 3 /tmp/ctlout/out/e6_b.jpg
+sh logcat -d -b crash | tail -5
