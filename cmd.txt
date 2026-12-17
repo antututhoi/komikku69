@@ -61,3 +61,6 @@ up
 tapt ^All$
 sleep 1
 tapt ^Count$
+=== e2
+tapt Number of fish
+sleep 0
