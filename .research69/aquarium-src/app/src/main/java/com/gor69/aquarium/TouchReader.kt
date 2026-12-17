@@ -35,12 +35,14 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
     val isRunning get() = running
 
     fun start() {
-        if (running || !ready()) return
+        if (running) return
+        if (!ready()) { state = "waiting for Shizuku"; return }
         running = true
         thread = Thread({ loop() }, "69-touch").apply { isDaemon = true; start() }
     }
 
     fun stop() {
+        if (running) state = "off"
         running = false
         runCatching { proc?.destroy() }
         proc = null
@@ -50,11 +52,15 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
 
     private fun loop() {
         try {
-            if (device == null && !findDevice()) { running = false; return }
-            val p = newProcess(arrayOf("cat", device!!)) ?: run { running = false; return }
+            state = "looking for the touch screen"
+            if (device == null && !findDevice()) { state = "touch screen not found"; running = false; return }
+            val p = newProcess(arrayOf("cat", device!!)) ?: run { state = "Shizuku could not start the reader"; running = false; return }
             proc = p
+            state = "listening to $deviceName"
             read(p.inputStream)
-        } catch (_: Throwable) {
+            state = "reader stopped"
+        } catch (t: Throwable) {
+            state = "error: ${t.javaClass.simpleName} ${t.message ?: ""}".take(80)
         } finally {
             runCatching { proc?.destroy() }
             proc = null
@@ -72,6 +78,8 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
         val text = p.inputStream.bufferedReader().readText()
         runCatching { p.waitFor() }
         var cur: String? = null
+        var name = ""
+        var curName = ""
         var hasX = false
         var hasY = false
         var x0 = 0; var x1 = 0; var y0 = 0; var y1 = 0
@@ -80,9 +88,11 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
             if (line.startsWith("add device")) {
                 if (cur != null && hasX && hasY) break
                 cur = line.substringAfter(": ").trim()
+                curName = ""
                 hasX = false; hasY = false
                 continue
             }
+            if (line.trim().startsWith("name:")) { curName = line.substringAfter("\"").substringBefore("\""); name = curName }
             // ABS_MT_POSITION_X = 0035, ABS_MT_POSITION_Y = 0036
             val t = line.trim()
             if (t.contains("0035  :") || t.startsWith("0035 ") || t.contains(" 0035 ")) {
@@ -94,6 +104,7 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
         }
         if (cur == null || !hasX || !hasY || x1 <= x0 || y1 <= y0) return false
         device = cur
+        deviceName = curName.ifEmpty { cur }
         minX = x0; maxX = x1; minY = y0; maxY = y1
         return true
     }
@@ -116,6 +127,7 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
             val code = (buf[o + 2].toInt() and 0xFF) or ((buf[o + 3].toInt() and 0xFF) shl 8)
             val value = (buf[o + 4].toInt() and 0xFF) or ((buf[o + 5].toInt() and 0xFF) shl 8) or
                 ((buf[o + 6].toInt() and 0xFF) shl 16) or ((buf[o + 7].toInt() and 0xFF) shl 24)
+            events++
             when (type) {
                 EV_ABS -> when (code) {
                     ABS_MT_SLOT -> slot = value
@@ -134,6 +146,7 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
                     }
                     wasDown = down
                     if (action >= 0) {
+                        if (action == MotionEvent.ACTION_DOWN) touches++
                         lastMove = now
                         val fx = (rawX - minX).toFloat() / (maxX - minX)
                         val fy = (rawY - minY).toFloat() / (maxY - minY)
@@ -166,7 +179,13 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
         m.invoke(null, cmd, null, null) as Process
     }.getOrNull()
 
+    private var deviceName = ""
+
     companion object {
+        /** for the settings screen: what the reader is doing, and what it saw */
+        @Volatile var state = "off"
+        @Volatile var events = 0L
+        @Volatile var touches = 0
         private const val EV_SYN = 0
         private const val EV_KEY = 1
         private const val EV_ABS = 3

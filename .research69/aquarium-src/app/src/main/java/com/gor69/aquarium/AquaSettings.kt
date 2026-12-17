@@ -18,8 +18,12 @@ data class AquaSettings(
     val fishOutline: Float,
     /** 0 = automatic (a darker shade of the fish) */
     val fishOutlineColor: Int,
-    /** 0 = even mix (every chosen type shows up), 1 = natural (common types more often) */
+    /** 0 = even mix (every chosen group and type shows up), 1 = natural (common types more often) */
     val mix: Int,
+    /** 0 = real sizes (small fish are small), 1 = similar sizes */
+    val sizeStyle: Int,
+    /** seed for the fish only (Randomize changes it) */
+    val fishSeed: Long,
     // behaviour
     val reactTouch: Boolean,
     val chase: Boolean,
@@ -37,8 +41,10 @@ data class AquaSettings(
     val shizukuTouch: Boolean,
     /** play mode: the aquarium area takes the touches (apps under it can't be touched) */
     val touchMode: Boolean,
-    /** seconds until play mode turns itself off, 0 = never */
+    /** seconds until play mode turns itself off (always on, at most 5 min) */
     val touchModeAuto: Int,
+    /** ms between touch effects (ripple, scare, push) */
+    val touchCooldown: Int,
     // colors
     val palette: String,
     val custom: List<Int>,
@@ -60,6 +66,14 @@ data class AquaSettings(
     val decorTypes: List<DecorType>,
     /** 0 = along the edges, 1 = anywhere */
     val decorPlace: Int,
+    /** along the edges: how much of each thing goes past the edge (0..60 %) */
+    val decorHang: Int,
+    /** deep water look: 0..10 each (0 = off) */
+    val floorTint: Int,
+    val floorBlur: Int,
+    val floorWobble: Int,
+    val caustics: Int,
+    val bubbles: Int,
     // water
     val ripples: Boolean,
     /** random ripples per minute */
@@ -76,11 +90,19 @@ data class AquaSettings(
     val edgeRing: Boolean,
     /** frame thickness, % of the screen width */
     val edgeThick: Int,
+    val edgeTop: Boolean,
+    val edgeBottom: Boolean,
+    val edgeLeft: Boolean,
+    val edgeRight: Boolean,
     // shadow (fish and plants)
     val shadowOn: Boolean,
     val shadowDist: Float,
     val shadowBlur: Float,
     val shadowDark: Float,
+    /** where the shadow falls, degrees (0 = right, 90 = down) */
+    val shadowAngle: Int,
+    /** plants on the surface shade the fish and the floor */
+    val plantShade: Boolean,
     // display
     /** 0.2..1. Normal mode is held at 0.8 (Android blocks touches through more solid layers). */
     val opacity: Float,
@@ -96,6 +118,8 @@ data class AquaSettings(
     val theme: String,
     /** preview height, part of the screen */
     val previewFrac: Float,
+    /** preview background */
+    val previewBg: Int,
     /** hide the fish layer while the settings screen is open */
     val hideInApp: Boolean,
     val running: Boolean,
@@ -117,7 +141,7 @@ data class AquaSettings(
         const val NORMAL_MAX_OPACITY = 0.8f
         val FPS_STEPS = listOf(10, 15, 20, 24, 30, 45, 60)
         val PIXEL_STEPS = listOf(0, 2, 3, 4, 5, 6, 8)
-        val AUTO_OFF_STEPS = listOf(0, 15, 30, 60, 120, 300, 600)
+        val AUTO_OFF_STEPS = listOf(15, 30, 60, 120, 300)
 
         val DEFAULT_CUSTOM = listOf(0xFF7FD8E6.toInt(), 0xFFFFB37A.toInt(), 0xFFF2F2F2.toInt())
         val DEFAULT_SPECIES = listOf("koi_kohaku", "koi_sanke", "koi_showa", "koi_tancho", "koi_ogon", "koi_butterfly", "gold_common", "gold_fantail", "betta", "neon", "guppy", "clown", "cory")
@@ -169,6 +193,8 @@ data class AquaSettings(
                 fishOutline = p.getFloat("fishOutline", 0f).coerceIn(0f, 4f),
                 fishOutlineColor = p.getInt("fishOutlineColor", 0),
                 mix = p.getInt("mix", 0).coerceIn(0, 1),
+                sizeStyle = p.getInt("sizeStyle", 1).coerceIn(0, 1),
+                fishSeed = p.getLong("fishSeed", p.getLong("popSeed", 69L)),
                 reactTouch = p.getBoolean("reactTouch", true),
                 chase = p.getBoolean("chase", true),
                 surface = p.getBoolean("surface", true),
@@ -181,6 +207,7 @@ data class AquaSettings(
                 shizukuTouch = p.getBoolean("shizukuTouch", false),
                 touchMode = p.getBoolean("touchMode", false),
                 touchModeAuto = p.getInt("touchModeAuto", 60).let { if (it in AUTO_OFF_STEPS) it else 60 },
+                touchCooldown = p.getInt("touchCooldown", 150).coerceIn(0, 1000),
                 palette = p.getString("palette", "Natural") ?: "Natural",
                 custom = decode(p.getString("custom", null)).ifEmpty { DEFAULT_CUSTOM },
                 plantCount = p.getInt("plantCount", 8).coerceIn(0, 40),
@@ -195,6 +222,12 @@ data class AquaSettings(
                 decorSize = p.getFloat("decorSize", 1f).coerceIn(0.3f, 3f),
                 decorTypes = dt,
                 decorPlace = p.getInt("decorPlace", 0).coerceIn(0, 1),
+                decorHang = p.getInt("decorHang", 35).coerceIn(0, 60),
+                floorTint = p.getInt("floorTint", 4).coerceIn(0, 10),
+                floorBlur = p.getInt("floorBlur", 2).coerceIn(0, 10),
+                floorWobble = p.getInt("floorWobble", 3).coerceIn(0, 10),
+                caustics = p.getInt("caustics", 0).coerceIn(0, 10),
+                bubbles = p.getInt("bubbles", 3).coerceIn(0, 10),
                 ripples = p.getBoolean("ripples", true),
                 rippleRate = p.getInt("rippleRate", 6).coerceIn(0, 60),
                 rippleSpeed = p.getInt("rippleSpeed", 5).coerceIn(1, 10),
@@ -205,10 +238,16 @@ data class AquaSettings(
                 areaRight = p.getFloat("areaRight", 0f).coerceIn(0f, 0.9f),
                 edgeRing = p.getBoolean("edgeRing", false),
                 edgeThick = p.getInt("edgeThick", 18).coerceIn(5, 45),
+                edgeTop = p.getBoolean("edgeTop", true),
+                edgeBottom = p.getBoolean("edgeBottom", true),
+                edgeLeft = p.getBoolean("edgeLeft", true),
+                edgeRight = p.getBoolean("edgeRight", true),
                 shadowOn = p.getBoolean("shadowOn", true),
                 shadowDist = p.getFloat("shadowDist", 10f).coerceIn(0f, 40f),
                 shadowBlur = p.getFloat("shadowBlur", 4f).coerceIn(0f, 20f),
                 shadowDark = p.getFloat("shadowDark", 0.3f).coerceIn(0f, 0.9f),
+                shadowAngle = ((p.getInt("shadowAngle", 59) % 360) + 360) % 360,
+                plantShade = p.getBoolean("plantShade", true),
                 opacity = p.getFloat("opacity", 0.8f).coerceIn(0.2f, 1f),
                 fullMode = p.getBoolean("fullMode", false),
                 pixel = p.getInt("pixel", 0).let { if (it in PIXEL_STEPS) it else 0 },
@@ -217,6 +256,7 @@ data class AquaSettings(
                 pauseInSaver = p.getBoolean("pauseInSaver", true),
                 theme = p.getString("theme", "System") ?: "System",
                 previewFrac = p.getFloat("previewFrac", 0.333f).coerceIn(0.25f, 0.5f),
+                previewBg = p.getInt("previewBg", 0xFF0B1A22.toInt()),
                 hideInApp = p.getBoolean("hideInApp", false),
                 running = p.getBoolean("running", false),
                 popSeed = p.getLong("popSeed", 69L),

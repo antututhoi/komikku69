@@ -99,43 +99,45 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     // ================================================================ layout
 
     private lateinit var tank: FrameLayout
+    private lateinit var tankBox: FrameLayout
     private lateinit var eye: ImageView
     private lateinit var shizukuText: TextView
+    private lateinit var swimText: TextView
+    private lateinit var notifText: TextView
+    private var screenW = 1
     private var screenH = 1
+    private val tabs = ArrayList<View>()
+    private val tabButtons = ArrayList<TextView>()
+    private lateinit var scroll: ScrollView
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tickRun = object : Runnable {
+        override fun run() {
+            paintShizuku()
+            ticker.postDelayed(this, 1000)
+        }
+    }
 
     private fun build() {
         val s = AquaSettings.load(this)
         val full = s.fullMode
-        screenH = resources.displayMetrics.heightPixels
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(18), px(6), px(18), px(40))
-            isFocusableInTouchMode = true
-        }
+        val dm = resources.displayMetrics
+        screenW = minOf(dm.widthPixels, dm.heightPixels)
+        screenH = maxOf(dm.widthPixels, dm.heightPixels)
 
-        // ---- live preview: stays on top while scrolling, drag the handle to resize
+        // ---- live preview: a small copy of the screen (same shape), drag the handle to resize
         tank = FrameLayout(this).apply {
-            background = round(0xFF0B1A22.toInt(), 22f)
+            background = round(s.previewBg, 14f)
             clipToOutline = true
         }
         preview = AquariumView(this, preview = true)
+        preview.screenH = screenH
         preview.settings = s
         preview.alpha = s.opacity
         tank.addView(preview, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        tank.addView(text("Touch the fish · tap to feed", 12f, 0x99FFFFFF.toInt()).apply { setPadding(px(14), px(10), 0, 0) },
+        tank.addView(text("Touch · tap to feed", 10.5f, 0x99FFFFFF.toInt()).apply { setPadding(px(8), px(6), 0, 0) },
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        eye = ImageView(this).apply {
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
-            background = round(0x55000000, 14f)
-            setPadding(px(8), px(8), px(8), px(8))
-            setOnClickListener {
-                val hide = !prefs.getBoolean("hideInApp", false)
-                put("hideInApp", hide)
-                paintEye()
-            }
-        }
-        paintEye()
-        tank.addView(eye, FrameLayout.LayoutParams(px(38), px(38), Gravity.TOP or Gravity.END).apply { topMargin = px(8); marginEnd = px(8) })
+        tankBox = FrameLayout(this)
+        sizeTank((screenH * s.previewFrac).toInt())
 
         val handle = FrameLayout(this).apply {
             addView(View(context).apply { background = round(ui.sub, 3f) }, FrameLayout.LayoutParams(px(44), px(5), Gravity.CENTER))
@@ -145,189 +147,215 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         handle.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> { startY = e.rawY; startH = tank.height }
-                android.view.MotionEvent.ACTION_MOVE -> {
-                    val h = (startH + e.rawY - startY).toInt().coerceIn((screenH * 0.25f).toInt(), (screenH * 0.5f).toInt())
-                    tank.layoutParams = tank.layoutParams.apply { height = h }
-                }
+                android.view.MotionEvent.ACTION_MOVE -> sizeTank((startH + e.rawY - startY).toInt().coerceIn((screenH * 0.25f).toInt(), (screenH * 0.5f).toInt()))
                 android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> put("previewFrac", tank.height.toFloat() / screenH)
             }
             true
         }
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(18), px(10), px(18), 0)
-            setBackgroundColor(ui.bg)
-            addView(tank, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (screenH * s.previewFrac).toInt()))
-            addView(handle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(22)))
+
+        // ---- tabs
+        val names = listOf("Fish", "Plants", "Floor", "Water", "Settings")
+        val tabBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = round(ui.chip, 14f)
+            setPadding(px(4), px(4), px(4), px(4))
+        }
+        names.forEachIndexed { i, n ->
+            val t = text(n, 13.5f, ui.text, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, px(9), 0, px(9))
+                setOnClickListener { showTab(i) }
+            }
+            tabButtons.add(t)
+            tabBar.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
 
-        col.addView(text("69-Aquarium", 26f, ui.text, bold = true))
-        col.addView(text("Living fish on top of every app", 14f, ui.sub).apply { setPadding(0, 0, 0, px(4)) })
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(14), px(8), px(14), 0)
+            setBackgroundColor(ui.bg)
+            addView(tankBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(handle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(20)))
+            addView(tabBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(4) })
+        }
 
-        startIcon = ImageView(this)
-        startText = text("", 16f, ui.onAccent, bold = true)
-        col.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            background = round(ui.accent, 28f)
-            addView(startIcon, LinearLayout.LayoutParams(px(22), px(22)).apply { marginEnd = px(10) })
-            addView(startText)
-            setOnClickListener { toggle() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(56)).apply { topMargin = px(14) })
-        permText = text("", 13f, ui.sub).apply { gravity = Gravity.CENTER; setPadding(0, px(8), 0, px(6)) }
-        col.addView(permText)
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(18), 0, px(18), px(24))
+            isFocusableInTouchMode = true
+        }
+        val fishTab = tabColumn(); val plantTab = tabColumn(); val floorTab = tabColumn(); val waterTab = tabColumn(); val setTab = tabColumn()
+        for (t in listOf(fishTab, plantTab, floorTab, waterTab, setTab)) { tabs.add(t); col.addView(t) }
 
-        // ---- fish
-        col.addView(section("Fish"))
-        col.addView(card(
-            number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }) { put("count", it) },
+        // ================= FISH
+        swimText = text("", 12.5f, ui.sub).apply { setPadding(px(48), 0, 0, px(10)) }
+        fishTab.addView(section("Fish"))
+        fishTab.addView(card(
+            number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }, battery = 3) { put("count", it) },
             divider(),
-            number(R.drawable.ic_size, "Smallest fish", (s.sizeMin * 100).roundToInt(), 20, 300, 5, { "$it%" }) {
+            number(R.drawable.ic_size, "Smallest fish", (s.sizeMin * 100).roundToInt(), 20, 300, 5, { "$it%" }, battery = 0) {
                 put("sizeMin", it / 100f)
                 if (prefs.getFloat("sizeMax", 1.3f) < it / 100f) put("sizeMax", it / 100f)
             },
             divider(),
-            number(R.drawable.ic_size, "Biggest fish", (s.sizeMax * 100).roundToInt(), 20, 300, 5, { "$it%" }) {
+            number(R.drawable.ic_size, "Biggest fish", (s.sizeMax * 100).roundToInt(), 20, 300, 5, { "$it%" }, battery = 0) {
                 put("sizeMax", it / 100f)
                 if (prefs.getFloat("sizeMin", 0.7f) > it / 100f) put("sizeMin", it / 100f)
             },
             divider(),
-            segmented(R.drawable.ic_palette, "Mix of types", listOf("Even", "Natural"), s.mix) { put("mix", it) },
+            segmented(R.drawable.ic_size, "Sizes of the types", listOf("Real", "Similar"), s.sizeStyle, battery = 0) { put("sizeStyle", it) },
+            divider(),
+            segmented(R.drawable.ic_palette, "Mix of types", listOf("Even", "Natural"), s.mix, battery = 0) { put("mix", it) },
+            row(R.drawable.ic_fishline, "Swimming now", null).apply {
+                addView(smallButton("Randomize") { put("fishSeed", kotlin.random.Random.nextLong()) })
+            },
+            swimText,
             divider(),
             speciesPicker(s),
         ))
-        col.addView(note("Even: every type you pick swims in the pond before any type comes twice. Natural: common types show up more often, fantasy ones are rare."))
-
-        col.addView(section("Fish details"))
-        col.addView(card(
-            toggle(R.drawable.ic_eye, "Eyes", s.eyes) { put("eyes", it) },
+        fishTab.addView(note("Even: groups take turns (koi, goldfish, tropical, bottom, fantasy), then the types inside each group. Natural: common types more often, fantasy ones rare.\nSimilar sizes: small types like neon and guppy are drawn bigger so you can see them."))
+        fishTab.addView(section("Fish details"))
+        fishTab.addView(card(
+            toggle(R.drawable.ic_eye, "Eyes", s.eyes, battery = 1) { put("eyes", it) },
             divider(),
-            toggle(R.drawable.ic_fishline, "Mouth & breathing", s.mouth) { put("mouth", it) },
+            toggle(R.drawable.ic_fishline, "Mouth & breathing", s.mouth, battery = 1) { put("mouth", it) },
             divider(),
-            halfDp(R.drawable.ic_outline, "Fish outline", s.fishOutline) { put("fishOutline", it) },
+            halfDp(R.drawable.ic_outline, "Fish outline", s.fishOutline, battery = 1) { put("fishOutline", it) },
             colorRow("Outline color", "fishOutlineColor", s.fishOutlineColor),
         ))
+        fishTab.addView(section("Behaviour"))
+        fishTab.addView(card(
+            toggle(R.drawable.ic_speed, "Play & chase each other", s.chase, battery = 1) { put("chase", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Come up for air", s.surface, battery = 1) { put("surface", it) },
+            divider(),
+            toggle(R.drawable.ic_leaf, "Nibble at plants", s.nibble, battery = 0) { put("nibble", it) },
+            divider(),
+            toggle(R.drawable.ic_theme, "Rest & hide under leaves", s.rest, battery = 0) { put("rest", it) },
+        ))
+        fishTab.addView(section("Colors"))
+        colorsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fishTab.addView(card(colorsBox))
+        fillColors()
 
-        // ---- behaviour
-        col.addView(section("Behaviour"))
-        col.addView(card(
-            toggle(R.drawable.ic_speed, "Play & chase each other", s.chase) { put("chase", it) },
+        // ================= PLANTS
+        plantTab.addView(section("Plants"))
+        plantTab.addView(card(
+            number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }, battery = 2) { put("plantCount", it) },
             divider(),
-            toggle(R.drawable.ic_ripple, "Come up for air", s.surface) { put("surface", it) },
+            number(R.drawable.ic_size, "Plant size", (s.plantSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 1) { put("plantSize", it / 100f) },
             divider(),
-            toggle(R.drawable.ic_leaf, "Nibble at plants", s.nibble) { put("nibble", it) },
+            plantPicker(s),
             divider(),
-            toggle(R.drawable.ic_theme, "Rest & hide under leaves", s.rest) { put("rest", it) },
+            segmented(R.drawable.ic_grow, "Grow in real time", listOf("Off", "Slow", "Normal", "Fast"), s.growth, battery = 0) { put("growth", it) },
+            divider(),
+            number(R.drawable.ic_speed, "Drift speed", s.plantDrift, 0, 10, 1, { if (it == 0) "Still" else "$it" }, battery = 1) { put("plantDrift", it) },
+            divider(),
+            segmented(R.drawable.ic_leaf, "How plants move", listOf("Natural", "Stay", "Roam", "Random"), s.driftStyle, battery = 0) { put("driftStyle", it) },
+            divider(),
+            toggle(R.drawable.ic_shadow, "Plants shade the fish and floor", s.plantShade, battery = 2) { put("plantShade", it) },
+            divider(),
+            halfDp(R.drawable.ic_outline, "Plant outline", s.plantOutline, battery = 1) { put("plantOutline", it) },
+            colorRow("Outline color", "plantOutlineColor", s.plantOutlineColor),
+        ))
+        plantTab.addView(note("Natural: floating plants (duckweed, lettuce, petals) roam, rooted ones (lily, lotus, clover, reeds) stay near their spot. Stay / Roam: all the same. Random: each plant picks.\n\nFrom below to top: duckweed, lily pads, petals, clover and lettuce, reeds, lotus leaves, lotus flowers. Lily pads and lotus leaves sit close but never on each other."))
+
+        // ================= FLOOR
+        floorTab.addView(section("Pond floor"))
+        floorTab.addView(card(
+            number(R.drawable.ic_area, "Number of things", s.decorCount, 0, 30, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("decorCount", it) },
+            divider(),
+            number(R.drawable.ic_size, "Size", (s.decorSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 0) { put("decorSize", it / 100f) },
+            divider(),
+            decorPicker(s),
+            divider(),
+            segmented(R.drawable.ic_area, "Where", listOf("Along the edges", "Anywhere"), s.decorPlace, battery = 0) { put("decorPlace", it) },
+            number(R.drawable.ic_area, "Past the edge", s.decorHang, 0, 60, 5, { "$it%" }, battery = 0) { put("decorHang", it) },
+        ))
+        floorTab.addView(note("Along the edges: things sit on the edge of the screen or layout, partly past it (cut there, like the wall of a tank)."))
+        floorTab.addView(section("Deep under water"))
+        floorTab.addView(card(
+            number(R.drawable.ic_palette, "Water color over them", s.floorTint, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("floorTint", it) },
+            divider(),
+            number(R.drawable.ic_blur, "Out of focus", s.floorBlur, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("floorBlur", it) },
+            divider(),
+            number(R.drawable.ic_ripple, "Wobble (moving water)", s.floorWobble, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("floorWobble", it) },
+            divider(),
+            number(R.drawable.ic_theme, "Light patterns", s.caustics, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("caustics", it) },
+            divider(),
+            number(R.drawable.ic_ripple, "Bubbles", s.bubbles, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("bubbles", it) },
         ))
 
-        // ---- touch
-        col.addView(section("Touch"))
+        // ================= WATER
+        waterTab.addView(section("Ripples"))
+        waterTab.addView(card(
+            toggle(R.drawable.ic_ripple, "Ripples", s.ripples, battery = 1) { put("ripples", it) },
+            divider(),
+            number(R.drawable.ic_ripple, "Random ripples", s.rippleRate, 0, 60, 1, { "$it / min" }, battery = 1) { put("rippleRate", it) },
+            divider(),
+            number(R.drawable.ic_speed, "Ripple speed", s.rippleSpeed, 1, 10, 1, { "$it" }, battery = 0) { put("rippleSpeed", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "Fish swim up to ripples to breathe", s.fishToRipple, battery = 1) { put("fishToRipple", it) },
+        ))
+        waterTab.addView(section("Touch"))
+        waterTab.addView(card(
+            toggle(R.drawable.ic_touch, "React to your touches", s.reactTouch, battery = 1) { put("reactTouch", it) },
+            divider(),
+            segmented(R.drawable.ic_fishline, "Fish", listOf("Mixed", "Swim away", "Come to you"), s.touchStyle, battery = 0) { put("touchStyle", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Ripple where you touch", s.touchRipple, battery = 1) { put("touchRipple", it) },
+            divider(),
+            toggle(R.drawable.ic_leaf, "Plants drift away from your finger", s.plantPush, battery = 1) { put("plantPush", it) },
+            number(R.drawable.ic_speed, "Push strength", s.plantPushPower, 1, 10, 1, { "$it" }, battery = 0) { put("plantPushPower", it) },
+            divider(),
+            number(R.drawable.ic_battery, "Touch cooldown", s.touchCooldown / 50, 0, 20, 1, { if (it == 0) "Off" else "${it * 50} ms" }, battery = 0) { put("touchCooldown", it * 50) },
+        ))
+        waterTab.addView(note("Cooldown: the least time between two touch effects (ripple, scare, push). Longer = lighter on the phone."))
+
+        // ================= SETTINGS
+        setTab.addView(section("Layout"))
+        areaBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        setTab.addView(card(areaBox))
+        fillArea()
+        setTab.addView(note("Fish and plants stay inside this area and may hang over its edge a little (nothing is cut). A smaller area also uses less battery. Sideways, the picture stays the same; only the shadow turns."))
+
+        setTab.addView(section("Touch over other apps"))
         shizukuText = text("", 12.5f, ui.sub).apply { setPadding(px(48), 0, 0, px(10)) }
-        col.addView(card(
-            toggle(R.drawable.ic_touch, "React to your touches", s.reactTouch) { put("reactTouch", it) },
-            divider(),
-            segmented(R.drawable.ic_fishline, "Fish", listOf("Mixed", "Swim away", "Come to you"), s.touchStyle) { put("touchStyle", it) },
-            divider(),
-            toggle(R.drawable.ic_ripple, "Ripple where you touch", s.touchRipple) { put("touchRipple", it) },
-            divider(),
-            toggle(R.drawable.ic_leaf, "Plants drift away from your finger", s.plantPush) { put("plantPush", it) },
-            number(R.drawable.ic_speed, "Push strength", s.plantPushPower, 1, 10, 1, { "$it" }) { put("plantPushPower", it) },
-        ))
-        col.addView(subsection("Over other apps"))
-        col.addView(card(
-            toggle(R.drawable.ic_touch, "Exact touches with Shizuku", s.shizukuTouch) { on ->
+        setTab.addView(card(
+            toggle(R.drawable.ic_touch, "Exact touches with Shizuku", s.shizukuTouch, battery = 2) { on ->
                 if (on && !TouchReader.ready()) askShizuku()
                 put("shizukuTouch", on)
                 paintShizuku()
             },
             shizukuText.apply { setOnClickListener { askShizuku() } },
             divider(),
-            toggle(R.drawable.ic_touch, "Touch mode (play with the fish)", s.touchMode) { put("touchMode", it) },
+            toggle(R.drawable.ic_touch, "Touch mode (play with the fish)", s.touchMode, battery = 0) { put("touchMode", it) },
             steps(R.drawable.ic_speed, "Touch mode turns off after", AquaSettings.AUTO_OFF_STEPS, s.touchModeAuto,
-                { if (it == 0) "Never" else if (it < 60) "${it}s" else "${it / 60} min" }) { put("touchModeAuto", it) },
+                { if (it < 60) "${it}s" else "${it / 60} min" }, battery = 0) { put("touchModeAuto", it) },
         ))
-        col.addView(note("Shizuku: the fish see exactly where you touch and your touches still reach the apps. Shizuku must be running (start it again after a restart).\n\nTouch mode: the aquarium area takes your touches, so apps under it can't be touched until you turn it off (also from the notification or the \"Fish touch\" quick tile)."))
-        paintShizuku()
+        setTab.addView(note("Shizuku: the fish see exactly where you touch, and your touches still reach the apps.\n\nTouch mode: the aquarium area takes your touches (never the status bar or the gesture bar). To leave it: hold 2 s on the water, touch with two fingers, turn the screen off, the Touch off button in the notification, or the \"Fish touch\" quick tile. It also ends by itself."))
 
-        // ---- colors
-        col.addView(section("Colors"))
-        colorsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(card(colorsBox))
-        fillColors()
-
-        // ---- plants
-        col.addView(section("Plants"))
-        col.addView(card(
-            number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }) { put("plantCount", it) },
+        setTab.addView(section("Shadow"))
+        setTab.addView(card(
+            toggle(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn, battery = 2) { put("shadowOn", it) },
             divider(),
-            number(R.drawable.ic_size, "Plant size", (s.plantSize * 100).roundToInt(), 30, 300, 5, { "$it%" }) { put("plantSize", it / 100f) },
+            number(R.drawable.ic_size, "Distance", s.shadowDist.roundToInt(), 0, 40, 1, { "$it" }, battery = 0) { put("shadowDist", it.toFloat()) },
             divider(),
-            plantPicker(s),
+            number(R.drawable.ic_shadow, "Direction", s.shadowAngle / 15, 0, 23, 1, { "${it * 15}° ${arrowFor(it * 15)}" }, battery = 0) { put("shadowAngle", it * 15) },
             divider(),
-            segmented(R.drawable.ic_grow, "Grow in real time", listOf("Off", "Slow", "Normal", "Fast"), s.growth) { put("growth", it) },
+            number(R.drawable.ic_blur, "Blur", s.shadowBlur.roundToInt(), 0, 20, 1, { if (it == 0) "Sharp" else "$it" }, battery = 2) { put("shadowBlur", it.toFloat()) },
             divider(),
-            number(R.drawable.ic_speed, "Drift speed", s.plantDrift, 0, 10, 1, { if (it == 0) "Still" else "$it" }) { put("plantDrift", it) },
-            divider(),
-            segmented(R.drawable.ic_leaf, "How plants move", listOf("Natural", "Stay", "Roam", "Random"), s.driftStyle) { put("driftStyle", it) },
-            divider(),
-            halfDp(R.drawable.ic_outline, "Plant outline", s.plantOutline) { put("plantOutline", it) },
-            colorRow("Outline color", "plantOutlineColor", s.plantOutlineColor),
-        ))
-        col.addView(note("Natural: floating plants (duckweed, lettuce, petals) roam, rooted ones (lily, lotus, clover, reeds) stay near their spot. Stay / Roam: all plants do the same. Random: each plant picks.\n\nOn top of each other, from below: duckweed, lily pads, petals, clover and lettuce, reeds, lotus leaves (never on each other), lotus flowers."))
-
-        // ---- pond floor
-        col.addView(section("Pond floor"))
-        col.addView(card(
-            number(R.drawable.ic_area, "Number of things", s.decorCount, 0, 30, 1, { if (it == 0) "Off" else "$it" }) { put("decorCount", it) },
-            divider(),
-            number(R.drawable.ic_size, "Size", (s.decorSize * 100).roundToInt(), 30, 300, 5, { "$it%" }) { put("decorSize", it / 100f) },
-            divider(),
-            decorPicker(s),
-            divider(),
-            segmented(R.drawable.ic_area, "Where", listOf("Along the edges", "Anywhere"), s.decorPlace) { put("decorPlace", it) },
-        ))
-        col.addView(note("Rocks, coral and sea life lie on the bottom, under the fish. They are drawn once, so they cost almost no battery."))
-
-        // ---- water
-        col.addView(section("Water"))
-        col.addView(card(
-            toggle(R.drawable.ic_ripple, "Ripples", s.ripples) { put("ripples", it) },
-            divider(),
-            number(R.drawable.ic_ripple, "Random ripples", s.rippleRate, 0, 60, 1, { "$it / min" }) { put("rippleRate", it) },
-            divider(),
-            number(R.drawable.ic_speed, "Ripple speed", s.rippleSpeed, 1, 10, 1, { "$it" }) { put("rippleSpeed", it) },
-            divider(),
-            toggle(R.drawable.ic_fishline, "Fish swim up to ripples to breathe", s.fishToRipple) { put("fishToRipple", it) },
+            number(R.drawable.ic_opacity, "Darkness", (s.shadowDark * 100).roundToInt(), 0, 90, 5, { "$it%" }, battery = 0) { put("shadowDark", it / 100f) },
         ))
 
-        // ---- area
-        col.addView(section("Layout"))
-        areaBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(card(areaBox))
-        fillArea()
-        col.addView(note("Fish and plants stay inside this area and may hang over its edge a little (nothing is cut). A smaller area also uses less battery."))
-
-        // ---- shadow
-        col.addView(section("Shadow"))
-        col.addView(card(
-            toggle(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn) { put("shadowOn", it) },
-            divider(),
-            number(R.drawable.ic_size, "Distance", s.shadowDist.roundToInt(), 0, 40, 1, { "$it" }) { put("shadowDist", it.toFloat()) },
-            divider(),
-            number(R.drawable.ic_blur, "Blur", s.shadowBlur.roundToInt(), 0, 20, 1, { if (it == 0) "Sharp" else "$it" }) { put("shadowBlur", it.toFloat()) },
-            divider(),
-            number(R.drawable.ic_opacity, "Darkness", (s.shadowDark * 100).roundToInt(), 0, 90, 5, { "$it%" }) { put("shadowDark", it / 100f) },
-        ))
-
-        // ---- display
-        col.addView(section("Display"))
+        setTab.addView(section("Display"))
         val pixStyle = if (s.pixel == 0) 0 else s.pixelMode + 1
-        col.addView(card(
-            number(R.drawable.ic_opacity, "Visibility", (s.opacity * 100).roundToInt().coerceAtMost(if (full) 100 else 80), 20, if (full) 100 else 80, 5, { "$it%" }) {
+        setTab.addView(card(
+            number(R.drawable.ic_opacity, "Visibility", (s.opacity * 100).roundToInt().coerceAtMost(if (full) 100 else 80), 20, if (full) 100 else 80, 5, { "$it%" }, battery = 0) {
                 put("opacity", it / 100f)
             },
             divider(),
-            toggle(R.drawable.ic_eye, "Full visibility (100%)", full) { on ->
+            toggle(R.drawable.ic_eye, "Full visibility (100%)", full, battery = 0) { on ->
                 put("fullMode", on)
                 if (!on && prefs.getFloat("opacity", 0.8f) > 0.8f) put("opacity", 0.8f)
                 if (on && !AquaAccessibilityService.isEnabled(this)) askAccessibility()
@@ -335,49 +363,101 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 recreate()
             },
             divider(),
-            segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Pixel art"), pixStyle) {
+            segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Pixel art"), pixStyle, battery = 2) {
                 val size = prefs.getInt("pixelSize", 4)
                 if (it == 0) put("pixel", 0) else { prefs.edit().putInt("pixelMode", it - 1).putInt("pixel", size).apply() }
             },
-            steps(R.drawable.ic_pixel, "Pixel size", AquaSettings.PIXEL_STEPS.drop(1), prefs.getInt("pixelSize", if (s.pixel > 0) s.pixel else 4), { "$it px" }) {
+            steps(R.drawable.ic_pixel, "Pixel size", AquaSettings.PIXEL_STEPS.drop(1), prefs.getInt("pixelSize", if (s.pixel > 0) s.pixel else 4), { "$it px" }, battery = 0) {
                 val e = prefs.edit().putInt("pixelSize", it)
                 if (prefs.getInt("pixel", 0) > 0) e.putInt("pixel", it)
                 e.apply()
             },
         ))
-        col.addView(note((if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
+        setTab.addView(note((if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
         else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
             "\n\nPixel filter: the normal picture made blocky. Pixel art: hard pixels with outlines and flat colors."))
 
-        // ---- battery
-        col.addView(section("Battery"))
-        col.addView(card(
-            steps(R.drawable.ic_speed, "Frames per second", AquaSettings.FPS_STEPS, s.fps, { "$it fps" }) { put("fps", it) },
+        setTab.addView(section("Battery"))
+        setTab.addView(card(
+            steps(R.drawable.ic_speed, "Frames per second", AquaSettings.FPS_STEPS, s.fps, { "$it fps" }, battery = 4) { put("fps", it) },
             divider(),
-            toggle(R.drawable.ic_battery, "Pause in battery saver", s.pauseInSaver) { put("pauseInSaver", it) },
+            toggle(R.drawable.ic_battery, "Pause in battery saver", s.pauseInSaver, battery = 0) { put("pauseInSaver", it) },
         ))
-        col.addView(note("Lower fps = less battery (20 is a good balance). The fish stop when the screen is off."))
+        setTab.addView(note("Lower fps = less battery (20 is a good balance). The fish stop when the screen is off. Every setting shows how much battery it costs."))
 
-        // ---- look
-        col.addView(section("Look"))
+        setTab.addView(section("Look"))
         val themes = listOf("System", "Light", "Black")
-        col.addView(card(
+        notifText = text("", 12.5f, ui.sub).apply {
+            setPadding(px(48), px(4), 0, px(10))
+            setOnClickListener {
+                runCatching { startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) }
+            }
+        }
+        setTab.addView(card(
             segmented(R.drawable.ic_theme, "App theme", themes, themes.indexOf(s.theme).coerceAtLeast(0)) {
                 put("theme", themes[it])
                 recreate()
             },
+            divider(),
+            row(R.drawable.ic_palette, "Preview background", Swatch(this, s.previewBg, ui.line).apply {
+                setOnClickListener {
+                    editColor("Preview background", prefs.getInt("previewBg", 0xFF0B1A22.toInt())) { c ->
+                        put("previewBg", c)
+                        tank.background = round(c, 14f)
+                    }
+                }
+            }.also { it.layoutParams = LinearLayout.LayoutParams(px(38), px(38)) }),
+            divider(),
+            row(R.drawable.ic_theme, "Notification", null),
+            notifText,
         ))
 
-        val scroll = ScrollView(this).apply {
+        scroll = ScrollView(this).apply {
             setBackgroundColor(ui.bg)
             isVerticalScrollBarEnabled = false
             addView(col)
         }
+
+        // ---- bottom bar: start / stop and the eye stay here while scrolling
+        startIcon = ImageView(this)
+        startText = text("", 15.5f, ui.onAccent, bold = true)
+        permText = text("", 11.5f, ui.sub).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, px(4)) }
+        eye = ImageView(this).apply {
+            imageTintList = ColorStateList.valueOf(ui.text)
+            background = round(ui.chip, 26f)
+            setPadding(px(14), px(14), px(14), px(14))
+            setOnClickListener {
+                put("hideInApp", !prefs.getBoolean("hideInApp", false))
+                paintEye()
+            }
+        }
+        paintEye()
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ui.bg)
+            setPadding(px(14), px(6), px(14), px(8))
+            addView(permText)
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    background = round(ui.accent, 26f)
+                    addView(startIcon, LinearLayout.LayoutParams(px(20), px(20)).apply { marginEnd = px(10) })
+                    addView(startText)
+                    setOnClickListener { toggle() }
+                }, LinearLayout.LayoutParams(0, px(52), 1f))
+                addView(eye, LinearLayout.LayoutParams(px(52), px(52)).apply { marginStart = px(10) })
+            })
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ui.bg)
             addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(bottom, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             setOnApplyWindowInsetsListener { v, insets ->
                 if (Build.VERSION.SDK_INT >= 30) {
                     val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
@@ -387,7 +467,40 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             }
         }
         setContentView(root)
+        showTab(prefs.getInt("tab", 0).coerceIn(0, tabs.size - 1))
         col.requestFocus()
+        paintSwim()
+        paintNotif()
+    }
+
+    private fun tabColumn() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+    private fun showTab(i: Int) {
+        tabs.forEachIndexed { k, v -> v.visibility = if (k == i) View.VISIBLE else View.GONE }
+        tabButtons.forEachIndexed { k, t ->
+            t.background = if (k == i) round(ui.accent, 11f) else null
+            t.setTextColor(if (k == i) ui.onAccent else ui.text)
+        }
+        if (prefs.getInt("tab", 0) != i) prefs.edit().putInt("tab", i).apply()
+        if (::scroll.isInitialized) scroll.scrollTo(0, 0)
+    }
+
+    /** the preview keeps the screen's shape: height h, width from the screen ratio */
+    private fun sizeTank(h: Int) {
+        val w = (h.toFloat() * screenW / screenH).toInt()
+        tank.layoutParams = FrameLayout.LayoutParams(w, h, Gravity.CENTER_HORIZONTAL)
+        if (tank.parent == null) tankBox.addView(tank)
+    }
+
+    private fun arrowFor(deg: Int): String = listOf("→", "↘", "↓", "↙", "←", "↖", "↑", "↗")[((deg + 22) % 360) / 45]
+
+    private fun paintSwim() {
+        if (::swimText.isInitialized) swimText.text = preview.pond.summary().ifEmpty { "…" }
+    }
+
+    private fun paintNotif() {
+        if (!::notifText.isInitialized) return
+        notifText.text = if (Notif.allowed(this)) "On · shows Touch on/off and Stop" else "Off · tap to turn on (needed for the Touch off button)"
     }
 
     private fun paintEye() {
@@ -399,7 +512,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private fun paintShizuku() {
         if (!::shizukuText.isInitialized) return
         val on = prefs.getBoolean("shizukuTouch", false)
-        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}" else "Off · ${TouchReader.status()}"
+        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}\nReader: ${TouchReader.state} · touches seen: ${TouchReader.touches}"
+        else "Off · ${TouchReader.status()}"
     }
 
     private val shizukuListener = rikka.shizuku.Shizuku.OnRequestPermissionResultListener { _, result ->
@@ -497,21 +611,43 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         return grid
     }
 
-    /** fish types, grouped; tap to switch each on or off (at least one stays on) */
+    /** fish types, grouped; tap to switch each on or off (at least one stays on). Groups fold up. */
     private fun speciesPicker(s: AquaSettings): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, px(10)) }
         val chosen = s.species.map { it.id }.toMutableSet()
         val chips = HashMap<String, View>()
-        fun save() = put("species2", Fishes.all.filter { it.id in chosen }.joinToString(",") { it.id })
-        box.addView(row(R.drawable.ic_fishline, "Fish types", null).apply {
+        val counts = HashMap<String, TextView>()
+        fun paintCounts() {
+            for ((g, t) in counts) {
+                val list = Fishes.all.filter { it.group == g }
+                val fold = prefs.getBoolean("fold_$g", false)
+                t.text = "${if (fold) "▸" else "▾"}  ${if (g == "Fantasy") "Fantasy ✦" else g}  ·  ${list.count { it.id in chosen }}/${list.size}"
+            }
+        }
+        fun save() { put("species2", Fishes.all.filter { it.id in chosen }.joinToString(",") { it.id }); paintCounts() }
+        val all = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val head = row(R.drawable.ic_fishline, "Fish types", null).apply {
             addView(smallButton("All") { chosen.addAll(Fishes.all.map { it.id }); chips.forEach { (id, t) -> paintChip(t, id in chosen) }; save() })
             addView(smallButton("None") {
                 chosen.clear(); chosen.add(Fishes.all[0].id); chips.forEach { (id, t) -> paintChip(t, id in chosen) }; save()
             })
-        })
+        }
+        val foldAll = smallButton(if (prefs.getBoolean("fold_all", false)) "Show" else "Hide") {}
+        head.addView(foldAll)
+        foldAll.setOnClickListener {
+            val f = !prefs.getBoolean("fold_all", false)
+            put("fold_all", f)
+            all.visibility = if (f) View.GONE else View.VISIBLE
+            foldAll.text = if (f) "Show" else "Hide"
+        }
+        box.addView(head)
+        all.visibility = if (prefs.getBoolean("fold_all", false)) View.GONE else View.VISIBLE
+        box.addView(all)
         for (g in Fishes.groups) {
             val list = Fishes.all.filter { it.group == g }
-            box.addView(text(if (g == "Fantasy") "Fantasy ✦ rare, with their own tricks" else g, 12.5f, ui.sub, bold = true).apply { setPadding(px(6), px(10), 0, px(2)) })
+            val label = text("", 13.5f, ui.text, bold = true).apply { setPadding(px(6), px(12), 0, px(4)) }
+            counts[g] = label
+            all.addView(label)
             val grid = iconGrid(list.map { it.label to it }, { list[it].id in chosen }) { i, v ->
                 val id = list[i].id
                 if (id in chosen) { if (chosen.size > 1) chosen.remove(id) } else chosen.add(id)
@@ -523,8 +659,16 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 val rowV = grid.getChildAt(r) as LinearLayout
                 for (c in 0 until rowV.childCount) if (rowV.getChildAt(c).tag is ThingIcon && k < list.size) { chips[list[k].id] = rowV.getChildAt(c); k++ }
             }
-            box.addView(grid)
+            grid.visibility = if (prefs.getBoolean("fold_$g", false)) View.GONE else View.VISIBLE
+            label.setOnClickListener {
+                val f = !prefs.getBoolean("fold_$g", false)
+                put("fold_$g", f)
+                grid.visibility = if (f) View.GONE else View.VISIBLE
+                paintCounts()
+            }
+            all.addView(grid)
         }
+        paintCounts()
         return box
     }
 
@@ -706,7 +850,36 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         })
         if (s.edgeRing) {
             areaBox.addView(divider())
-            areaBox.addView(number(R.drawable.ic_size, "Frame thickness", s.edgeThick, 5, 45, 1, { "$it%" }) { put("edgeThick", it) })
+            areaBox.addView(number(R.drawable.ic_size, "Frame thickness", s.edgeThick, 5, 45, 1, { "$it%" }, battery = 0) { put("edgeThick", it) })
+            areaBox.addView(divider())
+            areaBox.addView(text("Edges that are on (fish, plants and floor stay off the others)", 13f, ui.sub, bold = true).apply { setPadding(px(6), px(12), 0, px(4)) })
+            // the four edges placed like the screen: top, then left + right, then bottom
+            val keys = listOf("edgeTop" to "Top", "edgeLeft" to "Left", "edgeRight" to "Right", "edgeBottom" to "Bottom")
+            fun edgeChip(key: String, label: String) = text(label, 13f, ui.text, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(px(4), px(10), px(4), px(10))
+                paintChip(this, prefs.getBoolean(key, true))
+                setOnClickListener {
+                    val on = !prefs.getBoolean(key, true)
+                    val others = keys.count { it.first != key && prefs.getBoolean(it.first, true) }
+                    if (!on && others == 0) return@setOnClickListener // keep at least one
+                    put(key, on)
+                    paintChip(this, on)
+                }
+            }
+            val lp = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) } }
+            areaBox.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3))
+                addView(View(context), lp()); addView(edgeChip("edgeTop", "Top"), lp()); addView(View(context), lp())
+            })
+            areaBox.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3))
+                addView(edgeChip("edgeLeft", "Left"), lp()); addView(View(context), lp()); addView(edgeChip("edgeRight", "Right"), lp())
+            })
+            areaBox.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(10))
+                addView(View(context), lp()); addView(edgeChip("edgeBottom", "Bottom"), lp()); addView(View(context), lp())
+            })
         } else {
             areaBox.addView(text("Fine-tune", 13f, ui.sub, bold = true).apply { setPadding(px(6), px(12), 0, px(2)) })
             for ((key, label) in listOf("areaTop" to "Keep free at top", "areaBottom" to "Keep free at bottom", "areaLeft" to "Keep free at left", "areaRight" to "Keep free at right")) {
@@ -790,12 +963,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         preview.settings = AquaSettings.load(this)
         preview.start()
         refresh()
+        paintNotif()
+        ticker.post(tickRun)
     }
 
     override fun onPause() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         runCatching { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuListener) }
         put("appOpen", false)
+        ticker.removeCallbacks(tickRun)
         preview.stop()
         super.onPause()
     }
@@ -804,6 +980,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         val s = AquaSettings.load(this)
         preview.settings = s
         preview.alpha = s.opacity
+        if (key == "running" || key == "fullMode") refresh()
+        paintSwim()
     }
 
     private fun refresh() {
@@ -820,6 +998,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         startIcon.imageTintList = ColorStateList.valueOf(ui.onAccent)
         permText.text = when {
             on && !can && st.fullMode -> "Waiting for 69-Aquarium to be turned on in Accessibility"
+            on && st.touchMode -> "Touch mode on · hold 2 s on the water to leave"
             on -> "Swimming over your apps · touches go through"
             !can && st.fullMode -> "Needs 69-Aquarium turned on in Accessibility"
             !can -> "Needs the \"Display over other apps\" permission"
@@ -904,13 +1083,30 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         setPadding(px(7), px(7), px(7), px(7))
     }
 
-    private fun row(iconRes: Int, title: String, value: View?) = LinearLayout(this).apply {
+    /** [battery]: -1 = don't show, 0 none, 1 tiny, 2 low, 3 medium, 4 high */
+    private fun row(iconRes: Int, title: String, value: View?, battery: Int = -1) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, px(10), 0, px(6))
         addView(icon(iconRes), LinearLayout.LayoutParams(px(36), px(36)).apply { marginEnd = px(12) })
-        addView(text(title, 15.5f, ui.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val titles = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(title, 15.5f, ui.text))
+            if (battery >= 0) addView(batteryTag(battery))
+        }
+        addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (value != null) addView(value)
+    }
+
+    private fun batteryTag(level: Int): TextView {
+        val (label, col) = when (level) {
+            0 -> "Battery: none" to 0xFF2E9E6A.toInt()
+            1 -> "Battery: tiny" to 0xFF2E9E6A.toInt()
+            2 -> "Battery: low" to 0xFF8FA83A.toInt()
+            3 -> "Battery: medium" to 0xFFD9902B.toInt()
+            else -> "Battery: high · the biggest one" to 0xFFD9573B.toInt()
+        }
+        return text(label, 11.5f, col, bold = true)
     }
 
     private fun smallButton(label: String, on: () -> Unit) = text(label, 12.5f, ui.accent, bold = true).apply {
@@ -936,6 +1132,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         iconRes: Int, title: String, value: Int, min: Int, max: Int, step: Int, fmt: (Int) -> String,
         raw: (Int) -> String = { it.toString() },
         parse: (String) -> Int? = { it.trim().replace(',', '.').toFloatOrNull()?.roundToInt() },
+        battery: Int = -1,
         onSet: (Int) -> Unit,
     ): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -985,7 +1182,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             addView(v)
             addView(arrow("+") { set(cur + step) })
         }
-        box.addView(row(iconRes, title, controls))
+        box.addView(row(iconRes, title, controls, battery))
         bar = SeekBar(this).apply {
             this.max = max - min
             progress = cur - min
@@ -1004,22 +1201,22 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     /** outline width in half dp steps (typed as e.g. 1.5) */
-    private fun halfDp(iconRes: Int, title: String, value: Float, onSet: (Float) -> Unit): View =
+    private fun halfDp(iconRes: Int, title: String, value: Float, battery: Int = -1, onSet: (Float) -> Unit): View =
         number(iconRes, title, (value * 2).roundToInt(), 0, 8, 1, { if (it == 0) "Off" else "${it / 2f} dp" },
             raw = { (it / 2f).toString().removeSuffix(".0") },
-            parse = { t -> t.trim().replace(',', '.').toFloatOrNull()?.let { (it * 2).roundToInt() } }) { onSet(it / 2f) }
+            parse = { t -> t.trim().replace(',', '.').toFloatOrNull()?.let { (it * 2).roundToInt() } }, battery = battery) { onSet(it / 2f) }
 
     /** A setting with fixed steps (fps, pixel size): − value + and a slider over the steps. */
-    private fun steps(iconRes: Int, title: String, values: List<Int>, value: Int, fmt: (Int) -> String, onSet: (Int) -> Unit): View {
+    private fun steps(iconRes: Int, title: String, values: List<Int>, value: Int, fmt: (Int) -> String, battery: Int = -1, onSet: (Int) -> Unit): View {
         val start = values.indexOf(value).coerceAtLeast(0)
         return number(iconRes, title, start, 0, values.size - 1, 1, { fmt(values[it]) },
             raw = { values[it].toString() },
-            parse = { t -> t.trim().toFloatOrNull()?.let { typed -> values.indices.minByOrNull { kotlin.math.abs(values[it] - typed) } } }) { onSet(values[it]) }
+            parse = { t -> t.trim().toFloatOrNull()?.let { typed -> values.indices.minByOrNull { kotlin.math.abs(values[it] - typed) } } }, battery = battery) { onSet(values[it]) }
     }
 
-    private fun segmented(iconRes: Int, title: String, options: List<String>, selected: Int, onSet: (Int) -> Unit): View {
+    private fun segmented(iconRes: Int, title: String, options: List<String>, selected: Int, battery: Int = -1, onSet: (Int) -> Unit): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        box.addView(row(iconRes, title, null))
+        box.addView(row(iconRes, title, null, battery))
         val seg = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = round(ui.chip, 14f)
@@ -1049,7 +1246,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     @Suppress("DEPRECATION")
-    private fun toggle(iconRes: Int, title: String, on: Boolean, onSet: (Boolean) -> Unit): View {
+    private fun toggle(iconRes: Int, title: String, on: Boolean, battery: Int = -1, onSet: (Boolean) -> Unit): View {
         val sw = Switch(this).apply {
             isChecked = on
             thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(ui.accent, ui.sub))
@@ -1057,7 +1254,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 intArrayOf((ui.accent and 0x00FFFFFF) or 0x66000000, ui.line))
             setOnCheckedChangeListener { _, v -> onSet(v) }
         }
-        return row(iconRes, title, sw).apply {
+        return row(iconRes, title, sw, battery).apply {
             setPadding(0, px(10), 0, px(10))
             setOnClickListener { sw.toggle() }
         }

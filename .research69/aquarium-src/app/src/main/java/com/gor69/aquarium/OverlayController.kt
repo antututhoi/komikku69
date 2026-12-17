@@ -1,11 +1,13 @@
 package com.gor69.aquarium
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Handler
@@ -14,13 +16,24 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.Toast
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The fish layer on top of the screen, shared by both ways of showing it:
  * - normal overlay ("Display over other apps"): Android keeps it at most 80% visible
  * - accessibility overlay: can be 100% visible, touches still go through
+ *
+ * The fish layer itself never takes touches. Touch mode adds separate invisible "catcher" windows
+ * over the aquarium area only, never over the status bar or the gesture bar, never over the middle
+ * of the edge frame. Touch mode always ends: hold 2 s, screen off, the time limit, or a restart.
  *
  * Pauses when the screen is off (and in battery saver if chosen) and makes sure the fish
  * start again when the screen comes back (screen events + display state + a frozen-check).
@@ -40,7 +53,11 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private val normal = windowType == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
     private val events = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = applyRunState()
+        override fun onReceive(c: Context, i: Intent) {
+            // safety: the screen going off always ends touch mode
+            if (i.action == Intent.ACTION_SCREEN_OFF) setTouchMode(false)
+            applyRunState()
+        }
     }
 
     private val displays = object : DisplayManager.DisplayListener {
@@ -67,6 +84,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
                 } else {
                     staleChecks = 0
                 }
+                // Shizuku may have started after us: try again
+                if (wantReader() && reader?.isRunning != true) syncTouch()
             }
             main.postDelayed(this, 2000)
         }
@@ -88,44 +107,83 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private fun shouldDraw() = screenOn() && !(settings.pauseInSaver && pm.isPowerSaveMode) &&
         !(settings.hideInApp && AquaSettings.prefs(ctx).getBoolean("appOpen", false))
 
-    /** full screen size (to place the window on the chosen area) */
+    // ---------------------------------------------------------------- where things go
+
+    /** screen size now */
+    @Suppress("DEPRECATION")
     private fun screen(): Pair<Int, Int> {
         if (Build.VERSION.SDK_INT >= 30) {
             val b = wm.maximumWindowMetrics.bounds
             return b.width() to b.height()
         }
         val m = android.util.DisplayMetrics()
-        @Suppress("DEPRECATION")
         wm.defaultDisplay.getRealMetrics(m)
         return m.widthPixels to m.heightPixels
     }
 
+    @Suppress("DEPRECATION")
+    private fun rotation() = wm.defaultDisplay.rotation
+
+    /** the layout is made for the phone held upright; this is that size */
+    private fun natural(): Pair<Int, Int> {
+        val (sw, sh) = screen()
+        return if (rotation() == Surface.ROTATION_90 || rotation() == Surface.ROTATION_270) sh to sw else sw to sh
+    }
+
+    /** upright phone point -> screen point now */
+    private fun toScreen(x: Float, y: Float, out: FloatArray) {
+        val (nw, nh) = natural()
+        when (rotation()) {
+            Surface.ROTATION_90 -> { out[0] = y; out[1] = nw - x }
+            Surface.ROTATION_180 -> { out[0] = nw - x; out[1] = nh - y }
+            Surface.ROTATION_270 -> { out[0] = nh - y; out[1] = x }
+            else -> { out[0] = x; out[1] = y }
+        }
+    }
+
+    private val p2 = FloatArray(2)
+
+    /** an upright rectangle -> the rectangle it covers on the screen now */
+    private fun rectToScreen(l: Float, t: Float, r: Float, b: Float): RectF {
+        toScreen(l, t, p2); val x0 = p2[0]; val y0 = p2[1]
+        toScreen(r, b, p2)
+        return RectF(min(x0, p2[0]), min(y0, p2[1]), max(x0, p2[0]), max(y0, p2[1]))
+    }
+
+    /** the aquarium area, upright pixels */
+    private fun areaRect(): RectF {
+        val (nw, nh) = natural()
+        val s = settings
+        if (s.fullArea || s.edgeRing) return RectF(0f, 0f, nw.toFloat(), nh.toFloat())
+        return RectF(nw * s.areaLeft, nh * s.areaTop, max(nw * (1f - s.areaRight), nw * s.areaLeft + 48f), max(nh * (1f - s.areaBottom), nh * s.areaTop + 48f))
+    }
+
     /**
-     * The window covers the area the fish may use plus a small margin around it, so fish and
-     * plants can hang over the edge a little without being cut (less to draw = less battery).
-     * The edge layout needs the whole screen (the middle stays empty).
+     * The window covers the area plus a small margin around it, so fish and plants can hang over
+     * the edge a little without being cut (less to draw = less battery). The edge frame and full
+     * screen need the whole screen. It never takes touches.
      */
     private fun params(): WindowManager.LayoutParams {
-        val (sw, sh) = screen()
         val s = settings
-        val wholeScreen = s.fullArea || s.edgeRing
-        var x = 0; var y = 0; var w = sw; var h = sh
-        if (!wholeScreen) {
-            val m = (MARGIN_DP * ctx.resources.displayMetrics.density).toInt()
-            val l = (sw * s.areaLeft).toInt(); val t = (sh * s.areaTop).toInt()
-            val r = (sw * (1f - s.areaRight)).toInt().coerceAtLeast(l + 48); val b = (sh * (1f - s.areaBottom)).toInt().coerceAtLeast(t + 48)
-            x = (l - m).coerceAtLeast(0); y = (t - m).coerceAtLeast(0)
-            w = (r + m).coerceAtMost(sw) - x; h = (b + m).coerceAtMost(sh) - y
+        val whole = s.fullArea || s.edgeRing
+        val (nw, nh) = natural()
+        var x = 0; var y = 0; var w = 0; var h = 0
+        if (!whole) {
+            val a = areaRect()
+            val m = MARGIN_DP * ctx.resources.displayMetrics.density
+            val r = rectToScreen(max(0f, a.left - m), max(0f, a.top - m), min(nw.toFloat(), a.right + m), min(nh.toFloat(), a.bottom + m))
+            x = r.left.toInt(); y = r.top.toInt(); w = r.width().toInt(); h = r.height().toInt()
         }
-        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
-        if (!s.touchMode) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         return WindowManager.LayoutParams(
-            if (wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else w,
-            if (wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else h,
-            windowType, flags, PixelFormat.TRANSLUCENT,
+            if (whole) WindowManager.LayoutParams.MATCH_PARENT else w,
+            if (whole) WindowManager.LayoutParams.MATCH_PARENT else h,
+            windowType,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             alpha = layerAlpha()
@@ -136,36 +194,128 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         }
     }
 
-    /** tell the view where the area is inside its window */
+    /** tell the view where the area is (upright pixels) and where its window is */
     private fun placeArea(v: AquariumView, lp: WindowManager.LayoutParams) {
-        val (sw, sh) = screen()
+        val (nw, nh) = natural()
+        val a = areaRect()
         val s = settings
-        v.touchable = s.touchMode
-        if (s.fullArea || s.edgeRing) {
-            v.insetL = 0f; v.insetT = 0f; v.insetR = 0f; v.insetB = 0f
-            v.ringPx = if (s.edgeRing) s.edgeThick / 100f * minOf(sw, sh) else 0f
-        } else {
-            val l = sw * s.areaLeft; val t = sh * s.areaTop
-            val r = sw * (1f - s.areaRight); val b = sh * (1f - s.areaBottom)
-            v.insetL = l - lp.x; v.insetT = t - lp.y
-            v.insetR = (lp.x + lp.width) - r; v.insetB = (lp.y + lp.height) - b
-            v.ringPx = 0f
-        }
-        v.updateBounds()
+        v.place(rotation(), nw, nh, lp.x, lp.y, a.left, a.top, a.right, a.bottom, if (s.edgeRing) s.edgeThick / 100f * min(nw, nh) else 0f)
     }
 
-    // ---- taps anywhere on the phone (fish get startled). Android only tells us *that* a tap
+    /** touches pass through a normal overlay only when it is at most 80% visible (Android 12+) */
+    private fun layerAlpha() = if (normal) settings.opacity.coerceAtMost(AquaSettings.NORMAL_MAX_OPACITY) else settings.opacity
+
+    // ---------------------------------------------------------------- show / hide
+
+    fun show() {
+        if (view != null) return
+        // safety: touch mode never survives a restart
+        setTouchMode(false)
+        settings = AquaSettings.load(ctx)
+        val v = AquariumView(ctx)
+        v.settings = settings
+        val lp = params()
+        wm.addView(v, lp)
+        view = v
+        v.post { placeArea(v, lp) }
+        placeArea(v, lp)
+        if (!registered) {
+            registered = true
+            AquaSettings.prefs(ctx).registerOnSharedPreferenceChangeListener(this)
+            val f = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            }
+            if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(events, f, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(events, f)
+            dm.registerDisplayListener(displays, main)
+            runCatching { rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(binderListener) }
+            main.postDelayed(watchdog, 2000)
+        }
+        applyRunState()
+    }
+
+    private val binderListener = rikka.shizuku.Shizuku.OnBinderReceivedListener { main.post { syncTouch() } }
+
+    /** new window for the same fish layer (if the old one stopped getting frames) */
+    private fun reattach() {
+        staleChecks = 0
+        val old = view ?: return
+        old.stop()
+        runCatching { wm.removeView(old) }
+        val v = AquariumView(ctx)
+        v.settings = settings
+        val lp = params()
+        runCatching { wm.addView(v, lp) }
+        view = v
+        placeArea(v, lp)
+        applyRunState()
+    }
+
+    fun hide() {
+        main.removeCallbacks(watchdog)
+        main.removeCallbacks(autoOff)
+        reader?.stop()
+        reader = null
+        removeCatchers()
+        watchTaps(false)
+        if (registered) {
+            registered = false
+            AquaSettings.prefs(ctx).unregisterOnSharedPreferenceChangeListener(this)
+            runCatching { ctx.unregisterReceiver(events) }
+            runCatching { dm.unregisterDisplayListener(displays) }
+            runCatching { rikka.shizuku.Shizuku.removeBinderReceivedListener(binderListener) }
+        }
+        view?.let {
+            it.stop()
+            runCatching { wm.removeView(it) }
+        }
+        view = null
+        setTouchMode(false)
+    }
+
+    fun applyRunState() {
+        val v = view ?: return
+        if (shouldDraw()) {
+            if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
+            if (!v.isRunning) v.start()
+            v.invalidate()
+        } else {
+            v.stop()
+            v.visibility = View.INVISIBLE
+        }
+        syncTouch()
+    }
+
+    override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
+        settings = AquaSettings.load(ctx)
+        val v = view ?: return
+        v.settings = settings
+        val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
+        val want = params()
+        if (lp.alpha != want.alpha || lp.width != want.width || lp.height != want.height || lp.x != want.x || lp.y != want.y) {
+            lp.alpha = want.alpha; lp.width = want.width; lp.height = want.height; lp.x = want.x; lp.y = want.y
+            runCatching { wm.updateViewLayout(v, lp) }
+        }
+        placeArea(v, lp)
+        applyRunState()
+    }
+
+    // ---------------------------------------------------------------- touches
+
+    // taps anywhere on the phone (fish get startled). Android only tells us *that* a tap
     // happened, not where, and the tap still goes to the app below.
     private var watcher: View? = null
 
     private fun watchTaps(want: Boolean) {
-        // not needed when we know the exact place (Shizuku) or the window takes the touches
-        val on = want && reader?.isRunning != true && !settings.touchMode
+        // not needed when we know the exact place (Shizuku) or touch mode is on
+        val on = want && reader?.isRunning != true && catchers.isEmpty()
         if (on && watcher == null) {
             val w = object : View(ctx) {
-                @android.annotation.SuppressLint("ClickableViewAccessibility")
-                override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
-                    if (e.actionMasked == android.view.MotionEvent.ACTION_OUTSIDE) view?.tapAnywhere()
+                @SuppressLint("ClickableViewAccessibility")
+                override fun onTouchEvent(e: MotionEvent): Boolean {
+                    if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) view?.tapAnywhere()
                     return false
                 }
             }
@@ -187,109 +337,39 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         }
     }
 
-    /** touches pass through a normal overlay only when it is at most 80% visible (Android 12+) */
-    private fun layerAlpha() = if (normal) settings.opacity.coerceAtMost(AquaSettings.NORMAL_MAX_OPACITY) else settings.opacity
-
-    fun show() {
-        if (view != null) return
-        settings = AquaSettings.load(ctx)
-        val v = AquariumView(ctx)
-        v.settings = settings
-        val lp = params()
-        wm.addView(v, lp)
-        placeArea(v, lp)
-        view = v
-        syncTouch()
-        if (!registered) {
-            registered = true
-            AquaSettings.prefs(ctx).registerOnSharedPreferenceChangeListener(this)
-            val f = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_USER_PRESENT)
-                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-            }
-            if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(events, f, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(events, f)
-            dm.registerDisplayListener(displays, main)
-            main.postDelayed(watchdog, 2000)
-        }
-        applyRunState()
-    }
-
-    /** new window for the same fish layer (if the old one stopped getting frames) */
-    private fun reattach() {
-        staleChecks = 0
-        val old = view ?: return
-        old.stop()
-        runCatching { wm.removeView(old) }
-        val v = AquariumView(ctx)
-        v.settings = settings
-        val lp = params()
-        runCatching { wm.addView(v, lp) }
-        placeArea(v, lp)
-        view = v
-        applyRunState()
-    }
-
-    fun hide() {
-        main.removeCallbacks(watchdog)
-        main.removeCallbacks(autoOff)
-        reader?.stop()
-        reader = null
-        watchTaps(false)
-        if (registered) {
-            registered = false
-            AquaSettings.prefs(ctx).unregisterOnSharedPreferenceChangeListener(this)
-            runCatching { ctx.unregisterReceiver(events) }
-            runCatching { dm.unregisterDisplayListener(displays) }
-        }
-        view?.let {
-            it.stop()
-            runCatching { wm.removeView(it) }
-        }
-        view = null
-    }
-
-    fun applyRunState() {
-        val v = view ?: return
-        if (shouldDraw()) {
-            if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
-            if (!v.isRunning) v.start()
-            v.invalidate()
-        } else {
-            v.stop()
-            v.visibility = View.INVISIBLE
-        }
-        syncTouch()
-    }
-
-    // ---- exact touches (Shizuku) and touch mode
-
     private var reader: TouchReader? = null
     private var touchModeWas = false
 
-    private val autoOff = Runnable {
-        AquaSettings.prefs(ctx).edit().putBoolean("touchMode", false).apply()
+    private fun wantReader(): Boolean {
+        val s = settings
+        return s.shizukuTouch && (s.reactTouch || s.touchRipple || s.plantPush) && view != null && shouldDraw()
+    }
+
+    private val autoOff = Runnable { setTouchMode(false) }
+
+    private fun setTouchMode(on: Boolean) {
+        val p = AquaSettings.prefs(ctx)
+        if (p.getBoolean("touchMode", false) != on) p.edit().putBoolean("touchMode", on).apply()
     }
 
     private fun syncTouch() {
         val s = settings
-        val want = s.shizukuTouch && (s.reactTouch || s.touchRipple || s.plantPush) && view != null && shouldDraw()
-        if (want) {
+        if (wantReader()) {
             val r = reader ?: TouchReader(ctx) { action, x, y ->
-                val v = view ?: return@TouchReader
-                val lp = v.layoutParams as? WindowManager.LayoutParams
-                v.externalTouch(action, x - (lp?.x ?: 0), y - (lp?.y ?: 0))
+                view?.externalTouch(action, x, y, false)
             }.also { reader = it }
             r.start()
         } else {
             reader?.stop()
             reader = null
         }
-        if (s.touchMode != touchModeWas) {
-            touchModeWas = s.touchMode
+        val tm = s.touchMode && view != null && shouldDraw()
+        if (tm) placeCatchers() else removeCatchers()
+        if (tm != touchModeWas) {
+            touchModeWas = tm
             main.removeCallbacks(autoOff)
-            if (s.touchMode && s.touchModeAuto > 0) main.postDelayed(autoOff, s.touchModeAuto * 1000L)
+            // touch mode always ends by itself (at most 5 minutes)
+            if (tm) main.postDelayed(autoOff, s.touchModeAuto.coerceIn(15, 300) * 1000L)
         }
         watchTaps(s.reactTouch)
     }
@@ -297,17 +377,95 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     /** Shizuku permission was just given: start listening */
     fun shizukuReady() = syncTouch()
 
-    override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
-        settings = AquaSettings.load(ctx)
-        val v = view ?: return
-        v.settings = settings
-        val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
-        val want = params()
-        if (lp.alpha != want.alpha || lp.width != want.width || lp.height != want.height || lp.x != want.x || lp.y != want.y || lp.flags != want.flags) {
-            lp.alpha = want.alpha; lp.width = want.width; lp.height = want.height; lp.x = want.x; lp.y = want.y; lp.flags = want.flags
-            runCatching { wm.updateViewLayout(v, lp) }
+    // ---- touch mode catchers
+
+    private val catchers = ArrayList<View>()
+    private var catcherKey = ""
+
+    /** the part of the screen that never gets covered: status bar, gesture/navigation bar, cutout */
+    @Suppress("DEPRECATION")
+    private fun safeRect(): RectF {
+        val (sw, sh) = screen()
+        val d = ctx.resources.displayMetrics.density
+        if (Build.VERSION.SDK_INT >= 30) {
+            val ins = wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.tappableElement(),
+            )
+            return RectF(ins.left.toFloat(), max(ins.top.toFloat(), 24 * d), (sw - ins.right).toFloat(), sh - max(ins.bottom.toFloat(), 32 * d))
         }
-        placeArea(v, lp)
-        applyRunState()
+        return RectF(0f, 32 * d, sw.toFloat(), sh - 56 * d)
+    }
+
+    private fun placeCatchers() {
+        val s = settings
+        val (nw, nh) = natural()
+        val parts = ArrayList<RectF>()
+        if (s.edgeRing) {
+            val t = s.edgeThick / 100f * min(nw, nh)
+            val all = !s.edgeTop && !s.edgeBottom && !s.edgeLeft && !s.edgeRight
+            if (s.edgeTop || all) parts.add(rectToScreen(0f, 0f, nw.toFloat(), t))
+            if (s.edgeBottom || all) parts.add(rectToScreen(0f, nh - t, nw.toFloat(), nh.toFloat()))
+            if (s.edgeLeft || all) parts.add(rectToScreen(0f, 0f, t, nh.toFloat()))
+            if (s.edgeRight || all) parts.add(rectToScreen(nw - t, 0f, nw.toFloat(), nh.toFloat()))
+        } else {
+            val a = areaRect()
+            parts.add(rectToScreen(a.left, a.top, a.right, a.bottom))
+        }
+        val safe = safeRect()
+        val ok = parts.mapNotNull { r -> RectF(r).takeIf { it.intersect(safe) && it.width() > 8 && it.height() > 8 } }
+        val key = ok.joinToString { "${it.left.toInt()},${it.top.toInt()},${it.right.toInt()},${it.bottom.toInt()}" }
+        if (key == catcherKey && catchers.isNotEmpty()) return
+        removeCatchers()
+        catcherKey = key
+        for (r in ok) {
+            val c = Catcher()
+            val lp = WindowManager.LayoutParams(
+                r.width().toInt(), r.height().toInt(), windowType,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = r.left.toInt(); y = r.top.toInt()
+                title = "69-Aquarium touch"
+            }
+            if (runCatching { wm.addView(c, lp) }.isSuccess) catchers.add(c)
+        }
+    }
+
+    private fun removeCatchers() {
+        for (c in catchers) runCatching { wm.removeView(c) }
+        catchers.clear()
+        catcherKey = ""
+    }
+
+    /** an invisible touch area: passes touches to the fish; hold 2 s to leave touch mode */
+    @SuppressLint("ViewConstructor")
+    private inner class Catcher : View(ctx) {
+        private var downX = 0f
+        private var downY = 0f
+        private val hold = Runnable {
+            setTouchMode(false)
+            Toast.makeText(ctx, "Touch mode off", Toast.LENGTH_SHORT).show()
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX; downY = e.rawY
+                    postDelayed(hold, 2000)
+                }
+                MotionEvent.ACTION_MOVE -> if (hypot(e.rawX - downX, e.rawY - downY) > 40 * resources.displayMetrics.density) removeCallbacks(hold)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> removeCallbacks(hold)
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    // two fingers = leave touch mode too
+                    removeCallbacks(hold)
+                    setTouchMode(false)
+                    return true
+                }
+            }
+            view?.externalTouch(e.actionMasked, e.rawX, e.rawY, true)
+            return true
+        }
     }
 }

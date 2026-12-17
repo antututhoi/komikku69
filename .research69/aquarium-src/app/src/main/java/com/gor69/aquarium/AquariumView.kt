@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RenderEffect
@@ -14,6 +15,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import kotlin.math.hypot
 import kotlin.math.max
@@ -23,10 +25,13 @@ import kotlin.math.max
  * - wakes up only at the chosen frame rate (a timer, not every screen refresh) and tells
  *   Android 15+ that it only needs that rate
  * - stops completely while paused (screen off, battery saver)
- * - the shadow blur runs on the GPU at a quarter of the size
- * - pixel style draws a small picture and scales it up
+ * - shadow blur runs on the GPU at a quarter of the size
+ * - pixel styles draw a small picture and scale it up
  *
- * [preview] = the tank inside the app: you can touch the fish and tap to feed them.
+ * The pond lives in "upright phone" coordinates. When the phone turns sideways the picture stays
+ * where it was ([world] turns it), only the shadow direction follows the screen.
+ *
+ * [preview] = the tank inside the app: a small copy of the screen; touch the fish, tap to feed.
  */
 class AquariumView(context: Context, private val preview: Boolean = false) : View(context) {
 
@@ -45,8 +50,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         pathEffect = DashPathEffect(floatArrayOf(12f, 10f), 0f)
     }
     private val pixelPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
-    private var shadowNode: Any? = null
-    private var shadowBlurSet = -1f
+    private val shadowNodes = arrayOfNulls<Any>(2)
+    private val shadowBlurSet = floatArrayOf(-1f, -1f)
     private var pixelBmp: Bitmap? = null
     private var pixelCanvas: Canvas? = null
     private val dst = Rect()
@@ -84,29 +89,63 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         }
     }
 
-    /** overlay only: where the area sits inside this window (the window is a bit bigger, so nothing gets cut) */
-    var insetL = 0f
-    var insetT = 0f
-    var insetR = 0f
-    var insetB = 0f
-    /** overlay only: edge layout frame thickness in px (0 = plain area) */
-    var ringPx = 0f
-    /** overlay only: touch mode, this window takes the touches */
-    var touchable = false
+    // ---------------------------------------------------------------- where the pond is
+
+    /** upright phone -> this view */
+    private val world = Matrix()
+    private val inverse = Matrix()
+    private val pt = FloatArray(2)
+    private var winX = 0
+    private var winY = 0
+    /** overlay: the area in upright phone pixels and the frame thickness */
+    private val area = FloatArray(4)
+    private var ringPx = 0f
+    private var areaSet = false
+    /** preview: how big the real screen is (the preview is a small copy of it) */
+    var screenH = 1
+
+    /**
+     * Overlay: where the pond is. [rotation] = the screen's turn now, [natW] x [natH] = the upright
+     * screen, (x, y) = this window on the screen now. The area (l, t, r, b) is in upright pixels.
+     */
+    fun place(rotation: Int, natW: Int, natH: Int, x: Int, y: Int, l: Float, t: Float, r: Float, b: Float, ring: Float) {
+        world.reset()
+        when (rotation) {
+            Surface.ROTATION_90 -> world.setValues(floatArrayOf(0f, 1f, 0f, -1f, 0f, natW.toFloat(), 0f, 0f, 1f))
+            Surface.ROTATION_180 -> world.setValues(floatArrayOf(-1f, 0f, natW.toFloat(), 0f, -1f, natH.toFloat(), 0f, 0f, 1f))
+            Surface.ROTATION_270 -> world.setValues(floatArrayOf(0f, -1f, natH.toFloat(), 1f, 0f, 0f, 0f, 0f, 1f))
+        }
+        world.postTranslate(-x.toFloat(), -y.toFloat())
+        world.invert(inverse)
+        winX = x; winY = y
+        pond.shadowTurn = when (rotation) {
+            Surface.ROTATION_90 -> (Math.PI / 2).toFloat()
+            Surface.ROTATION_180 -> Math.PI.toFloat()
+            Surface.ROTATION_270 -> (-Math.PI / 2).toFloat()
+            else -> 0f
+        }
+        area[0] = l; area[1] = t; area[2] = r; area[3] = b
+        ringPx = ring
+        areaSet = true
+        updateBounds()
+        invalidate()
+    }
 
     fun updateBounds() {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f) return
         val s = pond.settings
+        val d = resources.displayMetrics.density
         if (preview) {
-            // show the chosen area inside the preview
-            pond.slack = 40f * resources.displayMetrics.density
+            // a small copy of the screen: everything shrinks the same way
+            pond.setScale((h / screenH).coerceIn(0.1f, 1f))
+            pond.slack = 40f * d * pond.scale
             if (s.edgeRing) pond.setBounds(0f, 0f, w, h, s.edgeThick / 100f * w)
             else pond.setBounds(w * s.areaLeft, h * s.areaTop, w * (1f - s.areaRight), h * (1f - s.areaBottom))
-        } else {
-            pond.slack = if (s.fullArea || s.edgeRing) 48f * resources.displayMetrics.density else minOf(insetL, insetT, insetR, insetB).coerceAtLeast(0f)
-            pond.setBounds(insetL, insetT, w - insetR, h - insetB, ringPx)
+        } else if (areaSet) {
+            pond.slack = OverlayController.MARGIN_DP * d
+            pond.setBounds(area[0], area[1], area[2], area[3], ringPx)
         }
     }
 
@@ -135,6 +174,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         start()
         invalidate()
     }
+
+    // ---------------------------------------------------------------- drawing
 
     override fun onDraw(canvas: Canvas) {
         if (pond.fish.isEmpty()) return
@@ -176,47 +217,66 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         }
     }
 
+    private inline fun inWorld(c: Canvas, block: (Canvas) -> Unit) {
+        c.save()
+        c.concat(world)
+        block(c)
+        c.restore()
+    }
+
+    /**
+     * Order, bottom to top: pond floor, fish shadows, fish, plant shadows (they fall on the fish and
+     * the floor), then ripples and the plants themselves.
+     */
     private fun drawScene(c: Canvas, hw: Boolean) {
         val s = pond.settings
         val aa = !pond.art
         fill.isAntiAlias = aa
         stroke.isAntiAlias = aa
         shadowPaint.isAntiAlias = aa
-        pond.drawFloor(c)
-        if (s.shadowOn && s.shadowDark > 0f) {
-            if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f && !pond.pixel) gpuShadow(c, s) else {
-                // all shadows in one see-through layer, so plant shadows follow the darkness too
-                val a = (255 * s.shadowDark).toInt().coerceIn(0, 255)
-                c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), a)
-                shadowPaint.alpha = 255
-                pond.drawShadows(c, shadowPaint)
-                c.restore()
-            }
+        inWorld(c) { pond.drawFloor(it) }
+        val shadows = s.shadowOn && s.shadowDark > 0f
+        if (shadows) {
+            shadowPass(c, hw, 0) { pond.drawFishShadows(it, shadowPaint); if (!s.plantShade) pond.drawPlantShadows(it, shadowPaint) }
         }
-        pond.drawScene(c, fill, stroke)
+        inWorld(c) { pond.drawFish(it, fill, stroke) }
+        if (shadows && s.plantShade) shadowPass(c, hw, 1) { pond.drawPlantShadows(it, shadowPaint) }
+        inWorld(c) { pond.drawTop(it, fill, stroke) }
     }
 
-    /** shadows drawn small, blurred on the GPU, then scaled up (soft and cheap) */
+    /** one see-through shadow layer (GPU blur at quarter size when possible) */
     @SuppressLint("NewApi")
-    private fun gpuShadow(c: Canvas, s: AquaSettings) {
-        val q = 4f
-        val node = (shadowNode as? RenderNode) ?: RenderNode("shadow").also { shadowNode = it }
-        node.setPosition(0, 0, max(1, (width / q).toInt()), max(1, (height / q).toInt()))
-        val blur = s.shadowBlur * resources.displayMetrics.density / q
-        if (blur != shadowBlurSet) {
-            shadowBlurSet = blur
-            node.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL))
+    private inline fun shadowPass(c: Canvas, hw: Boolean, slot: Int, draw: (Canvas) -> Unit) {
+        val s = pond.settings
+        if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f && !pond.pixel) {
+            val q = 4f
+            val node = (shadowNodes[slot] as? RenderNode) ?: RenderNode("shadow$slot").also { shadowNodes[slot] = it }
+            node.setPosition(0, 0, max(1, (width / q).toInt()), max(1, (height / q).toInt()))
+            val blur = s.shadowBlur * pond.density / q
+            if (blur != shadowBlurSet[slot]) {
+                shadowBlurSet[slot] = blur
+                node.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL))
+            }
+            node.alpha = s.shadowDark
+            val rc = node.beginRecording()
+            rc.scale(1f / q, 1f / q)
+            rc.concat(world)
+            shadowPaint.alpha = 255
+            draw(rc)
+            node.endRecording()
+            c.save()
+            c.scale(q, q)
+            c.drawRenderNode(node)
+            c.restore()
+        } else {
+            // all shadows in one see-through layer, so overlapping shadows don't get darker
+            val a = (255 * s.shadowDark).toInt().coerceIn(0, 255)
+            c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), a)
+            c.concat(world)
+            shadowPaint.alpha = 255
+            draw(c)
+            c.restore()
         }
-        node.alpha = s.shadowDark
-        val rc = node.beginRecording()
-        rc.scale(1f / q, 1f / q)
-        shadowPaint.alpha = 255
-        pond.drawShadows(rc, shadowPaint)
-        node.endRecording()
-        c.save()
-        c.scale(q, q)
-        c.drawRenderNode(node)
-        c.restore()
     }
 
     // ---------------------------------------------------------------- touch
@@ -227,30 +287,36 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (!preview && !touchable) return false
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                parent?.requestDisallowInterceptTouchEvent(true)
-                downX = e.x; downY = e.y; downT = SystemClock.uptimeMillis()
-                pond.touchDown(e.x, e.y)
-            }
-            MotionEvent.ACTION_MOVE -> pond.touchMove(e.x, e.y)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                pond.touchUp()
-                val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(e.x - downX, e.y - downY) < 24 * resources.displayMetrics.density
-                if (tap && e.actionMasked == MotionEvent.ACTION_UP && pond.inside(e.x, e.y)) pond.dropFood(e.x, e.y)
-            }
-        }
+        if (!preview) return false
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        handle(e.actionMasked, e.x, e.y, true)
         return true
     }
 
-    /** a touch read from the screen through Shizuku (x, y inside this window); touches still reach the apps */
-    fun externalTouch(action: Int, x: Float, y: Float) {
+    private fun handle(action: Int, x: Float, y: Float, feed: Boolean) {
         when (action) {
-            MotionEvent.ACTION_DOWN -> pond.touchDown(x, y)
+            MotionEvent.ACTION_DOWN -> {
+                downX = x; downY = y; downT = SystemClock.uptimeMillis()
+                pond.touchDown(x, y)
+            }
             MotionEvent.ACTION_MOVE -> pond.touchMove(x, y)
-            else -> pond.touchUp()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                pond.touchUp()
+                val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(x - downX, y - downY) < 24 * pond.density
+                if (feed && tap && action == MotionEvent.ACTION_UP && pond.inside(x, y)) pond.dropFood(x, y)
+            }
         }
+    }
+
+    /**
+     * A touch on the screen at (sx, sy) in screen pixels: read through Shizuku (touches still reach
+     * the apps), or caught in touch mode ([feed] = a tap drops food).
+     */
+    fun externalTouch(action: Int, sx: Float, sy: Float, feed: Boolean) {
+        // screen -> this window -> upright pond pixels
+        pt[0] = sx - winX; pt[1] = sy - winY
+        inverse.mapPoints(pt)
+        handle(action, pt[0], pt[1], feed)
     }
 
     /** a tap somewhere on the phone (overlay: we only know that it happened) */

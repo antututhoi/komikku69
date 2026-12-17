@@ -27,14 +27,17 @@ class AquaAccessibilityService : AccessibilityService(), SharedPreferences.OnSha
         if (s.running && s.fullMode) {
             if (overlay == null) overlay = OverlayController(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
             overlay?.show()
+            Notif.post(this)
         } else {
             overlay?.hide()
             overlay = null
+            if (s.fullMode || !s.running) Notif.cancel(this)
         }
     }
 
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
         if (key == "running" || key == "fullMode") sync()
+        if (key == "touchMode" && overlay != null) Notif.post(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
@@ -43,6 +46,7 @@ class AquaAccessibilityService : AccessibilityService(), SharedPreferences.OnSha
 
     override fun onDestroy() {
         AquaSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(this)
+        if (AquaSettings.load(this).fullMode) Notif.cancel(this)
         overlay?.hide()
         overlay = null
         super.onDestroy()

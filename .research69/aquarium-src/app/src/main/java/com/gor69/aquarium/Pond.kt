@@ -26,7 +26,22 @@ import kotlin.random.Random
  * the fish swim around.
  */
 class Pond(private val ctx: Context) {
-    val density = ctx.resources.displayMetrics.density
+    private val baseDensity = ctx.resources.displayMetrics.density
+    /** the preview is a small copy of the screen: everything is drawn [scale] times smaller */
+    var scale = 1f
+        private set
+    var density = baseDensity
+        private set
+
+    fun setScale(k: Float) {
+        if (kotlin.math.abs(k - scale) < 0.001f) return
+        scale = k
+        density = baseDensity * k
+        syncFish()
+        placePlants()
+        placeDecor()
+    }
+
     var settings: AquaSettings = AquaSettings.load(ctx)
         private set
 
@@ -35,6 +50,8 @@ class Pond(private val ctx: Context) {
     private val plants = ArrayList<Plant>()
     private val drawPlants = ArrayList<Plant>()
     private val lotus = ArrayList<Plant>()
+    /** lotus leaves and lily pads: close together, never on each other */
+    private val hardPlants = ArrayList<Plant>()
     private val decor = ArrayList<Decor>()
     private val rnd = Random(System.nanoTime())
 
@@ -54,10 +71,17 @@ class Pond(private val ctx: Context) {
     var ring = 0f
         private set
     val isRing get() = ring > 0f
-    val holeL get() = left + ring
-    val holeT get() = top + ring
-    val holeR get() = right - ring
-    val holeB get() = bottom - ring
+    private var sideT = true
+    private var sideB = true
+    private var sideL = true
+    private var sideR = true
+    /** the empty middle of the frame (reaches the outer edge on sides that are turned off) */
+    val holeL get() = if (sideL) left + ring else left
+    val holeT get() = if (sideT) top + ring else top
+    val holeR get() = if (sideR) right - ring else right
+    val holeB get() = if (sideB) bottom - ring else bottom
+    /** the frame's strips (left, top, right, bottom of each), only the sides that are on */
+    private val strips = ArrayList<FloatArray>()
 
     /** how far things may hang over the edge of the area without being cut */
     var slack = 40f
@@ -107,8 +131,19 @@ class Pond(private val ctx: Context) {
 
     fun setBounds(l: Float, t: Float, r: Float, b: Float, ringPx: Float = 0f) {
         val nr = if (ringPx > 0f && ringPx * 2.2f < min(r - l, b - t)) ringPx else 0f
-        val changed = l != left || t != top || r != right || b != bottom || nr != ring
+        val s = settings
+        var st = s.edgeTop; var sb = s.edgeBottom; var sl = s.edgeLeft; var sr = s.edgeRight
+        if (!st && !sb && !sl && !sr) { st = true; sb = true; sl = true; sr = true }
+        val changed = l != left || t != top || r != right || b != bottom || nr != ring || st != sideT || sb != sideB || sl != sideL || sr != sideR
         left = l; top = t; right = max(l + 1f, r); bottom = max(t + 1f, b); ring = nr
+        sideT = st; sideB = sb; sideL = sl; sideR = sr
+        strips.clear()
+        if (isRing) {
+            if (sideT) strips.add(floatArrayOf(left, top, right, top + ring))
+            if (sideB) strips.add(floatArrayOf(left, bottom - ring, right, bottom))
+            if (sideL) strips.add(floatArrayOf(left, top, left + ring, bottom))
+            if (sideR) strips.add(floatArrayOf(right - ring, top, right, bottom))
+        }
         if (changed) {
             for (f in fish) {
                 if (!inside(f.x, f.y)) {
@@ -131,9 +166,36 @@ class Pond(private val ctx: Context) {
 
     private val tmp = FloatArray(2)
 
+    private fun stripLong(st: FloatArray) = max(st[2] - st[0], st[3] - st[1])
+
+    /** a spot inside strip [st], [u] along it, [v] across it, [m] px away from its sides when it fits */
+    private fun inStrip(st: FloatArray, u: Float, v: Float, m: Float): FloatArray {
+        val w = st[2] - st[0]
+        val h = st[3] - st[1]
+        val mx = min(m, w * 0.35f)
+        val my = min(m, h * 0.35f)
+        if (w >= h) {
+            tmp[0] = st[0] + mx + u * (w - 2 * mx); tmp[1] = st[1] + my + v * (h - 2 * my)
+        } else {
+            tmp[0] = st[0] + mx + v * (w - 2 * mx); tmp[1] = st[1] + my + u * (h - 2 * my)
+        }
+        return tmp
+    }
+
     /** a spot from two 0..1 numbers. [edge] < 0.75 = near an edge (in a rectangle), [side] picks which one */
     fun pointFromUnit(u: Float, v: Float, edge: Float, side: Float, margin: Float = 0f): FloatArray {
-        if (isRing) return ringPoint(u, v, margin)
+        if (isRing) {
+            // all strips one after the other, [u] walks along them
+            var total = 0f
+            for (st in strips) total += stripLong(st)
+            var pos = (((u % 1f) + 1f) % 1f) * total
+            for (st in strips) {
+                val len = stripLong(st)
+                if (pos <= len) return inStrip(st, pos / len, v, margin)
+                pos -= len
+            }
+            return inStrip(strips.last(), 1f, v, margin)
+        }
         var rx = u
         var ry = v
         if (edge < 0.75f) {
@@ -150,48 +212,33 @@ class Pond(private val ctx: Context) {
         return tmp
     }
 
-    /** a spot in the frame: [u] = how far around (clockwise from top left), [v] = across the frame */
-    private fun ringPoint(u: Float, v: Float, margin: Float): FloatArray {
-        val h = ring / 2f
-        val l = left + h; val t = top + h; val r = right - h; val b = bottom - h
-        val w = r - l; val hh = b - t
-        val per = 2f * (w + hh)
-        var s = (((u % 1f) + 1f) % 1f) * per
-        val o = (v - 0.5f) * max(0f, ring - 2f * min(margin, ring * 0.35f))
-        when {
-            s < w -> { tmp[0] = l + s; tmp[1] = t + o }
-            s < w + hh -> { s -= w; tmp[0] = r - o; tmp[1] = t + s }
-            s < 2 * w + hh -> { s -= w + hh; tmp[0] = r - s; tmp[1] = b - o }
-            else -> { s -= 2 * w + hh; tmp[0] = l + o; tmp[1] = b - s }
+    private fun stripAt(x: Float, y: Float): FloatArray? {
+        var best: FloatArray? = null
+        var bd = Float.MAX_VALUE
+        for (st in strips) {
+            val dx = max(0f, max(st[0] - x, x - st[2]))
+            val dy = max(0f, max(st[1] - y, y - st[3]))
+            val d = dx + dy
+            if (d < bd) { bd = d; best = st }
         }
-        return tmp
+        return best
     }
 
-    /** how far around the frame a spot is (0..1) */
-    private fun ringParam(x: Float, y: Float): Float {
-        val h = ring / 2f
-        val l = left + h; val t = top + h; val r = right - h; val b = bottom - h
-        val w = r - l; val hh = b - t
-        val per = 2f * (w + hh)
-        val dTop = abs(y - t); val dRight = abs(x - r); val dBottom = abs(y - b); val dLeft = abs(x - l)
-        val m = min(min(dTop, dRight), min(dBottom, dLeft))
-        val s = when (m) {
-            dTop -> (x - l).coerceIn(0f, w)
-            dRight -> w + (y - t).coerceIn(0f, hh)
-            dBottom -> w + hh + (r - x).coerceIn(0f, w)
-            else -> 2 * w + hh + (b - y).coerceIn(0f, hh)
-        }
-        return s / per
-    }
-
-    /** somewhere to swim to (in the frame: not too far around it, so fish follow the edges) */
+    /** somewhere to swim to. In the frame: mostly along the same strip, sometimes round a corner */
     fun target(r: Random, x: Float, y: Float, margin: Float): FloatArray {
-        if (isRing) return ringPoint(ringParam(x, y) + (r.nextFloat() - 0.5f) * 0.3f, r.nextFloat(), margin)
+        if (isRing && strips.isNotEmpty()) {
+            var st = stripAt(x, y) ?: strips[0]
+            if (r.nextFloat() < 0.3f) {
+                val near = strips.filter { it !== st && it[0] < st[2] && it[2] > st[0] && it[1] < st[3] && it[3] > st[1] }
+                if (near.isNotEmpty()) st = near[r.nextInt(near.size)]
+            }
+            return inStrip(st, r.nextFloat(), r.nextFloat(), margin)
+        }
         return randomPoint(r, margin)
     }
 
     fun randomPoint(r: Random, margin: Float): FloatArray {
-        if (isRing) return ringPoint(r.nextFloat(), r.nextFloat(), margin)
+        if (isRing && strips.isNotEmpty()) return pointFromUnit(r.nextFloat(), r.nextFloat(), 1f, 0f, margin)
         val m = min(margin, min(width, height) * 0.3f)
         tmp[0] = left + m + r.nextFloat() * max(1f, width - 2 * m)
         tmp[1] = top + m + r.nextFloat() * max(1f, height - 2 * m)
@@ -207,15 +254,20 @@ class Pond(private val ctx: Context) {
         if (y < top + m) dy += (top + m - y) / m
         if (y > bottom - m) dy -= (y - (bottom - m)) / m
         if (isRing) {
-            val l = holeL - m; val t = holeT - m; val r = holeR + m; val b = holeB + m
+            val l = holeL - (if (sideL) m else 0f); val t = holeT - (if (sideT) m else 0f)
+            val r = holeR + (if (sideR) m else 0f); val b = holeB + (if (sideB) m else 0f)
             if (x > l && x < r && y > t && y < b) {
-                val a = x - l; val bb = r - x; val c = y - t; val d = b - y
+                // out of the middle, towards the nearest strip that is on
+                val a = if (sideL) x - l else Float.MAX_VALUE
+                val bb = if (sideR) r - x else Float.MAX_VALUE
+                val c = if (sideT) y - t else Float.MAX_VALUE
+                val d = if (sideB) b - y else Float.MAX_VALUE
                 val k = min(min(a, bb), min(c, d))
                 when (k) {
-                    a -> dx -= a / m
-                    bb -> dx += bb / m
-                    c -> dy -= c / m
-                    else -> dy += d / m
+                    a -> dx -= 1f + a / m
+                    bb -> dx += 1f + bb / m
+                    c -> dy -= 1f + c / m
+                    else -> dy += 1f + d / m
                 }
             }
         }
@@ -231,7 +283,10 @@ class Pond(private val ctx: Context) {
         p.x = if (x0 < x1) p.x.coerceIn(x0, x1) else (left + right) / 2f
         p.y = if (y0 < y1) p.y.coerceIn(y0, y1) else (top + bottom) / 2f
         if (isRing && p.x > holeL && p.x < holeR && p.y > holeT && p.y < holeB) {
-            val a = p.x - holeL; val b = holeR - p.x; val c = p.y - holeT; val d = holeB - p.y
+            val a = if (sideL) p.x - holeL else Float.MAX_VALUE
+            val b = if (sideR) holeR - p.x else Float.MAX_VALUE
+            val c = if (sideT) p.y - holeT else Float.MAX_VALUE
+            val d = if (sideB) holeB - p.y else Float.MAX_VALUE
             when (min(min(a, b), min(c, d))) {
                 a -> { p.x = holeL; p.vx = min(0f, p.vx) }
                 b -> { p.x = holeR; p.vx = max(0f, p.vx) }
@@ -257,21 +312,31 @@ class Pond(private val ctx: Context) {
     /** which fish type fish number [i] is */
     private fun speciesFor(i: Int): Species {
         val on = settings.species
+        val seed = settings.fishSeed
         if (settings.mix == 0) {
-            // even mix: every chosen type shows up before any type comes twice
-            val key = "${on.joinToString(",") { it.id }}|${settings.count}|${settings.popSeed}"
+            // even mix: groups take turns (koi, goldfish, tropical, ...), then the types inside each group
+            val key = "${on.joinToString(",") { it.id }}|${settings.count}|$seed"
             if (key != assignKey) {
                 assignKey = key
-                val counts = IntArray(on.size)
+                val groups = on.map { it.group }.distinct()
+                val gCount = IntArray(groups.size)
+                val sCount = IntArray(on.size)
                 assign = Array(settings.count) { n ->
+                    var g = 0
+                    var gk = -Float.MAX_VALUE
+                    for (k in groups.indices) {
+                        val score = -gCount[k] * 10f + unit(hash(seed, n, 7000 + k))
+                        if (score > gk) { gk = score; g = k }
+                    }
+                    gCount[g]++
                     var best = 0
-                    var bestKey = -1f
+                    var bestKey = -Float.MAX_VALUE
                     for ((k, sp) in on.withIndex()) {
-                        val pref = unit(hash(settings.popSeed, n, 100 + Fishes.all.indexOf(sp)))
-                        val score = -counts[k] * 10f + pref
+                        if (sp.group != groups[g]) continue
+                        val score = -sCount[k] * 10f + unit(hash(seed, n, 100 + Fishes.all.indexOf(sp)))
                         if (score > bestKey) { bestKey = score; best = k }
                     }
-                    counts[best]++
+                    sCount[best]++
                     on[best]
                 }
             }
@@ -281,23 +346,32 @@ class Pond(private val ctx: Context) {
         var bestKey = -1f
         for ((k, sp) in Fishes.all.withIndex()) {
             if (sp !in on) continue
-            val key = unit(hash(settings.popSeed, i, 100 + k)).pow(1f / sp.weight)
+            val key = unit(hash(seed, i, 100 + k)).pow(1f / sp.weight)
             if (key > bestKey) { bestKey = key; best = sp }
         }
         return best
     }
 
     private fun lengthFor(i: Int, sp: Species): Float {
-        val r1 = unit(hash(settings.popSeed, i, 1))
-        val r2 = unit(hash(settings.popSeed, i, 2))
+        val r1 = unit(hash(settings.fishSeed, i, 1))
+        val r2 = unit(hash(settings.fishSeed, i, 2))
         val s = settings
-        val len = baseLen * (sp.lenMin + (sp.lenMax - sp.lenMin) * r1) * (s.sizeMin + (s.sizeMax - s.sizeMin) * r2)
-        // tiny fish stay big enough to see what they are
+        var t = sp.lenMin + (sp.lenMax - sp.lenMin) * r1
+        if (s.sizeStyle == 1 && sp.kind != Kind.SERPENT) {
+            // similar sizes: small types are drawn bigger, big types a bit smaller
+            val mid = (sp.lenMin + sp.lenMax) / 2f
+            t = t / mid.pow(0.8f)
+        }
+        val len = baseLen * t * (s.sizeMin + (s.sizeMax - s.sizeMin) * r2)
         return max(len, baseLen * 0.46f * s.sizeMin)
     }
 
+    /** what is swimming now, e.g. "2 Kohaku koi, 1 Betta" */
+    fun summary(): String = fish.groupingBy { it.species.label }.eachCount().entries
+        .sortedByDescending { it.value }.joinToString(", ") { "${it.value} ${it.key}" }
+
     private fun lookFor(i: Int, sp: Species): FishLook {
-        val r = Random(hash(settings.popSeed, i, 3))
+        val r = Random(hash(settings.fishSeed, i, 3))
         val cols = settings.colors
         return if (cols == null) sp.looks(r) else Looks.tinted(sp, cols, r)
     }
@@ -324,7 +398,7 @@ class Pond(private val ctx: Context) {
                     species = sp,
                     length = len,
                     look = lookFor(i, sp),
-                    seed = hash(settings.popSeed, i, 4).toInt(),
+                    seed = hash(settings.fishSeed, i, 4).toInt(),
                 )
                 if (i < fish.size) fish[i] = f else fish.add(f)
             }
@@ -366,6 +440,8 @@ class Pond(private val ctx: Context) {
         drawPlants.sortBy { it.type.layer }
         lotus.clear()
         lotus.addAll(plants.filter { it.type == PlantType.LOTUS })
+        hardPlants.clear()
+        hardPlants.addAll(plants.filter { it.type == PlantType.LOTUS || it.type == PlantType.LILY })
         placePlants()
     }
 
@@ -381,8 +457,9 @@ class Pond(private val ctx: Context) {
             p.placed = true
         }
         repeat(60) {
-            for (i in lotus.indices) for (j in i + 1 until lotus.size) {
-                val a = lotus[i]; val b = lotus[j]
+            for (i in hardPlants.indices) for (j in i + 1 until hardPlants.size) {
+                val a = hardPlants[i]; val b = hardPlants[j]
+                if (a.type != b.type) continue
                 val need = fullRadius(a) + fullRadius(b) + density
                 var dx = b.ax - a.ax; var dy = b.ay - a.ay
                 var d = hypot(dx, dy)
@@ -392,7 +469,7 @@ class Pond(private val ctx: Context) {
                     a.ax -= dx * k; a.ay -= dy * k; b.ax += dx * k; b.ay += dy * k
                 }
             }
-            for (p in lotus) { p.x = p.ax; p.y = p.ay; p.update(0f, this); keepIn(p); p.ax = p.x; p.ay = p.y }
+            for (p in hardPlants) { p.x = p.ax; p.y = p.ay; p.update(0f, this); keepIn(p); p.ax = p.x; p.ay = p.y }
         }
     }
 
@@ -418,15 +495,45 @@ class Pond(private val ctx: Context) {
 
     private var decorPlaceKey = ""
 
-    /** rocks and corals along the edges (or anywhere), spread out so they don't pile up */
+    /**
+     * Rocks and corals along the edges (or anywhere), spread out so they don't pile up.
+     * Along the edges they sit right on the edge line, partly past it (cut there, like the tank wall).
+     */
     private fun placeDecor() {
         if (width <= 2f) return
-        decorPlaceKey = "${settings.decorPlace}|${settings.decorSize}"
+        decorPlaceKey = "${settings.decorPlace}|${settings.decorSize}|${settings.decorHang}"
         val edgeOnly = settings.decorPlace == 0
+        val hang = settings.decorHang / 100f
+        // edges: (x0, y0, x1, y1, inward x, inward y)
+        val edges = ArrayList<FloatArray>()
+        if (isRing) {
+            if (sideT) edges.add(floatArrayOf(left, top, right, top, 0f, 1f))
+            if (sideB) edges.add(floatArrayOf(left, bottom, right, bottom, 0f, -1f))
+            if (sideL) edges.add(floatArrayOf(left, top, left, bottom, 1f, 0f))
+            if (sideR) edges.add(floatArrayOf(right, top, right, bottom, -1f, 0f))
+        } else {
+            edges.add(floatArrayOf(left, top, right, top, 0f, 1f)); edges.add(floatArrayOf(left, bottom, right, bottom, 0f, -1f))
+            edges.add(floatArrayOf(left, top, left, bottom, 1f, 0f)); edges.add(floatArrayOf(right, top, right, bottom, -1f, 0f))
+        }
+        var total = 0f
+        for (e in edges) total += hypot(e[2] - e[0], e[3] - e[1])
         for (d in decor) {
             d.update(this)
-            val pt = pointFromUnit(d.u, d.v, if (edgeOnly) 0f else 1f, d.side, d.radius * 0.6f)
-            d.x = pt[0]; d.y = pt[1]
+            if (edgeOnly && total > 0f) {
+                var pos = d.u * total
+                var e = edges.last()
+                for (ed in edges) { val len = hypot(ed[2] - ed[0], ed[3] - ed[1]); if (pos <= len) { e = ed; break }; pos -= len }
+                val len = max(1f, hypot(e[2] - e[0], e[3] - e[1]))
+                val inward = d.radius * (1f - 2f * hang) + d.v * d.radius * 0.6f
+                d.edge = e
+                d.inward = inward
+                d.x = e[0] + (e[2] - e[0]) * pos / len + e[4] * inward
+                d.y = e[1] + (e[3] - e[1]) * pos / len + e[5] * inward
+            } else {
+                d.edge = null
+                val pt = pointFromUnit(d.u, d.v, 1f, d.side, d.radius * 0.6f)
+                d.x = pt[0]; d.y = pt[1]
+            }
         }
         repeat(30) {
             for (i in decor.indices) for (j in i + 1 until decor.size) {
@@ -440,9 +547,16 @@ class Pond(private val ctx: Context) {
                 }
             }
             for (d in decor) {
-                d.x = d.x.coerceIn(left, right); d.y = d.y.coerceIn(top, bottom)
-                if (isRing && d.x > holeL && d.x < holeR && d.y > holeT && d.y < holeB) {
-                    val pt = ringPoint(ringParam(d.x, d.y), 0.5f, 0f); d.x = pt[0]; d.y = pt[1]
+                val e = d.edge
+                if (e != null) {
+                    // stay on the edge line: only slide along it
+                    if (e[4] != 0f) d.x = e[0] + e[4] * d.inward else d.y = e[1] + e[5] * d.inward
+                    d.x = d.x.coerceIn(left - d.radius, right + d.radius); d.y = d.y.coerceIn(top - d.radius, bottom + d.radius)
+                } else {
+                    d.x = d.x.coerceIn(left, right); d.y = d.y.coerceIn(top, bottom)
+                    if (isRing && d.x > holeL && d.x < holeR && d.y > holeT && d.y < holeB) {
+                        val pt = randomPoint(Random(d.seed), d.radius * 0.6f); d.x = pt[0]; d.y = pt[1]
+                    }
                 }
             }
         }
@@ -460,11 +574,22 @@ class Pond(private val ctx: Context) {
     // ================================================================ touches
 
     /** a finger touched the water at (x, y) */
+    private var lastFx = 0L
+
+    /** touch effects (ripple, scare, push) at most once per cooldown, to keep it light */
+    private fun fxReady(): Boolean {
+        val t = android.os.SystemClock.uptimeMillis()
+        if (t - lastFx < settings.touchCooldown) return false
+        lastFx = t
+        return true
+    }
+
     fun touchDown(x: Float, y: Float) {
         val s = settings
         fingerX = x; fingerY = y
         fingerDown = s.reactTouch
         if (!inside(x, y) && !nearArea(x, y)) return
+        if (!fxReady()) return
         if (s.reactTouch && s.touchStyle != 2) {
             // a tap scares the fish that are very close (all of them further away in "flee")
             for (f in fish) if (hypot(f.x - x, f.y - y) < f.length * (if (s.touchStyle == 1) 3.5f else 1.6f)) f.startle(x, y, true, this)
@@ -479,7 +604,7 @@ class Pond(private val ctx: Context) {
     fun touchMove(x: Float, y: Float) {
         fingerX = x; fingerY = y
         val s = settings
-        if (s.plantPush && hypot(x - lastPushX, y - lastPushY) > density * 8f) {
+        if (s.plantPush && hypot(x - lastPushX, y - lastPushY) > density * 8f && fxReady()) {
             lastPushX = x; lastPushY = y
             for (p in plants) p.push(x, y, (s.plantPushPower + 1) / 2, density)
         }
@@ -581,7 +706,8 @@ class Pond(private val ctx: Context) {
         for (p in plants) p.update(dt, this)
         separatePlants(dt)
         for (p in plants) keepIn(p)
-        if (decor.isNotEmpty() && decorPlaceKey != "${settings.decorPlace}|${settings.decorSize}") placeDecor()
+        if (decor.isNotEmpty() && decorPlaceKey != "${settings.decorPlace}|${settings.decorSize}|${settings.decorHang}") placeDecor()
+        updateBubbles(dt)
         for (d in decor) d.update(this)
 
         // random ripples, like fish touching the surface
@@ -614,10 +740,9 @@ class Pond(private val ctx: Context) {
             val a = plants[i]
             for (j in i + 1 until n) {
                 val b = plants[j]
-                val hard = a.type == PlantType.LOTUS && b.type == PlantType.LOTUS
+                val hard = a.type == b.type && (a.type == PlantType.LOTUS || a.type == PlantType.LILY)
                 val f = when {
                     hard -> 1f
-                    a.type == PlantType.LILY && b.type == PlantType.LILY -> 0.85f
                     a.type.layer == 3 && b.type.layer == 3 -> 0.75f
                     else -> continue
                 }
@@ -652,38 +777,149 @@ class Pond(private val ctx: Context) {
         for (f in order) f.shape()
     }
 
-    /** the pond floor: rocks, coral, shells (under the fish and their shadows) */
-    fun drawFloor(c: Canvas) {
-        for (d in decor) d.draw(c, this)
+    // ---- pond floor: deep water look, light patterns, bubbles
+
+    private val bbX = FloatArray(40); private val bbY = FloatArray(40); private val bbAge = FloatArray(40)
+    private val bbLife = FloatArray(40); private val bbOn = BooleanArray(40)
+
+    private fun updateBubbles(dt: Float) {
+        val s = settings
+        if (s.bubbles > 0 && decor.isNotEmpty() && rnd.nextFloat() < s.bubbles * 0.12f * dt) {
+            val d = decor[rnd.nextInt(decor.size)]
+            if (d.type == DecorType.ROCK || d.type == DecorType.MOSS || d.type == DecorType.ANEMONE || d.type == DecorType.CORAL) {
+                for (i in bbOn.indices) if (!bbOn[i]) {
+                    bbOn[i] = true; bbAge[i] = 0f; bbLife[i] = 1.6f + rnd.nextFloat() * 1.4f
+                    bbX[i] = d.x + (rnd.nextFloat() - 0.5f) * d.radius * 0.6f
+                    bbY[i] = d.y + (rnd.nextFloat() - 0.5f) * d.radius * 0.6f
+                    break
+                }
+            }
+        }
+        for (i in bbOn.indices) if (bbOn[i]) {
+            bbAge[i] += dt
+            bbX[i] += sin(time * 3f + i) * density * 4f * dt
+            if (bbAge[i] > bbLife[i]) {
+                bbOn[i] = false
+                if (inside(bbX[i], bbY[i])) ripple(bbX[i], bbY[i], density * 10f, attract = false)
+            }
+        }
     }
 
-    /** silhouettes for the shadow, already moved by the shadow distance (higher = further) */
-    fun drawShadows(c: Canvas, p: Paint) {
+    private var causticTile: android.graphics.Bitmap? = null
+    private val causticPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val causticM = android.graphics.Matrix()
+    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    /** a tile of soft light lines, like sunlight through moving water (made once) */
+    private fun caustic(): android.graphics.Bitmap {
+        causticTile?.let { return it }
+        val n = 128
+        val small = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = Canvas(small)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeWidth = 2.2f; strokeCap = Paint.Cap.ROUND }
+        val r = Random(69)
+        val path = android.graphics.Path()
+        repeat(14) {
+            val y0 = r.nextFloat() * n
+            val a = r.nextFloat() * 6f
+            path.rewind()
+            for (k in -1..3) {
+                for (x in 0..n step 4) {
+                    val yy = y0 + sin(x / n.toFloat() * 6.283f * 2f + a) * 9f
+                    if (x == 0) path.moveTo(x.toFloat(), yy + k * n) else path.lineTo(x.toFloat(), yy + k * n)
+                }
+            }
+            p.alpha = 90 + r.nextInt(120)
+            c.save(); c.rotate(r.nextFloat() * 180f, n / 2f, n / 2f); c.drawPath(path, p); c.restore()
+        }
+        // blur a little: down and up again
+        val big = android.graphics.Bitmap.createScaledBitmap(android.graphics.Bitmap.createScaledBitmap(small, n / 2, n / 2, true), n * 2, n * 2, true)
+        causticTile = big
+        causticPaint.shader = android.graphics.BitmapShader(big, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
+        return big
+    }
+
+    /** the pond floor: rocks, coral, shells, under the fish (cut at the edge of the area) */
+    fun drawFloor(c: Canvas) {
+        if (decor.isEmpty()) return
+        val s = settings
+        c.save()
+        c.clipRect(left, top, right, bottom)
+        if (isRing) c.clipOutRect(holeL, holeT, holeR, holeB)
+        val light = s.caustics > 0 && !art
+        if (light) c.saveLayer(left, top, right, bottom, null)
+        for (d in decor) d.draw(c, this)
+        if (light) {
+            // moving light only on the floor things (SRC_ATOP keeps it off the empty water)
+            caustic()
+            causticPaint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+            causticPaint.alpha = (s.caustics * 9).coerceAtMost(110)
+            val k = density * 1.2f
+            for (layer in 0..1) {
+                causticM.reset()
+                causticM.setScale(k * (if (layer == 0) 1f else 1.37f), k * (if (layer == 0) 1f else 1.37f))
+                causticM.postTranslate(time * density * (if (layer == 0) 9f else -6f), time * density * (if (layer == 0) 5f else 8f))
+                causticPaint.shader.setLocalMatrix(causticM)
+                c.drawRect(left, top, right, bottom, causticPaint)
+            }
+            c.restore()
+        }
+        c.restore()
+        // bubbles rising from the bottom
+        for (i in bbOn.indices) if (bbOn[i]) {
+            val t = bbAge[i] / bbLife[i]
+            val r = density * (1.2f + 2.4f * t)
+            bubblePaint.color = Color.WHITE
+            bubblePaint.strokeWidth = if (art) artPx else max(1f, density * 0.7f)
+            bubblePaint.alpha = (160 * (if (t < 0.2f) t / 0.2f else 1f - (t - 0.2f) / 0.8f * 0.6f)).toInt().coerceIn(0, 255)
+            c.drawCircle(bbX[i], bbY[i], r, bubblePaint)
+        }
+    }
+
+    /** shadow direction (screen space angle + any turn of the screen) */
+    var shadowTurn = 0f
+    private fun shadowVec(k: Float, out: FloatArray) {
+        val a = Math.toRadians(settings.shadowAngle.toDouble()).toFloat() + shadowTurn
+        out[0] = cos(a) * k * 1.17f
+        out[1] = sin(a) * k * 1.17f
+    }
+    private val sv = FloatArray(2)
+
+    /** fish silhouettes for the shadow, already moved by the shadow distance (higher = further) */
+    fun drawFishShadows(c: Canvas, p: Paint) {
         val d = settings.shadowDist * density
         for (f in order) {
-            val k = d * (0.4f + 0.8f * f.z)
+            shadowVec(d * (0.4f + 0.8f * f.z), sv)
             c.save()
-            c.translate(k * 0.6f, k)
+            c.translate(sv[0], sv[1])
             f.drawShadow(c, p)
             c.restore()
         }
+    }
+
+    /** plant silhouettes for the shadow (lotus leaves and flowers stand higher, so further away) */
+    fun drawPlantShadows(c: Canvas, p: Paint) {
+        val d = settings.shadowDist * density
         for (pl in drawPlants) {
-            val k = d * (1.15f + 0.12f * pl.type.layer)
+            shadowVec(d * (1.15f + 0.12f * pl.type.layer), sv)
             c.save()
-            c.translate(k * 0.6f, k)
+            c.translate(sv[0], sv[1])
             pl.draw(c, this, true)
             c.restore()
         }
-        val k = d * 2.1f
+        shadowVec(d * 2.1f, sv)
         c.save()
-        c.translate(k * 0.6f, k)
+        c.translate(sv[0], sv[1])
         for (pl in lotus) pl.draw(c, this, true, 1)
         c.restore()
     }
 
-    fun drawScene(c: Canvas, fill: Paint, stroke: Paint) {
+    fun drawFish(c: Canvas, fill: Paint, stroke: Paint) {
         for (f in order) f.draw(c, fill, stroke, this)
+    }
 
+    /** everything above the fish: sparkles, food, ripples, plants */
+    fun drawTop(c: Canvas, fill: Paint, stroke: Paint) {
         // sparkles and embers
         for (i in ptOn.indices) if (ptOn[i]) {
             val a = 1f - ptAge[i] / ptLife[i]

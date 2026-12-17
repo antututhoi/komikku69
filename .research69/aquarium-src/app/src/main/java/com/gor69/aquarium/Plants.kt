@@ -427,29 +427,72 @@ class Decor(
 ) {
     private val rot = Random(seed).nextFloat() * 360f
     private var picture: Picture? = null
+    private var bmp: android.graphics.Bitmap? = null
+    private var bmpScale = 1f
     private var picKey = ""
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val dst = RectF()
     var radius = 0f
         private set
     var x = 0f
     var y = 0f
+    /** placed on this edge line (x0, y0, x1, y1, inward x, inward y), or null = anywhere */
+    var edge: FloatArray? = null
+    var inward = 0f
 
     fun update(pond: Pond) {
         radius = pond.plantBase * 0.8f * type.scale * sizeRand * pond.settings.decorSize
     }
 
+    /**
+     * Deep water look, all made once into a small picture (no cost per frame):
+     * tint = blue-green water color over it and less color, blur = drawn smaller and scaled up.
+     * Wobble = it shifts slowly, like seen through moving water (tiny cost).
+     */
     fun draw(c: Canvas, pond: Pond) {
         if (radius < 1f) return
         val st = pond.settings
-        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}"
-        if (key != picKey) { picKey = key; picture = record(pond) }
-        val pic = picture ?: return
+        val blur = if (pond.art) 0 else st.floorBlur
+        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|$blur|${st.floorTint}"
+        if (key != picKey) {
+            picKey = key
+            picture = record(pond)
+            val size = radius * 2.8f
+            bmpScale = min(1f / (1f + blur * 0.3f), 512f / size)
+            val n = max(2, (size * bmpScale).toInt())
+            val b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+            val bc = Canvas(b)
+            bc.scale(bmpScale, bmpScale)
+            picture?.let { bc.drawPicture(it) }
+            bmp?.recycle()
+            bmp = b
+            // water tint: less color, mixed toward the water's blue-green, a bit darker
+            val f = st.floorTint * 0.07f
+            val sat = 1f - st.floorTint * 0.06f
+            val cm = android.graphics.ColorMatrix().apply { setSaturation(sat) }
+            val tint = android.graphics.ColorMatrix(floatArrayOf(
+                1f - f, 0f, 0f, 0f, 30f * f,
+                0f, 1f - f, 0f, 0f, 90f * f,
+                0f, 0f, 1f - f, 0f, 100f * f,
+                0f, 0f, 0f, 1f, 0f,
+            ))
+            cm.postConcat(tint)
+            paint.colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+        }
+        val b = bmp ?: return
+        paint.isFilterBitmap = !pond.art
         val pad = radius * 1.4f
         val sway = if (type == DecorType.ANEMONE) sin(pond.time * 0.8f + seed) * 4f else 0f
+        val wob = st.floorWobble * 0.35f * pond.density
+        val ox = if (wob > 0f) sin(pond.time * 0.9f + seed % 13) * wob else 0f
+        val oy = if (wob > 0f) cos(pond.time * 0.7f + seed % 7 * 1.3f) * wob else 0f
+        val k = if (wob > 0f) 1f + sin(pond.time * 0.6f + seed % 5) * 0.004f * st.floorWobble else 1f
         c.save()
-        c.translate(x, y)
+        c.translate(x + ox, y + oy)
         c.rotate(rot + sway)
-        c.translate(-pad, -pad)
-        c.drawPicture(pic)
+        c.scale(k, k)
+        dst.set(-pad, -pad, -pad + b.width / bmpScale, -pad + b.height / bmpScale)
+        c.drawBitmap(b, null, dst, paint)
         c.restore()
     }
 
