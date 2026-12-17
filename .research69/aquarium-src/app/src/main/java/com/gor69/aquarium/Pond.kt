@@ -135,6 +135,7 @@ class Pond(private val ctx: Context) {
         var st = s.edgeTop; var sb = s.edgeBottom; var sl = s.edgeLeft; var sr = s.edgeRight
         if (!st && !sb && !sl && !sr) { st = true; sb = true; sl = true; sr = true }
         val changed = l != left || t != top || r != right || b != bottom || nr != ring || st != sideT || sb != sideB || sl != sideL || sr != sideR
+        val sidesChanged0 = st != sideT || sb != sideB || sl != sideL || sr != sideR
         left = l; top = t; right = max(l + 1f, r); bottom = max(t + 1f, b); ring = nr
         sideT = st; sideB = sb; sideL = sl; sideR = sr
         strips.clear()
@@ -145,8 +146,9 @@ class Pond(private val ctx: Context) {
             if (sideR) strips.add(floatArrayOf(right - ring, top, right, bottom))
         }
         if (changed) {
+            val sidesChanged = sidesChanged0
             for (f in fish) {
-                if (!inside(f.x, f.y)) {
+                if (!inside(f.x, f.y) || sidesChanged) {
                     val pt = randomPoint(rnd, f.length)
                     f.x = pt[0]; f.y = pt[1]
                 }
@@ -199,10 +201,13 @@ class Pond(private val ctx: Context) {
         var rx = u
         var ry = v
         if (edge < 0.75f) {
-            when {
-                side < 0.25f -> rx = u * 0.18f
-                side < 0.5f -> rx = 1f - u * 0.18f
-                side < 0.75f -> ry = v * 0.14f
+            // near one of the edges that are on
+            val on = ArrayList<Int>(4)
+            if (sideL) on.add(0); if (sideR) on.add(1); if (sideT) on.add(2); if (sideB) on.add(3)
+            when (on[(side * on.size).toInt().coerceIn(0, on.size - 1)]) {
+                0 -> rx = u * 0.18f
+                1 -> rx = 1f - u * 0.18f
+                2 -> ry = v * 0.14f
                 else -> ry = 1f - v * 0.14f
             }
         }
@@ -228,7 +233,7 @@ class Pond(private val ctx: Context) {
     fun target(r: Random, x: Float, y: Float, margin: Float): FloatArray {
         if (isRing && strips.isNotEmpty()) {
             var st = stripAt(x, y) ?: strips[0]
-            if (r.nextFloat() < 0.3f) {
+            if (r.nextFloat() < 0.45f) {
                 val near = strips.filter { it !== st && it[0] < st[2] && it[2] > st[0] && it[1] < st[3] && it[3] > st[1] }
                 if (near.isNotEmpty()) st = near[r.nextInt(near.size)]
             }
@@ -278,7 +283,8 @@ class Pond(private val ctx: Context) {
     /** keep a plant's middle inside the area; it may hang over the outer edge by [slack] */
     private fun keepIn(p: Plant) {
         val r = p.radius
-        val o = max(0f, r - slack)
+        // may hang over the edge a little, never past the hidden margin (so it is never cut)
+        val o = max(0f, r - min(r * 0.6f, slack * 0.65f))
         val x0 = left + o; val x1 = right - o; val y0 = top + o; val y1 = bottom - o
         p.x = if (x0 < x1) p.x.coerceIn(x0, x1) else (left + right) / 2f
         p.y = if (y0 < y1) p.y.coerceIn(y0, y1) else (top + bottom) / 2f
@@ -315,7 +321,7 @@ class Pond(private val ctx: Context) {
         val seed = settings.fishSeed
         if (settings.mix == 0) {
             // even mix: groups take turns (koi, goldfish, tropical, ...), then the types inside each group
-            val key = "${on.joinToString(",") { it.id }}|${settings.count}|$seed"
+            val key = "${on.joinToString(",") { it.id }}|${settings.count}|$seed|${settings.randomShares}"
             if (key != assignKey) {
                 assignKey = key
                 val groups = on.map { it.group }.distinct()
@@ -325,7 +331,9 @@ class Pond(private val ctx: Context) {
                     var g = 0
                     var gk = -Float.MAX_VALUE
                     for (k in groups.indices) {
-                        val score = -gCount[k] * 10f + unit(hash(seed, n, 7000 + k))
+                        // Randomize: each group gets its own random share
+                        val share = if (settings.randomShares) 0.25f + 2f * unit(hash(seed, 8000, groups[k].hashCode())) else 1f
+                        val score = -gCount[k] * 10f / share + unit(hash(seed, n, 7000 + k))
                         if (score > gk) { gk = score; g = k }
                     }
                     gCount[g]++
@@ -407,7 +415,7 @@ class Pond(private val ctx: Context) {
 
     private fun syncPlants() {
         val s = settings
-        val key = "${s.plantCount}|${s.plantTypes.joinToString(",")}|${s.popSeed}"
+        val key = "${s.plantCount}|${s.plantTypes.joinToString(",")}|${s.plantSeed}"
         if (key == plantKey) return
         plantKey = key
         plants.clear()
@@ -417,18 +425,18 @@ class Pond(private val ctx: Context) {
                 var best = s.plantTypes[0]
                 var bestKey = -1f
                 for (t in s.plantTypes) {
-                    val k = unit(hash(s.popSeed, 5000 + i, t.ordinal)).pow(1f / t.weight)
+                    val k = unit(hash(s.plantSeed, 5000 + i, t.ordinal)).pow(1f / t.weight)
                     if (k > bestKey) { bestKey = k; best = t }
                 }
                 plants.add(
                     Plant(
                         best,
-                        unit(hash(s.popSeed, 5000 + i, 50)),
-                        unit(hash(s.popSeed, 5000 + i, 51)),
-                        if (best == PlantType.PETALS) 1f else unit(hash(s.popSeed, 5000 + i, 52)),
-                        unit(hash(s.popSeed, 5000 + i, 53)),
-                        0.65f + 0.7f * unit(hash(s.popSeed, 5000 + i, 54)),
-                        hash(s.popSeed, 5000 + i, 55).toInt(),
+                        unit(hash(s.plantSeed, 5000 + i, 50)),
+                        unit(hash(s.plantSeed, 5000 + i, 51)),
+                        if (best == PlantType.PETALS) 1f else unit(hash(s.plantSeed, 5000 + i, 52)),
+                        unit(hash(s.plantSeed, 5000 + i, 53)),
+                        0.65f + 0.7f * unit(hash(s.plantSeed, 5000 + i, 54)),
+                        hash(s.plantSeed, 5000 + i, 55).toInt(),
                         born.getOrElse(i) { now },
                     ),
                 )
@@ -475,7 +483,7 @@ class Pond(private val ctx: Context) {
 
     private fun syncDecor() {
         val s = settings
-        val key = "${s.decorCount}|${s.decorTypes.joinToString(",")}|${s.popSeed}"
+        val key = "${s.decorCount}|${s.decorTypes.joinToString(",")}|${s.floorSeed}"
         if (key == decorKey) return
         decorKey = key
         decor.clear()
@@ -484,11 +492,11 @@ class Pond(private val ctx: Context) {
             var best = s.decorTypes[0]
             var bestKey = -1f
             for (t in s.decorTypes) {
-                val k = unit(hash(s.popSeed, 9000 + i, t.ordinal)).pow(1f / t.weight)
+                val k = unit(hash(s.floorSeed, 9000 + i, t.ordinal)).pow(1f / t.weight)
                 if (k > bestKey) { bestKey = k; best = t }
             }
-            decor.add(Decor(best, unit(hash(s.popSeed, 9000 + i, 50)), unit(hash(s.popSeed, 9000 + i, 51)),
-                unit(hash(s.popSeed, 9000 + i, 53)), 0.6f + 0.8f * unit(hash(s.popSeed, 9000 + i, 54)), hash(s.popSeed, 9000 + i, 55).toInt()))
+            decor.add(Decor(best, unit(hash(s.floorSeed, 9000 + i, 50)), unit(hash(s.floorSeed, 9000 + i, 51)),
+                unit(hash(s.floorSeed, 9000 + i, 53)), 0.6f + 0.8f * unit(hash(s.floorSeed, 9000 + i, 54)), hash(s.floorSeed, 9000 + i, 55).toInt()))
         }
         placeDecor()
     }
@@ -512,8 +520,10 @@ class Pond(private val ctx: Context) {
             if (sideL) edges.add(floatArrayOf(left, top, left, bottom, 1f, 0f))
             if (sideR) edges.add(floatArrayOf(right, top, right, bottom, -1f, 0f))
         } else {
-            edges.add(floatArrayOf(left, top, right, top, 0f, 1f)); edges.add(floatArrayOf(left, bottom, right, bottom, 0f, -1f))
-            edges.add(floatArrayOf(left, top, left, bottom, 1f, 0f)); edges.add(floatArrayOf(right, top, right, bottom, -1f, 0f))
+            if (sideT) edges.add(floatArrayOf(left, top, right, top, 0f, 1f))
+            if (sideB) edges.add(floatArrayOf(left, bottom, right, bottom, 0f, -1f))
+            if (sideL) edges.add(floatArrayOf(left, top, left, bottom, 1f, 0f))
+            if (sideR) edges.add(floatArrayOf(right, top, right, bottom, -1f, 0f))
         }
         var total = 0f
         for (e in edges) total += hypot(e[2] - e[0], e[3] - e[1])
@@ -524,7 +534,8 @@ class Pond(private val ctx: Context) {
                 var e = edges.last()
                 for (ed in edges) { val len = hypot(ed[2] - ed[0], ed[3] - ed[1]); if (pos <= len) { e = ed; break }; pos -= len }
                 val len = max(1f, hypot(e[2] - e[0], e[3] - e[1]))
-                val inward = d.radius * (1f - 2f * hang) + d.v * d.radius * 0.6f
+                // around the edge, a little past it at most (never further than the hidden margin)
+                val inward = max(d.radius * (1f - 2f * hang) + d.v * d.radius * 0.5f, d.radius - slack * 0.85f)
                 d.edge = e
                 d.inward = inward
                 d.x = e[0] + (e[2] - e[0]) * pos / len + e[4] * inward
@@ -563,6 +574,44 @@ class Pond(private val ctx: Context) {
     }
 
     fun plantCount() = plants.count { it.type != PlantType.PETALS }
+    fun plantList(): List<Plant> = drawPlants
+    fun decorList(): List<Decor> = decor
+    val side get() = settings.side
+
+    /** side view: only the plants move here (fish and the rest are moved by the tank) */
+    fun updatePlants(dt: Float) {
+        time += dt
+        now = System.currentTimeMillis()
+        if (fish.size != settings.count) syncFish()
+        for (p in plants) p.update(dt, this)
+        separatePlants(dt)
+        for (p in plants) keepIn(p)
+        for (d in decor) d.update(this)
+    }
+
+    /** push plants away from a finger at x (and y; null = only sideways, for the side view) */
+    fun pushPlants(x: Float, y: Float?, power: Int) {
+        for (p in plants) {
+            val py = y ?: p.y
+            p.push(x, py, power, density)
+            if (y == null) p.vy = 0f
+        }
+    }
+
+    /** moving light patterns on what is already drawn in the current layer (SRC_ATOP) */
+    fun light(c: Canvas, l: Float, t: Float, r: Float, b: Float, alpha: Int) {
+        caustic()
+        causticPaint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+        causticPaint.alpha = alpha.coerceIn(0, 120)
+        val k = density * 1.2f
+        for (layer in 0..1) {
+            causticM.reset()
+            causticM.setScale(k * (if (layer == 0) 1f else 1.37f), k * (if (layer == 0) 1f else 1.37f))
+            causticM.postTranslate(time * density * (if (layer == 0) 9f else -6f), time * density * (if (layer == 0) 5f else 8f))
+            causticPaint.shader.setLocalMatrix(causticM)
+            c.drawRect(l, t, r, b, causticPaint)
+        }
+    }
     private fun plantAt(k: Int): Plant {
         var j = 0
         for (p in plants) { if (p.type == PlantType.PETALS) continue; if (j == k) return p; j++ }
@@ -844,24 +893,12 @@ class Pond(private val ctx: Context) {
         if (decor.isEmpty()) return
         val s = settings
         c.save()
-        c.clipRect(left, top, right, bottom)
-        if (isRing) c.clipOutRect(holeL, holeT, holeR, holeB)
         val light = s.caustics > 0 && !art
-        if (light) c.saveLayer(left, top, right, bottom, null)
+        if (light) c.saveLayer(left - slack, top - slack, right + slack, bottom + slack, null)
         for (d in decor) d.draw(c, this)
         if (light) {
             // moving light only on the floor things (SRC_ATOP keeps it off the empty water)
-            caustic()
-            causticPaint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
-            causticPaint.alpha = (s.caustics * 9).coerceAtMost(110)
-            val k = density * 1.2f
-            for (layer in 0..1) {
-                causticM.reset()
-                causticM.setScale(k * (if (layer == 0) 1f else 1.37f), k * (if (layer == 0) 1f else 1.37f))
-                causticM.postTranslate(time * density * (if (layer == 0) 9f else -6f), time * density * (if (layer == 0) 5f else 8f))
-                causticPaint.shader.setLocalMatrix(causticM)
-                c.drawRect(left, top, right, bottom, causticPaint)
-            }
+            light(c, left - slack, top - slack, right + slack, bottom + slack, s.caustics * 9)
             c.restore()
         }
         c.restore()
@@ -954,8 +991,11 @@ class Pond(private val ctx: Context) {
             c.drawCircle(rpX[i], rpY[i], r * 0.65f, stroke)
         }
         // plants float on the surface, above the fish; lotus leaves and then lotus flowers on top
+        val po = settings.plantOpacity
+        if (po < 0.99f && drawPlants.isNotEmpty()) c.saveLayerAlpha(left - slack, top - slack, right + slack, bottom + slack, (po * 255).toInt())
         for (pl in drawPlants) pl.draw(c, this, false)
         for (pl in lotus) pl.draw(c, this, false, 1)
+        if (po < 0.99f && drawPlants.isNotEmpty()) c.restore()
     }
 
     companion object {

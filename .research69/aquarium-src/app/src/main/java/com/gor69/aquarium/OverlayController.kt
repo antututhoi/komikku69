@@ -96,6 +96,13 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     companion object {
         /** room around the area so nothing is cut at its edge */
         const val MARGIN_DP = 56f
+
+        /** the hidden margin in px: big enough for the biggest plant or floor thing hanging over the edge */
+        fun margin(density: Float, s: AquaSettings): Float {
+            val plant = 48f * 1.1f * 1.35f * s.plantSize * 0.6f + 12f
+            val floor = if (s.decorPlace == 0) 48f * 0.8f * 1.4f * s.decorSize * (2f * s.decorHang / 100f).coerceAtMost(1f) + 12f else 0f
+            return maxOf(MARGIN_DP, plant, floor).coerceAtMost(220f) * density
+        }
     }
 
     private fun screenOn(): Boolean {
@@ -122,7 +129,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         return b.width() to b.height()
     }
 
-    private fun rotation() = dm.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
+    /** top view keeps its picture when the phone turns; the side view (tank) re-arranges instead */
+    private fun rotation() = if (settings.side) Surface.ROTATION_0 else dm.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
 
     /** the layout is made for the phone held upright; this is that size */
     private fun natural(): Pair<Int, Int> {
@@ -154,7 +162,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private fun areaRect(): RectF {
         val (nw, nh) = natural()
         val s = settings
-        if (s.fullArea || s.edgeRing) return RectF(0f, 0f, nw.toFloat(), nh.toFloat())
+        if (s.fullArea || s.frame) return RectF(0f, 0f, nw.toFloat(), nh.toFloat())
         return RectF(nw * s.areaLeft, nh * s.areaTop, max(nw * (1f - s.areaRight), nw * s.areaLeft + 48f), max(nh * (1f - s.areaBottom), nh * s.areaTop + 48f))
     }
 
@@ -165,12 +173,12 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
      */
     private fun params(): WindowManager.LayoutParams {
         val s = settings
-        val whole = s.fullArea || s.edgeRing
+        val whole = s.fullArea || s.frame
         val (nw, nh) = natural()
         var x = 0; var y = 0; var w = 0; var h = 0
         if (!whole) {
             val a = areaRect()
-            val m = MARGIN_DP * ctx.resources.displayMetrics.density
+            val m = margin(ctx.resources.displayMetrics.density, s)
             val r = rectToScreen(max(0f, a.left - m), max(0f, a.top - m), min(nw.toFloat(), a.right + m), min(nh.toFloat(), a.bottom + m))
             x = r.left.toInt(); y = r.top.toInt(); w = r.width().toInt(); h = r.height().toInt()
         }
@@ -199,7 +207,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val (nw, nh) = natural()
         val a = areaRect()
         val s = settings
-        v.place(rotation(), nw, nh, lp.x, lp.y, a.left, a.top, a.right, a.bottom, if (s.edgeRing) s.edgeThick / 100f * min(nw, nh) else 0f)
+        v.place(rotation(), nw, nh, lp.x, lp.y, a.left, a.top, a.right, a.bottom, if (s.frame) s.edgeThick / 100f * min(nw, nh) else 0f)
     }
 
     /** touches pass through a normal overlay only when it is at most 80% visible (Android 12+) */
@@ -406,7 +414,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val s = settings
         val (nw, nh) = natural()
         val parts = ArrayList<RectF>()
-        if (s.edgeRing) {
+        if (s.frame) {
             val t = s.edgeThick / 100f * min(nw, nh)
             val all = !s.edgeTop && !s.edgeBottom && !s.edgeLeft && !s.edgeRight
             if (s.edgeTop || all) parts.add(rectToScreen(0f, 0f, nw.toFloat(), t))

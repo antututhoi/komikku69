@@ -4,7 +4,16 @@ import android.graphics.Color
 import kotlin.random.Random
 
 enum class Tail { FORK, FAN, VEIL, TWIN, WHIP, NONE }
-enum class Kind { FISH, RAY, JELLY, SERPENT }
+enum class Kind {
+    FISH, RAY, JELLY, SERPENT,
+    // sea life: walk or crawl on the bottom, or move in their own way
+    CRAB, SHRIMP, OCTOPUS, TURTLE, SQUID, SEAHORSE, SLUG, SNAIL;
+
+    /** lives on the bottom and walks / crawls */
+    val crawls get() = this == CRAB || this == SLUG || this == SNAIL
+    /** not a fish shape: drawn by its own code */
+    val critter get() = ordinal >= CRAB.ordinal
+}
 enum class Pattern { NONE, KOHAKU, SANKE, SHOWA, TANCHO, OGON, ASAGI, BANDS, NEON, SPECKLE, STRIPES, DOTS, SCALES, CALICO }
 
 /** Extra things some fish do or show. */
@@ -45,6 +54,10 @@ class Species(
     /** how often it stops to hover or rest */
     val calm: Float = 0.5f,
     val special: Special = Special.NONE,
+    /** side view: body height from the side, relative to length (0 = worked out from [width]) */
+    val tall: Float = 0f,
+    /** sea life variant (crab kinds, jelly kinds...) */
+    val variant: Int = 0,
     val looks: (Random) -> FishLook,
 )
 
@@ -138,17 +151,17 @@ object Fishes {
             pectoral = 0.1f, pattern = Pattern.STRIPES, school = 0.5f, speed = 1.1f, calm = 0.25f) {
             FishLook(c(0xFFD8D2B8), c(0x99E0DCC6), c(0xFF2C3E78))
         },
-        Species("angel", "Angelfish", "Tropical", 1f, lenMin = 0.55f, lenMax = 0.8f, width = 0.08f, widePos = 0.4f, tail = Tail.FAN, tailLen = 0.3f,
+        Species("angel", "Angelfish", "Tropical", 1f, tall = 0.95f, lenMin = 0.55f, lenMax = 0.8f, width = 0.08f, widePos = 0.4f, tail = Tail.FAN, tailLen = 0.3f,
             tailSpread = 0.5f, pectoral = 0.1f, pelvic = 0.45f, ribbons = true, dorsal = 0.06f, pattern = Pattern.BANDS, speed = 0.35f, calm = 0.8f) { r ->
             val b = r.pick(0xFFE8E6DE, 0xFFF0D9A8, 0xFF2B2B30)
             FishLook(b, a(b, 180), Palettes.mix(b, Color.BLACK, 0.55f), Palettes.mix(b, Color.BLACK, 0.55f))
         },
-        Species("molly", "Molly", "Tropical", 1f, lenMin = 0.4f, lenMax = 0.6f, width = 0.12f, tail = Tail.FAN, tailLen = 0.3f, tailSpread = 0.6f,
+        Species("molly", "Molly", "Tropical", 1f, tall = 0.32f, lenMin = 0.4f, lenMax = 0.6f, width = 0.12f, tail = Tail.FAN, tailLen = 0.3f, tailSpread = 0.6f,
             pectoral = 0.11f, dorsal = 0.05f, school = 0.2f, speed = 0.6f, calm = 0.5f) { r ->
             val b = r.pick(0xFF18181C, 0xFFF5C542, 0xFFF0EEE8)
             FishLook(b, a(b, 210))
         },
-        Species("puffer", "Pufferfish", "Tropical", 1f, lenMin = 0.45f, lenMax = 0.7f, width = 0.2f, widePos = 0.42f, tail = Tail.FAN, tailLen = 0.2f,
+        Species("puffer", "Pufferfish", "Tropical", 1f, tall = 0.55f, lenMin = 0.45f, lenMax = 0.7f, width = 0.2f, widePos = 0.42f, tail = Tail.FAN, tailLen = 0.2f,
             tailSpread = 0.6f, pectoral = 0.14f, eye = 0.04f, pattern = Pattern.DOTS, speed = 0.35f, calm = 0.7f, special = Special.PUFF) {
             FishLook(c(0xFFE7D9A6), c(0xCCF0E6C4), c(0xFF5B5238), c(0xFFF8F4E6))
         },
@@ -177,6 +190,65 @@ object Fishes {
             calm = 0.9f) { r ->
             val b = r.pick(0xCCF2D6F0, 0xCCCFE8F7, 0xCCF7E3C4)
             FishLook(b, a(b, 120))
+        },
+        // ---------------------------------------------------------------- sea life
+        Species("crab_red", "Red crab", "Sea life", 1.2f, Kind.CRAB, lenMin = 0.45f, lenMax = 0.7f, width = 0.3f, tail = Tail.NONE, speed = 0.35f, calm = 0.7f, variant = 0) { r ->
+            val b = r.pick(0xFFD8452E, 0xFFE0623A, 0xFFC23A2A)
+            FishLook(b, Palettes.mix(b, Color.BLACK, 0.25f), Palettes.mix(b, Color.WHITE, 0.4f), c(0xFF1E1E22))
+        },
+        Species("crab_blue", "Blue crab", "Sea life", 1f, Kind.CRAB, lenMin = 0.5f, lenMax = 0.75f, width = 0.34f, tail = Tail.NONE, speed = 0.4f, calm = 0.6f, variant = 1) { r ->
+            val b = r.pick(0xFF4F7FA8, 0xFF5A8C9E, 0xFF3E6E96)
+            FishLook(b, c(0xFF7FB2E0), c(0xFFE8574A), c(0xFF1E1E22))
+        },
+        Species("crab_hermit", "Hermit crab", "Sea life", 1f, Kind.CRAB, lenMin = 0.4f, lenMax = 0.6f, width = 0.3f, tail = Tail.NONE, speed = 0.25f, calm = 0.8f, variant = 2) { r ->
+            val sh = r.pick(0xFFE8D2B0, 0xFFD9B48A, 0xFFF0E2CC, 0xFFC9A0D8)
+            FishLook(c(0xFFE07A3A), c(0xFFC4582A), sh, Palettes.mix(sh, Color.BLACK, 0.35f))
+        },
+        Species("crab_spider", "Spider crab", "Sea life", 0.7f, Kind.CRAB, lenMin = 0.45f, lenMax = 0.7f, width = 0.22f, tail = Tail.NONE, speed = 0.3f, calm = 0.7f, variant = 3) { r ->
+            val b = r.pick(0xFFC98A4A, 0xFFB57A46, 0xFFD69B5C)
+            FishLook(b, Palettes.mix(b, Color.WHITE, 0.25f), Palettes.mix(b, Color.WHITE, 0.5f), c(0xFF1E1E22))
+        },
+        Species("jelly_moon", "Moon jelly", "Sea life", 1f, Kind.JELLY, lenMin = 0.6f, lenMax = 1.0f, width = 0.27f, tail = Tail.NONE, speed = 0.2f, calm = 0.9f, variant = 1) { _ ->
+            FishLook(c(0xAAE9F2FA), c(0x88DDE8F2), c(0xCCC8A8E0))
+        },
+        Species("jelly_box", "Box jelly", "Sea life", 0.7f, Kind.JELLY, lenMin = 0.5f, lenMax = 0.8f, width = 0.22f, tail = Tail.NONE, speed = 0.3f, calm = 0.7f, variant = 2) { _ ->
+            FishLook(c(0x88D8F4F2), c(0x77BCEDEA), c(0xAAFFFFFF))
+        },
+        Species("jelly_lion", "Lion's mane", "Sea life", 0.6f, Kind.JELLY, lenMin = 0.8f, lenMax = 1.3f, width = 0.3f, tail = Tail.NONE, speed = 0.15f, calm = 0.9f, variant = 3) { r ->
+            val b = r.pick(0xCCE8873A, 0xCCD9662E, 0xCCF0A048)
+            FishLook(b, a(Palettes.mix(b, Color.WHITE, 0.3f), 150), c(0xCCFFD08A))
+        },
+        Species("shrimp", "Shrimp", "Sea life", 1.2f, Kind.SHRIMP, lenMin = 0.35f, lenMax = 0.55f, segments = 8, width = 0.1f, tail = Tail.FAN, tailLen = 0.15f, pectoral = 0f, speed = 0.35f, calm = 0.6f, variant = 0) { r ->
+            val b = r.pick(0xCCF29A8A, 0xCCE8B8A0, 0xCCF2C0B0, 0xCCE05A4A)
+            FishLook(b, a(Palettes.mix(b, Color.WHITE, 0.3f), 200), c(0xFFFFFFFF))
+        },
+        Species("lobster", "Lobster", "Sea life", 0.7f, Kind.SHRIMP, lenMin = 0.8f, lenMax = 1.2f, segments = 9, width = 0.12f, tail = Tail.FAN, tailLen = 0.15f, pectoral = 0.3f, speed = 0.3f, calm = 0.7f, variant = 1) { r ->
+            val b = r.pick(0xFF2E4A6E, 0xFFB8442E, 0xFF3A5A7A)
+            FishLook(b, Palettes.mix(b, Color.BLACK, 0.2f), Palettes.mix(b, Color.WHITE, 0.35f))
+        },
+        Species("octopus", "Octopus", "Sea life", 0.7f, Kind.OCTOPUS, lenMin = 0.8f, lenMax = 1.2f, width = 0.22f, tail = Tail.NONE, speed = 0.3f, calm = 0.6f) { r ->
+            val b = r.pick(0xFFD86A4A, 0xFF9A5AB0, 0xFFC8504A, 0xFFE0A050)
+            FishLook(b, Palettes.mix(b, Color.WHITE, 0.3f), Palettes.mix(b, Color.WHITE, 0.6f))
+        },
+        Species("turtle", "Sea turtle", "Sea life", 0.5f, Kind.TURTLE, lenMin = 1.2f, lenMax = 1.6f, width = 0.32f, tail = Tail.NONE, speed = 0.25f, calm = 0.6f) { r ->
+            val sh = r.pick(0xFF6B7A3E, 0xFF7A6A3E, 0xFF5E6E46)
+            FishLook(sh, c(0xFF9AA46A), Palettes.mix(sh, Color.BLACK, 0.35f), c(0xFFC8B880))
+        },
+        Species("squid", "Squid", "Sea life", 0.7f, Kind.SQUID, lenMin = 0.7f, lenMax = 1.1f, width = 0.11f, tail = Tail.NONE, speed = 0.5f, calm = 0.4f, school = 0.4f) { r ->
+            val b = r.pick(0xDDF2D0C8, 0xDDE8B0A8, 0xDDD8C8E8)
+            FishLook(b, a(Palettes.mix(b, Color.WHITE, 0.3f), 180), c(0xFFC0503A))
+        },
+        Species("seahorse", "Seahorse", "Sea life", 0.8f, Kind.SEAHORSE, lenMin = 0.4f, lenMax = 0.6f, width = 0.1f, tail = Tail.NONE, speed = 0.12f, calm = 0.9f) { r ->
+            val b = r.pick(0xFFF0B03A, 0xFFE0703A, 0xFFF2D08A, 0xFF5AA0A0)
+            FishLook(b, a(Palettes.mix(b, Color.WHITE, 0.4f), 200), Palettes.mix(b, Color.BLACK, 0.3f))
+        },
+        Species("slug", "Sea slug", "Sea life", 0.8f, Kind.SLUG, lenMin = 0.35f, lenMax = 0.55f, width = 0.14f, tail = Tail.NONE, speed = 0.12f, calm = 0.8f) { r ->
+            val b = r.pick(0xFF6A3AB8, 0xFF2E6AD8, 0xFFE8E8F0)
+            FishLook(b, c(0xFFF2A030), c(0xFFFFE070))
+        },
+        Species("snail", "Snail", "Sea life", 0.9f, Kind.SNAIL, lenMin = 0.3f, lenMax = 0.45f, width = 0.18f, tail = Tail.NONE, speed = 0.06f, calm = 0.9f) { r ->
+            val sh = r.pick(0xFFB8864A, 0xFF8A6A4A, 0xFFE0C890, 0xFF6A4A3A)
+            FishLook(c(0xFFD8C8A8), c(0xFFC0B090), sh, Palettes.mix(sh, Color.BLACK, 0.4f))
         },
         // ---------------------------------------------------------------- fantasy
         Species("f_dragon", "Dragon", "Fantasy", 0.35f, Kind.SERPENT, lenMin = 2.4f, lenMax = 3.4f, segments = 18, width = 0.045f, widePos = 0.12f,

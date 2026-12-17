@@ -73,6 +73,7 @@ class ThingIcon(private val thing: Any, var color: Int, var mark: Int) : Drawabl
                 fill(mark); c.drawCircle(s * 0.85f, cy - s * 0.03f, s * 0.025f, p)
                 return
             }
+            Kind.CRAB, Kind.SHRIMP, Kind.OCTOPUS, Kind.TURTLE, Kind.SQUID, Kind.SEAHORSE, Kind.SLUG, Kind.SNAIL -> { critter(c, sp, s); return }
             Kind.RAY -> {
                 path.reset()
                 path.moveTo(s * 0.88f, cy)
@@ -162,6 +163,55 @@ class ThingIcon(private val thing: Any, var color: Int, var mark: Int) : Drawabl
             c.drawCircle(x1 - len * 0.1f, cy + hh * 0.42f, s * 0.028f, p)
         } else {
             line(s * 0.02f, mark); c.drawPath(path, p)
+        }
+    }
+
+    private fun critter(c: Canvas, sp: Species, s: Float) {
+        val cx = s / 2f
+        val cy = s / 2f
+        when (sp.kind) {
+            Kind.CRAB -> {
+                line(s * 0.05f)
+                for (side in floatArrayOf(-1f, 1f)) for (i in 0..2) c.drawLine(cx + side * s * 0.15f, cy + (i - 1) * s * 0.08f, cx + side * s * 0.4f, cy + (i - 1) * s * 0.14f + s * 0.05f, p)
+                c.drawLine(cx - s * 0.1f, cy - s * 0.1f, cx - s * 0.2f, cy - s * 0.3f, p); c.drawLine(cx + s * 0.1f, cy - s * 0.1f, cx + s * 0.2f, cy - s * 0.3f, p)
+                fill(); c.drawCircle(cx - s * 0.2f, cy - s * 0.33f, s * 0.08f, p); c.drawCircle(cx + s * 0.2f, cy - s * 0.33f, s * 0.08f, p)
+                if (sp.variant == 2) { c.drawCircle(cx, cy + s * 0.05f, s * 0.22f, p); line(s * 0.035f, mark); c.drawCircle(cx, cy + s * 0.05f, s * 0.1f, p) }
+                else { c.drawOval(RectF(cx - s * 0.2f, cy - s * 0.13f, cx + s * 0.2f, cy + s * 0.13f), p) }
+                fill(mark); c.drawCircle(cx - s * 0.06f, cy - s * 0.05f, s * 0.025f, p); c.drawCircle(cx + s * 0.06f, cy - s * 0.05f, s * 0.025f, p)
+            }
+            Kind.SHRIMP -> {
+                fill()
+                for (k in 0..6) { val a = 3.6f - k * 0.38f; c.drawCircle(cx + cos(a) * s * 0.22f, cy + sin(a) * s * 0.22f, s * (0.08f - k * 0.006f), p) }
+                line(s * 0.025f); c.drawLine(cx - s * 0.2f, cy - s * 0.1f, cx - s * 0.45f, cy - s * 0.35f, p); c.drawLine(cx - s * 0.2f, cy - s * 0.08f, cx - s * 0.48f, cy - s * 0.15f, p)
+                if (sp.variant == 1) { fill(); c.drawOval(RectF(cx - s * 0.48f, cy - s * 0.05f, cx - s * 0.3f, cy + s * 0.08f), p) }
+            }
+            Kind.OCTOPUS -> {
+                line(s * 0.06f)
+                for (i in 0 until 6) { val x0 = cx + (i - 2.5f) * s * 0.07f; path.reset(); path.moveTo(x0, cy); path.quadTo(x0 + (i - 2.5f) * s * 0.08f, cy + s * 0.25f, x0 + (i - 2.5f) * s * 0.04f, cy + s * 0.38f); c.drawPath(path, p) }
+                fill(); c.drawOval(RectF(cx - s * 0.22f, cy - s * 0.38f, cx + s * 0.22f, cy + s * 0.06f), p)
+                fill(mark); c.drawCircle(cx - s * 0.08f, cy - s * 0.06f, s * 0.03f, p); c.drawCircle(cx + s * 0.08f, cy - s * 0.06f, s * 0.03f, p)
+            }
+            Kind.TURTLE -> {
+                fill()
+                c.drawOval(RectF(cx - s * 0.44f, cy - s * 0.32f, cx - s * 0.12f, cy - s * 0.2f), p); c.drawOval(RectF(cx - s * 0.44f, cy + s * 0.2f, cx - s * 0.12f, cy + s * 0.32f), p)
+                c.drawCircle(cx + s * 0.34f, cy, s * 0.08f, p)
+                c.drawOval(RectF(cx - s * 0.28f, cy - s * 0.22f, cx + s * 0.26f, cy + s * 0.22f), p)
+                line(s * 0.025f, mark); c.drawOval(RectF(cx - s * 0.13f, cy - s * 0.1f, cx + s * 0.11f, cy + s * 0.1f), p)
+            }
+            Kind.SQUID -> {
+                fill(); path.reset(); path.moveTo(cx + s * 0.42f, cy); path.lineTo(cx + s * 0.22f, cy - s * 0.15f); path.lineTo(cx - s * 0.1f, cy - s * 0.08f); path.lineTo(cx - s * 0.1f, cy + s * 0.08f); path.lineTo(cx + s * 0.22f, cy + s * 0.15f); path.close(); c.drawPath(path, p)
+                line(s * 0.03f); for (i in -2..2) c.drawLine(cx - s * 0.1f, cy + i * s * 0.03f, cx - s * 0.42f, cy + i * s * 0.07f, p)
+            }
+            Kind.SEAHORSE -> { c.save(); c.translate(cx, cy); val lk = FishLook(color, color, mark); Critters.seahorse(c, p, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }, s * 0.9f, 1f, lk, 1f, 0f, 0f, 0); c.restore() }
+            Kind.SLUG -> {
+                fill(); c.drawOval(RectF(cx - s * 0.4f, cy - s * 0.1f, cx + s * 0.4f, cy + s * 0.12f), p)
+                for (k in 0 until 6) c.drawCircle(cx - s * 0.25f + k * s * 0.1f, cy - s * 0.14f, s * 0.05f, p)
+            }
+            else -> {
+                fill(); c.drawOval(RectF(cx - s * 0.42f, cy + s * 0.08f, cx + s * 0.42f, cy + s * 0.2f), p)
+                c.drawCircle(cx - s * 0.02f, cy - s * 0.06f, s * 0.24f, p)
+                line(s * 0.03f, mark); c.drawCircle(cx - s * 0.02f, cy - s * 0.06f, s * 0.12f, p)
+            }
         }
     }
 

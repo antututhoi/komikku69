@@ -411,8 +411,8 @@ class Plant(
     }
 
     companion object {
-        private val GREENS = intArrayOf(0xFF2F7A3B.toInt(), 0xFF3C8C42.toInt(), 0xFF2A6B45.toInt(), 0xFF4A9A4A.toInt(), 0xFF35764A.toInt())
-        private val FLOWERS = intArrayOf(0xFFF28DB2.toInt(), 0xFFF6B0C8.toInt(), 0xFFFFFFFF.toInt(), 0xFFF7D4E2.toInt())
+        val GREENS = intArrayOf(0xFF2F7A3B.toInt(), 0xFF3C8C42.toInt(), 0xFF2A6B45.toInt(), 0xFF4A9A4A.toInt(), 0xFF35764A.toInt())
+        val FLOWERS = intArrayOf(0xFFF28DB2.toInt(), 0xFFF6B0C8.toInt(), 0xFFFFFFFF.toInt(), 0xFFF7D4E2.toInt())
     }
 }
 
@@ -453,34 +453,26 @@ class Decor(
         if (radius < 1f) return
         val st = pond.settings
         val blur = if (pond.art) 0 else st.floorBlur
-        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|$blur|${st.floorTint}"
+        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|$blur|${st.floorTint}|${st.waterColor}|${pond.side}"
         if (key != picKey) {
             picKey = key
             picture = record(pond)
             val size = radius * 2.8f
-            bmpScale = min(1f / (1f + blur * 0.3f), 512f / size)
+            bmpScale = min(1f, 400f / size)
             val n = max(2, (size * bmpScale).toInt())
             val b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
             val bc = Canvas(b)
             bc.scale(bmpScale, bmpScale)
             picture?.let { bc.drawPicture(it) }
+            // smooth blur, done once
+            if (blur > 0) Blur.stack(b, (blur * 1.2f * pond.density * bmpScale).toInt().coerceIn(1, 40))
             bmp?.recycle()
             bmp = b
-            // water tint: less color, mixed toward the water's blue-green, a bit darker
-            val f = st.floorTint * 0.07f
-            val sat = 1f - st.floorTint * 0.06f
-            val cm = android.graphics.ColorMatrix().apply { setSaturation(sat) }
-            val tint = android.graphics.ColorMatrix(floatArrayOf(
-                1f - f, 0f, 0f, 0f, 30f * f,
-                0f, 1f - f, 0f, 0f, 90f * f,
-                0f, 0f, 1f - f, 0f, 100f * f,
-                0f, 0f, 0f, 1f, 0f,
-            ))
-            cm.postConcat(tint)
-            paint.colorFilter = android.graphics.ColorMatrixColorFilter(cm)
+            paint.colorFilter = if (st.floorTint > 0) android.graphics.ColorMatrixColorFilter(Blur.water(st.waterColor, st.floorTint / 10f)) else null
         }
         val b = bmp ?: return
         paint.isFilterBitmap = !pond.art
+        paint.alpha = (st.floorOpacity * 255).toInt()
         val pad = radius * 1.4f
         val sway = if (type == DecorType.ANEMONE) sin(pond.time * 0.8f + seed) * 4f else 0f
         val wob = st.floorWobble * 0.35f * pond.density
@@ -489,12 +481,24 @@ class Decor(
         val k = if (wob > 0f) 1f + sin(pond.time * 0.6f + seed % 5) * 0.004f * st.floorWobble else 1f
         c.save()
         c.translate(x + ox, y + oy)
-        c.rotate(rot + sway)
+        c.rotate(if (sideTilt) (if (type == DecorType.CORAL || type == DecorType.ANEMONE) sway * 0.5f else (rot % 30f) - 15f) else rot + sway)
         c.scale(k, k)
         dst.set(-pad, -pad, -pad + b.width / bmpScale, -pad + b.height / bmpScale)
         c.drawBitmap(b, null, dst, paint)
         c.restore()
     }
+
+    /** side view: drawn upright at (px, py), only a small tilt */
+    fun drawAt(c: Canvas, pond: Pond, px: Float, py: Float) {
+        val ox = x; val oy = y
+        x = px; y = py
+        sideTilt = true
+        draw(c, pond)
+        sideTilt = false
+        x = ox; y = oy
+    }
+
+    private var sideTilt = false
 
     private fun blobPath(rr: Random, r: Float, pts: Int, jit: Float): Path {
         val path = Path()
@@ -565,7 +569,22 @@ class Decor(
                 if (!pond.art) { p.color = 0x40FFFFFF; c.drawCircle(px - pr * 0.3f, py - pr * 0.25f, pr * 0.35f, p) }
                 if (ow > 0f) { s.color = if (st.plantOutlineColor != 0) st.plantOutlineColor else Palettes.mix(col, Color.BLACK, 0.55f); s.strokeWidth = ow; c.drawOval(rect, s) }
             }
-            DecorType.CORAL -> {
+            DecorType.CORAL -> if (pond.side) {
+                // side view: branches grow up from the bottom
+                val col = CORALS[rr.nextInt(CORALS.size)]
+                s.color = col
+                fun branch(x0: Float, y0: Float, a: Float, len: Float, w: Float, depth: Int) {
+                    val x1 = x0 + cos(a) * len
+                    val y1 = y0 + sin(a) * len
+                    s.strokeWidth = w
+                    c.drawLine(x0, y0, x1, y1, s)
+                    if (depth <= 0) { p.color = Palettes.mix(col, Color.WHITE, 0.3f); c.drawCircle(x1, y1, w * 0.6f, p); return }
+                    branch(x1, y1, a - 0.4f + rr.nextFloat() * 0.15f, len * 0.75f, w * 0.75f, depth - 1)
+                    branch(x1, y1, a + 0.3f + rr.nextFloat() * 0.15f, len * 0.75f, w * 0.75f, depth - 1)
+                }
+                val up = -PI.toFloat() / 2f
+                for (i in 0 until 3) branch((i - 1) * r * 0.25f, r * 0.7f, up + (i - 1) * 0.35f, r * 0.55f, max(d * 1.5f, r * 0.14f), 2)
+            } else {
                 val col = CORALS[rr.nextInt(CORALS.size)]
                 s.color = col
                 fun branch(x0: Float, y0: Float, a: Float, len: Float, w: Float, depth: Int) {
@@ -601,6 +620,7 @@ class Decor(
                 outline(path, col)
             }
             DecorType.STARFISH -> {
+                if (pond.side) { c.translate(0f, r * 0.5f); c.scale(1f, 0.4f) }
                 val col = STARS[rr.nextInt(STARS.size)]
                 val path = Path()
                 for (i in 0 until 10) {
@@ -622,7 +642,18 @@ class Decor(
                 }
                 outline(path, col)
             }
-            DecorType.ANEMONE -> {
+            DecorType.ANEMONE -> if (pond.side) {
+                // side view: a short column with tentacles waving up
+                val col = ANEMONES[rr.nextInt(ANEMONES.size)]
+                p.color = Palettes.mix(col, Color.BLACK, 0.25f)
+                c.drawRoundRect(-r * 0.3f, -r * 0.05f, r * 0.3f, r * 0.7f, r * 0.15f, r * 0.15f, p)
+                s.color = col
+                s.strokeWidth = max(d * 1.4f, r * 0.1f)
+                for (i in 0 until 14) {
+                    val a = -PI.toFloat() / 2f + (i - 6.5f) * 0.14f
+                    c.drawLine((i - 6.5f) * r * 0.04f, 0f, cos(a) * r * 0.8f, sin(a) * r * 0.8f, s)
+                }
+            } else {
                 val col = ANEMONES[rr.nextInt(ANEMONES.size)]
                 s.color = col
                 s.strokeWidth = max(d * 1.4f, r * 0.11f)

@@ -107,7 +107,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private var screenW = 1
     private var screenH = 1
     private val tabs = ArrayList<View>()
-    private val tabButtons = ArrayList<TextView>()
+    private val tabButtons = ArrayList<ImageView>()
     private lateinit var scroll: ScrollView
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private val tickRun = object : Runnable {
@@ -155,20 +155,23 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         }
 
         // ---- tabs
-        val names = listOf("Fish", "Plants", "Floor", "Water", "Settings")
+        val names = listOf("Fish", "Plants", "Pond floor", "Water & touch", "Settings")
+        val icons = listOf(R.drawable.ic_fishline, R.drawable.ic_leaf, R.drawable.ic_rock, R.drawable.ic_ripple, R.drawable.ic_gear)
         val tabBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = round(ui.chip, 14f)
             setPadding(px(4), px(4), px(4), px(4))
         }
         names.forEachIndexed { i, n ->
-            val t = text(n, 13.5f, ui.text, bold = true).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, px(9), 0, px(9))
+            val t = ImageView(this).apply {
+                setImageResource(icons[i])
+                setPadding(px(9), px(9), px(9), px(9))
+                contentDescription = n
                 setOnClickListener { showTab(i) }
+                setOnLongClickListener { android.widget.Toast.makeText(this@MainActivity, n, android.widget.Toast.LENGTH_SHORT).show(); true }
             }
             tabButtons.add(t)
-            tabBar.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            tabBar.addView(t, LinearLayout.LayoutParams(0, px(42), 1f))
         }
 
         val top = LinearLayout(this).apply {
@@ -194,23 +197,19 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         fishTab.addView(card(
             number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }, battery = 3) { put("count", it) },
             divider(),
-            number(R.drawable.ic_size, "Smallest fish", (s.sizeMin * 100).roundToInt(), 20, 300, 5, { "$it%" }, battery = 0) {
-                put("sizeMin", it / 100f)
-                if (prefs.getFloat("sizeMax", 1.3f) < it / 100f) put("sizeMax", it / 100f)
-            },
-            divider(),
-            number(R.drawable.ic_size, "Biggest fish", (s.sizeMax * 100).roundToInt(), 20, 300, 5, { "$it%" }, battery = 0) {
-                put("sizeMax", it / 100f)
-                if (prefs.getFloat("sizeMin", 0.7f) > it / 100f) put("sizeMin", it / 100f)
-            },
+            *sizeControls(s),
             divider(),
             segmented(R.drawable.ic_size, "Sizes of the types", listOf("Real", "Similar"), s.sizeStyle, battery = 0) { put("sizeStyle", it) },
             divider(),
-            segmented(R.drawable.ic_palette, "Mix of types", listOf("Even", "Natural"), s.mix, battery = 0) { put("mix", it) },
-            row(R.drawable.ic_fishline, "Swimming now", null).apply {
-                addView(smallButton("Randomize") { put("fishSeed", kotlin.random.Random.nextLong()) })
+            segmented(R.drawable.ic_palette, "Mix of types", listOf("Even", "Natural"), s.mix, battery = 0) {
+                prefs.edit().putInt("mix", it).putBoolean("randomShares", false).apply()
             },
+            row(R.drawable.ic_fishline, "Swimming now", diceButton("New random fish") {
+                prefs.edit().putLong("fishSeed", kotlin.random.Random.nextLong()).putBoolean("randomShares", true).apply()
+            }),
             swimText,
+            divider(),
+            number(R.drawable.ic_opacity, "Fish visibility", (s.fishOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 0) { put("fishOpacity", it / 100f) },
             divider(),
             speciesPicker(s),
         ))
@@ -242,7 +241,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         // ================= PLANTS
         plantTab.addView(section("Plants"))
         plantTab.addView(card(
+            row(R.drawable.ic_leaf, "New random plants", diceButton("New random plants") { put("plantSeed", kotlin.random.Random.nextLong()) }),
+            divider(),
             number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }, battery = 2) { put("plantCount", it) },
+            divider(),
+            number(R.drawable.ic_opacity, "Plant visibility", (s.plantOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 1) { put("plantOpacity", it / 100f) },
             divider(),
             number(R.drawable.ic_size, "Plant size", (s.plantSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 1) { put("plantSize", it / 100f) },
             divider(),
@@ -264,18 +267,24 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         // ================= FLOOR
         floorTab.addView(section("Pond floor"))
         floorTab.addView(card(
+            row(R.drawable.ic_rock, "New random floor", diceButton("New random floor") { put("floorSeed", kotlin.random.Random.nextLong()) }),
+            divider(),
             number(R.drawable.ic_area, "Number of things", s.decorCount, 0, 30, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("decorCount", it) },
+            divider(),
+            number(R.drawable.ic_opacity, "Floor visibility", (s.floorOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 0) { put("floorOpacity", it / 100f) },
             divider(),
             number(R.drawable.ic_size, "Size", (s.decorSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 0) { put("decorSize", it / 100f) },
             divider(),
             decorPicker(s),
             divider(),
             segmented(R.drawable.ic_area, "Where", listOf("Along the edges", "Anywhere"), s.decorPlace, battery = 0) { put("decorPlace", it) },
-            number(R.drawable.ic_area, "Past the edge", s.decorHang, 0, 60, 5, { "$it%" }, battery = 0) { put("decorHang", it) },
+            number(R.drawable.ic_area, "Past the edge", s.decorHang, 0, 50, 5, { if (it == 0) "Inside" else "$it%" }, battery = 0) { put("decorHang", it) },
         ))
-        floorTab.addView(note("Along the edges: things sit on the edge of the screen or layout, partly past it (cut there, like the wall of a tank)."))
+        floorTab.addView(note("Along the edges: things sit around the edges that are on (Settings → Layout), a little past them at most. They are never cut by the layout; only the real screen edge can hide a part."))
         floorTab.addView(section("Deep under water"))
         floorTab.addView(card(
+            row(R.drawable.ic_palette, "Water color", swatchButton("waterColor", 0xFF1E5A64.toInt(), "Water color")),
+            divider(),
             number(R.drawable.ic_palette, "Water color over them", s.floorTint, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("floorTint", it) },
             divider(),
             number(R.drawable.ic_blur, "Out of focus", s.floorBlur, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("floorBlur", it) },
@@ -285,7 +294,10 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             number(R.drawable.ic_theme, "Light patterns", s.caustics, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("caustics", it) },
             divider(),
             number(R.drawable.ic_ripple, "Bubbles", s.bubbles, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("bubbles", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "Also on the fish (much lighter)", s.fishFx, battery = 2) { put("fishFx", it) },
         ))
+        floorTab.addView(note("The fish swim near the surface, so they get only a little of the water color, blur and light."))
 
         // ================= WATER
         waterTab.addView(section("Ripples"))
@@ -314,6 +326,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         waterTab.addView(note("Cooldown: the least time between two touch effects (ripple, scare, push). Longer = lighter on the phone."))
 
         // ================= SETTINGS
+        setTab.addView(section("View"))
+        setTab.addView(card(
+            segmented(R.drawable.ic_eye, "Look at the water from", listOf("Top (pond)", "Side (tank)"), s.viewMode, battery = 0) { put("viewMode", it); fillArea() },
+            divider(),
+            number(R.drawable.ic_ripple, "Water surface (side view)", s.waterLevel, 0, 60, 2, { "$it% down" }, battery = 0) { put("waterLevel", it) },
+            divider(),
+            number(R.drawable.ic_palette, "Water in the tank (side view)", s.tankTint, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("tankTint", it) },
+        ))
+        setTab.addView(note("Side view: an aquarium seen through the glass. Plants float on the water surface, lotus and reeds grow up from the bottom, floor things stack on the bottom. Turning the phone re-arranges the tank."))
         setTab.addView(section("Layout"))
         areaBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         setTab.addView(card(areaBox))
@@ -400,14 +421,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 recreate()
             },
             divider(),
-            row(R.drawable.ic_palette, "Preview background", Swatch(this, s.previewBg, ui.line).apply {
-                setOnClickListener {
-                    editColor("Preview background", prefs.getInt("previewBg", 0xFF0B1A22.toInt())) { c ->
-                        put("previewBg", c)
-                        tank.background = round(c, 14f)
-                    }
-                }
-            }.also { it.layoutParams = LinearLayout.LayoutParams(px(38), px(38)) }),
+            row(R.drawable.ic_palette, "Preview background", swatchButton("previewBg", 0xFF0B1A22.toInt(), "Preview background") { c -> tank.background = round(c, 14f) }),
             divider(),
             row(R.drawable.ic_theme, "Notification", null),
             notifText,
@@ -480,7 +494,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         tabs.forEachIndexed { k, v -> v.visibility = if (k == i) View.VISIBLE else View.GONE }
         tabButtons.forEachIndexed { k, t ->
             t.background = if (k == i) round(ui.accent, 11f) else null
-            t.setTextColor(if (k == i) ui.onAccent else ui.text)
+            t.imageTintList = ColorStateList.valueOf(if (k == i) ui.onAccent else ui.text)
         }
         if (prefs.getInt("tab", 0) != i) prefs.edit().putInt("tab", i).apply()
         if (::scroll.isInitialized) scroll.scrollTo(0, 0)
@@ -633,16 +647,18 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 chosen.clear(); chosen.add(Fishes.all[0].id); chips.forEach { (id, t) -> paintChip(t, id in chosen) }; save()
             })
         }
-        val foldAll = smallButton(if (prefs.getBoolean("fold_all", false)) "Show" else "Hide") {}
-        head.addView(foldAll)
-        foldAll.setOnClickListener {
-            val f = !prefs.getBoolean("fold_all", false)
-            put("fold_all", f)
-            all.visibility = if (f) View.GONE else View.VISIBLE
-            foldAll.text = if (f) "Show" else "Hide"
+        // fold / unfold every group at once (the group names stay)
+        val grids = HashMap<String, View>()
+        val foldAll = ImageView(this).apply {
+            imageTintList = ColorStateList.valueOf(ui.accent)
+            background = round(ui.chip, 12f)
+            setPadding(px(7), px(7), px(7), px(7))
+            layoutParams = LinearLayout.LayoutParams(px(34), px(34)).apply { marginStart = px(6) }
         }
+        fun allFolded() = Fishes.groups.all { prefs.getBoolean("fold_$it", false) }
+        fun paintFold() { foldAll.setImageResource(if (allFolded()) R.drawable.ic_unfold else R.drawable.ic_fold) }
+        head.addView(foldAll)
         box.addView(head)
-        all.visibility = if (prefs.getBoolean("fold_all", false)) View.GONE else View.VISIBLE
         box.addView(all)
         for (g in Fishes.groups) {
             val list = Fishes.all.filter { it.group == g }
@@ -661,14 +677,25 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 for (c in 0 until rowV.childCount) if (rowV.getChildAt(c).tag is ThingIcon && k < list.size) { chips[list[k].id] = rowV.getChildAt(c); k++ }
             }
             grid.visibility = if (prefs.getBoolean("fold_$g", false)) View.GONE else View.VISIBLE
+            grids[g] = grid
             label.setOnClickListener {
                 val f = !prefs.getBoolean("fold_$g", false)
                 put("fold_$g", f)
                 grid.visibility = if (f) View.GONE else View.VISIBLE
                 paintCounts()
+                paintFold()
             }
             all.addView(grid)
         }
+        foldAll.setOnClickListener {
+            val f = !allFolded()
+            val e = prefs.edit()
+            for (g in Fishes.groups) { e.putBoolean("fold_$g", f); grids[g]?.visibility = if (f) View.GONE else View.VISIBLE }
+            e.apply()
+            paintCounts()
+            paintFold()
+        }
+        paintFold()
         paintCounts()
         return box
     }
@@ -834,14 +861,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             val rowV = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
             for (c in 0 until 3) {
                 val (label, v) = grid[r * 3 + c]
-                rowV.addView(cell(label, v, false, !s.edgeRing && v.contentEquals(cur)) {
+                rowV.addView(cell(label, v, false, !s.frame && v.contentEquals(cur)) {
                     prefs.edit().putBoolean("edgeRing", false).putFloat("areaTop", v[0]).putFloat("areaBottom", v[1]).putFloat("areaLeft", v[2]).putFloat("areaRight", v[3]).apply()
                     fillArea()
                 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
             }
             areaBox.addView(rowV)
         }
-        areaBox.addView(LinearLayout(this).apply {
+        // the edge frame is only for the top view (hidden while the side view is on)
+        if (!s.side) areaBox.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, px(3), 0, px(8))
             addView(cell("Edges (frame)", floatArrayOf(0f, 0f, 0f, 0f), true, s.edgeRing) {
@@ -849,23 +877,29 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 fillArea()
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
         })
-        if (s.edgeRing) {
+        if (s.frame) {
             areaBox.addView(divider())
             areaBox.addView(number(R.drawable.ic_size, "Frame thickness", s.edgeThick, 5, 45, 1, { "$it%" }, battery = 0) { put("edgeThick", it) })
+        }
+        if (!s.side) {
             areaBox.addView(divider())
-            areaBox.addView(text("Edges that are on (fish, plants and floor stay off the others)", 13f, ui.sub, bold = true).apply { setPadding(px(6), px(12), 0, px(4)) })
+            areaBox.addView(text(if (s.frame) "Edges that are on (the frame has only these sides)" else "Edges that are on (plants and floor things gather only along these)", 13f, ui.sub, bold = true)
+                .apply { setPadding(px(6), px(12), 0, px(4)) })
             // the four edges placed like the screen: top, then left + right, then bottom
-            val keys = listOf("edgeTop" to "Top", "edgeLeft" to "Left", "edgeRight" to "Right", "edgeBottom" to "Bottom")
+            val keys = listOf("edgeTop", "edgeLeft", "edgeRight", "edgeBottom")
             fun edgeChip(key: String, label: String) = text(label, 13f, ui.text, bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(px(4), px(10), px(4), px(10))
-                paintChip(this, prefs.getBoolean(key, true))
+                val on = prefs.getBoolean(key, true)
+                paintChip(this, on)
                 setOnClickListener {
-                    val on = !prefs.getBoolean(key, true)
-                    val others = keys.count { it.first != key && prefs.getBoolean(it.first, true) }
-                    if (!on && others == 0) return@setOnClickListener // keep at least one
-                    put(key, on)
-                    paintChip(this, on)
+                    val now = prefs.getBoolean(key, true)
+                    if (now && keys.count { prefs.getBoolean(it, true) } <= 1) {
+                        android.widget.Toast.makeText(this@MainActivity, "At least one edge stays on", android.widget.Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    prefs.edit().putBoolean(key, !now).commit()
+                    fillArea()
                 }
             }
             val lp = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) } }
@@ -881,7 +915,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(10))
                 addView(View(context), lp()); addView(edgeChip("edgeBottom", "Bottom"), lp()); addView(View(context), lp())
             })
-        } else {
+        }
+        if (!s.frame) {
             areaBox.addView(text("Fine-tune", 13f, ui.sub, bold = true).apply { setPadding(px(6), px(12), 0, px(2)) })
             for ((key, label) in listOf("areaTop" to "Keep free at top", "areaBottom" to "Keep free at bottom", "areaLeft" to "Keep free at left", "areaRight" to "Keep free at right")) {
                 areaBox.addView(divider())
@@ -1089,7 +1124,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, px(10), 0, px(6))
-        addView(icon(iconRes), LinearLayout.LayoutParams(px(36), px(36)).apply { marginEnd = px(12) })
+        addView(icon(iconRes).apply {
+            setOnLongClickListener { explain(title); true }
+        }, LinearLayout.LayoutParams(px(36), px(36)).apply { marginEnd = px(12) })
         val titles = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(text(title, 15.5f, ui.text))
@@ -1097,6 +1134,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         }
         addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (value != null) addView(value)
+    }
+
+    /** long press on a setting's icon: what it does */
+    private fun explain(title: String) {
+        val text = Help.text(title) ?: "No more to say about this one."
+        dialog().setTitle(title).setMessage(text).setPositiveButton("OK", null).show()
     }
 
     private fun batteryTag(level: Int): TextView {
@@ -1108,6 +1151,59 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             else -> "Battery: high · the biggest one" to 0xFFD9573B.toInt()
         }
         return text(label, 11.5f, col, bold = true)
+    }
+
+    /** smallest and biggest fish: the smallest is never above the biggest; the link moves both together */
+    private fun sizeControls(s: AquaSettings): Array<View> {
+        var mn = (s.sizeMin * 100).roundToInt()
+        var mx = (s.sizeMax * 100).roundToInt()
+        lateinit var minV: View
+        lateinit var maxV: View
+        fun set(a: Int, b: Int) {
+            mn = a.coerceIn(20, 300); mx = b.coerceIn(mn, 300)
+            prefs.edit().putFloat("sizeMin", mn / 100f).putFloat("sizeMax", mx / 100f).apply()
+            @Suppress("UNCHECKED_CAST")
+            (minV.tag as? (Int) -> Unit)?.invoke(mn)
+            @Suppress("UNCHECKED_CAST")
+            (maxV.tag as? (Int) -> Unit)?.invoke(mx)
+        }
+        minV = number(R.drawable.ic_size, "Smallest fish", mn, 20, 300, 5, { "$it%" }, battery = 0) { v ->
+            if (prefs.getBoolean("sizeLink", false)) { val d = v - mn; set(v, mx + d) } else set(v.coerceAtMost(mx), mx)
+        }
+        maxV = number(R.drawable.ic_size, "Biggest fish", mx, 20, 300, 5, { "$it%" }, battery = 0) { v ->
+            if (prefs.getBoolean("sizeLink", false)) { val d = v - mx; set(mn + d, v) } else set(mn, v.coerceAtLeast(mn))
+        }
+        val link = toggle(R.drawable.ic_link, "Link smallest and biggest", prefs.getBoolean("sizeLink", false), battery = 0) { put("sizeLink", it) }
+        return arrayOf(minV, divider(), link, divider(), maxV)
+    }
+
+    /** a small round button with the dice icon (long press: what it does) */
+    private fun diceButton(label: String, on: () -> Unit) = ImageView(this).apply {
+        setImageResource(R.drawable.ic_dice)
+        imageTintList = ColorStateList.valueOf(ui.accent)
+        background = round(ui.chip, 12f)
+        setPadding(px(8), px(8), px(8), px(8))
+        contentDescription = label
+        layoutParams = LinearLayout.LayoutParams(px(40), px(40))
+        setOnClickListener {
+            on()
+            android.widget.Toast.makeText(this@MainActivity, label, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** a color square showing the color in use; tap to change it */
+    private fun swatchButton(key: String, def: Int, title: String, after: ((Int) -> Unit)? = null): View {
+        val sw = Swatch(this, prefs.getInt(key, def), ui.line)
+        sw.layoutParams = LinearLayout.LayoutParams(px(38), px(38))
+        sw.setOnClickListener {
+            editColor(title, prefs.getInt(key, def)) { c ->
+                put(key, c)
+                sw.color = c
+                sw.invalidate()
+                after?.invoke(c)
+            }
+        }
+        return sw
     }
 
     private fun smallButton(label: String, on: () -> Unit) = text(label, 12.5f, ui.accent, bold = true).apply {
@@ -1198,6 +1294,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             })
         }
         box.addView(bar)
+        // lets other settings move this one (size link) without calling onSet again
+        box.tag = { n: Int -> cur = n.coerceIn(min, max); show(); bar.progress = cur - min }
         return box
     }
 
@@ -1266,7 +1364,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     /** a beveled square color swatch (light top-left edge, dark bottom-right edge) */
-    private class Swatch(ctx: Context, private val color: Int, private val edge: Int) : View(ctx) {
+    private class Swatch(ctx: Context, var color: Int, private val edge: Int) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
         override fun onDraw(c: Canvas) {

@@ -24,6 +24,24 @@ data class AquaSettings(
     val sizeStyle: Int,
     /** seed for the fish only (Randomize changes it) */
     val fishSeed: Long,
+    /** Randomize also gave each group a random share of the fish */
+    val randomShares: Boolean,
+    val plantSeed: Long,
+    val floorSeed: Long,
+    /** see-through per kind: 0.1..1 */
+    val fishOpacity: Float,
+    val plantOpacity: Float,
+    val floorOpacity: Float,
+    /** deep water look on the fish too (much lighter than on the floor) */
+    val fishFx: Boolean,
+    /** the water color used by the deep water look */
+    val waterColor: Int,
+    /** 0 = top view (pond), 1 = side view (tank) */
+    val viewMode: Int,
+    /** side view: where the water surface is, % from the top of the area */
+    val waterLevel: Int,
+    /** side view: water color over the whole tank, 0..10 */
+    val tankTint: Int,
     // behaviour
     val reactTouch: Boolean,
     val chase: Boolean,
@@ -133,7 +151,10 @@ data class AquaSettings(
             else -> Palettes.colors(palette)
         }
 
-    val fullArea get() = !edgeRing && areaTop + areaBottom + areaLeft + areaRight < 0.001f
+    val side get() = viewMode == 1
+    /** the edge frame (top view only: the side view uses the whole screen instead) */
+    val frame get() = edgeRing && viewMode == 0
+    val fullArea get() = (edgeRing && viewMode == 1) || (!edgeRing && areaTop + areaBottom + areaLeft + areaRight < 0.001f)
     val pixelArt get() = pixel > 1 && pixelMode == 1
 
     companion object {
@@ -195,6 +216,17 @@ data class AquaSettings(
                 mix = p.getInt("mix", 0).coerceIn(0, 1),
                 sizeStyle = p.getInt("sizeStyle", 1).coerceIn(0, 1),
                 fishSeed = p.getLong("fishSeed", p.getLong("popSeed", 69L)),
+                randomShares = p.getBoolean("randomShares", false),
+                plantSeed = p.getLong("plantSeed", p.getLong("popSeed", 69L)),
+                floorSeed = p.getLong("floorSeed", p.getLong("popSeed", 69L)),
+                fishOpacity = p.getFloat("fishOpacity", 1f).coerceIn(0.1f, 1f),
+                plantOpacity = p.getFloat("plantOpacity", 1f).coerceIn(0.1f, 1f),
+                floorOpacity = p.getFloat("floorOpacity", 1f).coerceIn(0.1f, 1f),
+                fishFx = p.getBoolean("fishFx", true),
+                waterColor = p.getInt("waterColor", 0xFF1E5A64.toInt()),
+                viewMode = p.getInt("viewMode", 0).coerceIn(0, 1),
+                waterLevel = p.getInt("waterLevel", 12).coerceIn(0, 60),
+                tankTint = p.getInt("tankTint", 2).coerceIn(0, 10),
                 reactTouch = p.getBoolean("reactTouch", true),
                 chase = p.getBoolean("chase", true),
                 surface = p.getBoolean("surface", true),
@@ -222,7 +254,7 @@ data class AquaSettings(
                 decorSize = p.getFloat("decorSize", 1f).coerceIn(0.3f, 3f),
                 decorTypes = dt,
                 decorPlace = p.getInt("decorPlace", 0).coerceIn(0, 1),
-                decorHang = p.getInt("decorHang", 35).coerceIn(0, 60),
+                decorHang = p.getInt("decorHang", 15).coerceIn(0, 50),
                 floorTint = p.getInt("floorTint", 4).coerceIn(0, 10),
                 floorBlur = p.getInt("floorBlur", 2).coerceIn(0, 10),
                 floorWobble = p.getInt("floorWobble", 3).coerceIn(0, 10),

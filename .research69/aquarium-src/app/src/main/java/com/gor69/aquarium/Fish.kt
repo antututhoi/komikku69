@@ -65,14 +65,16 @@ class Fish(
     private var gulped = false
     /** going up to a ripple at (tx, ty) to breathe */
     private var toRipple = false
-    private var time = rnd.nextFloat() * 100f
+    var time = rnd.nextFloat() * 100f
+        private set
 
     // ---------------------------------------------------------------- body
     private val n = species.segments
     private var segLen = length / n
     private val sx = FloatArray(n + 1)
     private val sy = FloatArray(n + 1)
-    private var phase = rnd.nextFloat() * 10f
+    var phase = rnd.nextFloat() * 10f
+        private set
     private var finPhase = rnd.nextFloat() * 10f
     private var breath = rnd.nextFloat() * 10f
     private var mouthOpen = 0f
@@ -650,19 +652,19 @@ class Fish(
     private fun nxAt(t: Float) = nx[idx(t)]
     private fun nyAt(t: Float) = ny[idx(t)]
 
-    private fun pointX(t: Float, side: Float): Float {
+    fun pointX(t: Float, side: Float): Float {
         val i = idx(t); val f = frac(t)
         val hw = half[i] + (half[i + 1] - half[i]) * f
         return cx[i] + (cx[i + 1] - cx[i]) * f + nx[i] * hw * side
     }
 
-    private fun pointY(t: Float, side: Float): Float {
+    fun pointY(t: Float, side: Float): Float {
         val i = idx(t); val f = frac(t)
         val hw = half[i] + (half[i + 1] - half[i]) * f
         return cy[i] + (cy[i + 1] - cy[i]) * f + ny[i] * hw * side
     }
 
-    private fun halfAt(t: Float): Float {
+    fun halfAt(t: Float): Float {
         val i = idx(t); val f = frac(t)
         return half[i] + (half[i + 1] - half[i]) * f
     }
@@ -692,6 +694,10 @@ class Fish(
 
     /** The fish's shadow on the screen below. */
     fun drawShadow(c: Canvas, p: Paint) {
+        if (species.kind.critter) {
+            c.drawCircle(x, y, length * (if (species.kind == Kind.TURTLE || species.kind == Kind.OCTOPUS) 0.36f else 0.26f), p)
+            return
+        }
         if (species.kind == Kind.JELLY) {
             c.drawCircle(cx[0], cy[0], length * species.width, p)
             return
@@ -704,7 +710,7 @@ class Fish(
     fun draw(c: Canvas, p: Paint, s: Paint, pond: Pond) {
         val st = pond.settings
         val dens = pond.density
-        val am = alphaMul()
+        val am = alphaMul() * st.fishOpacity
         val lk = look
         val bodyCol = bodyColor()
         val art = pond.art
@@ -712,6 +718,7 @@ class Fish(
         val outlineCol = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(bodyCol, Color.BLACK, 0.65f)
 
         if (species.kind == Kind.JELLY) { drawJelly(c, p, s, pond, am); return }
+        if (species.kind.critter) { Critters.top(this, c, p, s, pond, am, outlineW, outlineCol); return }
 
         if (species.special == Special.GLOW) {
             val k = 0.5f + 0.5f * pond.night
@@ -940,6 +947,7 @@ class Fish(
     }
 
     private fun drawJelly(c: Canvas, p: Paint, s: Paint, pond: Pond, am: Float) {
+        if (species.variant > 0) { Critters.jellyTop(this, c, p, s, pond, am); return }
         val lk = look
         val r = length * species.width * (1f + 0.14f * sin(phase))
         val bx = cx[0]
