@@ -151,3 +151,5 @@ sleep 0.4
 shot c
 sleep 0.4
 shot d
+=== e16
+sh top -b -n 3 -d 2 | grep -i aquarium
