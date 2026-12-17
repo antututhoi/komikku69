@@ -20,3 +20,29 @@ launch com.gor69.aquarium
 sleep 6
 host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:640:40:340 -q:v 3 /tmp/ctlout/out/d8_zoom.jpg
 sh logcat -d -b crash | tail -25
+=== d9
+up
+up
+up
+shot s1
+up
+up
+up
+shot s2
+up
+up
+up
+shot s3
+up
+up
+up
+shot s4
+up
+up
+up
+shot s5
+up
+up
+up
+up
+shot s6
