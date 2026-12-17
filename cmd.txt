@@ -91,3 +91,11 @@ host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp
 sleep 4
 host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:640:40:340 -q:v 3 /tmp/ctlout/out/e6_b.jpg
 sh logcat -d -b crash | tail -5
+=== e7
+swipe 540 1900 540 500 300
+swipe 540 1900 540 500 300
+swipe 540 1900 540 500 300
+swipe 540 1900 540 500 300
+swipe 540 1900 540 500 300
+swipe 540 1900 540 500 300
+sleep 1
