@@ -119,3 +119,22 @@ host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp
 swipe 540 1900 540 300 600
 swipe 540 1900 540 300 600
 sleep 1
+=== e13
+tap 539 522
+sleep 1
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+swipe 540 500 540 2000 300
+sleep 2
+shot top
+tapt Start aquarium
+sleep 2
+home
+sleep 3
+shot home
+sh logcat -d -b crash | tail -5
