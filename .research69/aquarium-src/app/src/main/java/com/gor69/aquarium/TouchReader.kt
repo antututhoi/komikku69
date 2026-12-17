@@ -58,7 +58,7 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
             // `getevent` (no options) prints every event of every device as text: "/dev/input/event3: 0003 0035 00000abc"
             val p = newProcess(arrayOf("getevent")) ?: run { state = "Shizuku could not start the reader"; running = false; return }
             proc = p
-            state = "listening to " + devs.values.joinToString(", ") { it.name }
+            state = if (devs.size == 1) "listening to ${devs.values.first().name}" else "listening to ${devs.size} touch screens"
             read(p.inputStream)
             state = "reader stopped"
         } catch (t: Throwable) {
