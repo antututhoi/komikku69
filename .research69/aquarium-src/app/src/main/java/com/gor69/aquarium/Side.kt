@@ -3,6 +3,7 @@ package com.gor69.aquarium
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -61,6 +62,9 @@ class SideFish(val f: Fish) {
     val pace = 0.8f + r.nextFloat() * 0.4f
     val curious = r.nextFloat() < 0.55f
     fun rnd() = r.nextFloat()
+    /** soft color fades for the tail, the fins and the body (made again only when the color changes) */
+    val gCol = IntArray(4)
+    val gSh = arrayOfNulls<LinearGradient>(4)
 
     companion object {
         const val CRUISE = 0
@@ -506,7 +510,7 @@ class Tank(private val pond: Pond) {
             val f = sf.f
             val k = 1f - 0.32f * sf.z
             val am = (1f - 0.25f * sf.z) * (if (f.species.special == Special.GHOST) 0.5f + 0.3f * sin(time * 0.35f + f.seed % 7) else 1f)
-            SideArt.fog = sf.z * 0.35f
+            SideArt.fog = (sf.z * 0.35f * 25f).toInt() / 25f
             c.save()
             c.translate(sf.x, sf.y)
             c.scale(k, k)
@@ -703,6 +707,43 @@ object SideArt {
     private fun fogged(col: Int) = if (fog <= 0f) col else Palettes.mix(col, water, fog)
     private fun fill(p: Paint, col: Int, a: Float) { p.color = fogged(col); p.alpha = (Color.alpha(col) * a).toInt().coerceIn(0, 255) }
     private fun line(s: Paint, col: Int, a: Float, w: Float) { s.color = fogged(col); s.alpha = (Color.alpha(col) * a).toInt().coerceIn(0, 255); s.strokeWidth = w }
+    private val gm = Matrix()
+
+    /** a see-through color that fades from (x0,y0) to (x1,y1): a0 at the start, a1 at the end (cached per fish) */
+    private fun fade(p: Paint, sf: SideFish, slot: Int, col: Int, a: Float, a0: Float, a1: Float, x0: Float, y0: Float, x1: Float, y1: Float) {
+        val fc = fogged(col)
+        var g = sf.gSh[slot]
+        if (g == null || sf.gCol[slot] != fc) {
+            g = LinearGradient(0f, 0f, 1f, 0f, intArrayOf(withA(fc, a0), withA(fc, (a0 + a1) / 2f), withA(fc, a1)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            sf.gSh[slot] = g; sf.gCol[slot] = fc
+        }
+        val dx = x1 - x0; val dy = y1 - y0
+        val len = max(0.001f, hypot(dx, dy))
+        gm.setScale(len, 1f); gm.postRotate(atan2(dy, dx) * DEG); gm.postTranslate(x0, y0)
+        g.setLocalMatrix(gm)
+        p.shader = g
+        p.color = Color.WHITE
+        p.alpha = (a * 255f).toInt().coerceIn(0, 255)
+    }
+
+    /** the body: darker back, the body color in the middle, a pale belly */
+    private fun bodyFade(p: Paint, sf: SideFish, col: Int, a: Float, top: Float, bottom: Float) {
+        val fc = fogged(col)
+        var g = sf.gSh[2]
+        if (g == null || sf.gCol[2] != fc) {
+            g = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(Palettes.mix(fc, Color.BLACK, 0.38f), fc, fc, Palettes.mix(fc, Color.WHITE, 0.42f)),
+                floatArrayOf(0f, 0.4f, 0.62f, 1f), Shader.TileMode.CLAMP)
+            sf.gSh[2] = g; sf.gCol[2] = fc
+        }
+        gm.setScale(1f, max(0.001f, bottom - top)); gm.postTranslate(0f, top)
+        g.setLocalMatrix(gm)
+        p.shader = g
+        p.color = Color.WHITE
+        p.alpha = (a * 255f).toInt().coerceIn(0, 255)
+    }
+
+    private fun withA(col: Int, a: Float) = (col and 0x00FFFFFF) or ((Color.alpha(col) * a).toInt().coerceIn(0, 255) shl 24)
+
     private fun smooth(e0: Float, e1: Float, x: Float): Float { val t = ((x - e0) / (e1 - e0)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
 
     fun draw(c: Canvas, p: Paint, s: Paint, path: Path, r: RectF, f: Fish, sf: SideFish, pond: Pond, am: Float) {
@@ -1002,83 +1043,118 @@ object SideArt {
         val pedX = tx[n]
         val pedH = H / 2f * sh.ped
 
-        // ---- tail fin (behind the body): sweeps toward you and away, so its length changes
-        val fs = 0.4f + 0.6f * abs(cos(sf.phase))
-        val tl = L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * fs
-        val spread = L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.7f
+        // ---- tail fin (behind the body): sweeps toward you and away, so its length changes.
+        // Soft and see-through: strong at the base, fading toward the edge, the edge ripples.
+        val fancy = sp.tail == Tail.VEIL || sp.tail == Tail.TWIN || sh.tailK >= 1.6f
+        val fs = 0.45f + 0.55f * abs(cos(sf.phase))
+        val tlFull = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * 0.85f, L * (if (fancy) 0.62f else 0.36f))
+        val tl = tlFull * fs
+        val spread = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.6f, H * (if (fancy) 1.35f else 0.85f)).coerceAtLeast(H * 0.45f)
         val lag = sin(sf.phase - 1.2f)
-        fill(p, lk.tail, a * 0.78f)
+        val wt = f.time * 3.2f + sf.phase * 0.4f
+        val bx = pedX + L * 0.03f
         path.rewind()
         when (sp.tail) {
             Tail.FORK -> {
-                path.moveTo(pedX + L * 0.02f, -pedH)
-                path.quadTo(pedX - tl * 0.6f, -spread * 0.7f, pedX - tl, -spread + lag * spread * 0.1f)
-                path.quadTo(pedX - tl * 0.62f, -spread * 0.15f, pedX - tl * 0.5f, 0f)
-                path.quadTo(pedX - tl * 0.62f, spread * 0.15f, pedX - tl, spread + lag * spread * 0.1f)
-                path.quadTo(pedX - tl * 0.6f, spread * 0.7f, pedX + L * 0.02f, pedH)
+                // two lobes, the edge between them cut in
+                val tipU = -spread + lag * spread * 0.12f
+                val tipD = spread + lag * spread * 0.12f
+                path.moveTo(bx, -pedH)
+                path.cubicTo(pedX - tl * 0.35f, -pedH - spread * 0.25f, pedX - tl * 0.8f, tipU * 0.85f, pedX - tl, tipU)
+                path.cubicTo(pedX - tl * 0.78f, tipU * 0.55f, pedX - tl * 0.5f, -spread * 0.12f, pedX - tl * 0.46f, lag * spread * 0.05f)
+                path.cubicTo(pedX - tl * 0.5f, spread * 0.12f, pedX - tl * 0.78f, tipD * 0.55f, pedX - tl, tipD)
+                path.cubicTo(pedX - tl * 0.8f, tipD * 0.85f, pedX - tl * 0.35f, pedH + spread * 0.25f, bx, pedH)
                 path.close()
             }
-            Tail.FAN, Tail.TWIN -> {
-                path.moveTo(pedX + L * 0.02f, -pedH)
-                path.lineTo(pedX - tl, -spread)
-                path.quadTo(pedX - tl * 1.25f + lag * tl * 0.1f, 0f, pedX - tl, spread)
-                path.lineTo(pedX + L * 0.02f, pedH)
-                path.close()
-            }
-            Tail.VEIL -> {
-                path.moveTo(pedX + L * 0.02f, -pedH)
-                path.cubicTo(pedX - tl * 0.5f, -spread * 1.1f, pedX - tl * 1.1f, -spread * 0.8f + lag * spread * 0.25f, pedX - tl * 1.35f, spread * 0.25f + lag * spread * 0.3f)
-                path.cubicTo(pedX - tl * 1.0f, spread * 1.0f, pedX - tl * 0.4f, spread * 1.05f, pedX + L * 0.02f, pedH)
+            Tail.FAN, Tail.TWIN, Tail.VEIL -> {
+                // a wide soft fan; its back edge waves. Veil tails hang down a little, twin tails have a small notch
+                val drop = if (sp.tail == Tail.VEIL) spread * 0.25f else 0f
+                path.moveTo(bx, -pedH)
+                path.cubicTo(pedX - tl * 0.3f, -pedH - spread * 0.35f, pedX - tl * 0.75f, -spread * 1.02f + drop * 0.3f, pedX - tl * 0.95f, -spread + drop * 0.4f + lag * spread * 0.08f)
+                val m = 4
+                var px = pedX - tl * 0.95f
+                var py = -spread + drop * 0.4f + lag * spread * 0.08f
+                for (k in 1..m) {
+                    val q = k / m.toFloat()
+                    val yy = -spread + q * 2f * spread + drop * (0.4f + 0.6f * q) + lag * spread * 0.08f * (1f - 2f * q)
+                    val bulge = (if (sp.tail == Tail.TWIN && k == m / 2) 0.78f else 1.05f) + 0.07f * sin(wt - k * 1.3f)
+                    val xx = pedX - tl * (if (sp.tail == Tail.TWIN && k == m / 2) 0.72f else 0.95f + 0.08f * sin(q * PIf))
+                    val cx = pedX - tl * bulge
+                    path.cubicTo(cx, py + (yy - py) * 0.3f, cx, py + (yy - py) * 0.7f, xx, yy)
+                    px = xx; py = yy
+                }
+                path.cubicTo(pedX - tl * 0.75f, spread * 1.02f + drop, pedX - tl * 0.3f, pedH + spread * 0.35f + drop * 0.5f, bx, pedH)
                 path.close()
             }
             Tail.WHIP -> { line(s, lk.tail, a, max(d, L * 0.012f)); c.drawLine(pedX, 0f, pedX - tl * 1.6f, lag * L * 0.05f, s) }
             Tail.NONE -> {}
         }
         if (!path.isEmpty) {
+            fade(p, sf, 0, lk.tail, a, 0.92f, 0.3f, bx, 0f, pedX - tl, 0f)
             c.drawPath(path, p)
-            // fin rays
-            line(s, Palettes.mix(lk.tail, Color.BLACK, 0.3f), a * 0.35f, max(0.5f, d * 0.45f))
-            for (k in -3..3) c.drawLine(pedX, k * pedH * 0.25f, pedX - tl * (if (sp.tail == Tail.FORK) 0.85f - abs(k) * 0.02f else 0.95f), k * spread * 0.3f, s)
+            p.shader = null
+            // fin rays, fading out
+            line(s, Palettes.mix(lk.tail, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
+            val rays = if (fancy) 9 else 7
+            for (k in 0 until rays) {
+                val q = k / (rays - 1f) * 2f - 1f
+                val endY = q * spread * 0.92f + lag * spread * 0.08f * -q
+                c.drawLine(pedX, q * pedH * 0.8f, pedX - tl * (if (sp.tail == Tail.FORK) 0.92f - (1f - abs(q)) * 0.4f else 0.88f), endY, s)
+            }
             if (ow > 0f) { line(s, oc, a, ow); c.drawPath(path, s) }
         }
 
-        // ---- back fin and belly fin (see-through, with rays, fluttering)
+        // ---- back fin and belly fin (see-through, with rays, fluttering, soft edges)
         val flut = sin(sf.finPhase) * 0.04f
         fun fin(t0: Float, t1: Float, h: Float, top: Boolean, sail: Boolean) {
             if (h <= 0f) return
             val i0 = (t0 * n).toInt().coerceIn(0, n); val i1 = (t1 * n).toInt().coerceIn(0, n)
             val sgn = if (top) -1f else 1f
             val ys = if (top) ty else by
-            val peakX = tx[i0] + (tx[i1] - tx[i0]) * (if (sail) 0.65f else 0.3f)
-            val peakY = ys[i0] + sgn * H * h * (1f + flut * 3f)
+            val hh = min(H * h, L * 0.4f) * (1f + flut * 3f)
+            val peakX = tx[i0] + (tx[i1] - tx[i0]) * (if (sail) 0.7f else 0.35f)
+            val peakY = ys[i0] + sgn * hh
+            val endX = tx[i1] - L * (if (sail) 0.07f else 0.03f)
+            val endY = ys[i1] + sgn * hh * (if (sail) 0.45f else 0.12f)
+            val wv = sin(f.time * 2.6f + (if (top) 0f else 1.7f)) * hh * 0.06f
             path.rewind()
-            path.moveTo(tx[i0], ys[i0])
-            path.quadTo(tx[i0] - L * 0.02f, peakY, peakX, peakY)
-            path.quadTo(tx[i1] + (if (sail) -L * 0.06f else L * 0.02f), ys[i1] + sgn * H * h * 0.5f, tx[i1] - L * 0.04f, ys[i1] + sgn * H * h * (if (sail) 0.35f else 0.1f))
-            path.lineTo(tx[i1], ys[i1])
+            path.moveTo(tx[i0] + L * 0.01f, ys[i0] - sgn * H * 0.02f)
+            // leading edge bows out, the back edge curves in
+            path.cubicTo(tx[i0] - L * 0.005f, ys[i0] + sgn * hh * 0.55f, peakX + (tx[i0] - peakX) * 0.35f, peakY, peakX, peakY + wv)
+            path.cubicTo(peakX + (endX - peakX) * 0.4f, peakY + sgn * hh * 0.05f - wv, endX + L * 0.02f, endY - sgn * hh * 0.25f, endX, endY)
+            path.quadTo((endX + tx[i1]) / 2f + L * 0.01f, (endY + ys[i1]) / 2f, tx[i1], ys[i1] - sgn * H * 0.02f)
             path.close()
-            fill(p, lk.fin, a * 0.72f)
+            fade(p, sf, 1, lk.fin, a, 0.85f, 0.28f, 0f, ys[i0], 0f, peakY)
             c.drawPath(path, p)
-            line(s, Palettes.mix(lk.fin, Color.BLACK, 0.3f), a * 0.3f, max(0.5f, d * 0.4f))
-            for (k in 0..4) {
-                val q = k / 4f
-                val bx = tx[i0] + (tx[i1] - tx[i0]) * q
-                val bY = ys[i0] + (ys[i1] - ys[i0]) * q
-                c.drawLine(bx, bY, bx - L * 0.03f + (peakX - bx) * 0.25f, bY + sgn * H * h * (0.85f - abs(q - 0.35f) * 0.5f), s)
+            p.shader = null
+            line(s, Palettes.mix(lk.fin, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
+            for (k in 0..5) {
+                val q = k / 5f
+                val rx = tx[i0] + (tx[i1] - tx[i0]) * q
+                val rY = ys[i0] + (ys[i1] - ys[i0]) * q
+                val reach = 0.9f - abs(q - (if (sail) 0.6f else 0.3f)) * 0.7f
+                c.drawLine(rx, rY, rx - L * 0.025f + (peakX - rx) * 0.2f, rY + sgn * hh * reach, s)
             }
             if (ow > 0f) { line(s, oc, a, ow); c.drawPath(path, s) }
         }
         fin(sh.dS, sh.dE, sh.dH, true, sh.sail)
         fin(sh.aS, sh.aE, sh.aH, false, sh.pelvLong && sh.aH > 0.6f)
-        // belly (pelvic) fins: small, or long threads
+        // belly (pelvic) fins: small soft drops, or long threads
         val iP = (0.32f * n).toInt()
-        fill(p, lk.fin, a * 0.7f)
         if (sh.pelvLong) {
-            line(s, lk.fin, a * 0.8f, max(0.8f, d * 0.8f))
-            c.drawLine(tx[iP], by[iP], tx[iP] - L * 0.25f, by[iP] + H * 0.9f + flut * H * 2f, s)
+            line(s, lk.fin, a * 0.7f, max(0.8f, d * 0.8f))
+            path.rewind(); path.moveTo(tx[iP], by[iP])
+            path.quadTo(tx[iP] - L * 0.08f, by[iP] + H * 0.5f, tx[iP] - L * 0.22f, by[iP] + H * 0.85f + flut * H * 2f)
+            c.drawPath(path, s)
         } else {
-            path.rewind(); path.moveTo(tx[iP], by[iP] * 0.9f); path.lineTo(tx[iP] - L * sh.pelv, by[iP] + H * 0.18f); path.lineTo(tx[iP] - L * sh.pelv * 0.6f, by[iP] * 0.95f); path.close()
+            val pl = L * sh.pelv
+            path.rewind(); path.moveTo(tx[iP] + L * 0.01f, by[iP] * 0.92f)
+            path.cubicTo(tx[iP] - pl * 0.3f, by[iP] + H * 0.12f, tx[iP] - pl * 0.8f, by[iP] + H * (0.2f + flut), tx[iP] - pl, by[iP] + H * (0.16f + flut))
+            path.quadTo(tx[iP] - pl * 0.6f, by[iP] + H * 0.02f, tx[iP] - pl * 0.4f, by[iP] * 0.95f)
+            path.close()
+            fade(p, sf, 1, lk.fin, a, 0.8f, 0.3f, 0f, by[iP], 0f, by[iP] + H * 0.2f)
             c.drawPath(path, p)
+            p.shader = null
         }
 
         // ---- the body
@@ -1089,15 +1165,12 @@ object SideArt {
         for (i in n downTo 1) path.quadTo(tx[i], by[i], (tx[i] + tx[i - 1]) / 2f, (by[i] + by[i - 1]) / 2f)
         path.lineTo(tx[0], 0f)
         path.close()
-        fill(p, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f))
+        // dark back, pale belly (light from above), as one soft fade
+        bodyFade(p, sf, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f), -H / 2f, H / 2f * sh.belly)
         c.drawPath(path, p)
+        p.shader = null
         c.save()
         c.clipPath(path)
-        // dark back, pale belly (light from above)
-        fill(p, Palettes.mix(bodyCol, Color.BLACK, 0.45f), a * 0.32f)
-        c.drawRect(-L, -H, L, -H * 0.18f, p)
-        fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.5f), a * 0.5f)
-        c.drawRect(-L, H * 0.14f, L, H, p)
         pattern(c, p, s, r, f, sh, L, H, lk, nose, pedX, d, a)
         if (sh.scales) {
             // scales, with a shimmer moving along the body
@@ -1122,13 +1195,20 @@ object SideArt {
         c.drawLine(nose - L * 0.22f, -H * 0.06f, pedX, 0f, s)
         c.restore()
         if (ow > 0f) { line(s, oc, a, ow); c.drawPath(path, s) }
+        else { line(s, Palettes.mix(bodyCol, Color.BLACK, 0.55f), a * 0.3f, max(0.6f, d * 0.55f)); c.drawPath(path, s) }
 
-        // ---- side fin (pectoral), fanning
+        // ---- side fin (pectoral), a soft drop that fans
         val iC = (0.22f * n).toInt()
-        fill(p, lk.fin, a * 0.62f)
         c.save()
-        c.rotate(25f + sin(sf.finPhase) * 22f, tx[iC], H * 0.08f)
-        r.set(tx[iC] - L * sh.pect, H * 0.03f, tx[iC], H * 0.03f + L * sh.pect * 0.45f); c.drawOval(r, p)
+        c.rotate(22f + sin(sf.finPhase) * 22f, tx[iC], H * 0.08f)
+        val pk = L * sh.pect
+        path.rewind(); path.moveTo(tx[iC], H * 0.02f)
+        path.cubicTo(tx[iC] - pk * 0.4f, -H * 0.03f, tx[iC] - pk * 0.95f, H * 0.03f, tx[iC] - pk, H * 0.1f)
+        path.cubicTo(tx[iC] - pk * 0.8f, H * 0.12f + pk * 0.3f, tx[iC] - pk * 0.3f, H * 0.12f, tx[iC], H * 0.1f)
+        path.close()
+        fade(p, sf, 1, lk.fin, a, 0.8f, 0.25f, tx[iC], 0f, tx[iC] - pk, 0f)
+        c.drawPath(path, p)
+        p.shader = null
         c.restore()
 
         // ---- head: gill cover, mouth, whiskers, eye
