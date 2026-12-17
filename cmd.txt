@@ -138,3 +138,7 @@ home
 sleep 3
 shot home
 sh logcat -d -b crash | tail -5
+=== e14
+rec calm 2
+tap 540 500
+rec tapped 2
