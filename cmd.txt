@@ -5,3 +5,5 @@ host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .
 host cd .research69/aquarium-src && timeout 800 gradle --no-daemon assembleRelease 2>&1 | grep -E '^e: |error|What went wrong' -A2 | head -60
 === d3
 host cd .research69/aquarium-src && ls && timeout 800 gradle --no-daemon assembleRelease 2>&1 | grep -E '^e: |What went wrong|Could not|BUILD' -A3 | head -60
+=== d4
+host gradle --version | head -4; cd .research69/aquarium-src && timeout 600 gradle --no-daemon assembleRelease 2>&1 | sed -n '/What went wrong/,/Try/p' | head -30
