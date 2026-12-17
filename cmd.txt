@@ -115,3 +115,7 @@ sleep 1
 sleep 0
 === e11
 host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1080:560:0:880 -q:v 3 /tmp/ctlout/out/e11_colors.jpg
+=== e12
+swipe 540 1900 540 300 600
+swipe 540 1900 540 300 600
+sleep 1
