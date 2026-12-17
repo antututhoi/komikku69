@@ -354,9 +354,21 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private var reader: TouchReader? = null
     private var touchModeWas = false
 
+    /** the reader runs while the aquarium runs and the screen is on (also while hidden in the app) */
     private fun wantReader(): Boolean {
         val s = settings
-        return s.shizukuTouch && (s.reactTouch || s.touchRipple || s.plantPush) && view != null && shouldDraw()
+        return s.shizukuTouch && (s.reactTouch || s.touchRipple || s.plantPush) && view != null && screenOn()
+    }
+
+    private fun readerOffReason(): String {
+        val s = settings
+        return when {
+            !s.shizukuTouch -> "off (switch is off)"
+            !(s.reactTouch || s.touchRipple || s.plantPush) -> "off (no touch reaction is on)"
+            view == null -> "off (aquarium not running)"
+            !screenOn() -> "off (screen off)"
+            else -> "off"
+        }
     }
 
     private val autoOff = Runnable { setTouchMode(false) }
@@ -376,6 +388,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         } else {
             reader?.stop()
             reader = null
+            TouchReader.state = readerOffReason()
         }
         val tm = s.touchMode && view != null && shouldDraw()
         if (tm) placeCatchers() else removeCatchers()

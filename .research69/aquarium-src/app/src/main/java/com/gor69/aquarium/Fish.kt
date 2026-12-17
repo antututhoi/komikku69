@@ -710,7 +710,7 @@ class Fish(
     fun draw(c: Canvas, p: Paint, s: Paint, pond: Pond) {
         val st = pond.settings
         val dens = pond.density
-        val am = alphaMul() * st.fishOpacity
+        val am = alphaMul()
         val lk = look
         val bodyCol = bodyColor()
         val art = pond.art

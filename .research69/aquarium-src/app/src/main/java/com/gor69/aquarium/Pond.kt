@@ -888,11 +888,13 @@ class Pond(private val ctx: Context) {
         return big
     }
 
-    /** the pond floor: rocks, coral, shells, under the fish (cut at the edge of the area) */
+    /** the pond floor: rocks, coral, shells, under the fish (one see-through piece) */
     fun drawFloor(c: Canvas) {
         if (decor.isEmpty()) return
         val s = settings
         c.save()
+        val fo = s.floorOpacity
+        if (fo < 0.99f) c.saveLayerAlpha(left - slack, top - slack, right + slack, bottom + slack, (fo * 255).toInt())
         val light = s.caustics > 0 && !art
         if (light) c.saveLayer(left - slack, top - slack, right + slack, bottom + slack, null)
         for (d in decor) d.draw(c, this)
@@ -901,6 +903,7 @@ class Pond(private val ctx: Context) {
             light(c, left - slack, top - slack, right + slack, bottom + slack, s.caustics * 9)
             c.restore()
         }
+        if (fo < 0.99f) c.restore()
         c.restore()
         // bubbles rising from the bottom
         for (i in bbOn.indices) if (bbOn[i]) {
@@ -915,7 +918,7 @@ class Pond(private val ctx: Context) {
 
     /** shadow direction (screen space angle + any turn of the screen) */
     var shadowTurn = 0f
-    private fun shadowVec(k: Float, out: FloatArray) {
+    fun shadowVec(k: Float, out: FloatArray) {
         val a = Math.toRadians(settings.shadowAngle.toDouble()).toFloat() + shadowTurn
         out[0] = cos(a) * k * 1.17f
         out[1] = sin(a) * k * 1.17f
@@ -990,12 +993,12 @@ class Pond(private val ctx: Context) {
             stroke.alpha = (60 * (1f - t) * (1f - t)).toInt()
             c.drawCircle(rpX[i], rpY[i], r * 0.65f, stroke)
         }
-        // plants float on the surface, above the fish; lotus leaves and then lotus flowers on top
-        val po = settings.plantOpacity
-        if (po < 0.99f && drawPlants.isNotEmpty()) c.saveLayerAlpha(left - slack, top - slack, right + slack, bottom + slack, (po * 255).toInt())
+    }
+
+    /** plants float on the surface, above the fish; lotus leaves and then lotus flowers on top */
+    fun drawPlants(c: Canvas) {
         for (pl in drawPlants) pl.draw(c, this, false)
         for (pl in lotus) pl.draw(c, this, false, 1)
-        if (po < 0.99f && drawPlants.isNotEmpty()) c.restore()
     }
 
     companion object {

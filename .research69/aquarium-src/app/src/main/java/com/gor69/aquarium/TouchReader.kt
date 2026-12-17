@@ -184,6 +184,18 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
     companion object {
         /** for the settings screen: what the reader is doing, and what it saw */
         @Volatile var state = "off"
+            set(v) {
+                if (field != v) {
+                    synchronized(steps) {
+                        steps.addLast(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + v)
+                        while (steps.size > 3) steps.removeFirst()
+                    }
+                }
+                field = v
+            }
+        /** the last 3 things the reader did, with times */
+        val steps = ArrayDeque<String>()
+        fun lastSteps(): String = synchronized(steps) { steps.joinToString("\n") }
         @Volatile var events = 0L
         @Volatile var touches = 0
         private const val EV_SYN = 0

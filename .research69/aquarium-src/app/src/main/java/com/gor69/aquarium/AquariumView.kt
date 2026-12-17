@@ -41,6 +41,13 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     private var fishNode: Any? = null
     private var fishFxKey = ""
     private val fxPaint = Paint()
+    /** cuts away what is under an object, so a see-through object never shows other objects through it */
+    private val punch = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT) }
+    /** makes everything black (for shadows of things that have their own colors) */
+    private val blackLayer = Paint().apply {
+        colorFilter = android.graphics.ColorMatrixColorFilter(floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f))
+    }
+    private val sv = FloatArray(2)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -240,10 +247,20 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         stroke.isAntiAlias = aa
         shadowPaint.isAntiAlias = aa
         if (s.side) {
-            // side view: water and floor behind, fish, then the surface and what floats on it
+            // side view: water and floor behind, (drop shadow), fish, then the surface and what floats on it
             inWorld(c) { tank.drawBack(it) }
+            if (s.shadowOn && s.shadowDark > 0f && s.sideShadow == 0) {
+                pond.shadowVec(s.shadowDist * pond.density, sv)
+                shadowPass(c, hw, 0) {
+                    it.translate(sv[0], sv[1])
+                    it.saveLayer(null, blackLayer)
+                    tank.drawCasters(it)
+                    it.restore()
+                }
+            }
             fishPass(c, hw) { tank.drawFish(it) }
-            inWorld(c) { tank.drawFront(it) }
+            inWorld(c) { tank.drawSurface(it) }
+            solid(c, s.plantOpacity) { inWorld(it) { w -> tank.drawFloating(w) } }
             return
         }
         inWorld(c) { pond.drawFloor(it) }
@@ -254,6 +271,22 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         fishPass(c, hw) { pond.drawFish(it, fill, stroke) }
         if (shadows && s.plantShade) shadowPass(c, hw, 1) { pond.drawPlantShadows(it, shadowPaint) }
         inWorld(c) { pond.drawTop(it, fill, stroke) }
+        solid(c, s.plantOpacity) { inWorld(it) { w -> pond.drawPlants(w) } }
+    }
+
+    /**
+     * Draws one kind (fish, plants) as one see-through piece: first it cuts away what is under it
+     * (shadows, floor, other things), then draws itself see-through. So only the app behind shows.
+     * At 100% it is drawn directly (no extra cost).
+     */
+    private inline fun solid(c: Canvas, alpha: Float, draw: (Canvas) -> Unit) {
+        if (alpha >= 0.99f) { draw(c); return }
+        c.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), punch)
+        draw(c)
+        c.restore()
+        c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (alpha * 255).toInt())
+        draw(c)
+        c.restore()
     }
 
     /**
@@ -266,7 +299,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         val tint = if (s.fishFx) s.floorTint / 10f * 0.35f else 0f
         val blur = if (s.fishFx && !pond.pixel) s.floorBlur * 0.25f * pond.density else 0f
         val light = if (s.fishFx && !pond.art) s.caustics * 4 else 0
-        if (tint <= 0f && blur < 0.5f && light == 0) { inWorld(c, draw); return }
+        val op = s.fishOpacity
+        if (tint <= 0f && blur < 0.5f && light == 0) { solid(c, op) { inWorld(it, draw) }; return }
         if (hw && Build.VERSION.SDK_INT >= 31) {
             val node = (fishNode as? RenderNode) ?: RenderNode("fish").also { fishNode = it }
             node.setPosition(0, 0, width, height)
@@ -286,14 +320,16 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             draw(rc)
             if (light > 0) { pond.light(rc, -width.toFloat(), -height.toFloat(), width * 2f, height * 2f, light); rc.restore() }
             node.endRecording()
-            c.drawRenderNode(node)
+            solid(c, op) { it.drawRenderNode(node) }
         } else {
             // software (pixel styles): color only
             fxPaint.colorFilter = if (tint > 0f) android.graphics.ColorMatrixColorFilter(Blur.water(s.waterColor, tint)) else null
-            c.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), fxPaint)
-            c.concat(world)
-            draw(c)
-            c.restore()
+            solid(c, op) {
+                it.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), fxPaint)
+                it.concat(world)
+                draw(it)
+                it.restore()
+            }
         }
     }
 

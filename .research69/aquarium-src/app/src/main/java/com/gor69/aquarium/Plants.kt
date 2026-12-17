@@ -472,7 +472,7 @@ class Decor(
         }
         val b = bmp ?: return
         paint.isFilterBitmap = !pond.art
-        paint.alpha = (st.floorOpacity * 255).toInt()
+        paint.alpha = 255
         val pad = radius * 1.4f
         val sway = if (type == DecorType.ANEMONE) sin(pond.time * 0.8f + seed) * 4f else 0f
         val wob = st.floorWobble * 0.35f * pond.density

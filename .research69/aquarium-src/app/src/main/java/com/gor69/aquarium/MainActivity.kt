@@ -91,6 +91,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             is Int -> e.putInt(k, v)
             is Float -> e.putFloat(k, v)
             is Boolean -> e.putBoolean(k, v)
+            is Long -> e.putLong(k, v)
             is String -> e.putString(k, v)
         }
         e.apply()
@@ -155,8 +156,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         }
 
         // ---- tabs
-        val names = listOf("Fish", "Plants", "Pond floor", "Water & touch", "Settings")
-        val icons = listOf(R.drawable.ic_fishline, R.drawable.ic_leaf, R.drawable.ic_rock, R.drawable.ic_ripple, R.drawable.ic_gear)
+        val names = listOf("Plants", "Fish", "Pond floor", "Water & touch", "Settings")
+        val icons = listOf(R.drawable.ic_leaf, R.drawable.ic_fishline, R.drawable.ic_rock, R.drawable.ic_ripple, R.drawable.ic_gear)
         val tabBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = round(ui.chip, 14f)
@@ -189,11 +190,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             isFocusableInTouchMode = true
         }
         val fishTab = tabColumn(); val plantTab = tabColumn(); val floorTab = tabColumn(); val waterTab = tabColumn(); val setTab = tabColumn()
-        for (t in listOf(fishTab, plantTab, floorTab, waterTab, setTab)) { tabs.add(t); col.addView(t) }
+        for (t in listOf(plantTab, fishTab, floorTab, waterTab, setTab)) { tabs.add(t); col.addView(t) }
 
         // ================= FISH
         swimText = text("", 12.5f, ui.sub).apply { setPadding(px(48), 0, 0, px(10)) }
         fishTab.addView(section("Fish"))
+        fishTab.addView(card(
+            number(R.drawable.ic_opacity, "Fish visibility", (s.fishOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 1) { put("fishOpacity", it / 100f) },
+        ))
+        fishTab.addView(space())
         fishTab.addView(card(
             number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }, battery = 3) { put("count", it) },
             divider(),
@@ -208,8 +213,6 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 prefs.edit().putLong("fishSeed", kotlin.random.Random.nextLong()).putBoolean("randomShares", true).apply()
             }),
             swimText,
-            divider(),
-            number(R.drawable.ic_opacity, "Fish visibility", (s.fishOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 0) { put("fishOpacity", it / 100f) },
             divider(),
             speciesPicker(s),
         ))
@@ -241,11 +244,14 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         // ================= PLANTS
         plantTab.addView(section("Plants"))
         plantTab.addView(card(
+            number(R.drawable.ic_opacity, "Plant visibility", (s.plantOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 1) { put("plantOpacity", it / 100f) },
+        ))
+        plantTab.addView(space())
+        plantTab.addView(card(
             row(R.drawable.ic_leaf, "New random plants", diceButton("New random plants") { put("plantSeed", kotlin.random.Random.nextLong()) }),
             divider(),
             number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }, battery = 2) { put("plantCount", it) },
-            divider(),
-            number(R.drawable.ic_opacity, "Plant visibility", (s.plantOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 1) { put("plantOpacity", it / 100f) },
+
             divider(),
             number(R.drawable.ic_size, "Plant size", (s.plantSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 1) { put("plantSize", it / 100f) },
             divider(),
@@ -267,11 +273,14 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         // ================= FLOOR
         floorTab.addView(section("Pond floor"))
         floorTab.addView(card(
+            number(R.drawable.ic_opacity, "Floor visibility", (s.floorOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 1) { put("floorOpacity", it / 100f) },
+        ))
+        floorTab.addView(space())
+        floorTab.addView(card(
             row(R.drawable.ic_rock, "New random floor", diceButton("New random floor") { put("floorSeed", kotlin.random.Random.nextLong()) }),
             divider(),
             number(R.drawable.ic_area, "Number of things", s.decorCount, 0, 30, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("decorCount", it) },
-            divider(),
-            number(R.drawable.ic_opacity, "Floor visibility", (s.floorOpacity * 100).roundToInt(), 10, 100, 5, { "$it%" }, battery = 0) { put("floorOpacity", it / 100f) },
+
             divider(),
             number(R.drawable.ic_size, "Size", (s.decorSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 0) { put("decorSize", it / 100f) },
             divider(),
@@ -360,6 +369,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         setTab.addView(section("Shadow"))
         setTab.addView(card(
             toggle(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn, battery = 2) { put("shadowOn", it) },
+            divider(),
+            segmented(R.drawable.ic_shadow, "Shadow in the side view", listOf("Drop shadow", "On the bottom"), s.sideShadow, battery = 0) { put("sideShadow", it) },
             divider(),
             number(R.drawable.ic_size, "Distance", s.shadowDist.roundToInt(), 0, 40, 1, { "$it" }, battery = 0) { put("shadowDist", it.toFloat()) },
             divider(),
@@ -482,11 +493,13 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             }
         }
         setContentView(root)
-        showTab(prefs.getInt("tab", 0).coerceIn(0, tabs.size - 1))
+        showTab(prefs.getInt("tab2", 1).coerceIn(0, tabs.size - 1))
         col.requestFocus()
         paintSwim()
         paintNotif()
     }
+
+    private fun space() = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, px(12)) }
 
     private fun tabColumn() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
@@ -496,7 +509,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             t.background = if (k == i) round(ui.accent, 11f) else null
             t.imageTintList = ColorStateList.valueOf(if (k == i) ui.onAccent else ui.text)
         }
-        if (prefs.getInt("tab", 0) != i) prefs.edit().putInt("tab", i).apply()
+        if (prefs.getInt("tab2", 1) != i) prefs.edit().putInt("tab2", i).apply()
         if (::scroll.isInitialized) scroll.scrollTo(0, 0)
     }
 
@@ -527,7 +540,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private fun paintShizuku() {
         if (!::shizukuText.isInitialized) return
         val on = prefs.getBoolean("shizukuTouch", false)
-        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}\nReader: ${TouchReader.state} · touches seen: ${TouchReader.touches}"
+        val running = prefs.getBoolean("running", false)
+        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}\nReader: ${if (running) TouchReader.state else "off (aquarium not running)"} · touches seen: ${TouchReader.touches}" +
+            TouchReader.lastSteps().let { if (it.isEmpty()) "" else "\n$it" }
         else "Off · ${TouchReader.status()}"
     }
 

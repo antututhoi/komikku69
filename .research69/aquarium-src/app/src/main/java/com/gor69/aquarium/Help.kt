@@ -62,6 +62,7 @@ object Help {
         "Exact touches with Shizuku" to "With Shizuku running, the fish see exactly where you touch, and your touch still reaches the app below.",
         "Touch mode (play with the fish)" to "The aquarium area takes your touches. Leave: hold 2 s, two fingers, screen off, the notification, or the quick tile. It also ends by itself.",
         "Touch mode turns off after" to "Touch mode always ends by itself after this time.",
+        "Shadow in the side view" to "Drop shadow: like the top view, the shadow falls on the screen behind. On the bottom: a soft shadow on the tank bottom under each fish, smaller and darker when the fish is low.",
         "Shadow on the screen" to "Fish and plants cast a soft shadow.",
         "Distance" to "How far the shadow falls.",
         "Direction" to "Which way the shadow falls. In landscape the shadow follows the screen.",
