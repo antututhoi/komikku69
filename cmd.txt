@@ -66,3 +66,7 @@ tapt Number of fish
 sleep 0
 === e3
 sleep 1
+=== e4
+swipe 540 700 540 1900 300
+swipe 540 700 540 1900 300
+sleep 1
