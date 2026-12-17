@@ -3,3 +3,5 @@ host which ffmpeg || (sudo apt-get -qq update && sudo apt-get -qq install -y ffm
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 800 gradle --no-daemon -q assembleRelease 2>&1 | grep -E '^e: |error:|Error|FAILED' | head -40
 === d2
 host cd .research69/aquarium-src && timeout 800 gradle --no-daemon assembleRelease 2>&1 | grep -E '^e: |error|What went wrong' -A2 | head -60
+=== d3
+host cd .research69/aquarium-src && ls && timeout 800 gradle --no-daemon assembleRelease 2>&1 | grep -E '^e: |What went wrong|Could not|BUILD' -A3 | head -60
