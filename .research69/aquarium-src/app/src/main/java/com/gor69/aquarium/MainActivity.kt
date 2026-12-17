@@ -61,6 +61,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         prefs = AquaSettings.prefs(this)
         dp = resources.displayMetrics.density
+        // the Shizuku "Allow" answer arrives while this screen is paused, so listen for the whole life of the screen
+        runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuListener) }
         ui = pickUi(AquaSettings.load(this).theme)
         build()
         // status bar style: only after the screen exists
@@ -541,7 +543,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         if (!::shizukuText.isInitialized) return
         val on = prefs.getBoolean("shizukuTouch", false)
         val running = prefs.getBoolean("running", false)
-        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}\nReader: ${if (running) TouchReader.state else "off (aquarium not running)"} · touches seen: ${TouchReader.touches}" +
+        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}\nReader: ${if (running) TouchReader.state else "off (aquarium not running)"} · touches seen: ${TouchReader.touches} · events: ${TouchReader.events}" +
             TouchReader.lastSteps().let { if (it.isEmpty()) "" else "\n$it" }
         else "Off · ${TouchReader.status()}"
     }
@@ -1008,7 +1010,6 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     override fun onResume() {
         super.onResume()
         put("appOpen", true)
-        runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuListener) }
         paintShizuku()
         prefs.registerOnSharedPreferenceChangeListener(this)
         preview.settings = AquaSettings.load(this)
@@ -1018,9 +1019,13 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ticker.post(tickRun)
     }
 
+    override fun onDestroy() {
+        runCatching { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuListener) }
+        super.onDestroy()
+    }
+
     override fun onPause() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
-        runCatching { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuListener) }
         put("appOpen", false)
         ticker.removeCallbacks(tickRun)
         preview.stop()

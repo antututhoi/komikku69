@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.Surface
 import android.view.WindowManager
 import rikka.shizuku.Shizuku
-import java.io.DataInputStream
 import java.io.InputStream
 
 /**
@@ -28,9 +27,11 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
     @Volatile private var running = false
     private var thread: Thread? = null
 
-    // touch screen info (found once)
-    private var device: String? = null
-    private var minX = 0; private var maxX = 1; private var minY = 0; private var maxY = 1
+    /** one touch screen: its path, name and X/Y ranges (some phones have more than one) */
+    private class Dev(val path: String, val name: String, val minX: Int, val maxX: Int, val minY: Int, val maxY: Int) {
+        var slot = 0; var rawX = -1; var rawY = -1; var down = false; var wasDown = false; var lastMove = 0L
+    }
+    private var devs: Map<String, Dev> = emptyMap()
 
     val isRunning get() = running
 
@@ -53,14 +54,15 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
     private fun loop() {
         try {
             state = "looking for the touch screen"
-            if (device == null && !findDevice()) { state = "touch screen not found"; running = false; return }
-            val p = newProcess(arrayOf("cat", device!!)) ?: run { state = "Shizuku could not start the reader"; running = false; return }
+            if (devs.isEmpty() && !findDevices()) { state = "touch screen not found"; running = false; return }
+            // `getevent` (no options) prints every event of every device as text: "/dev/input/event3: 0003 0035 00000abc"
+            val p = newProcess(arrayOf("getevent")) ?: run { state = "Shizuku could not start the reader"; running = false; return }
             proc = p
-            state = "listening to $deviceName"
+            state = "listening to " + devs.values.joinToString(", ") { it.name }
             read(p.inputStream)
             state = "reader stopped"
         } catch (t: Throwable) {
-            state = "error: ${t.javaClass.simpleName} ${t.message ?: ""}".take(80)
+            if (running) state = "error: ${t.javaClass.simpleName} ${t.message ?: ""}".take(80)
         } finally {
             runCatching { proc?.destroy() }
             proc = null
@@ -72,84 +74,74 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
         }
     }
 
-    /** `getevent -p` lists the input devices; the touch screen is the one with multi-touch X and Y */
-    private fun findDevice(): Boolean {
+    /** `getevent -p` lists the input devices; touch screens are the ones with multi-touch X and Y */
+    private fun findDevices(): Boolean {
         val p = newProcess(arrayOf("getevent", "-p")) ?: return false
         val text = p.inputStream.bufferedReader().readText()
         runCatching { p.waitFor() }
+        val found = LinkedHashMap<String, Dev>()
         var cur: String? = null
-        var name = ""
         var curName = ""
-        var hasX = false
-        var hasY = false
-        var x0 = 0; var x1 = 0; var y0 = 0; var y1 = 0
+        var x: IntArray? = null
+        var y: IntArray? = null
         val range = Regex("min (-?\\d+), max (-?\\d+)")
+        fun close() {
+            val c = cur; val xx = x; val yy = y
+            if (c != null && xx != null && yy != null && xx[1] > xx[0] && yy[1] > yy[0]) found[c] = Dev(c, curName.ifEmpty { c }, xx[0], xx[1], yy[0], yy[1])
+        }
         for (line in text.lines()) {
-            if (line.startsWith("add device")) {
-                if (cur != null && hasX && hasY) break
-                cur = line.substringAfter(": ").trim()
-                curName = ""
-                hasX = false; hasY = false
+            val t = line.trim()
+            if (t.startsWith("add device")) {
+                close()
+                cur = t.substringAfter(": ").trim(); curName = ""; x = null; y = null
                 continue
             }
-            if (line.trim().startsWith("name:")) { curName = line.substringAfter("\"").substringBefore("\""); name = curName }
+            if (t.startsWith("name:")) curName = t.substringAfter("\"").substringBefore("\"")
             // ABS_MT_POSITION_X = 0035, ABS_MT_POSITION_Y = 0036
-            val t = line.trim()
-            if (t.contains("0035  :") || t.startsWith("0035 ") || t.contains(" 0035 ")) {
-                range.find(t)?.let { hasX = true; x0 = it.groupValues[1].toInt(); x1 = it.groupValues[2].toInt() }
-            }
-            if (t.contains("0036  :") || t.startsWith("0036 ") || t.contains(" 0036 ")) {
-                range.find(t)?.let { hasY = true; y0 = it.groupValues[1].toInt(); y1 = it.groupValues[2].toInt() }
-            }
+            if (Regex("(^|\\s)0035\\s+:").containsMatchIn(t)) range.find(t)?.let { x = intArrayOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
+            if (Regex("(^|\\s)0036\\s+:").containsMatchIn(t)) range.find(t)?.let { y = intArrayOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
         }
-        if (cur == null || !hasX || !hasY || x1 <= x0 || y1 <= y0) return false
-        device = cur
-        deviceName = curName.ifEmpty { cur }
-        minX = x0; maxX = x1; minY = y0; maxY = y1
-        return true
+        close()
+        devs = found
+        return found.isNotEmpty()
     }
 
-    /** raw input events: time (16 bytes on 64-bit), type, code, value */
+    /** text events from `getevent`: "/dev/input/eventN: type code value" in hex */
     private fun read(input: InputStream) {
-        val inp = DataInputStream(input.buffered(4096))
-        val timeBytes = if (Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()) 16 else 8
-        val buf = ByteArray(timeBytes + 8)
-        var slot = 0
-        var rawX = -1
-        var rawY = -1
-        var down = false
-        var wasDown = false
-        var lastMove = 0L
+        val r = input.bufferedReader()
         while (running) {
-            inp.readFully(buf)
-            val o = timeBytes
-            val type = (buf[o].toInt() and 0xFF) or ((buf[o + 1].toInt() and 0xFF) shl 8)
-            val code = (buf[o + 2].toInt() and 0xFF) or ((buf[o + 3].toInt() and 0xFF) shl 8)
-            val value = (buf[o + 4].toInt() and 0xFF) or ((buf[o + 5].toInt() and 0xFF) shl 8) or
-                ((buf[o + 6].toInt() and 0xFF) shl 16) or ((buf[o + 7].toInt() and 0xFF) shl 24)
+            val line = r.readLine() ?: break
+            val colon = line.indexOf(": ")
+            if (colon < 0) continue
+            val d = devs[line.substring(0, colon)] ?: continue
+            val parts = line.substring(colon + 2).trim().split(' ').filter { it.isNotEmpty() }
+            if (parts.size < 3) continue
+            val type = parts[0].toIntOrNull(16) ?: continue
+            val code = parts[1].toIntOrNull(16) ?: continue
+            val value = parts[2].toLongOrNull(16)?.toInt() ?: continue
             events++
             when (type) {
                 EV_ABS -> when (code) {
-                    ABS_MT_SLOT -> slot = value
-                    ABS_MT_TRACKING_ID -> if (slot == 0) down = value != -1
-                    ABS_MT_POSITION_X -> if (slot == 0) rawX = value
-                    ABS_MT_POSITION_Y -> if (slot == 0) rawY = value
+                    ABS_MT_SLOT -> d.slot = value
+                    ABS_MT_TRACKING_ID -> if (d.slot == 0) d.down = value != -1
+                    ABS_MT_POSITION_X -> if (d.slot == 0) d.rawX = value
+                    ABS_MT_POSITION_Y -> if (d.slot == 0) d.rawY = value
                 }
-                EV_KEY -> if (code == BTN_TOUCH) down = value != 0
-                EV_SYN -> if (code == SYN_REPORT && rawX >= 0 && rawY >= 0) {
+                EV_KEY -> if (code == BTN_TOUCH) d.down = value != 0
+                EV_SYN -> if (code == SYN_REPORT && d.rawX >= 0 && d.rawY >= 0) {
                     val now = SystemClock.uptimeMillis()
                     val action = when {
-                        down && !wasDown -> MotionEvent.ACTION_DOWN
-                        !down && wasDown -> MotionEvent.ACTION_UP
-                        down && now - lastMove > 33 -> MotionEvent.ACTION_MOVE
+                        d.down && !d.wasDown -> MotionEvent.ACTION_DOWN
+                        !d.down && d.wasDown -> MotionEvent.ACTION_UP
+                        d.down && now - d.lastMove > 33 -> MotionEvent.ACTION_MOVE
                         else -> -1
                     }
-                    wasDown = down
+                    d.wasDown = d.down
                     if (action >= 0) {
                         if (action == MotionEvent.ACTION_DOWN) touches++
-                        lastMove = now
-                        val fx = (rawX - minX).toFloat() / (maxX - minX)
-                        val fy = (rawY - minY).toFloat() / (maxY - minY)
+                        d.lastMove = now
+                        val fx = (d.rawX - d.minX).toFloat() / (d.maxX - d.minX)
+                        val fy = (d.rawY - d.minY).toFloat() / (d.maxY - d.minY)
                         main.post { deliver(action, fx, fy) }
                     }
                 }
@@ -178,8 +170,6 @@ class TouchReader(private val ctx: Context, private val onTouch: (action: Int, x
         m.isAccessible = true
         m.invoke(null, cmd, null, null) as Process
     }.getOrNull()
-
-    private var deviceName = ""
 
     companion object {
         /** for the settings screen: what the reader is doing, and what it saw */
