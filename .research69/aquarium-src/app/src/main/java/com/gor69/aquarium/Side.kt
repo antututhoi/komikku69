@@ -3,7 +3,6 @@ package com.gor69.aquarium
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -62,9 +61,6 @@ class SideFish(val f: Fish) {
     val pace = 0.8f + r.nextFloat() * 0.4f
     val curious = r.nextFloat() < 0.55f
     fun rnd() = r.nextFloat()
-    /** soft color fades for the tail, the fins and the body (made again only when the color changes) */
-    val gCol = IntArray(4)
-    val gSh = arrayOfNulls<LinearGradient>(4)
 
     companion object {
         const val CRUISE = 0
@@ -707,42 +703,16 @@ object SideArt {
     private fun fogged(col: Int) = if (fog <= 0f) col else Palettes.mix(col, water, fog)
     private fun fill(p: Paint, col: Int, a: Float) { p.color = fogged(col); p.alpha = (Color.alpha(col) * a).toInt().coerceIn(0, 255) }
     private fun line(s: Paint, col: Int, a: Float, w: Float) { s.color = fogged(col); s.alpha = (Color.alpha(col) * a).toInt().coerceIn(0, 255); s.strokeWidth = w }
-    private val gm = Matrix()
-
-    /** a see-through color that fades from (x0,y0) to (x1,y1): a0 at the start, a1 at the end (cached per fish) */
-    private fun fade(p: Paint, sf: SideFish, slot: Int, col: Int, a: Float, a0: Float, a1: Float, x0: Float, y0: Float, x1: Float, y1: Float) {
-        val fc = fogged(col)
-        var g = sf.gSh[slot]
-        if (g == null || sf.gCol[slot] != fc) {
-            g = LinearGradient(0f, 0f, 1f, 0f, intArrayOf(withA(fc, a0), withA(fc, (a0 + a1) / 2f), withA(fc, a1)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-            sf.gSh[slot] = g; sf.gCol[slot] = fc
-        }
-        val dx = x1 - x0; val dy = y1 - y0
-        val len = max(0.001f, hypot(dx, dy))
-        gm.setScale(len, 1f); gm.postRotate(atan2(dy, dx) * DEG); gm.postTranslate(x0, y0)
-        g.setLocalMatrix(gm)
-        p.shader = g
-        p.color = Color.WHITE
-        p.alpha = (a * 255f).toInt().coerceIn(0, 255)
+    /**
+     * A soft see-through fin: drawn faint, then two smaller copies toward its base, so it is strong
+     * where it grows from the body and fades toward its edge (no gradients: cheap and safe on every GPU).
+     */
+    private fun soft(c: Canvas, p: Paint, path: Path, col: Int, a: Float, bx: Float, by: Float) {
+        fill(p, col, a * 0.34f); c.drawPath(path, p)
+        c.save(); c.scale(0.7f, 0.7f, bx, by); fill(p, col, a * 0.3f); c.drawPath(path, p); c.restore()
+        c.save(); c.scale(0.42f, 0.42f, bx, by); fill(p, col, a * 0.32f); c.drawPath(path, p); c.restore()
     }
 
-    /** the body: darker back, the body color in the middle, a pale belly */
-    private fun bodyFade(p: Paint, sf: SideFish, col: Int, a: Float, top: Float, bottom: Float) {
-        val fc = fogged(col)
-        var g = sf.gSh[2]
-        if (g == null || sf.gCol[2] != fc) {
-            g = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(Palettes.mix(fc, Color.BLACK, 0.38f), fc, fc, Palettes.mix(fc, Color.WHITE, 0.42f)),
-                floatArrayOf(0f, 0.4f, 0.62f, 1f), Shader.TileMode.CLAMP)
-            sf.gSh[2] = g; sf.gCol[2] = fc
-        }
-        gm.setScale(1f, max(0.001f, bottom - top)); gm.postTranslate(0f, top)
-        g.setLocalMatrix(gm)
-        p.shader = g
-        p.color = Color.WHITE
-        p.alpha = (a * 255f).toInt().coerceIn(0, 255)
-    }
-
-    private fun withA(col: Int, a: Float) = (col and 0x00FFFFFF) or ((Color.alpha(col) * a).toInt().coerceIn(0, 255) shl 24)
 
     private fun smooth(e0: Float, e1: Float, x: Float): Float { val t = ((x - e0) / (e1 - e0)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
 
@@ -1090,9 +1060,7 @@ object SideArt {
             Tail.NONE -> {}
         }
         if (!path.isEmpty) {
-            fade(p, sf, 0, lk.tail, a, 0.92f, 0.3f, bx, 0f, pedX - tl, 0f)
-            c.drawPath(path, p)
-            p.shader = null
+            soft(c, p, path, lk.tail, a, bx, 0f)
             // fin rays, fading out
             line(s, Palettes.mix(lk.tail, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
             val rays = if (fancy) 9 else 7
@@ -1124,9 +1092,7 @@ object SideArt {
             path.cubicTo(peakX + (endX - peakX) * 0.4f, peakY + sgn * hh * 0.05f - wv, endX + L * 0.02f, endY - sgn * hh * 0.25f, endX, endY)
             path.quadTo((endX + tx[i1]) / 2f + L * 0.01f, (endY + ys[i1]) / 2f, tx[i1], ys[i1] - sgn * H * 0.02f)
             path.close()
-            fade(p, sf, 1, lk.fin, a, 0.85f, 0.28f, 0f, ys[i0], 0f, peakY)
-            c.drawPath(path, p)
-            p.shader = null
+            soft(c, p, path, lk.fin, a, (tx[i0] + tx[i1]) / 2f, (ys[i0] + ys[i1]) / 2f)
             line(s, Palettes.mix(lk.fin, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
             for (k in 0..5) {
                 val q = k / 5f
@@ -1152,9 +1118,7 @@ object SideArt {
             path.cubicTo(tx[iP] - pl * 0.3f, by[iP] + H * 0.12f, tx[iP] - pl * 0.8f, by[iP] + H * (0.2f + flut), tx[iP] - pl, by[iP] + H * (0.16f + flut))
             path.quadTo(tx[iP] - pl * 0.6f, by[iP] + H * 0.02f, tx[iP] - pl * 0.4f, by[iP] * 0.95f)
             path.close()
-            fade(p, sf, 1, lk.fin, a, 0.8f, 0.3f, 0f, by[iP], 0f, by[iP] + H * 0.2f)
-            c.drawPath(path, p)
-            p.shader = null
+            soft(c, p, path, lk.fin, a, tx[iP], by[iP])
         }
 
         // ---- the body
@@ -1165,12 +1129,19 @@ object SideArt {
         for (i in n downTo 1) path.quadTo(tx[i], by[i], (tx[i] + tx[i - 1]) / 2f, (by[i] + by[i - 1]) / 2f)
         path.lineTo(tx[0], 0f)
         path.close()
-        // dark back, pale belly (light from above), as one soft fade
-        bodyFade(p, sf, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f), -H / 2f, H / 2f * sh.belly)
+        fill(p, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f))
         c.drawPath(path, p)
-        p.shader = null
         c.save()
         c.clipPath(path)
+        // dark back, pale belly (light from above): soft round layers, no hard lines
+        val midX = (nose + pedX) / 2f
+        val half = (nose - pedX) / 2f
+        fill(p, Palettes.mix(bodyCol, Color.BLACK, 0.5f), a * 0.16f)
+        r.set(midX - half * 1.2f, -H * 1.05f, midX + half * 1.2f, -H * 0.12f); c.drawOval(r, p)
+        r.set(midX - half * 1.1f, -H * 1.05f, midX + half * 1.1f, -H * 0.26f); c.drawOval(r, p)
+        fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.55f), a * 0.2f)
+        r.set(midX - half * 1.2f, H * 0.08f, midX + half * 1.2f, H * 1.1f); c.drawOval(r, p)
+        r.set(midX - half * 1.05f, H * 0.2f, midX + half * 1.05f, H * 1.1f); c.drawOval(r, p)
         pattern(c, p, s, r, f, sh, L, H, lk, nose, pedX, d, a)
         if (sh.scales) {
             // scales, with a shimmer moving along the body
@@ -1206,9 +1177,7 @@ object SideArt {
         path.cubicTo(tx[iC] - pk * 0.4f, -H * 0.03f, tx[iC] - pk * 0.95f, H * 0.03f, tx[iC] - pk, H * 0.1f)
         path.cubicTo(tx[iC] - pk * 0.8f, H * 0.12f + pk * 0.3f, tx[iC] - pk * 0.3f, H * 0.12f, tx[iC], H * 0.1f)
         path.close()
-        fade(p, sf, 1, lk.fin, a, 0.8f, 0.25f, tx[iC], 0f, tx[iC] - pk, 0f)
-        c.drawPath(path, p)
-        p.shader = null
+        soft(c, p, path, lk.fin, a, tx[iC], H * 0.06f)
         c.restore()
 
         // ---- head: gill cover, mouth, whiskers, eye
