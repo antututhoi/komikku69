@@ -111,3 +111,5 @@ sleep 1
 swipe 540 600 540 1900 300
 swipe 540 600 540 1900 300
 sleep 1
+=== e10
+sleep 0
