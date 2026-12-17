@@ -46,3 +46,18 @@ up
 up
 up
 shot s6
+=== e1
+launch com.gor69.aquarium
+down
+down
+down
+down
+down
+down
+down
+down
+up
+up
+tapt ^All$
+sleep 1
+tapt ^Count$
