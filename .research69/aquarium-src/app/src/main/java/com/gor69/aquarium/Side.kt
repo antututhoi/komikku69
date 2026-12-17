@@ -1017,9 +1017,9 @@ object SideArt {
         // Soft and see-through: strong at the base, fading toward the edge, the edge ripples.
         val fancy = sp.tail == Tail.VEIL || sp.tail == Tail.TWIN || sh.tailK >= 1.6f
         val fs = 0.45f + 0.55f * abs(cos(sf.phase))
-        val tlFull = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * 0.85f, L * (if (fancy) 0.62f else 0.36f))
+        val tlFull = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * 0.85f, L * (if (fancy) 0.4f else 0.28f))
         val tl = tlFull * fs
-        val spread = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.6f, H * (if (fancy) 1.35f else 0.85f)).coerceAtLeast(H * 0.45f)
+        val spread = min(L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.6f, H * (if (fancy) 0.95f else 0.7f)).coerceAtLeast(H * 0.4f)
         val lag = sin(sf.phase - 1.2f)
         val wt = f.time * 3.2f + sf.phase * 0.4f
         val bx = pedX + L * 0.03f
