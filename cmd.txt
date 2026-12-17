@@ -13,3 +13,10 @@ host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.
 host curl -sS -o /dev/null -w '%{http_code}\n' https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.7.3/gradle-8.7.3.pom; curl -sS -o /dev/null -w '%{http_code}\n' https://repo.maven.apache.org/maven2/; cd .research69/aquarium-src && timeout 600 /tmp/gradle-8.11.1/bin/gradle --no-daemon assembleRelease 2>&1 | grep -iE 'Could not (get|resolve|HEAD)|Received status|Connect|refused|proxy' | head -10
 === d7
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp); git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong|could not" -A2 | head -40; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
+=== d8
+sh logcat -c
+stop com.gor69.aquarium
+launch com.gor69.aquarium
+sleep 6
+host adb exec-out screencap -p > /tmp/f.png && ffmpeg -loglevel error -y -i /tmp/f.png -vf crop=1000:640:40:340 -q:v 3 /tmp/ctlout/out/d8_zoom.jpg
+sh logcat -d -b crash | tail -25
