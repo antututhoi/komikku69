@@ -63,6 +63,8 @@ class Fish(
     private var other: Fish? = null
     private var food = -1
     private var gulped = false
+    /** going up to a ripple at (tx, ty) to breathe */
+    private var toRipple = false
     private var time = rnd.nextFloat() * 100f
 
     // ---------------------------------------------------------------- body
@@ -186,6 +188,18 @@ class Fish(
         zTarget = rnd.nextFloat() * 0.4f
     }
 
+    /** come up to breathe at a ripple. false = busy (eating, fleeing, playing...) */
+    fun goSurfaceAt(px: Float, py: Float): Boolean {
+        if (species.kind != Kind.FISH || mode == DART || mode == FLEE || mode == CHASE || mode == EAT || mode == SURFACE) return false
+        mode = SURFACE
+        toRipple = true
+        gulped = false
+        tx = px; ty = py
+        zTarget = 1f
+        modeTimer = 5f
+        return true
+    }
+
     fun beChased(by: Fish, seconds: Float) {
         if (mode == REST || species.kind != Kind.FISH) return
         other = by
@@ -196,9 +210,9 @@ class Fish(
     // ================================================================ behaviour
 
     private fun newTarget(p: Pond) {
-        val m = length * 0.8f
-        tx = p.left + m + rnd.nextFloat() * max(1f, p.width - 2 * m)
-        ty = p.top + m + rnd.nextFloat() * max(1f, p.height - 2 * m)
+        val pt = p.target(rnd, x, y, length * 0.8f)
+        tx = pt[0]
+        ty = pt[1]
     }
 
     private fun choose(p: Pond) {
@@ -207,6 +221,7 @@ class Fish(
         other = null
         food = -1
         gulped = false
+        toRipple = false
         when {
             s.surface && species.kind == Kind.FISH && r < 0.10f -> {
                 mode = SURFACE; modeTimer = 3f + rnd.nextFloat() * 2f; zTarget = 1f; newTarget(p)
@@ -251,13 +266,17 @@ class Fish(
                 if (hypot(tx - x, ty - y) < length * 0.3f) { p.eatFood(food, x, y); mouthOpen = 1f; food = -1; modeTimer = 0.5f }
             }
         }
-        // finger in the preview
+        // a finger on the water: come to it or swim away (mixed: curious fish come, shy ones flee)
         if (p.fingerDown && species.kind != Kind.JELLY && mode != CHASE) {
             val d = hypot(p.fingerX - x, p.fingerY - y)
-            if (d < length * 5f) {
-                if (curious) { tx = p.fingerX; ty = p.fingerY; if (mode != EAT) { mode = FOLLOW; modeTimer = 0.6f } }
-                else if (d < length * 2.5f && mode != DART) startle(p.fingerX, p.fingerY, true, p)
-            }
+            val style = p.settings.touchStyle
+            val comes = style == 2 || (style == 0 && curious)
+            if (comes) {
+                if (d < length * (if (style == 2) 12f else 6f) && mode != DART) {
+                    tx = p.fingerX; ty = p.fingerY
+                    if (mode != EAT) { mode = FOLLOW; modeTimer = 0.6f; zTarget = 0.8f }
+                }
+            } else if (d < length * (if (style == 1) 4f else 2.5f) && mode != DART) startle(p.fingerX, p.fingerY, true, p)
         }
         when (mode) {
             CHASE -> { val o = other; if (o != null) { tx = o.x; ty = o.y } else modeTimer = 0f }
@@ -266,11 +285,13 @@ class Fish(
                 tx = (x + cos(a) * length * 3f).coerceIn(p.left, p.right)
                 ty = (y + sin(a) * length * 3f).coerceIn(p.top, p.bottom)
             } }
-            SURFACE -> if (z > 0.92f && !gulped) {
+            SURFACE -> if (z > 0.9f && !gulped && (!toRipple || hypot(tx - x, ty - y) < length * 0.9f)) {
+                // a gulp of air at the surface, then back down
                 gulped = true; mouthOpen = 1f
-                p.ripple(headX(), headY(), length * 0.9f)
+                p.ripple(headX(), headY(), length * 0.9f, attract = false)
                 modeTimer = min(modeTimer, 0.8f)
                 zTarget = 0.3f
+                toRipple = false
             }
             CRUISE -> if (hypot(tx - x, ty - y) < length * 0.9f) {
                 if (rnd.nextFloat() < species.calm * 0.5f) { mode = HOVER; modeTimer = 1f + rnd.nextFloat() * 2.5f } else newTarget(p)
@@ -293,6 +314,7 @@ class Fish(
             CHASE -> 0.8f
             PECK -> if (near) 0.1f else thrustGoal
             FOLLOW, EAT -> 0.6f
+            SURFACE -> if (toRipple) 0.7f else thrustGoal
             else -> thrustGoal
         }
         thrust += (goal - thrust) * min(1f, 3f * dt)
@@ -344,11 +366,9 @@ class Fish(
         }
         dx += sepX * 1.5f
         dy += sepY * 1.5f
-        val m = length * 1.1f
-        if (x < p.left + m) dx += (p.left + m - x) / m * 2.5f
-        if (x > p.right - m) dx -= (x - (p.right - m)) / m * 2.5f
-        if (y < p.top + m) dy += (p.top + m - y) / m * 2.5f
-        if (y > p.bottom - m) dy -= (y - (p.bottom - m)) / m * 2.5f
+        p.steer(x, y, length * 1.1f)
+        dx += p.pushX * 2.5f
+        dy += p.pushY * 2.5f
 
         // ---- turn with momentum (eases in and out) ----
         if (dx != 0f || dy != 0f) {
@@ -687,8 +707,9 @@ class Fish(
         val am = alphaMul()
         val lk = look
         val bodyCol = bodyColor()
-        val outlineW = st.fishOutline * dens
-        val outlineCol = Palettes.mix(bodyCol, Color.BLACK, 0.65f)
+        val art = pond.art
+        val outlineW = if (art) max(st.fishOutline * dens, pond.artPx) else st.fishOutline * dens
+        val outlineCol = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(bodyCol, Color.BLACK, 0.65f)
 
         if (species.kind == Kind.JELLY) { drawJelly(c, p, s, pond, am); return }
 
@@ -711,7 +732,7 @@ class Fish(
             if (species.pectoral > 0f) { c.drawPath(finL, s); c.drawPath(finR, s) }
             if (species.pelvic > 0f) { c.drawPath(pelL, s); c.drawPath(pelR, s) }
         }
-        if (species.tail != Tail.WHIP && species.tail != Tail.NONE) {
+        if (!art && species.tail != Tail.WHIP && species.tail != Tail.NONE) {
             s.color = Palettes.mix(lk.tail, Color.BLACK, 0.3f)
             s.alpha = (60 * am).toInt()
             s.strokeWidth = max(0.6f, dens * 0.6f)
@@ -737,7 +758,7 @@ class Fish(
         // shading: darker back, soft shine
         fill(c, ridge, p, Palettes.mix(bodyCol, Color.BLACK, 0.4f), 0.32f * am)
         p.color = Color.WHITE
-        p.alpha = (30 * am).toInt()
+        p.alpha = ((if (art) 60 else 30) * am).toInt()
         c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
         if (crystal || species.pattern == Pattern.OGON) {
             val t = 0.15f + ((time * 0.25f) % 1f) * 0.7f
@@ -950,10 +971,10 @@ class Fish(
         s.color = Color.WHITE
         s.alpha = (90 * am).toInt()
         c.drawCircle(bx, by, r * 0.8f, s)
-        if (pond.settings.fishOutline > 0f) {
-            s.color = Palettes.mix(lk.body, Color.BLACK, 0.5f)
+        if (pond.settings.fishOutline > 0f || pond.art) {
+            s.color = if (pond.settings.fishOutlineColor != 0) pond.settings.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.5f)
             s.alpha = (200 * am).toInt()
-            s.strokeWidth = pond.settings.fishOutline * pond.density
+            s.strokeWidth = max(pond.settings.fishOutline * pond.density, if (pond.art) pond.artPx else 0f)
             c.drawCircle(bx, by, r, s)
         }
     }

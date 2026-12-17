@@ -26,6 +26,10 @@ class AquariumService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startInForeground()
         val s = AquaSettings.load(this)
+        if (intent?.action == ACTION_TOUCH) {
+            AquaSettings.prefs(this).edit().putBoolean("touchMode", !s.touchMode).apply()
+            return START_STICKY
+        }
         if (intent?.action == ACTION_STOP || !s.running || s.fullMode || !Settings.canDrawOverlays(this)) {
             stopSelf()
             return START_NOT_STICKY
@@ -39,6 +43,7 @@ class AquariumService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
 
     /** stop when the user presses Stop or switches to full visibility */
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
+        if (key == "touchMode") startInForeground()
         if (key == "running" || key == "fullMode") {
             val s = AquaSettings.load(this)
             if (!s.running || s.fullMode) stopSelf()
@@ -54,10 +59,15 @@ class AquariumService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
         val stop = PendingIntent.getService(
             this, 1, Intent(this, AquariumService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
+        val touch = PendingIntent.getService(
+            this, 2, Intent(this, AquariumService::class.java).setAction(ACTION_TOUCH), PendingIntent.FLAG_IMMUTABLE,
+        )
+        val touchOn = AquaSettings.prefs(this).getBoolean("touchMode", false)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_fish)
-            .setContentTitle("69-Aquarium is swimming")
+            .setContentTitle(if (touchOn) "69-Aquarium · touch mode on" else "69-Aquarium is swimming")
             .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, if (touchOn) "Touch off" else "Touch on", touch).build())
             .addAction(Notification.Action.Builder(null, "Stop", stop).build())
             .setOngoing(true)
             .build()
@@ -74,5 +84,6 @@ class AquariumService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
     companion object {
         const val CHANNEL = "aquarium"
         const val ACTION_STOP = "com.gor69.aquarium.STOP"
+        const val ACTION_TOUCH = "com.gor69.aquarium.TOUCH"
     }
 }

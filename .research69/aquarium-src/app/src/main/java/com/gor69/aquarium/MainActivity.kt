@@ -98,18 +98,23 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
     // ================================================================ layout
 
+    private lateinit var tank: FrameLayout
+    private lateinit var eye: ImageView
+    private lateinit var shizukuText: TextView
+    private var screenH = 1
+
     private fun build() {
         val s = AquaSettings.load(this)
         val full = s.fullMode
+        screenH = resources.displayMetrics.heightPixels
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(18), px(18), px(18), px(28))
+            setPadding(px(18), px(6), px(18), px(40))
+            isFocusableInTouchMode = true
         }
-        col.addView(text("69-Aquarium", 26f, ui.text, bold = true))
-        col.addView(text("Living fish on top of every app", 14f, ui.sub).apply { setPadding(0, 0, 0, px(14)) })
 
-        // live preview
-        val tank = FrameLayout(this).apply {
+        // ---- live preview: stays on top while scrolling, drag the handle to resize
+        tank = FrameLayout(this).apply {
             background = round(0xFF0B1A22.toInt(), 22f)
             clipToOutline = true
         }
@@ -119,7 +124,45 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         tank.addView(preview, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         tank.addView(text("Touch the fish · tap to feed", 12f, 0x99FFFFFF.toInt()).apply { setPadding(px(14), px(10), 0, 0) },
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(tank, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(280)))
+        eye = ImageView(this).apply {
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            background = round(0x55000000, 14f)
+            setPadding(px(8), px(8), px(8), px(8))
+            setOnClickListener {
+                val hide = !prefs.getBoolean("hideInApp", false)
+                put("hideInApp", hide)
+                paintEye()
+            }
+        }
+        paintEye()
+        tank.addView(eye, FrameLayout.LayoutParams(px(38), px(38), Gravity.TOP or Gravity.END).apply { topMargin = px(8); marginEnd = px(8) })
+
+        val handle = FrameLayout(this).apply {
+            addView(View(context).apply { background = round(ui.sub, 3f) }, FrameLayout.LayoutParams(px(44), px(5), Gravity.CENTER))
+        }
+        var startY = 0f
+        var startH = 0
+        handle.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { startY = e.rawY; startH = tank.height }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    val h = (startH + e.rawY - startY).toInt().coerceIn((screenH * 0.25f).toInt(), (screenH * 0.5f).toInt())
+                    tank.layoutParams = tank.layoutParams.apply { height = h }
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> put("previewFrac", tank.height.toFloat() / screenH)
+            }
+            true
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(18), px(10), px(18), 0)
+            setBackgroundColor(ui.bg)
+            addView(tank, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (screenH * s.previewFrac).toInt()))
+            addView(handle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(22)))
+        }
+
+        col.addView(text("69-Aquarium", 26f, ui.text, bold = true))
+        col.addView(text("Living fish on top of every app", 14f, ui.sub).apply { setPadding(0, 0, 0, px(4)) })
 
         startIcon = ImageView(this)
         startText = text("", 16f, ui.onAccent, bold = true)
@@ -149,31 +192,62 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 if (prefs.getFloat("sizeMin", 0.7f) > it / 100f) put("sizeMin", it / 100f)
             },
             divider(),
+            segmented(R.drawable.ic_palette, "Mix of types", listOf("Even", "Natural"), s.mix) { put("mix", it) },
+            divider(),
             speciesPicker(s),
         ))
+        col.addView(note("Even: every type you pick swims in the pond before any type comes twice. Natural: common types show up more often, fantasy ones are rare."))
+
         col.addView(section("Fish details"))
         col.addView(card(
             toggle(R.drawable.ic_eye, "Eyes", s.eyes) { put("eyes", it) },
             divider(),
             toggle(R.drawable.ic_fishline, "Mouth & breathing", s.mouth) { put("mouth", it) },
             divider(),
-            number(R.drawable.ic_outline, "Fish outline", (s.fishOutline * 2).roundToInt(), 0, 8, 1, { if (it == 0) "Off" else "${it / 2f} dp" }) { put("fishOutline", it / 2f) },
+            halfDp(R.drawable.ic_outline, "Fish outline", s.fishOutline) { put("fishOutline", it) },
+            colorRow("Outline color", "fishOutlineColor", s.fishOutlineColor),
         ))
 
         // ---- behaviour
         col.addView(section("Behaviour"))
         col.addView(card(
-            toggle(R.drawable.ic_touch, "React to your touches", s.reactTouch) { put("reactTouch", it) },
-            divider(),
             toggle(R.drawable.ic_speed, "Play & chase each other", s.chase) { put("chase", it) },
             divider(),
-            toggle(R.drawable.ic_ripple, "Come up for air (ripples)", s.surface) { put("surface", it) },
+            toggle(R.drawable.ic_ripple, "Come up for air", s.surface) { put("surface", it) },
             divider(),
             toggle(R.drawable.ic_leaf, "Nibble at plants", s.nibble) { put("nibble", it) },
             divider(),
             toggle(R.drawable.ic_theme, "Rest & hide under leaves", s.rest) { put("rest", it) },
         ))
-        col.addView(note("On top of other apps, fish dart away when you tap the screen (Android doesn't say where). In the preview they follow or flee your finger, and a tap drops food."))
+
+        // ---- touch
+        col.addView(section("Touch"))
+        shizukuText = text("", 12.5f, ui.sub).apply { setPadding(px(48), 0, 0, px(10)) }
+        col.addView(card(
+            toggle(R.drawable.ic_touch, "React to your touches", s.reactTouch) { put("reactTouch", it) },
+            divider(),
+            segmented(R.drawable.ic_fishline, "Fish", listOf("Mixed", "Swim away", "Come to you"), s.touchStyle) { put("touchStyle", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Ripple where you touch", s.touchRipple) { put("touchRipple", it) },
+            divider(),
+            toggle(R.drawable.ic_leaf, "Plants drift away from your finger", s.plantPush) { put("plantPush", it) },
+            number(R.drawable.ic_speed, "Push strength", s.plantPushPower, 1, 10, 1, { "$it" }) { put("plantPushPower", it) },
+        ))
+        col.addView(subsection("Over other apps"))
+        col.addView(card(
+            toggle(R.drawable.ic_touch, "Exact touches with Shizuku", s.shizukuTouch) { on ->
+                if (on && !TouchReader.ready()) askShizuku()
+                put("shizukuTouch", on)
+                paintShizuku()
+            },
+            shizukuText.apply { setOnClickListener { askShizuku() } },
+            divider(),
+            toggle(R.drawable.ic_touch, "Touch mode (play with the fish)", s.touchMode) { put("touchMode", it) },
+            steps(R.drawable.ic_speed, "Touch mode turns off after", AquaSettings.AUTO_OFF_STEPS, s.touchModeAuto,
+                { if (it == 0) "Never" else if (it < 60) "${it}s" else "${it / 60} min" }) { put("touchModeAuto", it) },
+        ))
+        col.addView(note("Shizuku: the fish see exactly where you touch and your touches still reach the apps. Shizuku must be running (start it again after a restart).\n\nTouch mode: the aquarium area takes your touches, so apps under it can't be touched until you turn it off (also from the notification or the \"Fish touch\" quick tile)."))
+        paintShizuku()
 
         // ---- colors
         col.addView(section("Colors"))
@@ -192,9 +266,27 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             segmented(R.drawable.ic_grow, "Grow in real time", listOf("Off", "Slow", "Normal", "Fast"), s.growth) { put("growth", it) },
             divider(),
-            number(R.drawable.ic_outline, "Plant outline", (s.plantOutline * 2).roundToInt(), 0, 8, 1, { if (it == 0) "Off" else "${it / 2f} dp" }) { put("plantOutline", it / 2f) },
+            number(R.drawable.ic_speed, "Drift speed", s.plantDrift, 0, 10, 1, { if (it == 0) "Still" else "$it" }) { put("plantDrift", it) },
+            divider(),
+            segmented(R.drawable.ic_leaf, "How plants move", listOf("Natural", "Stay", "Roam", "Random"), s.driftStyle) { put("driftStyle", it) },
+            divider(),
+            halfDp(R.drawable.ic_outline, "Plant outline", s.plantOutline) { put("plantOutline", it) },
+            colorRow("Outline color", "plantOutlineColor", s.plantOutlineColor),
         ))
-        col.addView(note("Slow = 3 days, Normal = 12 hours, Fast = 20 minutes to full size. Lotus flowers open in the day and close at night. Plants float above the fish and use the same shadow and visibility."))
+        col.addView(note("Natural: floating plants (duckweed, lettuce, petals) roam, rooted ones (lily, lotus, clover, reeds) stay near their spot. Stay / Roam: all plants do the same. Random: each plant picks.\n\nOn top of each other, from below: duckweed, lily pads, petals, clover and lettuce, reeds, lotus leaves (never on each other), lotus flowers."))
+
+        // ---- pond floor
+        col.addView(section("Pond floor"))
+        col.addView(card(
+            number(R.drawable.ic_area, "Number of things", s.decorCount, 0, 30, 1, { if (it == 0) "Off" else "$it" }) { put("decorCount", it) },
+            divider(),
+            number(R.drawable.ic_size, "Size", (s.decorSize * 100).roundToInt(), 30, 300, 5, { "$it%" }) { put("decorSize", it / 100f) },
+            divider(),
+            decorPicker(s),
+            divider(),
+            segmented(R.drawable.ic_area, "Where", listOf("Along the edges", "Anywhere"), s.decorPlace) { put("decorPlace", it) },
+        ))
+        col.addView(note("Rocks, coral and sea life lie on the bottom, under the fish. They are drawn once, so they cost almost no battery."))
 
         // ---- water
         col.addView(section("Water"))
@@ -202,14 +294,18 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             toggle(R.drawable.ic_ripple, "Ripples", s.ripples) { put("ripples", it) },
             divider(),
             number(R.drawable.ic_ripple, "Random ripples", s.rippleRate, 0, 60, 1, { "$it / min" }) { put("rippleRate", it) },
+            divider(),
+            number(R.drawable.ic_speed, "Ripple speed", s.rippleSpeed, 1, 10, 1, { "$it" }) { put("rippleSpeed", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "Fish swim up to ripples to breathe", s.fishToRipple) { put("fishToRipple", it) },
         ))
 
         // ---- area
-        col.addView(section("Area"))
+        col.addView(section("Layout"))
         areaBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(card(areaBox))
         fillArea()
-        col.addView(note("Fish and plants stay inside this area. A smaller area also uses less battery."))
+        col.addView(note("Fish and plants stay inside this area and may hang over its edge a little (nothing is cut). A smaller area also uses less battery."))
 
         // ---- shadow
         col.addView(section("Shadow"))
@@ -225,6 +321,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
         // ---- display
         col.addView(section("Display"))
+        val pixStyle = if (s.pixel == 0) 0 else s.pixelMode + 1
         col.addView(card(
             number(R.drawable.ic_opacity, "Visibility", (s.opacity * 100).roundToInt().coerceAtMost(if (full) 100 else 80), 20, if (full) 100 else 80, 5, { "$it%" }) {
                 put("opacity", it / 100f)
@@ -238,10 +335,19 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 recreate()
             },
             divider(),
-            steps(R.drawable.ic_pixel, "Pixel style", AquaSettings.PIXEL_STEPS, s.pixel, { if (it == 0) "Off" else "$it px" }) { put("pixel", it) },
+            segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Pixel art"), pixStyle) {
+                val size = prefs.getInt("pixelSize", 4)
+                if (it == 0) put("pixel", 0) else { prefs.edit().putInt("pixelMode", it - 1).putInt("pixel", size).apply() }
+            },
+            steps(R.drawable.ic_pixel, "Pixel size", AquaSettings.PIXEL_STEPS.drop(1), prefs.getInt("pixelSize", if (s.pixel > 0) s.pixel else 4), { "$it px" }) {
+                val e = prefs.edit().putInt("pixelSize", it)
+                if (prefs.getInt("pixel", 0) > 0) e.putInt("pixel", it)
+                e.apply()
+            },
         ))
-        col.addView(note(if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
-        else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%."))
+        col.addView(note((if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
+        else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
+            "\n\nPixel filter: the normal picture made blocky. Pixel art: hard pixels with outlines and flat colors."))
 
         // ---- battery
         col.addView(section("Battery"))
@@ -266,20 +372,110 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             setBackgroundColor(ui.bg)
             isVerticalScrollBarEnabled = false
             addView(col)
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ui.bg)
+            addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             setOnApplyWindowInsetsListener { v, insets ->
                 if (Build.VERSION.SDK_INT >= 30) {
-                    val b = insets.getInsets(WindowInsets.Type.systemBars())
+                    val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
                     v.setPadding(0, b.top, 0, b.bottom)
                 }
                 insets
             }
         }
-        setContentView(scroll)
+        setContentView(root)
+        col.requestFocus()
+    }
+
+    private fun paintEye() {
+        val hidden = prefs.getBoolean("hideInApp", false)
+        eye.setImageResource(if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
+        eye.contentDescription = if (hidden) "Show fish over this screen" else "Hide fish over this screen"
+    }
+
+    private fun paintShizuku() {
+        if (!::shizukuText.isInitialized) return
+        val on = prefs.getBoolean("shizukuTouch", false)
+        shizukuText.text = if (on) "Shizuku: ${TouchReader.status()}" else "Off · ${TouchReader.status()}"
+    }
+
+    private val shizukuListener = rikka.shizuku.Shizuku.OnRequestPermissionResultListener { _, result ->
+        runOnUiThread {
+            if (result == android.content.pm.PackageManager.PERMISSION_GRANTED) put("shizukuTouch", true)
+            paintShizuku()
+        }
+    }
+
+    private fun askShizuku() {
+        val ok = runCatching { rikka.shizuku.Shizuku.pingBinder() }.getOrDefault(false)
+        if (!ok) {
+            dialog().setTitle("Start Shizuku first")
+                .setMessage("1. Open the Shizuku app\n2. Start it (wireless debugging)\n3. Come back and turn this on again")
+                .setPositiveButton("OK", null).show()
+            return
+        }
+        if (rikka.shizuku.Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            runCatching { rikka.shizuku.Shizuku.requestPermission(69) }
+        }
+        paintShizuku()
+    }
+
+    /** a focused number box loses focus (and saves) when you tap somewhere else */
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            val f = currentFocus
+            if (f is EditText) {
+                val r = android.graphics.Rect()
+                f.getGlobalVisibleRect(r)
+                if (!r.contains(e.rawX.toInt(), e.rawY.toInt())) {
+                    f.clearFocus()
+                    (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(f.windowToken, 0)
+                }
+            }
+        }
+        return super.dispatchTouchEvent(e)
     }
 
     // ================================================================ fish types / plants / colors / area
 
-    private fun chipGrid(items: List<String>, isOn: (Int) -> Boolean, onTap: (Int, TextView) -> Unit, paint: (TextView, Boolean) -> Unit): LinearLayout {
+    /** buttons with a small icon on top and a name below; 3 per row */
+    private fun iconGrid(items: List<Pair<String, Any>>, isOn: (Int) -> Boolean, onTap: (Int, View) -> Unit): LinearLayout {
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var row: LinearLayout? = null
+        for ((i, item) in items.withIndex()) {
+            if (i % 3 == 0) {
+                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
+                grid.addView(row)
+            }
+            val icon = ThingIcon(item.second, ui.accent, ui.chip)
+            val chip = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(px(4), px(8), px(4), px(8))
+                addView(ImageView(context).apply { setImageDrawable(icon) }, LinearLayout.LayoutParams(px(34), px(34)))
+                addView(text(item.first, 12f, ui.text, bold = true).apply { gravity = Gravity.CENTER; maxLines = 2; setPadding(0, px(3), 0, 0) })
+                tag = icon
+            }
+            paintChip(chip, isOn(i))
+            chip.setOnClickListener { onTap(i, chip) }
+            row!!.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+        }
+        while ((row?.childCount ?: 3) < 3) row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+        return grid
+    }
+
+    private fun paintChip(v: View, on: Boolean) {
+        v.background = round(if (on) ui.accent else ui.chip, 14f)
+        val ic = v.tag as? ThingIcon
+        if (ic != null) { ic.color = if (on) ui.onAccent else ui.accent; ic.mark = if (on) ui.accent else ui.chip; ic.invalidateSelf() }
+        if (v is LinearLayout) (v.getChildAt(1) as? TextView)?.setTextColor(if (on) ui.onAccent else ui.text)
+        if (v is TextView) v.setTextColor(if (on) ui.onAccent else ui.text)
+    }
+
+    private fun chipGrid(items: List<String>, isOn: (Int) -> Boolean, onTap: (Int, TextView) -> Unit): LinearLayout {
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var row: LinearLayout? = null
         for ((i, label) in items.withIndex()) {
@@ -292,7 +488,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 setPadding(px(4), px(10), px(4), px(10))
                 maxLines = 1
             }
-            paint(t, isOn(i))
+            paintChip(t, isOn(i))
             t.setOnClickListener { onTap(i, t) }
             row!!.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
         }
@@ -300,42 +496,33 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         return grid
     }
 
-    private fun onOff(t: TextView, on: Boolean) {
-        t.background = round(if (on) ui.accent else ui.chip, 14f)
-        t.setTextColor(if (on) ui.onAccent else ui.text)
-    }
-
     /** fish types, grouped; tap to switch each on or off (at least one stays on) */
     private fun speciesPicker(s: AquaSettings): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, px(10)) }
         val chosen = s.species.map { it.id }.toMutableSet()
-        val chips = HashMap<String, TextView>()
+        val chips = HashMap<String, View>()
         fun save() = put("species2", Fishes.all.filter { it.id in chosen }.joinToString(",") { it.id })
         box.addView(row(R.drawable.ic_fishline, "Fish types", null).apply {
-            addView(smallButton("All") { chosen.addAll(Fishes.all.map { it.id }); chips.forEach { (id, t) -> onOff(t, id in chosen) }; save() })
+            addView(smallButton("All") { chosen.addAll(Fishes.all.map { it.id }); chips.forEach { (id, t) -> paintChip(t, id in chosen) }; save() })
             addView(smallButton("None") {
-                chosen.clear(); chosen.add(Fishes.all[0].id); chips.forEach { (id, t) -> onOff(t, id in chosen) }; save()
+                chosen.clear(); chosen.add(Fishes.all[0].id); chips.forEach { (id, t) -> paintChip(t, id in chosen) }; save()
             })
         })
         for (g in Fishes.groups) {
             val list = Fishes.all.filter { it.group == g }
-            box.addView(text(if (g == "Fantasy") "Fantasy ✦ rare, with their own tricks" else g, 12.5f, ui.sub, bold = true).apply { setPadding(px(6), px(8), 0, px(2)) })
-            box.addView(chipGrid(list.map { it.label }, { list[it].id in chosen }, { i, t ->
+            box.addView(text(if (g == "Fantasy") "Fantasy ✦ rare, with their own tricks" else g, 12.5f, ui.sub, bold = true).apply { setPadding(px(6), px(10), 0, px(2)) })
+            val grid = iconGrid(list.map { it.label to it }, { list[it].id in chosen }) { i, v ->
                 val id = list[i].id
                 if (id in chosen) { if (chosen.size > 1) chosen.remove(id) } else chosen.add(id)
-                onOff(t, id in chosen)
+                paintChip(v, id in chosen)
                 save()
-            }, ::onOff).also { grid ->
-                // remember chips for All / None
-                var k = 0
-                for (r in 0 until grid.childCount) {
-                    val rowV = grid.getChildAt(r) as LinearLayout
-                    for (c in 0 until rowV.childCount) {
-                        val v = rowV.getChildAt(c)
-                        if (v is TextView && k < list.size) { chips[list[k].id] = v; k++ }
-                    }
-                }
-            })
+            }
+            var k = 0
+            for (r in 0 until grid.childCount) {
+                val rowV = grid.getChildAt(r) as LinearLayout
+                for (c in 0 until rowV.childCount) if (rowV.getChildAt(c).tag is ThingIcon && k < list.size) { chips[list[k].id] = rowV.getChildAt(c); k++ }
+            }
+            box.addView(grid)
         }
         return box
     }
@@ -345,13 +532,65 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         box.addView(row(R.drawable.ic_leaf, "Plant types", null))
         val chosen = s.plantTypes.toMutableSet()
         val all = PlantType.entries
-        box.addView(chipGrid(all.map { it.label }, { all[it] in chosen }, { i, t ->
+        box.addView(iconGrid(all.map { it.label to it }, { all[it] in chosen }) { i, v ->
             val p = all[i]
             if (p in chosen) chosen.remove(p) else chosen.add(p)
-            onOff(t, p in chosen)
+            paintChip(v, p in chosen)
             put("plantTypes", all.filter { it in chosen }.joinToString(",") { it.name })
-        }, ::onOff))
+        })
         return box
+    }
+
+    private fun decorPicker(s: AquaSettings): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, px(10)) }
+        box.addView(row(R.drawable.ic_area, "Types", null))
+        val chosen = s.decorTypes.toMutableSet()
+        val all = DecorType.entries
+        box.addView(iconGrid(all.map { it.label to it }, { all[it] in chosen }) { i, v ->
+            val d = all[i]
+            if (d in chosen) chosen.remove(d) else chosen.add(d)
+            paintChip(v, d in chosen)
+            put("decorTypes", all.filter { it in chosen }.joinToString(",") { it.name })
+        })
+        return box
+    }
+
+    /** outline color: Auto or a color (tap + to pick your own) */
+    private fun colorRow(title: String, key: String, current: Int): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(48), 0, 0, px(12)) }
+        box.addView(text(title, 13f, ui.sub).apply { setPadding(0, 0, 0, px(6)) })
+        val rowV = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        box.addView(rowV)
+        fun fill(cur: Int) {
+            rowV.removeAllViews()
+            val auto = text("Auto", 12f, if (cur == 0) ui.onAccent else ui.text, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = round(if (cur == 0) ui.accent else ui.chip, 10f)
+                setOnClickListener { put(key, 0); fill(0) }
+            }
+            rowV.addView(auto, LinearLayout.LayoutParams(px(48), px(32)).apply { marginEnd = px(6) })
+            val list = OUTLINE_COLORS.toMutableList()
+            if (cur != 0 && cur !in list) list.add(cur)
+            for (c in list) {
+                val sw = Swatch(this, c, if (c == cur) ui.accent else ui.line)
+                sw.setOnClickListener { put(key, c); fill(c) }
+                if (c == cur) sw.setPadding(px(2), px(2), px(2), px(2))
+                rowV.addView(FrameLayout(this).apply {
+                    background = if (c == cur) round(ui.accent, 8f) else null
+                    setPadding(px(3), px(3), px(3), px(3))
+                    addView(sw, FrameLayout.LayoutParams(px(26), px(26)))
+                }, LinearLayout.LayoutParams(px(32), px(32)).apply { marginEnd = px(4) })
+            }
+            rowV.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_plus)
+                imageTintList = ColorStateList.valueOf(ui.text)
+                setPadding(px(6), px(6), px(6), px(6))
+                background = GradientDrawable().apply { cornerRadius = px(8).toFloat(); setStroke(px(1), ui.sub) }
+                setOnClickListener { editColor("Outline color", if (cur != 0) cur else Color.BLACK) { c -> put(key, c); fill(c) } }
+            }, LinearLayout.LayoutParams(px(32), px(32)))
+        }
+        fill(current)
+        return android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(box) }
     }
 
     /** color sets: 3 per row, with beveled square swatches centered in each button */
@@ -389,7 +628,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             val sw = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, px(10)) }
             s.custom.forEachIndexed { i, c ->
                 sw.addView(Swatch(this, c, ui.line).apply {
-                    setOnClickListener { editColor(i, c) }
+                    setOnClickListener { editColor("Change color", c) { nc -> saveCustom(i, nc) } }
                     setOnLongClickListener {
                         val list = AquaSettings.load(this@MainActivity).custom.toMutableList()
                         if (list.size > 1) { list.removeAt(i); put("custom", AquaSettings.encode(list)); fillColors() }
@@ -403,42 +642,81 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                     imageTintList = ColorStateList.valueOf(ui.text)
                     setPadding(px(9), px(9), px(9), px(9))
                     background = GradientDrawable().apply { cornerRadius = px(8).toFloat(); setStroke(px(1), ui.sub) }
-                    setOnClickListener { editColor(-1, 0xFF7FD8E6.toInt()) }
+                    setOnClickListener { editColor("Add a color", 0xFF7FD8E6.toInt()) { nc -> saveCustom(-1, nc) } }
                 }, LinearLayout.LayoutParams(px(38), px(38)))
             }
             colorsBox.addView(sw)
         }
     }
 
+    private fun saveCustom(index: Int, c: Int) {
+        val list = AquaSettings.load(this).custom.toMutableList()
+        if (index in list.indices) list[index] = c else list.add(c)
+        put("custom", AquaSettings.encode(list))
+        fillColors()
+    }
+
+    /**
+     * Layout buttons placed like the screen itself: top row = top of the screen, corners in the
+     * corners, full screen in the middle, the edge frame below.
+     */
     private fun fillArea() {
         areaBox.removeAllViews()
         val s = AquaSettings.load(this)
         areaBox.addView(row(R.drawable.ic_area, "Where the fish swim", null))
-        val presets = listOf(
-            "Full screen" to floatArrayOf(0f, 0f, 0f, 0f),
-            "Bottom half" to floatArrayOf(0.5f, 0f, 0f, 0f),
-            "Bottom strip" to floatArrayOf(0.72f, 0f, 0f, 0f),
-            "Top strip" to floatArrayOf(0f, 0.72f, 0f, 0f),
-            "Left side" to floatArrayOf(0f, 0f, 0f, 0.5f),
-            "Right side" to floatArrayOf(0f, 0f, 0.5f, 0f),
-            "Corner" to floatArrayOf(0.62f, 0.03f, 0.45f, 0.03f),
-            "Middle band" to floatArrayOf(0.33f, 0.33f, 0f, 0f),
-            "Edges only" to floatArrayOf(0.04f, 0.04f, 0.04f, 0.04f),
+        // top, bottom, left, right kept free
+        val grid = listOf(
+            "Top left" to floatArrayOf(0.03f, 0.6f, 0.03f, 0.45f), "Top" to floatArrayOf(0f, 0.55f, 0f, 0f), "Top right" to floatArrayOf(0.03f, 0.6f, 0.45f, 0.03f),
+            "Left" to floatArrayOf(0f, 0f, 0f, 0.5f), "Full" to floatArrayOf(0f, 0f, 0f, 0f), "Right" to floatArrayOf(0f, 0f, 0.5f, 0f),
+            "Bottom left" to floatArrayOf(0.6f, 0.03f, 0.03f, 0.45f), "Bottom" to floatArrayOf(0.55f, 0f, 0f, 0f), "Bottom right" to floatArrayOf(0.6f, 0.03f, 0.45f, 0.03f),
         )
         val cur = floatArrayOf(s.areaTop, s.areaBottom, s.areaLeft, s.areaRight)
-        areaBox.addView(chipGrid(presets.map { it.first }, { i -> presets[i].second.contentEquals(cur) }, { i, _ ->
-            val v = presets[i].second
-            prefs.edit().putFloat("areaTop", v[0]).putFloat("areaBottom", v[1]).putFloat("areaLeft", v[2]).putFloat("areaRight", v[3]).apply()
-            fillArea()
-        }, ::onOff).apply { setPadding(0, 0, 0, px(8)) })
-        for ((key, label) in listOf("areaTop" to "Keep free at top", "areaBottom" to "Keep free at bottom", "areaLeft" to "Keep free at left", "areaRight" to "Keep free at right")) {
+        fun cell(label: String, area: FloatArray, ring: Boolean, on: Boolean, tap: () -> Unit) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(px(2), px(6), px(2), px(6))
+            background = round(if (on) ui.accent else ui.chip, 14f)
+            addView(AreaThumb(context, area, ring).apply {
+                fg = if (on) ui.onAccent else ui.accent
+                bg = if (on) (ui.accent and 0x00FFFFFF) or 0x33000000 else ui.card
+                line = if (on) ui.onAccent else ui.sub
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(54)))
+            addView(text(label, 11.5f, if (on) ui.onAccent else ui.text, bold = true).apply { gravity = Gravity.CENTER; maxLines = 1 })
+            setOnClickListener { tap() }
+        }
+        for (r in 0 until 3) {
+            val rowV = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
+            for (c in 0 until 3) {
+                val (label, v) = grid[r * 3 + c]
+                rowV.addView(cell(label, v, false, !s.edgeRing && v.contentEquals(cur)) {
+                    prefs.edit().putBoolean("edgeRing", false).putFloat("areaTop", v[0]).putFloat("areaBottom", v[1]).putFloat("areaLeft", v[2]).putFloat("areaRight", v[3]).apply()
+                    fillArea()
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+            }
+            areaBox.addView(rowV)
+        }
+        areaBox.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(3), 0, px(8))
+            addView(cell("Edges (frame)", floatArrayOf(0f, 0f, 0f, 0f), true, s.edgeRing) {
+                prefs.edit().putBoolean("edgeRing", true).putFloat("areaTop", 0f).putFloat("areaBottom", 0f).putFloat("areaLeft", 0f).putFloat("areaRight", 0f).apply()
+                fillArea()
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
+        })
+        if (s.edgeRing) {
             areaBox.addView(divider())
-            areaBox.addView(number(R.drawable.ic_area, label, (prefs.getFloat(key, 0f) * 100).roundToInt(), 0, 90, 5, { "$it%" }) { put(key, it / 100f) })
+            areaBox.addView(number(R.drawable.ic_size, "Frame thickness", s.edgeThick, 5, 45, 1, { "$it%" }) { put("edgeThick", it) })
+        } else {
+            areaBox.addView(text("Fine-tune", 13f, ui.sub, bold = true).apply { setPadding(px(6), px(12), 0, px(2)) })
+            for ((key, label) in listOf("areaTop" to "Keep free at top", "areaBottom" to "Keep free at bottom", "areaLeft" to "Keep free at left", "areaRight" to "Keep free at right")) {
+                areaBox.addView(divider())
+                areaBox.addView(number(R.drawable.ic_area, label, (prefs.getFloat(key, 0f) * 100).roundToInt(), 0, 90, 5, { "$it%" }) { put(key, it / 100f) })
+            }
         }
     }
 
     /** Color picker: hue, strength, brightness sliders with a live swatch, or a hex code. */
-    private fun editColor(index: Int, start: Int) {
+    private fun editColor(title: String, start: Int, onSave: (Int) -> Unit) {
         val hsv = FloatArray(3)
         Color.colorToHSV(start, hsv)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(22), px(18), px(22), px(4)) }
@@ -489,15 +767,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         })
         update()
         val d = dialog()
-            .setTitle(if (index < 0) "Add a color" else "Change color")
+            .setTitle(title)
             .setView(box)
-            .setPositiveButton("Save") { _, _ ->
-                val list = AquaSettings.load(this).custom.toMutableList()
-                val c = Color.HSVToColor(hsv)
-                if (index in list.indices) list[index] = c else list.add(c)
-                put("custom", AquaSettings.encode(list))
-                fillColors()
-            }
+            .setPositiveButton("Save") { _, _ -> onSave(Color.HSVToColor(hsv)) }
             .setNegativeButton("Cancel", null)
             .create()
         d.show()
@@ -510,6 +782,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
     override fun onResume() {
         super.onResume()
+        put("appOpen", true)
+        runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuListener) }
+        paintShizuku()
         prefs.registerOnSharedPreferenceChangeListener(this)
         preview.settings = AquaSettings.load(this)
         preview.start()
@@ -518,6 +793,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
     override fun onPause() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
+        runCatching { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuListener) }
+        put("appOpen", false)
         preview.stop()
         super.onPause()
     }
@@ -594,7 +871,16 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         letterSpacing = 0.01f
     }
 
-    private fun section(t: String) = text(t, 13f, ui.sub, bold = true).apply { setPadding(px(6), px(22), 0, px(8)) }
+    /** group header: big and bold, with room above, so each group of settings stands out */
+    private fun section(t: String) = text(t, 20f, ui.text, bold = true).apply {
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        setPadding(px(6), px(36), 0, px(10))
+    }
+
+    private fun subsection(t: String) = text(t, 14.5f, ui.text, bold = true).apply {
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        setPadding(px(6), px(18), 0, px(8))
+    }
 
     private fun note(t: String) = text(t, 12.5f, ui.sub).apply { setPadding(px(6), px(8), px(6), 0) }
 
@@ -641,34 +927,54 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     /**
-     * A number setting: − value + on the right (tap the value to type it) and a slider below.
+     * A number setting: − value + on the right and a slider below. Tap the value to type a new
+     * one right there (the cursor stays in the box, no popup); Done or tapping elsewhere saves it.
+     * [raw] is what you type (the number without its unit), [parse] reads it back.
      */
-    private fun number(iconRes: Int, title: String, value: Int, min: Int, max: Int, step: Int, fmt: (Int) -> String, onSet: (Int) -> Unit): View {
+    private fun number(
+        iconRes: Int, title: String, value: Int, min: Int, max: Int, step: Int, fmt: (Int) -> String,
+        raw: (Int) -> String = { it.toString() },
+        parse: (String) -> Int? = { it.trim().replace(',', '.').toFloatOrNull()?.roundToInt() },
+        onSet: (Int) -> Unit,
+    ): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var cur = value.coerceIn(min, max)
-        val v = text(fmt(cur), 14f, ui.accent, bold = true).apply {
-            gravity = Gravity.CENTER
-            minWidth = px(58)
-            setPadding(px(4), px(6), px(4), px(6))
-        }
         lateinit var bar: SeekBar
+        val v = EditText(this).apply {
+            setText(fmt(cur))
+            textSize = 14f
+            setTextColor(ui.accent)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            minWidth = px(64)
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            background = round(ui.chip, 10f)
+            setPadding(px(6), px(6), px(6), px(6))
+            highlightColor = (ui.accent and 0x00FFFFFF) or 0x55000000
+        }
+        fun show() { if (v.hasFocus()) v.setText(raw(cur)) else v.setText(fmt(cur)) }
         fun set(n: Int, fromBar: Boolean = false) {
             cur = n.coerceIn(min, max)
-            v.text = fmt(cur)
+            show()
             if (!fromBar) bar.progress = cur - min
             onSet(cur)
         }
-        v.setOnClickListener {
-            val input = EditText(this).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                setText(cur.toString())
-                setTextColor(ui.text)
-                selectAll()
-            }
-            val wrap = FrameLayout(this).apply { setPadding(px(22), px(8), px(22), 0); addView(input) }
-            dialog().setTitle(title).setMessage("$min to $max").setView(wrap)
-                .setPositiveButton("OK") { _, _ -> input.text.toString().toIntOrNull()?.let { set(it) } }
-                .setNegativeButton("Cancel", null).show()
+        fun commit() {
+            parse(v.text.toString())?.let { if (it != cur) set(it) }
+            show()
+        }
+        v.setOnFocusChangeListener { _, has ->
+            if (has) { v.setText(raw(cur)); v.post { v.selectAll() } } else commit()
+        }
+        v.setOnEditorActionListener { _, a, _ ->
+            if (a == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                commit()
+                v.clearFocus()
+                (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(v.windowToken, 0)
+                true
+            } else false
         }
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -695,10 +1001,18 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         return box
     }
 
+    /** outline width in half dp steps (typed as e.g. 1.5) */
+    private fun halfDp(iconRes: Int, title: String, value: Float, onSet: (Float) -> Unit): View =
+        number(iconRes, title, (value * 2).roundToInt(), 0, 8, 1, { if (it == 0) "Off" else "${it / 2f} dp" },
+            raw = { (it / 2f).toString().removeSuffix(".0") },
+            parse = { t -> t.trim().replace(',', '.').toFloatOrNull()?.let { (it * 2).roundToInt() } }) { onSet(it / 2f) }
+
     /** A setting with fixed steps (fps, pixel size): − value + and a slider over the steps. */
     private fun steps(iconRes: Int, title: String, values: List<Int>, value: Int, fmt: (Int) -> String, onSet: (Int) -> Unit): View {
         val start = values.indexOf(value).coerceAtLeast(0)
-        return number(iconRes, title, start, 0, values.size - 1, 1, { fmt(values[it]) }) { onSet(values[it]) }
+        return number(iconRes, title, start, 0, values.size - 1, 1, { fmt(values[it]) },
+            raw = { values[it].toString() },
+            parse = { t -> t.trim().toFloatOrNull()?.let { typed -> values.indices.minByOrNull { kotlin.math.abs(values[it] - typed) } } }) { onSet(values[it]) }
     }
 
     private fun segmented(iconRes: Int, title: String, options: List<String>, selected: Int, onSet: (Int) -> Unit): View {
@@ -745,6 +1059,10 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             setPadding(0, px(10), 0, px(10))
             setOnClickListener { sw.toggle() }
         }
+    }
+
+    companion object {
+        private val OUTLINE_COLORS = listOf(0xFF111111.toInt(), 0xFFFFFFFF.toInt(), 0xFF1F3B1F.toInt(), 0xFF4A3426.toInt(), 0xFF1C2A4A.toInt(), 0xFFE0B040.toInt())
     }
 
     /** a beveled square color swatch (light top-left edge, dark bottom-right edge) */

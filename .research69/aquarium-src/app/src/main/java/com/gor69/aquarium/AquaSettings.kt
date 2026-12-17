@@ -16,12 +16,29 @@ data class AquaSettings(
     val mouth: Boolean,
     /** dp, 0 = no outline */
     val fishOutline: Float,
+    /** 0 = automatic (a darker shade of the fish) */
+    val fishOutlineColor: Int,
+    /** 0 = even mix (every chosen type shows up), 1 = natural (common types more often) */
+    val mix: Int,
     // behaviour
     val reactTouch: Boolean,
     val chase: Boolean,
     val surface: Boolean,
     val nibble: Boolean,
     val rest: Boolean,
+    // touch
+    /** 0 mixed (curious fish come, shy fish flee), 1 all flee, 2 all come */
+    val touchStyle: Int,
+    val touchRipple: Boolean,
+    val plantPush: Boolean,
+    /** 1..10 */
+    val plantPushPower: Int,
+    /** exact touches over other apps through Shizuku */
+    val shizukuTouch: Boolean,
+    /** play mode: the aquarium area takes the touches (apps under it can't be touched) */
+    val touchMode: Boolean,
+    /** seconds until play mode turns itself off, 0 = never */
+    val touchModeAuto: Int,
     // colors
     val palette: String,
     val custom: List<Int>,
@@ -32,15 +49,33 @@ data class AquaSettings(
     /** 0 off (full size), 1 slow, 2 normal, 3 fast */
     val growth: Int,
     val plantOutline: Float,
+    val plantOutlineColor: Int,
+    /** 0 still .. 10 fast */
+    val plantDrift: Int,
+    /** 0 natural (floating plants roam, rooted ones stay near their spot), 1 all stay, 2 all roam, 3 random */
+    val driftStyle: Int,
+    // pond floor
+    val decorCount: Int,
+    val decorSize: Float,
+    val decorTypes: List<DecorType>,
+    /** 0 = along the edges, 1 = anywhere */
+    val decorPlace: Int,
     // water
     val ripples: Boolean,
     /** random ripples per minute */
     val rippleRate: Int,
+    /** 1 slow .. 10 fast */
+    val rippleSpeed: Int,
+    val fishToRipple: Boolean,
     // area (fractions of the screen kept free)
     val areaTop: Float,
     val areaBottom: Float,
     val areaLeft: Float,
     val areaRight: Float,
+    /** fish swim in a frame along the screen edges */
+    val edgeRing: Boolean,
+    /** frame thickness, % of the screen width */
+    val edgeThick: Int,
     // shadow (fish and plants)
     val shadowOn: Boolean,
     val shadowDist: Float,
@@ -52,11 +87,17 @@ data class AquaSettings(
     val fullMode: Boolean,
     /** pixel size, 0 = smooth */
     val pixel: Int,
+    /** 0 = pixel filter, 1 = pixel art */
+    val pixelMode: Int,
     // battery
     val fps: Int,
     val pauseInSaver: Boolean,
     // app
     val theme: String,
+    /** preview height, part of the screen */
+    val previewFrac: Float,
+    /** hide the fish layer while the settings screen is open */
+    val hideInApp: Boolean,
     val running: Boolean,
     val popSeed: Long,
 ) {
@@ -68,17 +109,20 @@ data class AquaSettings(
             else -> Palettes.colors(palette)
         }
 
-    val fullArea get() = areaTop + areaBottom + areaLeft + areaRight < 0.001f
+    val fullArea get() = !edgeRing && areaTop + areaBottom + areaLeft + areaRight < 0.001f
+    val pixelArt get() = pixel > 1 && pixelMode == 1
 
     companion object {
         const val PREFS = "aquarium69"
         const val NORMAL_MAX_OPACITY = 0.8f
         val FPS_STEPS = listOf(10, 15, 20, 24, 30, 45, 60)
         val PIXEL_STEPS = listOf(0, 2, 3, 4, 5, 6, 8)
+        val AUTO_OFF_STEPS = listOf(0, 15, 30, 60, 120, 300, 600)
 
         val DEFAULT_CUSTOM = listOf(0xFF7FD8E6.toInt(), 0xFFFFB37A.toInt(), 0xFFF2F2F2.toInt())
         val DEFAULT_SPECIES = listOf("koi_kohaku", "koi_sanke", "koi_showa", "koi_tancho", "koi_ogon", "koi_butterfly", "gold_common", "gold_fantail", "betta", "neon", "guppy", "clown", "cory")
         val DEFAULT_PLANTS = listOf(PlantType.LILY, PlantType.LOTUS, PlantType.DUCKWEED, PlantType.REEDS)
+        val DEFAULT_DECOR = listOf(DecorType.ROCK, DecorType.MOSS, DecorType.PEBBLES, DecorType.SHELL)
 
         fun encode(c: List<Int>) = c.joinToString(",") { Integer.toHexString(it) }
 
@@ -111,6 +155,8 @@ data class AquaSettings(
                 .mapNotNull { Fishes.byId(it.trim()) }
             val pt = (p.getString("plantTypes", null)?.split(',')?.mapNotNull { n -> PlantType.entries.firstOrNull { it.name == n.trim() } }
                 ?: DEFAULT_PLANTS)
+            val dt = (p.getString("decorTypes", null)?.split(',')?.mapNotNull { n -> DecorType.entries.firstOrNull { it.name == n.trim() } }
+                ?: DEFAULT_DECOR)
             val fps = p.getInt("fps", 20)
             val sizeMin = p.getFloat("sizeMin", 0.7f).coerceIn(0.2f, 3f)
             return AquaSettings(
@@ -121,11 +167,20 @@ data class AquaSettings(
                 eyes = p.getBoolean("eyes", true),
                 mouth = p.getBoolean("mouth", true),
                 fishOutline = p.getFloat("fishOutline", 0f).coerceIn(0f, 4f),
+                fishOutlineColor = p.getInt("fishOutlineColor", 0),
+                mix = p.getInt("mix", 0).coerceIn(0, 1),
                 reactTouch = p.getBoolean("reactTouch", true),
                 chase = p.getBoolean("chase", true),
                 surface = p.getBoolean("surface", true),
                 nibble = p.getBoolean("nibble", true),
                 rest = p.getBoolean("rest", true),
+                touchStyle = p.getInt("touchStyle", 0).coerceIn(0, 2),
+                touchRipple = p.getBoolean("touchRipple", true),
+                plantPush = p.getBoolean("plantPush", true),
+                plantPushPower = p.getInt("plantPushPower", 5).coerceIn(1, 10),
+                shizukuTouch = p.getBoolean("shizukuTouch", false),
+                touchMode = p.getBoolean("touchMode", false),
+                touchModeAuto = p.getInt("touchModeAuto", 60).let { if (it in AUTO_OFF_STEPS) it else 60 },
                 palette = p.getString("palette", "Natural") ?: "Natural",
                 custom = decode(p.getString("custom", null)).ifEmpty { DEFAULT_CUSTOM },
                 plantCount = p.getInt("plantCount", 8).coerceIn(0, 40),
@@ -133,12 +188,23 @@ data class AquaSettings(
                 plantTypes = pt,
                 growth = p.getInt("growth", 2).coerceIn(0, 3),
                 plantOutline = p.getFloat("plantOutline", 0f).coerceIn(0f, 4f),
+                plantOutlineColor = p.getInt("plantOutlineColor", 0),
+                plantDrift = p.getInt("plantDrift", 3).coerceIn(0, 10),
+                driftStyle = p.getInt("driftStyle", 0).coerceIn(0, 3),
+                decorCount = p.getInt("decorCount", 6).coerceIn(0, 30),
+                decorSize = p.getFloat("decorSize", 1f).coerceIn(0.3f, 3f),
+                decorTypes = dt,
+                decorPlace = p.getInt("decorPlace", 0).coerceIn(0, 1),
                 ripples = p.getBoolean("ripples", true),
                 rippleRate = p.getInt("rippleRate", 6).coerceIn(0, 60),
+                rippleSpeed = p.getInt("rippleSpeed", 5).coerceIn(1, 10),
+                fishToRipple = p.getBoolean("fishToRipple", true),
                 areaTop = p.getFloat("areaTop", 0f).coerceIn(0f, 0.9f),
                 areaBottom = p.getFloat("areaBottom", 0f).coerceIn(0f, 0.9f),
                 areaLeft = p.getFloat("areaLeft", 0f).coerceIn(0f, 0.9f),
                 areaRight = p.getFloat("areaRight", 0f).coerceIn(0f, 0.9f),
+                edgeRing = p.getBoolean("edgeRing", false),
+                edgeThick = p.getInt("edgeThick", 18).coerceIn(5, 45),
                 shadowOn = p.getBoolean("shadowOn", true),
                 shadowDist = p.getFloat("shadowDist", 10f).coerceIn(0f, 40f),
                 shadowBlur = p.getFloat("shadowBlur", 4f).coerceIn(0f, 20f),
@@ -146,9 +212,12 @@ data class AquaSettings(
                 opacity = p.getFloat("opacity", 0.8f).coerceIn(0.2f, 1f),
                 fullMode = p.getBoolean("fullMode", false),
                 pixel = p.getInt("pixel", 0).let { if (it in PIXEL_STEPS) it else 0 },
+                pixelMode = p.getInt("pixelMode", 0).coerceIn(0, 1),
                 fps = if (fps in FPS_STEPS) fps else 20,
                 pauseInSaver = p.getBoolean("pauseInSaver", true),
                 theme = p.getString("theme", "System") ?: "System",
+                previewFrac = p.getFloat("previewFrac", 0.333f).coerceIn(0.25f, 0.5f),
+                hideInApp = p.getBoolean("hideInApp", false),
                 running = p.getBoolean("running", false),
                 popSeed = p.getLong("popSeed", 69L),
             )

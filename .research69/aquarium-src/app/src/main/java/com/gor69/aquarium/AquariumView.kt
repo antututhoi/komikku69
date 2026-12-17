@@ -84,17 +84,29 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         }
     }
 
-    private fun updateBounds() {
+    /** overlay only: where the area sits inside this window (the window is a bit bigger, so nothing gets cut) */
+    var insetL = 0f
+    var insetT = 0f
+    var insetR = 0f
+    var insetB = 0f
+    /** overlay only: edge layout frame thickness in px (0 = plain area) */
+    var ringPx = 0f
+    /** overlay only: touch mode, this window takes the touches */
+    var touchable = false
+
+    fun updateBounds() {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f) return
         val s = pond.settings
         if (preview) {
             // show the chosen area inside the preview
-            pond.setBounds(w * s.areaLeft, h * s.areaTop, w * (1f - s.areaRight), h * (1f - s.areaBottom))
+            pond.slack = 40f * resources.displayMetrics.density
+            if (s.edgeRing) pond.setBounds(0f, 0f, w, h, s.edgeThick / 100f * w)
+            else pond.setBounds(w * s.areaLeft, h * s.areaTop, w * (1f - s.areaRight), h * (1f - s.areaBottom))
         } else {
-            // the overlay window itself is already only the area
-            pond.setBounds(0f, 0f, w, h)
+            pond.slack = if (s.fullArea || s.edgeRing) 48f * resources.displayMetrics.density else minOf(insetL, insetT, insetR, insetB).coerceAtLeast(0f)
+            pond.setBounds(insetL, insetT, w - insetR, h - insetB, ringPx)
         }
     }
 
@@ -130,7 +142,10 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         pond.prepare()
         val px = s.pixel
         if (px > 1) {
+            // pixel filter: a smooth picture made blocky; pixel art: hard pixels, outlines, flat colors
             pond.pixel = true
+            pond.art = s.pixelMode == 1
+            pond.artPx = px.toFloat()
             val bw = max(1, width / px)
             val bh = max(1, height / px)
             var bmp = pixelBmp
@@ -149,23 +164,33 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             canvas.drawBitmap(bmp, null, dst, pixelPaint)
         } else {
             pond.pixel = false
+            pond.art = false
+            pond.artPx = 1f
             pixelBmp = null
             pixelCanvas = null
             drawScene(canvas, canvas.isHardwareAccelerated)
         }
-        if (preview && !s.fullArea) canvas.drawRect(pond.left, pond.top, pond.right, pond.bottom, areaPaint)
+        if (preview && !s.fullArea) {
+            canvas.drawRect(pond.left, pond.top, pond.right, pond.bottom, areaPaint)
+            if (pond.isRing) canvas.drawRect(pond.holeL, pond.holeT, pond.holeR, pond.holeB, areaPaint)
+        }
     }
 
     private fun drawScene(c: Canvas, hw: Boolean) {
         val s = pond.settings
-        val aa = !pond.pixel
+        val aa = !pond.art
         fill.isAntiAlias = aa
         stroke.isAntiAlias = aa
         shadowPaint.isAntiAlias = aa
+        pond.drawFloor(c)
         if (s.shadowOn && s.shadowDark > 0f) {
-            if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f) gpuShadow(c, s) else {
-                shadowPaint.alpha = (255 * s.shadowDark).toInt()
+            if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f && !pond.pixel) gpuShadow(c, s) else {
+                // all shadows in one see-through layer, so plant shadows follow the darkness too
+                val a = (255 * s.shadowDark).toInt().coerceIn(0, 255)
+                c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), a)
+                shadowPaint.alpha = 255
                 pond.drawShadows(c, shadowPaint)
+                c.restore()
             }
         }
         pond.drawScene(c, fill, stroke)
@@ -194,7 +219,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         c.restore()
     }
 
-    // ---------------------------------------------------------------- touch (preview only)
+    // ---------------------------------------------------------------- touch
 
     private var downX = 0f
     private var downY = 0f
@@ -202,27 +227,35 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (!preview) return false
+        if (!preview && !touchable) return false
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = e.x; downY = e.y; downT = SystemClock.uptimeMillis()
-                pond.fingerDown = pond.settings.reactTouch
-                pond.fingerX = e.x; pond.fingerY = e.y
+                pond.touchDown(e.x, e.y)
             }
-            MotionEvent.ACTION_MOVE -> { pond.fingerX = e.x; pond.fingerY = e.y }
+            MotionEvent.ACTION_MOVE -> pond.touchMove(e.x, e.y)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                pond.fingerDown = false
+                pond.touchUp()
                 val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(e.x - downX, e.y - downY) < 24 * resources.displayMetrics.density
-                if (tap && e.actionMasked == MotionEvent.ACTION_UP) pond.dropFood(e.x, e.y)
+                if (tap && e.actionMasked == MotionEvent.ACTION_UP && pond.inside(e.x, e.y)) pond.dropFood(e.x, e.y)
             }
         }
         return true
     }
 
+    /** a touch read from the screen through Shizuku (x, y inside this window); touches still reach the apps */
+    fun externalTouch(action: Int, x: Float, y: Float) {
+        when (action) {
+            MotionEvent.ACTION_DOWN -> pond.touchDown(x, y)
+            MotionEvent.ACTION_MOVE -> pond.touchMove(x, y)
+            else -> pond.touchUp()
+        }
+    }
+
     /** a tap somewhere on the phone (overlay: we only know that it happened) */
     fun tapAnywhere() {
-        if (pond.settings.reactTouch) pond.startle(0f, 0f, false)
+        if (pond.settings.reactTouch) pond.startle()
     }
 
     override fun onDetachedFromWindow() {
