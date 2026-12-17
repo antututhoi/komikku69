@@ -64,3 +64,5 @@ tapt ^Count$
 === e2
 tapt Number of fish
 sleep 0
+=== e3
+sleep 1
