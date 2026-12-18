@@ -1,0 +1,6 @@
+=== u1
+sh pm list packages | grep komikku
+sh dumpsys package app.komikku.mod69 | grep -m2 version
+launch app.komikku.mod69
+sleep 8
+shot
