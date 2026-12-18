@@ -343,7 +343,7 @@ abstract class PagerViewer(
             moveToPage(
                 pages[
                     // KMK --> 69 mod S5: never start on a hidden page
-                    eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.nearestShown(pages, min(chapters.currChapter.requestedPage, pages.lastIndex))
+                    eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.nearestShown(pages, min(chapters.currChapter.requestedPage, pages.lastIndex)),
                     // KMK <--
                 ],
             )

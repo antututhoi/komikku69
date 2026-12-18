@@ -67,7 +67,6 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.MangaUpdate
-import tachiyomi.source.local.isLocal
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -75,6 +74,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
@@ -385,11 +385,12 @@ class Mod69DuplicatesScreenModel(
         Mod69DupMatch.Similar -> entry.manga.title.lowercase()
             .replace(Regex("\\(.*?\\)|\\[.*?\\]"), "")
             .replace(Regex("[^\\p{L}\\p{N}]"), "")
-        Mod69DupMatch.Link -> entry.manga.url
-            .substringAfter("://", entry.manga.url)
-            .let { if (entry.manga.url.contains("://")) it.substringAfter('/', it) else it }
-            .trim('/')
-            .lowercase()
+        Mod69DupMatch.Link ->
+            entry.manga.url
+                .substringAfter("://", entry.manga.url)
+                .let { if (entry.manga.url.contains("://")) it.substringAfter('/', it) else it }
+                .trim('/')
+                .lowercase()
     }
 
     fun setMatch(match: Mod69DupMatch) {

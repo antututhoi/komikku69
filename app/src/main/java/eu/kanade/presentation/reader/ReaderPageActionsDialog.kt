@@ -15,6 +15,8 @@ import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -255,7 +257,7 @@ fun ReaderPageActionsDialog(
                         ActionButton(
                             modifier = Modifier.weight(1f),
                             title = stringResource(KMR.strings.mod69_hide_page),
-                            icon = androidx.compose.material.icons.Icons.Outlined.VisibilityOff,
+                            icon = Icons.Outlined.VisibilityOff,
                             onClick = {
                                 onMod69HidePage()
                                 onDismissRequest()
@@ -265,7 +267,7 @@ fun ReaderPageActionsDialog(
                             ActionButton(
                                 modifier = Modifier.weight(1f),
                                 title = stringResource(KMR.strings.mod69_hidden_pages_n, mod69HiddenHere.size),
-                                icon = androidx.compose.material.icons.Icons.Outlined.Visibility,
+                                icon = Icons.Outlined.Visibility,
                                 onClick = { showMod69Hidden = true },
                             )
                         }
