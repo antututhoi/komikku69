@@ -623,3 +623,6 @@ swipe 1900 900 1900 200
 sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
 swipe 900 540 1700 540
 sh dumpsys media.audio_flinger >/dev/null; dumpsys activity top | grep -m3 -i "mod69player\|Mod69Player"
+=== p23
+swipe 1900 900 1900 200
+sh logcat -d -t 400 | grep -i -E "InputDispatch|drop|komikku|mod69" | tail -20
