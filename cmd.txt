@@ -84,3 +84,7 @@ sleep 2
 tap 756 2274
 sleep 4
 shot
+=== b10
+tap 675 358
+sleep 8
+shot
