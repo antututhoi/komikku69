@@ -328,3 +328,6 @@ sleep 8
 shot r3
 === w21
 sh pm list packages | grep -i -E "mod69|69"
+=== w22
+host u=$(gh api repos/$GITHUB_REPOSITORY/releases/tags/mod69-latest --jq '[.assets[]|select(.name|test("x86_64|universal";"i"))][0].browser_download_url'); echo $u; curl -sSL -o /tmp/k64.apk "$u" && adb install -r /tmp/k64.apk
+sh dumpsys package app.komikku.mod69 | grep -m2 -E "versionCode|versionName"
