@@ -54,3 +54,18 @@ sleep 2
 tapt ^Get started$
 sleep 3
 shot o2
+=== r8
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+tapt ^Select “Documents”$
+sleep 3
+shot o3
+tapt (?i)^allow$
+sleep 2
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
