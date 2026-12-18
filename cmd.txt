@@ -137,3 +137,11 @@ sleep 1
 shot sort
 key BACK
 sleep 1
+=== b14
+key BACK
+sleep 1
+tap 756 2274
+sleep 3
+tapt ^Extensions
+sleep 4
+shot ext
