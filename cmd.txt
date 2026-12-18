@@ -1,3 +1,45 @@
 === v0
 host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /tmp/ff.log 2>&1; cat /tmp/ctlout/../apps-found.txt 2>/dev/null; cat out69/apps-found.txt 2>/dev/null; pm=1
 sh pm list packages | grep -i -E "mod69|69|komikku|snatch|nextplayer|materialfiles|continuum|ytdl|rsaf|aquarium|helper"
+=== v1
+launch app.komikku.mod69
+sleep 6
+tapt OK
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 1053
+sleep 4
+tap 281 1216
+sleep 3
+tap 540 2274
+sleep 3
+tap 877 1388
+sleep 4
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 3
+tap 971 2274
+sleep 3
+tapt Data and storage
+sleep 3
+tapt Restore backup
+sleep 5
+tapt sdk_gphone64_x86_64
+sleep 3
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tap 311 1650
+sleep 5
+tap 540 2253
+sleep 25
+key BACK
+sleep 1
+tapt Create backup
+sleep 4
+shot create
