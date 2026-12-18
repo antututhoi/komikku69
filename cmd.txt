@@ -384,3 +384,15 @@ shot c2
 tapt ^Next$
 sleep 2
 shot c3
+=== w32
+tapt ^Select a folder$
+sleep 4
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+shot c4
