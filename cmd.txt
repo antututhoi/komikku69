@@ -262,3 +262,7 @@ shot shown
 tap 540 1200
 sleep 2
 shot menu
+=== b26
+tap 928 2274
+sleep 2
+shot settings
