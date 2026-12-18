@@ -727,3 +727,14 @@ sleep 1
 longt ^Charlie Days$
 sleep 2
 shot u2
+=== q8
+tapt ^Fav$
+tapt ^OK$
+sleep 1
+tapt ^Updates$
+sleep 2
+tap 986 604
+sleep 1
+tapt ^Library$
+sleep 2
+shot v1
