@@ -177,3 +177,28 @@ sleep 3
 tapt ^Pick my books folder$
 sleep 4
 shot n1
+=== s2
+tapt ^Documents$
+sleep 3
+tapt ^books$
+sleep 3
+tapt (?i)^use this folder$
+sleep 3
+tapt (?i)^allow$
+sleep 4
+tap 880 212
+sleep 1
+tapt ^Edit categories$
+sleep 2
+tapt ^New category$
+text Fantasy
+tapt ^Add$
+sleep 1
+tapt ^Close$
+sleep 2
+longt ^Beta Book$
+sleep 2
+tapt ^Fantasy$
+tapt ^OK$
+sleep 2
+shot n2
