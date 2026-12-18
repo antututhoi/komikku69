@@ -88,3 +88,17 @@ shot s
 tap 540 2253
 sleep 3
 shot n1
+=== v9
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 3
+shot n2
+tap 971 2274
+sleep 3
+tapt Data and storage
+sleep 3
+shot data
+tapt Restore backup
+sleep 5
+shot pick
