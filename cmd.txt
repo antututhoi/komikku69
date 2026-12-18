@@ -60,3 +60,9 @@ shot
 tap 301 1484
 sleep 5
 shot
+=== b7
+tap 540 2253
+sleep 75
+sh dumpsys notification --noredact | grep -E 'android.title=|android.text=|android.bigText=' | head -30
+sh pm list packages | grep -i tachiyomi
+shot
