@@ -145,3 +145,10 @@ sleep 3
 tapt Create backup
 sleep 4
 shot create
+=== v15
+up
+sleep 1
+shot opts
+tapt ^Create$
+sleep 5
+shot save
