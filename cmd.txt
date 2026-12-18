@@ -245,3 +245,13 @@ shot reader
 hold 540 1200 1200
 sleep 3
 shot actions
+=== b24
+tapt Hide this page
+sleep 4
+shot afterhide
+hold 540 1200 1200
+sleep 3
+shot actions2
+tapt Hidden pages
+sleep 2
+shot hiddenlist
