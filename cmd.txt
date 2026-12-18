@@ -161,3 +161,7 @@ shot saved
 sleep 10
 sh ls -la /sdcard/Documents/ /sdcard/Download | head -30; dumpsys notification --noredact | grep -E "android.title=|android.text=" | head -10
 sh logcat -d -t 300 | grep -i -E "backup|Exception" | tail -15
+=== w1
+launch org.cygnusx1.continuum.mod69
+sleep 6
+shot c1
