@@ -62,6 +62,9 @@ class SideFish(val f: Fish) {
     val curious = r.nextFloat() < 0.55f
     fun rnd() = r.nextFloat()
     var jumping = false
+    var leader: SideFish? = null
+    var turnSide = 0f
+    var zigT = 1f
 
     companion object {
         const val CRUISE = 0
@@ -71,6 +74,9 @@ class SideFish(val f: Fish) {
         const val EAT = 4
         const val REST = 5
         const val FOLLOW = 6
+        const val LOOK = 7
+        const val FORAGE = 8
+        const val LEAD = 9
     }
 }
 
@@ -154,6 +160,18 @@ class Tank(private val pond: Pond) {
     private fun newTarget(sf: SideFish) {
         val f = sf.f
         val m = f.length * 0.7f
+        val st = pond.settings
+        val homeBias = if (st.motPersonality) 0.18f + 0.3f * (1f - f.pers.bold) else 0.3f
+        if (st.motHome && sf.rnd() < homeBias) {
+            // around its favorite spot
+            val top = surface + f.length * 0.5f
+            val bot = floor - f.length * 0.3f
+            sf.tx = (pond.left + m + f.pers.homeU * max(1f, pond.width - 2 * m) + (sf.rnd() - 0.5f) * f.length * 3f).coerceIn(pond.left + m, pond.right - m)
+            sf.tz = (f.pers.homeV * depth + (sf.rnd() - 0.5f) * f.length * 2f).coerceIn(0f, depth)
+            sf.ty = if (bottomDweller(f)) bot - sf.rnd() * f.length * 0.6f
+            else (top + (1f - f.pers.homeV) * max(1f, bot - top) + (sf.rnd() - 0.5f) * f.length * 2f).coerceIn(top, bot)
+            return
+        }
         sf.tx = pond.left + m + sf.rnd() * max(1f, pond.width - 2 * m)
         sf.tz = sf.rnd() * depth
         val top = surface + f.length * 0.5f
@@ -168,16 +186,48 @@ class Tank(private val pond: Pond) {
     private fun choose(sf: SideFish) {
         val f = sf.f
         val st = pond.settings
-        val r = sf.rnd()
         sf.gulped = false
         sf.food = -1
-        when {
-            f.species.kind == Kind.FISH && st.surface && r < 0.1f -> { sf.mode = SideFish.SURFACE; sf.timer = 6f; sf.tx = sf.x + (sf.rnd() - 0.5f) * f.length * 3f; sf.ty = surface + f.length * 0.15f; sf.tz = sf.dz }
-            st.rest && r < 0.22f + f.species.calm * 0.15f -> { sf.mode = SideFish.REST; sf.timer = 3f + sf.rnd() * 6f; sf.tx = sf.x + (sf.rnd() - 0.5f) * f.length * 2f; sf.ty = floor - f.length * 0.35f; sf.tz = sf.dz }
-            r < 0.3f + f.species.calm * 0.3f -> { sf.mode = SideFish.HOVER; sf.timer = 1.5f + sf.rnd() * 3f }
-            f.species.kind == Kind.FISH && r < 0.36f + f.species.calm * 0.3f -> { sf.mode = SideFish.DART; sf.timer = 0.5f + sf.rnd() * 0.5f; newTarget(sf) }
+        sf.leader = null
+        val g = if (st.motStyle) f.gaitBase else Gait.PLAIN
+        val pe = st.motPersonality
+        val en = energyOf(f)
+        val fishy = f.species.kind == Kind.FISH
+        val w = FloatArray(9)
+        if (fishy && st.surface) w[0] = 0.1f
+        if (st.rest) w[1] = (0.1f + f.species.calm * 0.15f) * g.rest * (if (pe) f.pers.restful else 1f) / en
+        w[2] = (0.05f + f.species.calm * 0.3f) * g.hover
+        if (fishy) w[3] = 0.06f * g.dart * en
+        w[4] = 0.55f * en
+        if (st.motIdle && fishy) { w[5] = 0.1f * g.hover; w[6] = 0.08f * (if (g == Gait.BOTTOM) 4f else 1f) }
+        if (st.motSocial && fishy && fish.size > 1) w[7] = 0.1f * (if (pe) f.pers.social * 2f else 1f) * (if (f.species.school > 0f) 0.4f else 1f)
+        var sum = 0f; for (x in w) sum += x
+        var r = sf.rnd() * sum
+        var pick = 4
+        for (i in w.indices) { r -= w[i]; if (r <= 0f) { pick = i; break } }
+        when (pick) {
+            0 -> { sf.mode = SideFish.SURFACE; sf.timer = 6f; sf.tx = sf.x + (sf.rnd() - 0.5f) * f.length * 3f; sf.ty = surface + f.length * 0.15f; sf.tz = sf.dz }
+            1 -> { sf.mode = SideFish.REST; sf.timer = (3f + sf.rnd() * 6f) / en.coerceAtLeast(0.4f); sf.tx = sf.x + (sf.rnd() - 0.5f) * f.length * 2f; sf.ty = floor - f.length * 0.35f; sf.tz = sf.dz }
+            2 -> { sf.mode = SideFish.HOVER; sf.timer = 1.5f + sf.rnd() * 3f }
+            3 -> { sf.mode = SideFish.DART; sf.timer = 0.5f + sf.rnd() * 0.5f; newTarget(sf) }
+            5 -> { sf.mode = SideFish.LOOK; sf.timer = 2f + sf.rnd() * 3f }
+            6 -> {
+                // sniff along the bottom
+                sf.mode = SideFish.FORAGE; sf.timer = 5f + sf.rnd() * 6f
+                sf.tx = (sf.x + (sf.rnd() - 0.5f) * f.length * 4f).coerceIn(pond.left + f.length, pond.right - f.length)
+                sf.ty = ground(sf.tx) - f.length * 0.35f; sf.tz = sf.dz
+            }
+            7 -> {
+                val o = fish.filter { it !== sf && it.f.species.kind == Kind.FISH && it.leader !== sf }.minByOrNull { abs(it.x - sf.x) + abs(it.y - sf.y) }
+                if (o != null) { sf.leader = o; sf.mode = SideFish.LEAD; sf.timer = 5f + sf.rnd() * 8f } else { sf.mode = SideFish.CRUISE; sf.timer = 4f; newTarget(sf) }
+            }
             else -> { sf.mode = SideFish.CRUISE; sf.timer = 5f + sf.rnd() * 8f; newTarget(sf) }
         }
+    }
+
+    private fun energyOf(f: Fish): Float {
+        val st = pond.settings
+        return (if (st.motPersonality) f.pers.energy else 1f) * (if (st.motEnergy) Daily.energy(pond.hour, pond.night) else 1f)
     }
 
     fun update(dt: Float) {
@@ -225,16 +275,30 @@ class Tank(private val pond: Pond) {
                 sf.ty = top + L * (1f + sf.rnd() * 2f)
             }
             if (sf.mode == SideFish.CRUISE && abs(sf.tx - sf.x) < L * 0.8f && abs(sf.tz - sf.dz) < L) newTarget(sf)
+            val g = if (st.motStyle) f.gaitBase else Gait.PLAIN
+            val en = energyOf(f)
+            if (sf.mode == SideFish.LEAD) {
+                val o = sf.leader
+                if (o == null) sf.timer = 0f else {
+                    sf.tx = o.x - cos(o.yaw) * o.f.length * 1.3f; sf.ty = o.y + f.pers.handed * o.f.length * 0.25f; sf.tz = (o.dz - sin(o.yaw) * o.f.length).coerceIn(0f, D)
+                }
+            }
+            if (sf.mode == SideFish.FORAGE && abs(sf.tx - sf.x) < L * 0.6f) {
+                sf.tx = (sf.x + (sf.rnd() - 0.5f) * L * 2.5f).coerceIn(pond.left + L, pond.right - L)
+                sf.ty = ground(sf.tx) - L * (0.25f + sf.rnd() * 0.2f)
+            }
 
             // ---- thrust: burst and coast, like a real fish
             sf.kick -= dt
             if (sf.kick <= 0f) {
-                if (sf.thrustGoal < 0.3f) { sf.thrustGoal = 0.45f + 0.35f * sf.rnd(); sf.kick = 0.7f + sf.rnd() * 1.5f }
-                else { sf.thrustGoal = if (sf.rnd() < 0.5f) 0.08f else 0.22f; sf.kick = 0.6f + sf.rnd() * 1.4f }
+                if (sf.thrustGoal < 0.3f) { sf.thrustGoal = g.burstPow * (0.8f + 0.4f * sf.rnd()) * en.coerceIn(0.5f, 1.4f); sf.kick = g.burst + sf.rnd() * g.burstVar }
+                else { sf.thrustGoal = g.coastPow * (0.5f + sf.rnd()); sf.kick = (g.coast + sf.rnd() * g.coastVar) / en.coerceIn(0.5f, 1.5f) }
             }
             val near = abs(sf.tx - sf.x) < L && abs(sf.ty - sf.y) < L
             val goal = when (sf.mode) {
-                SideFish.HOVER -> 0.04f
+                SideFish.HOVER, SideFish.LOOK -> 0.04f
+                SideFish.FORAGE -> if (near) 0.06f else 0.3f
+                SideFish.LEAD -> if (near) 0.2f else 0.55f
                 SideFish.REST -> if (near) 0.03f else 0.3f
                 SideFish.DART -> 1f
                 SideFish.FOLLOW, SideFish.EAT, SideFish.SURFACE -> 0.6f
@@ -242,7 +306,7 @@ class Tank(private val pond: Pond) {
             }
             sf.thrust += (goal - sf.thrust) * min(1f, 3f * dt)
             sf.hover += ((if (sf.thrust < 0.15f) 1f else 0f) - sf.hover) * min(1f, 2f * dt)
-            var want = L * f.species.speed * sf.pace * (0.12f + sf.thrust) * (if (sf.mode == SideFish.DART) 2.4f else 1f)
+            var want = L * f.species.speed * sf.pace * (0.12f + sf.thrust) * (if (sf.mode == SideFish.DART) 2.4f else en.coerceIn(0.5f, 1.5f))
             if (kind == Kind.JELLY) want = 0f
             sf.speed += (want - sf.speed) * min(1f, (if (want > sf.speed) 1.8f else 0.7f) * dt)
 
@@ -266,13 +330,32 @@ class Tank(private val pond: Pond) {
                     if (f.species.school > 0f && o.f.species === f.species && d < L * 4f) { gx += cos(o.yaw) * L * f.species.school * 1.5f; gz += sin(o.yaw) * L * f.species.school * 1.5f }
                 }
                 if (kind.crawls) gz = 0f
+                // slow S-curves in the floor plane
+                if (st.motCurves && sf.mode != SideFish.EAT && !kind.crawls) {
+                    val bend = g.curve * sin(time * g.curveFreq * (if (st.motPersonality) f.pers.curveSpeed else 1f) + (if (st.motPersonality) f.pers.curvePhase else 0f))
+                    val ca = cos(bend); val sa = sin(bend)
+                    val nx = gx * ca - gz * sa; gz = gx * sa + gz * ca; gx = nx
+                }
                 var diff = atan2(gz, gx) - sf.yaw
                 while (diff > PIf) diff -= 2 * PIf
                 while (diff < -PIf) diff += 2 * PIf
-                val maxRate = (if (sf.mode == SideFish.DART) 3.2f else 0.7f + 1.3f * sf.thrust) * (if (kind == Kind.SERPENT) 0.6f else 1f)
+                var maxRate = (if (sf.mode == SideFish.DART) 3.2f else 0.7f + 1.3f * sf.thrust) * (if (kind == Kind.SERPENT) 0.6f else 1f) * g.turn
+                if (st.motCurves) {
+                    // a big turn keeps one direction; fast fish turn in a wider arc
+                    if (abs(diff) > 1.9f && sf.turnSide == 0f) sf.turnSide = if (diff > 0) 1f else -1f
+                    if (abs(diff) < 0.5f) sf.turnSide = 0f
+                    if (sf.turnSide != 0f && diff * sf.turnSide < 0f) diff += sf.turnSide * 2 * PIf
+                    maxRate *= 1.3f - 0.55f * (sf.speed / (L * 0.9f)).coerceIn(0f, 1f)
+                }
                 val w = (diff * 2f).coerceIn(-maxRate, maxRate)
                 sf.yawVel += (w - sf.yawVel) * min(1f, 3f * dt)
             } else sf.yawVel *= 1f - min(1f, 2f * dt)
+            // looking around, darting zigzags, waddling
+            if (sf.mode == SideFish.LOOK) sf.yawVel += (sin(time * 1.2f + f.seed % 5) * 0.5f - sf.yawVel) * min(1f, 2f * dt)
+            if (st.motStyle && sf.mode != SideFish.REST && kind == Kind.FISH) {
+                if (g.zig > 0f) { sf.zigT -= dt; if (sf.zigT <= 0f) { sf.zigT = 0.35f + sf.rnd() * 0.9f; if (sf.speed > L * 0.3f) { sf.yawVel += (sf.rnd() - 0.5f) * 3f * g.zig; sf.vy += (sf.rnd() - 0.5f) * L * 0.8f * g.zig } } }
+                if (g.wobble > 0f) sf.vy += sin(time * 4f + f.seed % 7) * L * 0.25f * g.wobble * dt
+            }
             sf.yaw += sf.yawVel * dt
             if (sf.yaw > PIf) sf.yaw -= 2 * PIf
             if (sf.yaw < -PIf) sf.yaw += 2 * PIf
@@ -287,12 +370,14 @@ class Tank(private val pond: Pond) {
                 Kind.SEAHORSE -> sin(time * 0.5f + sf.phase) * L * 0.08f
                 else -> ((sf.ty - sf.y) * 1.2f).coerceIn(-L * 0.8f, L * 0.8f) * (0.3f + sf.thrust)
             }
-            sf.vy += (wantVy - sf.vy) * min(1f, 2f * dt)
+            val bob = if (st.motCurves && kind == Kind.FISH && (sf.mode == SideFish.CRUISE || sf.mode == SideFish.LEAD))
+                sin(time * g.curveFreq * 0.8f + (if (st.motPersonality) f.pers.curvePhase else 0f)) * L * 0.18f * g.curve else 0f
+            sf.vy += (wantVy + bob - sf.vy) * min(1f, 2f * dt)
             sf.y += sf.vy * dt
             sf.x = sf.x.coerceIn(pond.left + L * 0.3f, pond.right - L * 0.3f)
-            val g = ground(sf.x)
-            sf.y = if (kind.crawls) g - L * (if (kind == Kind.CRAB) 0.18f else 0.08f)
-            else sf.y.coerceIn(top + L * 0.18f, g - L * 0.15f)
+            val gr = ground(sf.x)
+            sf.y = if (kind.crawls) gr - L * (if (kind == Kind.CRAB) 0.18f else 0.08f)
+            else sf.y.coerceIn(top + L * 0.18f, gr - L * 0.15f)
             val wantPitch = if (kind.crawls || kind == Kind.JELLY || kind == Kind.SEAHORSE) 0f
             else atan2(sf.vy, sf.speed + L * 0.3f).coerceIn(-0.45f, 0.45f)
             sf.pitch += (wantPitch - sf.pitch) * min(1f, 2.5f * dt)

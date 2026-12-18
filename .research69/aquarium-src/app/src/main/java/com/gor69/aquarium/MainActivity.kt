@@ -66,6 +66,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuListener) }
         ui = pickUi(AquaSettings.load(this).theme).let { withAccent(it) }
         build()
+        // a setting that rebuilds the screen (Full visibility, links, colors) keeps your place
+        savedInstanceState?.getInt("scrollY", -1)?.takeIf { it > 0 }?.let { y ->
+            scroll.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    scroll.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    scroll.scrollTo(0, y)
+                }
+            })
+        }
         // status bar style: only after the screen exists
         window.statusBarColor = ui.bg
         window.navigationBarColor = ui.bg
@@ -258,6 +267,23 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             toggle(R.drawable.ic_theme, "Rest & hide under leaves", s.rest, battery = 0) { put("rest", it) },
         ))
+        fishTab.addView(section("How they move"))
+        fishTab.addView(card(
+            toggle(R.drawable.ic_fish, "Personality per fish", s.motPersonality, battery = 0) { put("motPersonality", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "Each type swims its own way", s.motStyle, battery = 0) { put("motStyle", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Curved paths & banking turns", s.motCurves, battery = 0) { put("motCurves", it) },
+            divider(),
+            toggle(R.drawable.ic_eye, "Small idle moves", s.motIdle, battery = 0) { put("motIdle", it) },
+            divider(),
+            toggle(R.drawable.ic_touch, "Fish meet each other", s.motSocial, battery = 1) { put("motSocial", it) },
+            divider(),
+            toggle(R.drawable.ic_leaf, "Favorite spots", s.motHome, battery = 0) { put("motHome", it) },
+            divider(),
+            toggle(R.drawable.ic_theme, "Energy through the day", s.motEnergy, battery = 0) { put("motEnergy", it) },
+        ))
+        fishTab.addView(note("Hold an icon to see what each one does. Turn them all off for the old simple swimming."))
         fishTab.addView(section("Colors"))
         colorsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fishTab.addView(card(colorsBox))
@@ -1118,6 +1144,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         refresh()
         paintNotif()
         ticker.post(tickRun)
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        if (::scroll.isInitialized) out.putInt("scrollY", scroll.scrollY)
     }
 
     override fun onDestroy() {

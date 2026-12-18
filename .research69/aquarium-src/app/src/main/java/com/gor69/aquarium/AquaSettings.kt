@@ -175,6 +175,14 @@ data class AquaSettings(
     val notifFood: Boolean = false,
     /** pause while an app is full screen (videos, games) */
     val pauseFullscreen: Boolean = true,
+    // ---- v9: how the fish move
+    val motPersonality: Boolean = true,
+    val motStyle: Boolean = true,
+    val motCurves: Boolean = true,
+    val motIdle: Boolean = true,
+    val motSocial: Boolean = true,
+    val motHome: Boolean = true,
+    val motEnergy: Boolean = true,
     /** test only: jump every few seconds */
     val jumpTest: Boolean = false,
 ) {
@@ -346,6 +354,13 @@ data class AquaSettings(
                 notifFood = p.getBoolean("notifFood", false),
                 pauseFullscreen = p.getBoolean("pauseFullscreen", true),
                 jumpTest = p.getBoolean("dbgJump", false),
+                motPersonality = p.getBoolean("motPersonality", true),
+                motStyle = p.getBoolean("motStyle", true),
+                motCurves = p.getBoolean("motCurves", true),
+                motIdle = p.getBoolean("motIdle", true),
+                motSocial = p.getBoolean("motSocial", true),
+                motHome = p.getBoolean("motHome", true),
+                motEnergy = p.getBoolean("motEnergy", true),
             )
         }
     }

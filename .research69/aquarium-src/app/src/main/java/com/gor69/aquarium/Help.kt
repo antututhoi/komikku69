@@ -3,6 +3,13 @@ package com.gor69.aquarium
 /** What each setting does: shown when you hold a setting's icon. */
 object Help {
     private val all = mapOf(
+        "Personality per fish" to "Every fish gets its own character: busy or lazy, bold or shy, curious, social or a loner, a wanderer or a straight swimmer. Two fish of the same type move differently.",
+        "Each type swims its own way" to "Koi glide with slow strong strokes and lazy S-curves. Fancy goldfish waddle, hover and back up. Neon, danio and guppy dart and zigzag. Betta, angelfish and molly drift slowly. Puffer and clownfish paddle and turn on the spot. Cory and pleco hop along the bottom and rest long.",
+        "Curved paths & banking turns" to "Fish swim in gentle curves instead of straight lines. Fast fish turn in a wide arc and keep turning the same way; slow fish can turn on the spot.",
+        "Small idle moves" to "Hanging still and looking around, sniffing slowly along the floor, and backing up a little with the fins (goldfish, betta, puffer).",
+        "Fish meet each other" to "Two fish sometimes circle round each other, one follows another like a leader, or swims up to look at another fish nose to nose.",
+        "Favorite spots" to "Every fish has a favorite place (a plant it likes or a spot in the pond) and keeps going back there, to rest too. Shy fish stay closer to home.",
+        "Energy through the day" to "Lively in the morning, calm and slow at night, and extra lively for a while after eating.",
         "App color" to "The color of the buttons and switches. Fish colors: taken from your fish color set (tap again for the next color). Custom: pick your own.",
         "Day and night colors" to "The colors follow your clock: warm at sunrise and sunset, blue and darker at night. At night some fish glow and fireflies come out.",
         "Season" to "Auto uses today's date. Spring: sakura petals float on the water. Summer: more dragonflies. Autumn: leaves. Winter: snow falls and melts on the water.",

@@ -62,6 +62,20 @@ class Fish(
     private val curious = rnd.nextFloat() < 0.55f
     private var other: Fish? = null
     private var food = -1
+
+    // ---- how this fish moves (v9): its kind's way of swimming and its own character
+    val gaitBase = Gait.of(species)
+    val pers = Personality(seed)
+    private var gNow = Gait.PLAIN
+    private var enNow = 1f
+    /** a little extra energy after eating */
+    private var fed = 0f
+    private var zigT = 1f
+    private var backT = 0f
+    /** a big turn keeps its direction (no flip-flopping): +1 / -1, 0 = none */
+    private var turnSide = 0f
+    private var circleA = 0f
+    private var circleOff = 0f
     private var gulped = false
     /** going up to a ripple at (tx, ty) to breathe */
     private var toRipple = false
@@ -212,23 +226,90 @@ class Fish(
     // ================================================================ behaviour
 
     private fun newTarget(p: Pond) {
+        val s = p.settings
+        // favorite spot: shy fish go home more often
+        val homeBias = if (s.motPersonality) 0.18f + 0.3f * (1f - pers.bold) else 0.3f
+        if (s.motHome && rnd.nextFloat() < homeBias) { homeTarget(p); return }
         val pt = p.target(rnd, x, y, length * 0.8f)
         tx = pt[0]
         ty = pt[1]
     }
 
+    /** somewhere near its favorite spot (a plant it likes, or a place in the pond) */
+    private fun homeTarget(p: Pond) {
+        val n = p.plantCount()
+        if (pers.homeOnPlant && n > 0) {
+            val k = (seed and 0x7fffffff) % n
+            tx = p.plantX(k); ty = p.plantY(k)
+        } else {
+            val pt = p.randomPoint(Random(seed xor 0x40e), length)
+            tx = pt[0]; ty = pt[1]
+        }
+        val a = rnd.nextFloat() * TAU
+        val r = length * (0.4f + rnd.nextFloat() * 1.6f)
+        tx = (tx + cos(a) * r).coerceIn(p.left, p.right)
+        ty = (ty + sin(a) * r).coerceIn(p.top, p.bottom)
+    }
+
+    /** a fish to meet: near and of a kind that swims */
+    private fun someoneNear(p: Pond, within: Float): Fish? {
+        var best: Fish? = null
+        var bd = within
+        for (o in p.fish) {
+            if (o === this || o.species.kind != Kind.FISH || o.jumpT >= 0f) continue
+            val d = hypot(o.x - x, o.y - y)
+            if (d < bd && rnd.nextFloat() < 0.7f) { bd = d; best = o }
+        }
+        return best
+    }
+
+    /** another fish asks to circle with it (on the other side of the circle) */
+    fun circleWith(by: Fish, seconds: Float, angle: Float) {
+        if (mode == REST || mode == EAT || mode == CHASE || mode == FLEE || species.kind != Kind.FISH) return
+        other = by; mode = CIRCLE; modeTimer = seconds; circleA = angle; circleOff = PIf
+    }
+
+    private val wts = FloatArray(14)
+
     private fun choose(p: Pond) {
-        val r = rnd.nextFloat()
         val s = p.settings
         other = null
         food = -1
         gulped = false
         toRipple = false
-        when {
-            s.surface && species.kind == Kind.FISH && r < 0.10f -> {
-                mode = SURFACE; modeTimer = 3f + rnd.nextFloat() * 2f; zTarget = 1f; newTarget(p)
-            }
-            s.chase && species.kind == Kind.FISH && species.school < 0.5f && r < 0.17f && p.fish.size > 1 -> {
+        val g = gNow
+        val pe = s.motPersonality
+        val en = enNow
+        val fish = species.kind == Kind.FISH
+        val many = p.fish.size > 1
+        java.util.Arrays.fill(wts, 0f)
+        if (s.surface && fish) wts[0] = 0.10f
+        if (s.chase && fish && species.school < 0.5f && many) wts[1] = 0.07f * (if (pe) 0.4f + pers.bold else 1f) * en
+        if (s.nibble && p.plantCount() > 0 && fish) wts[2] = 0.10f * (if (pe) 0.5f + pers.curious else 1f)
+        if (s.rest) wts[3] = (0.08f + species.calm * 0.12f) * g.rest * (if (pe) pers.restful else 1f) / en
+        wts[4] = (0.03f + species.calm * 0.3f) * g.hover
+        if (fish) wts[5] = 0.06f * g.dart * en
+        wts[6] = 0.5f * en
+        if (s.motIdle && fish) {
+            wts[7] = 0.1f * g.hover * (if (pe) 0.5f + pers.curious else 1f) // look around
+            wts[8] = 0.08f * (if (g == Gait.BOTTOM) 4f else 1f) // forage / sniff along
+        }
+        if (s.motSocial && fish && many) {
+            val soc = if (pe) pers.social * 2f else 1f
+            wts[9] = 0.035f * soc // circle together
+            wts[10] = 0.08f * soc * (if (species.school > 0f) 0.4f else 1f) // follow the leader
+            wts[11] = 0.05f * (if (pe) pers.curious * 2f else 1f) // look at another fish
+        }
+        if (s.motHome) wts[12] = 0.08f * (if (pe) 1.5f - pers.bold else 1f) // go home
+        var sum = 0f
+        for (w in wts) sum += w
+        var r = rnd.nextFloat() * sum
+        var pick = 6
+        for (i in wts.indices) { r -= wts[i]; if (r <= 0f) { pick = i; break } }
+        val slow = 1f / en.coerceAtLeast(0.4f)
+        when (pick) {
+            0 -> { mode = SURFACE; modeTimer = 3f + rnd.nextFloat() * 2f; zTarget = 1f; newTarget(p) }
+            1 -> {
                 val o = p.fish[rnd.nextInt(p.fish.size)]
                 if (o !== this && o.species.kind == Kind.FISH && o.mode != CHASE) {
                     val secs = 2.5f + rnd.nextFloat() * 3f
@@ -236,24 +317,49 @@ class Fish(
                     o.beChased(this, secs)
                 } else { mode = CRUISE; modeTimer = 3f; newTarget(p) }
             }
-            s.nibble && p.plantCount() > 0 && species.kind == Kind.FISH && r < 0.27f -> {
-                val k = rnd.nextInt(p.plantCount())
-                tx = p.plantX(k); ty = p.plantY(k)
-                mode = PECK; modeTimer = 6f + rnd.nextFloat() * 3f
+            2 -> { val k = rnd.nextInt(p.plantCount()); tx = p.plantX(k); ty = p.plantY(k); mode = PECK; modeTimer = 6f + rnd.nextFloat() * 3f }
+            3 -> {
+                mode = REST; modeTimer = (4f + rnd.nextFloat() * 7f) * slow; zTarget = rnd.nextFloat() * 0.2f
+                if (s.motHome && rnd.nextFloat() < 0.6f) homeTarget(p)
+                else if (p.plantCount() > 0 && rnd.nextBoolean()) { val k = rnd.nextInt(p.plantCount()); tx = p.plantX(k); ty = p.plantY(k) } else newTarget(p)
             }
-            s.rest && r < 0.27f + species.calm * 0.12f -> {
-                mode = REST; modeTimer = 4f + rnd.nextFloat() * 7f; zTarget = rnd.nextFloat() * 0.2f
-                if (p.plantCount() > 0 && rnd.nextBoolean()) { val k = rnd.nextInt(p.plantCount()); tx = p.plantX(k); ty = p.plantY(k) } else newTarget(p)
+            4 -> { mode = HOVER; modeTimer = (1.5f + rnd.nextFloat() * 3.5f) * (0.6f + 0.4f * g.hover) }
+            5 -> { mode = DART; modeTimer = 0.4f + rnd.nextFloat() * 0.5f; newTarget(p) }
+            7 -> { mode = LOOK; modeTimer = 2f + rnd.nextFloat() * 3f }
+            8 -> {
+                mode = FORAGE; modeTimer = 5f + rnd.nextFloat() * 6f; zTarget = 0.05f
+                if (s.motHome && rnd.nextBoolean()) homeTarget(p) else newTarget(p)
             }
-            r < 0.30f + species.calm * 0.3f -> { mode = HOVER; modeTimer = 1.5f + rnd.nextFloat() * 3.5f }
-            r < 0.36f + species.calm * 0.3f && species.kind == Kind.FISH -> { mode = DART; modeTimer = 0.4f + rnd.nextFloat() * 0.5f; newTarget(p) }
-            else -> { mode = CRUISE; modeTimer = 4f + rnd.nextFloat() * 8f; newTarget(p) }
+            9 -> {
+                val o = someoneNear(p, length * 8f)
+                if (o != null) {
+                    val secs = 4f + rnd.nextFloat() * 4f
+                    other = o; mode = CIRCLE; modeTimer = secs; circleA = atan2(y - o.y, x - o.x); circleOff = 0f
+                    o.circleWith(this, secs, circleA)
+                } else { mode = CRUISE; modeTimer = 4f; newTarget(p) }
+            }
+            10 -> {
+                val o = someoneNear(p, length * 10f)
+                if (o != null && o.other !== this) { other = o; mode = LEAD; modeTimer = 5f + rnd.nextFloat() * 8f }
+                else { mode = CRUISE; modeTimer = 4f; newTarget(p) }
+            }
+            11 -> {
+                val o = someoneNear(p, length * 9f)
+                if (o != null) { other = o; mode = INSPECT; modeTimer = 2f + rnd.nextFloat() * 2.5f } else { mode = HOVER; modeTimer = 2f }
+            }
+            12 -> { mode = CRUISE; modeTimer = 5f + rnd.nextFloat() * 6f; homeTarget(p) }
+            else -> { mode = CRUISE; modeTimer = (4f + rnd.nextFloat() * 8f) * (0.7f + 0.3f * g.coast); newTarget(p) }
         }
-        if (mode != SURFACE && mode != REST && rnd.nextFloat() < 0.4f) zTarget = 0.15f + rnd.nextFloat() * 0.6f
+        if (mode != SURFACE && mode != REST && mode != FORAGE && rnd.nextFloat() < 0.4f) zTarget = 0.15f + rnd.nextFloat() * 0.6f
     }
 
     fun update(dt: Float, p: Pond) {
         time += dt
+        val st = p.settings
+        gNow = if (st.motStyle) gaitBase else Gait.PLAIN
+        fed = max(0f, fed - dt)
+        enNow = (if (st.motPersonality) pers.energy else 1f) *
+            (if (st.motEnergy) Daily.energy(p.hour, p.night) * (if (fed > 0f) 1.3f else 1f) else 1f)
         modeTimer -= dt
         if (modeTimer <= 0f) choose(p)
 
@@ -265,7 +371,7 @@ class Fish(
         if (mode == EAT) {
             if (!p.foodAlive(food)) { food = -1; modeTimer = 0f } else {
                 tx = p.foodX(food); ty = p.foodY(food); zTarget = 0.9f
-                if (hypot(tx - x, ty - y) < length * 0.3f) { p.eatFood(food, x, y); mouthOpen = 1f; food = -1; modeTimer = 0.5f }
+                if (hypot(tx - x, ty - y) < length * 0.3f) { p.eatFood(food, x, y); mouthOpen = 1f; food = -1; modeTimer = 0.5f; fed = 25f }
             }
         }
         // a finger on the water: come to it or swim away (mixed: curious fish come, shy ones flee)
@@ -296,7 +402,31 @@ class Fish(
                 toRipple = false
             }
             CRUISE -> if (hypot(tx - x, ty - y) < length * 0.9f) {
-                if (rnd.nextFloat() < species.calm * 0.5f) { mode = HOVER; modeTimer = 1f + rnd.nextFloat() * 2.5f } else newTarget(p)
+                if (rnd.nextFloat() < species.calm * 0.5f * gNow.hover) { mode = HOVER; modeTimer = 1f + rnd.nextFloat() * 2.5f } else newTarget(p)
+            }
+            // two fish swim round each other
+            CIRCLE -> { val o = other; if (o == null || o.jumpT >= 0f) modeTimer = 0f else {
+                circleA += dt * 1.1f * pers.handed
+                val mx = (x + o.x) / 2f; val my = (y + o.y) / 2f
+                val rr = (length + o.length) * 0.55f
+                tx = mx + cos(circleA + circleOff) * rr; ty = my + sin(circleA + circleOff) * rr
+            } }
+            // follow the leader, a little behind and to the side
+            LEAD -> { val o = other; if (o == null) modeTimer = 0f else {
+                val side = pers.handed * o.length * 0.35f
+                tx = o.x - cos(o.heading) * o.length * 1.3f - sin(o.heading) * side
+                ty = o.y - sin(o.heading) * o.length * 1.3f + cos(o.heading) * side
+            } }
+            // swim up to another fish and look at it, nose to nose
+            INSPECT -> { val o = other; if (o == null) modeTimer = 0f else {
+                val a = atan2(y - o.y, x - o.x)
+                tx = o.x + cos(a) * (o.length * 0.5f + length * 0.7f); ty = o.y + sin(a) * (o.length * 0.5f + length * 0.7f)
+            } }
+            // sniffing along slowly, small stops and nudges
+            FORAGE -> if (hypot(tx - x, ty - y) < length * 0.7f) {
+                val a = heading + (rnd.nextFloat() - 0.5f) * 2.2f
+                tx = (x + cos(a) * length * (0.8f + rnd.nextFloat())).coerceIn(p.left, p.right)
+                ty = (y + sin(a) * length * (0.8f + rnd.nextFloat())).coerceIn(p.top, p.bottom)
             }
             else -> {}
         }
@@ -304,12 +434,19 @@ class Fish(
 
         // ---- thrust (eased): burst and coast ----
         kickTimer -= dt
+        val g = gNow
         if (kickTimer <= 0f) {
-            if (thrustGoal < 0.3f) { thrustGoal = 0.45f + 0.35f * rnd.nextFloat(); kickTimer = 0.7f + rnd.nextFloat() * 1.5f }
-            else { thrustGoal = if (rnd.nextFloat() < 0.5f) 0.08f else 0.22f; kickTimer = 0.6f + rnd.nextFloat() * 1.4f }
+            // each kind has its own rhythm of tail kicks and glides
+            if (thrustGoal < 0.3f) { thrustGoal = g.burstPow * (0.8f + 0.4f * rnd.nextFloat()) * enNow.coerceIn(0.5f, 1.4f); kickTimer = g.burst + rnd.nextFloat() * g.burstVar }
+            else { thrustGoal = g.coastPow * (0.5f + rnd.nextFloat()); kickTimer = (g.coast + rnd.nextFloat() * g.coastVar) / enNow.coerceIn(0.5f, 1.5f) }
         }
         val near = hypot(tx - x, ty - y) < length
         val goal = when (mode) {
+            LOOK -> 0.03f
+            FORAGE -> if (near) 0.05f else min(0.35f, thrustGoal)
+            CIRCLE -> 0.35f
+            LEAD -> if (near) 0.2f else 0.55f
+            INSPECT -> if (hypot(tx - x, ty - y) < length * 0.5f) 0.03f else 0.4f
             HOVER -> 0.06f
             REST -> if (near) 0.03f else 0.3f
             DART, FLEE -> 1f
@@ -320,7 +457,8 @@ class Fish(
             else -> thrustGoal
         }
         thrust += (goal - thrust) * min(1f, 3f * dt)
-        var targetSpeed = length * species.speed * pace * (0.12f + 1.0f * thrust) * (if (mode == DART || mode == FLEE) 2.4f else 1f)
+        var targetSpeed = length * species.speed * pace * (0.12f + 1.0f * thrust) * (if (mode == DART || mode == FLEE) 2.4f else 1f) *
+            (if (mode == DART || mode == FLEE || mode == EAT) 1f else enNow.coerceIn(0.5f, 1.5f))
         if (species.kind == Kind.JELLY) targetSpeed *= 0.4f + 1.6f * max(0f, sin(phase))
         if (mode == PECK && near) targetSpeed = length * 0.15f * max(0f, sin(time * 7f))
         val k = if (targetSpeed > speed) 1.8f else 0.7f
@@ -336,9 +474,20 @@ class Fish(
             dx += (tx - x) / d
             dy += (ty - y) / d
         }
-        val wanderW = if (mode == CHASE || mode == EAT || mode == FOLLOW) 0.1f else 0.35f
+        val wanderW = (if (mode == CHASE || mode == EAT || mode == FOLLOW) 0.1f else 0.35f) *
+            (if (st.motPersonality) pers.wander else 1f)
         dx += cos(wanderAng) * wanderW
         dy += sin(wanderAng) * wanderW
+        // natural curves: the route bends in slow S-curves instead of a straight line to the goal
+        if (st.motCurves && mode != EAT && mode != CHASE && mode != FLEE && mode != INSPECT) {
+            val ph = if (st.motPersonality) pers.curvePhase else 0f
+            val sp = if (st.motPersonality) pers.curveSpeed else 1f
+            val bend = g.curve * sin(time * g.curveFreq * sp + ph) * (if (st.motPersonality) pers.wander else 1f)
+            val ca = cos(bend); val sa = sin(bend)
+            val ndx = dx * ca - dy * sa
+            dy = dx * sa + dy * ca
+            dx = ndx
+        }
 
         var sepX = 0f; var sepY = 0f; var aliX = 0f; var aliY = 0f; var cohX = 0f; var cohY = 0f; var c = 0
         val view = length * 4f
@@ -383,17 +532,42 @@ class Fish(
                 CHASE -> 2.4f
                 else -> 0.8f + 1.4f * thrust
             } * (if (species.kind == Kind.SERPENT) 0.6f else 1f)
-            val want = (diff * 2.2f).coerceIn(-maxRate, maxRate)
+            var rate = maxRate * g.turn
+            if (st.motCurves) {
+                // a big turn: fast fish bank round in a wide arc and keep that direction (no flip-flop),
+                // slow fish can turn on the spot
+                val fast = (speed / (length * 0.9f)).coerceIn(0f, 1f)
+                if (abs(diff) > 1.9f && turnSide == 0f) turnSide = if (st.motPersonality && abs(diff) > 2.8f) pers.handed else if (diff > 0) 1f else -1f
+                if (abs(diff) < 0.5f) turnSide = 0f
+                if (turnSide != 0f && diff * turnSide < 0f) diff += turnSide * TAU
+                rate *= 1.3f - 0.55f * fast
+            }
+            val want = (diff * 2.2f).coerceIn(-rate, rate)
             angVel += (want - angVel) * min(1f, 3.5f * dt)
         } else {
             angVel *= 1f - min(1f, 2f * dt)
+        }
+        // looking around while hanging still: the head turns one way, then the other
+        if (mode == LOOK) angVel += (sin(time * 1.3f + seed % 5) * 0.9f - angVel) * min(1f, 2f * dt)
+        // small darters zigzag; round goldfish waddle
+        if (st.motStyle && mode != REST && mode != LOOK) {
+            if (g.zig > 0f) {
+                zigT -= dt
+                if (zigT <= 0f) { zigT = 0.35f + rnd.nextFloat() * 0.9f; if (speed > length * 0.3f) angVel += (rnd.nextFloat() - 0.5f) * 5f * g.zig }
+            }
+            if (g.wobble > 0f) angVel += sin(time * 4.2f + seed % 7) * 0.6f * g.wobble * dt * 6f
         }
         heading += angVel * dt
         speed *= 1f - min(0.3f, abs(angVel) * dt * 0.4f)
 
         // ---- move: head first, body follows (joints bend only so far) ----
-        x = (x + cos(heading) * speed * dt).coerceIn(p.left - length, p.right + length)
-        y = (y + sin(heading) * speed * dt).coerceIn(p.top - length, p.bottom + length)
+        if (st.motIdle && g.backs && backT <= 0f && speed < length * 0.15f && mode != REST && rnd.nextFloat() < dt * 0.15f) {
+            val behind = abs(atan2(ty - y, tx - x) - heading).let { if (it > PIf) TAU - it else it }
+            if (behind > 2.2f) backT = 0.7f + rnd.nextFloat() * 0.6f
+        }
+        val back = if (backT > 0f) { backT -= dt; -length * 0.12f } else 0f
+        x = (x + cos(heading) * (speed + back) * dt).coerceIn(p.left - length, p.right + length)
+        y = (y + sin(heading) * (speed + back) * dt).coerceIn(p.top - length, p.bottom + length)
         sx[0] = x; sy[0] = y
         var pdx = -cos(heading)
         var pdy = -sin(heading)
@@ -1006,6 +1180,11 @@ class Fish(
         const val REST = 7
         const val EAT = 8
         const val FOLLOW = 9
+        const val LOOK = 10
+        const val FORAGE = 11
+        const val CIRCLE = 12
+        const val LEAD = 13
+        const val INSPECT = 14
         private val SIDES = floatArrayOf(1f, -1f)
         private val STRIPE_SIDES = floatArrayOf(-0.55f, 0f, 0.55f)
         private val BAND_T = floatArrayOf(0.2f, 0.47f, 0.76f)
