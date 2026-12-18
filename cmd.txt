@@ -145,3 +145,12 @@ sleep 3
 tapt ^Extensions
 sleep 4
 shot ext
+=== b15
+sh logcat -b crash -d | tail -30
+launch app.komikku.mod69
+sleep 4
+tap 756 2274
+sleep 3
+tapt ^Extensions
+sleep 4
+shot ext
