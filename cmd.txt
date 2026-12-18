@@ -171,3 +171,20 @@ sleep 1
 tap 1006 212
 sleep 2
 shot menu
+=== b17
+tapt Find duplicates
+sleep 4
+shot dup
+tapt Same link
+sleep 2
+shot duplink
+key BACK
+sleep 2
+tap 880 212
+sleep 2
+swipe 900 1100 200 1100
+sleep 1
+tapt ^Sources$
+sleep 2
+shot sources
+key BACK
