@@ -169,3 +169,28 @@ tapt ^Pages$
 sleep 8
 shot pages2
 sh logcat -d -t 400 | grep -i -E "coil|mangadex|uploads|Mod69" | tail -15
+=== t10
+host curl -sL https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk -o /tmp/k.apk && adb install -r /tmp/k.apk 2>&1 | tail -1
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+launch app.komikku.mod69
+sleep 5
+tap 324 2274
+sleep 2
+tap 1006 212
+sleep 2
+tapt Update library
+sleep 2
+tap 108 2274
+sleep 2
+tap 1006 212
+sleep 2
+tapt Update library
+sleep 60
+sh dumpsys notification --noredact | grep -A3 -i "skipped\|new chapters" | grep -i "android.title\|android.text" | head -6
+tap 324 2274
+sleep 3
+tap 1006 212
+sleep 2
+tapt Update log
+sleep 3
+shot log
