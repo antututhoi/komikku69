@@ -153,6 +153,14 @@ object SettingsDownloadScreen : SearchableSettings {
                 onValueChanged = { it.trim().toIntOrNull()?.let { n -> n in 1..100 } ?: false },
             ),
             Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.mod69RemovedChapters(),
+                entries = persistentMapOf(
+                    "keep" to stringResource(KMR.strings.mod69_removed_chapters_keep),
+                    "delete" to stringResource(KMR.strings.mod69_removed_chapters_delete),
+                ),
+                title = stringResource(KMR.strings.mod69_removed_chapters),
+            ),
+            Preference.PreferenceItem.ListPreference(
                 preference = downloadPreferences.mod69CompressPerformance(),
                 entries = persistentMapOf(
                     "default" to stringResource(KMR.strings.mod69_compress_performance_default),

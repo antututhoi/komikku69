@@ -106,8 +106,24 @@ object HomeScreen : Screen() {
         }
         // SY <--
 
+        // KMK --> 69 mod UI-3: starting screen and "Back goes to the starting screen"
+        val mod69Prefs = remember { Injekt.get<UiPreferences>() }
+        val mod69StartTab = remember {
+            val wanted = mod69Prefs.mod69StartScreen().get().let {
+                if (it == "last") mod69Prefs.mod69LastScreen().get() else it
+            }
+            when (wanted) {
+                "updates" -> UpdatesTab
+                "history" -> HistoryTab
+                "browse" -> BrowseTab
+                "more" -> MoreTab
+                else -> LibraryTab
+            }.takeIf { it.isEnabled() } ?: LibraryTab
+        }
+        val mod69BackToStart by remember { mod69Prefs.mod69BackToStart() }.collectAsState()
+        // KMK <--
         TabNavigator(
-            tab = LibraryTab,
+            tab = /* KMK --> */ mod69StartTab, /* KMK <-- */
             key = TabNavigatorKey,
         ) { tabNavigator ->
             // Provide usable navigator to content screen
@@ -209,7 +225,23 @@ object HomeScreen : Screen() {
 
             val goToLibraryTab = { tabNavigator.current = LibraryTab }
 
-            BackHandler(enabled = tabNavigator.current != LibraryTab, onBack = goToLibraryTab)
+            // KMK -->
+            BackHandler(
+                enabled = mod69BackToStart && tabNavigator.current != mod69StartTab,
+                onBack = { tabNavigator.current = mod69StartTab },
+            )
+            LaunchedEffect(tabNavigator.current) {
+                mod69Prefs.mod69LastScreen().set(
+                    when (tabNavigator.current) {
+                        UpdatesTab -> "updates"
+                        HistoryTab -> "history"
+                        BrowseTab -> "browse"
+                        MoreTab -> "more"
+                        else -> "library"
+                    },
+                )
+            }
+            // KMK <--
 
             LaunchedEffect(Unit) {
                 launch {

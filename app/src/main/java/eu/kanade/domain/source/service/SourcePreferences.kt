@@ -68,6 +68,12 @@ class SourcePreferences(
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)
 
     // KMK --> 69 mod
+    /** SR-4: tags to hide, comma separated. */
+    fun mod69BlockedTags() = preferenceStore.getString("mod69_blocked_tags", "")
+
+    /** SR-5: saved sets of switched-on sources, as JSON {"name": [source ids]}. */
+    fun mod69SourcePresets() = preferenceStore.getString("mod69_source_presets", "{}")
+
     fun mod69AutoUpdateExtensions() = preferenceStore.getBoolean("mod69_auto_update_extensions", false)
     // KMK <--
 

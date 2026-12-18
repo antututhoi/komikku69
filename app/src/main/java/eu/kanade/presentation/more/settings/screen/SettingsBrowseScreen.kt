@@ -5,6 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
@@ -62,6 +63,23 @@ object SettingsBrowseScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.label_sources),
                 preferenceItems = persistentListOf(
+                    // KMK --> 69 mod SR-3 / SR-4 / SR-5
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = uiPreferences.mod69RecentSearchesOn(),
+                        title = stringResource(KMR.strings.mod69_recent_searches),
+                        subtitle = stringResource(KMR.strings.mod69_recent_searches_summary),
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        preference = sourcePreferences.mod69BlockedTags(),
+                        title = stringResource(KMR.strings.mod69_blocked_tags),
+                        subtitle = stringResource(KMR.strings.mod69_blocked_tags_summary),
+                    ),
+                    Preference.PreferenceItem.CustomPreference(
+                        title = stringResource(KMR.strings.mod69_source_presets),
+                    ) {
+                        Mod69SourcePresetsWidget(sourcePreferences)
+                    },
+                    // KMK <--
                     // KMK -->
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.relatedMangas,
@@ -221,3 +239,113 @@ object SettingsBrowseScreen : SearchableSettings {
         )
     }
 }
+
+// KMK -->
+/** 69 mod SR-5: save the switched-on sources and languages under a name and switch between sets in one tap. */
+@androidx.compose.runtime.Composable
+private fun Mod69SourcePresetsWidget(prefs: SourcePreferences) {
+    val context = LocalContext.current
+    val raw by prefs.mod69SourcePresets().collectAsState()
+    val presets = remember(raw) {
+        runCatching {
+            kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
+        }.getOrNull() ?: kotlinx.serialization.json.JsonObject(emptyMap())
+    }
+    var showSave by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showList by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    eu.kanade.presentation.more.settings.widget.TextPreferenceWidget(
+        title = stringResource(KMR.strings.mod69_source_presets),
+        subtitle = if (presets.isEmpty()) {
+            stringResource(KMR.strings.mod69_source_presets_empty)
+        } else {
+            presets.keys.joinToString()
+        },
+        onPreferenceClick = { showList = true },
+    )
+    fun save(name: String) {
+        val entry = kotlinx.serialization.json.buildJsonObject {
+            put("langs", kotlinx.serialization.json.JsonArray(prefs.enabledLanguages.get().map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            put("disabled", kotlinx.serialization.json.JsonArray(prefs.disabledSources.get().map { kotlinx.serialization.json.JsonPrimitive(it) }))
+        }
+        prefs.mod69SourcePresets().set(kotlinx.serialization.json.JsonObject(presets + (name to entry)).toString())
+    }
+    fun apply(name: String) {
+        val entry = presets[name] as? kotlinx.serialization.json.JsonObject ?: return
+        fun list(key: String) = (entry[key] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            .map { (it as kotlinx.serialization.json.JsonPrimitive).content }.toSet()
+        prefs.enabledLanguages.set(list("langs"))
+        prefs.disabledSources.set(list("disabled"))
+        context.toast(context.stringResource(KMR.strings.mod69_source_preset_applied, name))
+    }
+    if (showList) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showList = false },
+            title = { androidx.compose.material3.Text(stringResource(KMR.strings.mod69_source_presets)) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    presets.keys.forEach { name ->
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    apply(name)
+                                    showList = false
+                                },
+                                modifier = androidx.compose.ui.Modifier.weight(1f),
+                            ) { androidx.compose.material3.Text(name) }
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    prefs.mod69SourcePresets().set(kotlinx.serialization.json.JsonObject(presets - name).toString())
+                                },
+                            ) { androidx.compose.material3.Text(stringResource(MR.strings.action_delete)) }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showList = false
+                        showSave = true
+                    },
+                ) { androidx.compose.material3.Text(stringResource(KMR.strings.mod69_source_preset_save)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showList = false }) {
+                    androidx.compose.material3.Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+    }
+    if (showSave) {
+        var name by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showSave = false },
+            title = { androidx.compose.material3.Text(stringResource(KMR.strings.mod69_source_preset_save)) },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    label = { androidx.compose.material3.Text(stringResource(KMR.strings.mod69_source_preset_name)) },
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = name.isNotBlank(),
+                    onClick = {
+                        save(name.trim())
+                        showSave = false
+                    },
+                ) { androidx.compose.material3.Text(stringResource(MR.strings.action_save)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showSave = false }) {
+                    androidx.compose.material3.Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+    }
+}
+// KMK <--

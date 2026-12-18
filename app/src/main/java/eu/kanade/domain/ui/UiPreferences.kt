@@ -53,6 +53,22 @@ class UiPreferences(
     /** Custom theme: second color (0 = made from the main color). */
     fun mod69SecondaryColor() = preferenceStore.getInt("mod69_secondary_color", 0)
 
+    /** UI-1: times in History, Updates and the entry page: "system", "12" or "24" hour. */
+    fun mod69TimeFormat() = preferenceStore.getString("mod69_time_format", "system")
+
+    /** UI-3: tab the app opens on: library, updates, history, browse, more or last. */
+    fun mod69StartScreen() = preferenceStore.getString("mod69_start_screen", "library")
+
+    fun mod69LastScreen() = preferenceStore.getString("mod69_last_screen", "library")
+
+    /** UI-3: Back first returns to the starting tab before closing the app. */
+    fun mod69BackToStart() = preferenceStore.getBoolean("mod69_back_to_start", true)
+
+    /** SR-3: remember recent searches. */
+    fun mod69RecentSearchesOn() = preferenceStore.getBoolean("mod69_recent_searches_on", true)
+
+    fun mod69RecentSearches() = preferenceStore.getString("mod69_recent_searches", "")
+
     /** Custom themes saved with a name, as a JSON list. */
     fun mod69SavedThemes() = preferenceStore.getString("mod69_saved_themes", "[]")
     // KMK <--

@@ -849,8 +849,11 @@ class ReaderViewModel @JvmOverloads constructor(
 
             if (readerChapter.pages?.lastIndex == pageIndex ||
                 // SY -->
-                (hasExtraPage && readerChapter.pages?.lastIndex?.minus(1) == page.index)
+                (hasExtraPage && readerChapter.pages?.lastIndex?.minus(1) == page.index) ||
                 // SY <--
+                // KMK --> 69 mod S1: read once you pass the chosen share of its pages
+                mod69PassedReadShare(readerChapter, pageIndex)
+                // KMK <--
             ) {
                 updateChapterProgressOnComplete(readerChapter)
 
@@ -878,6 +881,16 @@ class ReaderViewModel @JvmOverloads constructor(
             // SY <--
         }
     }
+
+    // KMK --> 69 mod S1
+    private fun mod69PassedReadShare(readerChapter: ReaderChapter, pageIndex: Int): Boolean {
+        val percent = readerPreferences.mod69ReadAtPercent().get()
+        if (percent !in 1..99 || readerChapter.chapter.read) return false
+        val total = readerChapter.pages?.size ?: return false
+        if (total < 2) return false
+        return (pageIndex + 1) * 100 >= total * percent
+    }
+    // KMK <--
 
     private suspend fun updateChapterProgressOnComplete(readerChapter: ReaderChapter) {
         readerChapter.chapter.read = true

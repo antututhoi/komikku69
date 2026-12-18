@@ -42,6 +42,9 @@ class UpdatesPreferences(
         false,
     )
 
+    /** U4: category ids whose entries are hidden in Updates. */
+    fun mod69HiddenCategories() = preferenceStore.getStringSet("mod69_updates_hidden_categories", emptySet())
+
     // 69 mod: cover size in percent
     fun mod69CoverScale() = preferenceStore.getInt("mod69_updates_cover_scale", 100)
     // KMK <--

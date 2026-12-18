@@ -301,6 +301,12 @@ class ReaderPreferences(
     /** R15: a small round button that shows / hides the reader menu. */
     fun mod69FloatingMenuButton() = preferenceStore.getBoolean("mod69_floating_menu_button", false)
 
+    /** S1: a chapter counts as read once this share of its pages is passed (100 = last page, as normal). */
+    fun mod69ReadAtPercent() = preferenceStore.getInt("mod69_read_at_percent", 100)
+
+    /** D1: folder (picked with the phone's picker) where saved pages go. Empty = Pictures/69-Komikku. */
+    fun mod69SaveFolder() = preferenceStore.getString("mod69_save_folder", "")
+
     /** N23: show a small picture of the page while dragging the page slider. */
     fun mod69SliderPreview() = preferenceStore.getBoolean("mod69_slider_preview", true)
     // KMK <--

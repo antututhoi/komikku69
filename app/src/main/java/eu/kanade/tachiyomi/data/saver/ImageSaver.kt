@@ -36,12 +36,37 @@ class ImageSaver(
         val type = ImageUtil.findImageType(data) ?: throw IllegalArgumentException("Not an image")
         val filename = DiskUtil.buildValidFilename("${image.name}.${type.extension}")
 
+        // KMK --> 69 mod D1: your own folder for saved pages (and covers)
+        val mod69Folder = runCatching {
+            uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69SaveFolder().get()
+        }.getOrDefault("")
+        if (mod69Folder.isNotBlank() && image.location is Location.Pictures) {
+            runCatching {
+                return mod69SaveToFolder(mod69Folder, (image.location as Location.Pictures).relativePath, filename, data)
+            }.onFailure { logcat(LogPriority.ERROR, it) { "69: saving to the chosen folder failed" } }
+        }
+        // KMK <--
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || image.location !is Location.Pictures) {
             return save(data(), image.location.directory(context), filename)
         }
 
         return saveApi29(image, type, filename, data)
     }
+
+    // KMK -->
+    private fun mod69SaveToFolder(folder: String, subFolder: String, filename: String, data: () -> InputStream): Uri {
+        val root = com.hippo.unifile.UniFile.fromUri(context, folder.toUri()) ?: throw IOException("No folder")
+        val dir = if (subFolder.isNotEmpty()) {
+            root.findFile(subFolder)?.takeIf { it.isDirectory } ?: root.createDirectory(subFolder) ?: root
+        } else {
+            root
+        }
+        val file = dir.findFile(filename) ?: dir.createFile(filename) ?: throw IOException("Can't create $filename")
+        data().use { input -> file.openOutputStream().use { output -> input.copyTo(output) } }
+        DiskUtil.scanMedia(context, file.uri)
+        return file.uri
+    }
+    // KMK <--
 
     private fun save(inputStream: InputStream, directory: File, filename: String): Uri {
         directory.mkdirs()

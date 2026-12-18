@@ -363,6 +363,40 @@ object SettingsAdvancedScreen : SearchableSettings {
                         true
                     },
                 ),
+                // KMK --> 69 mod OT-5: proxy
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = networkPreferences.mod69Proxy(),
+                    title = stringResource(KMR.strings.mod69_proxy),
+                    subtitle = stringResource(KMR.strings.mod69_proxy_summary),
+                    onValueChanged = {
+                        if (it.isBlank() || eu.kanade.tachiyomi.network.interceptor.Mod69Proxy.parse(it) != null) {
+                            context.toast(MR.strings.requires_app_restart)
+                            true
+                        } else {
+                            context.toast(KMR.strings.mod69_proxy_invalid)
+                            false
+                        }
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_proxy_test),
+                    onClick = {
+                        val text = networkPreferences.mod69Proxy().get()
+                        kotlinx.coroutines.MainScope().launch {
+                            val error = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                eu.kanade.tachiyomi.network.interceptor.Mod69Proxy.test(text)
+                            }
+                            context.toast(
+                                if (error == null) {
+                                    context.stringResource(KMR.strings.mod69_proxy_ok)
+                                } else {
+                                    context.stringResource(KMR.strings.mod69_proxy_failed, error)
+                                },
+                            )
+                        }
+                    },
+                ),
+                // KMK <--
                 // KMK --> 69 mod B7 / B11
                 Preference.PreferenceItem.EditTextPreference(
                     preference = networkPreferences.mod69GithubMirror(),

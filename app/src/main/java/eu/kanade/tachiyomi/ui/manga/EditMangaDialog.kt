@@ -66,6 +66,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.interactor.GetTracks
@@ -355,6 +356,17 @@ private fun onViewCreated(
                 thumbnailUrlHints.joinToString("\nor\n"),
                 // KMK <--
             )
+        // KMK --> 69 mod L4: a small "Source: …" line under each box you changed, so you can see what you edited
+        fun mod69Hint(outline: com.google.android.material.textfield.TextInputLayout, changed: Boolean, source: String?) {
+            if (changed && !source.isNullOrBlank()) {
+                outline.helperText = context.stringResource(KMR.strings.mod69_source_value, source.replace("\n", " ").chop(60))
+            }
+        }
+        mod69Hint(binding.titleOutline, manga.title != manga.ogTitle, manga.ogTitle)
+        mod69Hint(binding.mangaAuthorOutline, manga.author != manga.ogAuthor, manga.ogAuthor)
+        mod69Hint(binding.mangaArtistOutline, manga.artist != manga.ogArtist, manga.ogArtist)
+        mod69Hint(binding.mangaDescriptionOutline, manga.description != manga.ogDescription, manga.ogDescription)
+        // KMK <--
     }
     binding.mangaGenresTags.clearFocus()
 

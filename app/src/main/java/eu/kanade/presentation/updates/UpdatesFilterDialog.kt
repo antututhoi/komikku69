@@ -162,4 +162,42 @@ private fun ColumnScope.FilterSheet(
         }
     }
     // KMK <--
+
+    // KMK --> 69 mod U4: hide the new chapters of some categories
+    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.small))
+    Text(
+        text = stringResource(KMR.strings.mod69_updates_hide_categories),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 4.dp),
+    )
+    val mod69Categories by androidx.compose.runtime.produceState(emptyList<tachiyomi.domain.category.model.Category>()) {
+        value = uy.kohesive.injekt.Injekt.get<tachiyomi.domain.category.interactor.GetCategories>().await()
+    }
+    val mod69Hidden by screenModel.updatesPreferences.mod69HiddenCategories().collectAsState()
+    mod69Categories.forEach { category ->
+        val key = category.id.toString()
+        Row(
+            modifier = Modifier
+                .clickable {
+                    val pref = screenModel.updatesPreferences.mod69HiddenCategories()
+                    pref.set(if (key in pref.get()) pref.get() - key else pref.get() + key)
+                }
+                .fillMaxWidth()
+                .padding(horizontal = SettingsItemsPaddings.Horizontal),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = if (category.isSystemCategory) stringResource(MR.strings.label_default) else category.name,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            androidx.compose.material3.Checkbox(
+                checked = key in mod69Hidden,
+                onCheckedChange = null,
+            )
+        }
+    }
+    // KMK <--
 }

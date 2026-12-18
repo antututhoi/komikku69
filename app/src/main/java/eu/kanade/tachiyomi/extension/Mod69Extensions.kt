@@ -83,7 +83,7 @@ object Mod69Extensions {
                     if (waiting.isNotEmpty()) add("Waiting for your tap: ${waiting.joinToString()}")
                     if (failed.isNotEmpty()) add("Failed: ${failed.joinToString()}")
                     if (waiting.isNotEmpty() && !usesShizuku() && context.isShizukuInstalled) {
-                        add("Tip: Settings → Browse → Extension installer → Shizuku updates without taps")
+                        add("Tip: Settings → Advanced → Extension installer → Shizuku updates without taps")
                     }
                 },
             )

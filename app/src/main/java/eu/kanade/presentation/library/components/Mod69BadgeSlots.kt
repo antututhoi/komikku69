@@ -22,7 +22,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.Badge
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -56,6 +58,14 @@ internal fun RowScope.Mod69Badges(libraryItem: LibraryItem, side: String) {
         )
     }
     if (source == side) SourceIconBadge(source = libraryItem.source)
+    // S6: in the library twice (same title)
+    if (side == "start" && libraryItem.id in LocalMod69Duplicates.current) {
+        Badge(
+            text = stringResource(KMR.strings.mod69_badge_duplicate),
+            color = MaterialTheme.colorScheme.error,
+            textColor = MaterialTheme.colorScheme.onError,
+        )
+    }
     // pinned to the top of this category: a pin badge first in the top-left corner
     if (side == "start") {
         val pinned by prefs.mod69PinnedEntries().collectAsState()
@@ -69,6 +79,9 @@ internal fun RowScope.Mod69Badges(libraryItem: LibraryItem, side: String) {
         }
     }
 }
+
+/** 69 mod S6: ids of library entries that are in the library more than once. */
+val LocalMod69Duplicates = compositionLocalOf<Set<Long>> { emptySet() }
 
 /** 69 mod: the category whose page is being drawn (for the pin badge). */
 val LocalMod69CategoryId = compositionLocalOf<Long?> { null }

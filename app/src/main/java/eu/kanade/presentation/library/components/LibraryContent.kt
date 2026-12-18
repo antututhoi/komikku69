@@ -63,6 +63,18 @@ fun LibraryContent(
     }.collectAsState()
     val mod69OnePage = mod69OnePagePref && searchQuery.isNullOrEmpty() && categories.size > 1
     val mod69GridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    // S6: entries that are in the library more than once (same title), for the "Duplicate" badge
+    val mod69DupBadge by androidx.compose.runtime.remember {
+        uy.kohesive.injekt.Injekt.get<tachiyomi.domain.library.service.LibraryPreferences>().mod69BadgeDuplicate()
+    }.collectAsState()
+    val mod69AllItems = if (mod69DupBadge) categories.flatMap(getItemsForCategory) else emptyList()
+    val mod69Duplicates = androidx.compose.runtime.remember(mod69AllItems.map { it.id }) {
+        mod69AllItems.distinctBy { it.id }
+            .groupBy { mod69DuplicateKey(it.libraryManga.manga.title) }
+            .filter { (key, group) -> key.isNotEmpty() && group.size > 1 }
+            .values.flatten().map { it.id }.toSet()
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalMod69Duplicates provides mod69Duplicates) {
     Box(modifier = Modifier.fillMaxSize()) {
         // KMK <--
         Column(
@@ -193,5 +205,13 @@ fun LibraryContent(
             )
         }
     }
+    }
     // KMK <--
 }
+
+// KMK -->
+/** Same rule as "Find duplicates": title without (...) / [...] and without spaces or punctuation. */
+internal fun mod69DuplicateKey(title: String): String = title.lowercase()
+    .replace(Regex("\\(.*?\\)|\\[.*?\\]"), "")
+    .replace(Regex("[^\\p{L}\\p{N}]"), "")
+// KMK <--

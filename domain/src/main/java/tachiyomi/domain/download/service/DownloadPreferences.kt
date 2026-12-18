@@ -72,6 +72,9 @@ class DownloadPreferences(
     /** How hard the phone works when making pages smaller: "default", "medium" or "low" (cooler, slower). */
     fun mod69CompressPerformance() = preferenceStore.getString("mod69_compress_performance", "default")
 
+    /** D5: downloaded chapters that the source removed: "keep" (stay in the list, readable) or "delete". */
+    fun mod69RemovedChapters() = preferenceStore.getString("mod69_removed_chapters", "keep")
+
     /** WebP quality 1..100. */
     fun mod69PageWebpQuality(): Int = mod69PageWebpQualityText().get().trim().toIntOrNull()?.coerceIn(1, 100) ?: 80
     // KMK <--

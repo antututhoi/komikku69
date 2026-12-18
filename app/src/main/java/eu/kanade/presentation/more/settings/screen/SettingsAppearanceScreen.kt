@@ -338,6 +338,34 @@ object SettingsAppearanceScreen : SearchableSettings {
                         .toImmutableMap(),
                     title = stringResource(MR.strings.pref_date_format),
                 ),
+                // KMK --> 69 mod UI-1
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.mod69TimeFormat(),
+                    entries = persistentMapOf(
+                        "system" to stringResource(KMR.strings.mod69_time_format_system),
+                        "12" to "12 h (3:45 PM)",
+                        "24" to "24 h (15:45)",
+                    ),
+                    title = stringResource(KMR.strings.mod69_time_format),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.mod69StartScreen(),
+                    entries = persistentMapOf(
+                        "library" to stringResource(MR.strings.label_library),
+                        "updates" to stringResource(MR.strings.label_recent_updates),
+                        "history" to stringResource(MR.strings.label_recent_manga),
+                        "browse" to stringResource(MR.strings.browse),
+                        "more" to stringResource(MR.strings.label_more),
+                        "last" to stringResource(KMR.strings.mod69_start_screen_last),
+                    ),
+                    title = stringResource(KMR.strings.mod69_start_screen),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69BackToStart(),
+                    title = stringResource(KMR.strings.mod69_back_to_start),
+                    subtitle = stringResource(KMR.strings.mod69_back_to_start_summary),
+                ),
+                // KMK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.relativeTime,
                     title = stringResource(MR.strings.pref_relative_format),

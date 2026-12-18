@@ -4,7 +4,6 @@ import android.content.Context
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
-import java.text.DateFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -15,14 +14,29 @@ import java.time.temporal.ChronoUnit
 import java.util.Date
 import kotlin.math.absoluteValue
 
+// KMK --> 69 mod UI-1: the app's own 12 / 24 hour choice
+private fun mod69TimeFormatter(): DateTimeFormatter {
+    val choice = runCatching {
+        uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>().mod69TimeFormat().get()
+    }.getOrDefault("system")
+    return when (choice) {
+        "12" -> DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.getDefault())
+        "24" -> DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.getDefault())
+        else -> DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    }
+}
+// KMK <--
+
 fun LocalDateTime.toDateTimestampString(dateTimeFormatter: DateTimeFormatter): String {
     val date = dateTimeFormatter.format(this)
-    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(this)
+    val time = /* KMK --> */ mod69TimeFormatter() /* KMK <-- */.format(this)
     return "$date $time"
 }
 
 fun Date.toTimestampString(): String {
-    return DateFormat.getTimeInstance(DateFormat.SHORT).format(this)
+    // KMK -->
+    return mod69TimeFormatter().format(LocalDateTime.ofInstant(toInstant(), ZoneId.systemDefault()))
+    // KMK <--
 }
 
 fun Long.convertEpochMillisZone(

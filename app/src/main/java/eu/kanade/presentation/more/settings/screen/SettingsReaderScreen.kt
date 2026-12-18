@@ -173,6 +173,18 @@ object SettingsReaderScreen : SearchableSettings {
                     ),
                     title = stringResource(KMR.strings.mod69_clock_format),
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.mod69ReadAtPercent(),
+                    entries = persistentMapOf(
+                        100 to stringResource(KMR.strings.mod69_read_at_last_page),
+                        95 to "95%",
+                        90 to "90%",
+                        85 to "85%",
+                        80 to "80%",
+                    ),
+                    title = stringResource(KMR.strings.mod69_read_at),
+                    subtitle = stringResource(KMR.strings.mod69_read_at_summary),
+                ),
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(KMR.strings.mod69_reorder_buttons),
                 ) {
@@ -767,6 +779,42 @@ object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_create_folder_per_manga),
                     subtitle = stringResource(MR.strings.pref_create_folder_per_manga_summary),
                 ),
+                // KMK --> 69 mod D1: where saved pages go
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(KMR.strings.mod69_save_folder),
+                ) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    val folderPref = readerPreferences.mod69SaveFolder()
+                    val folder by folderPref.collectAsState()
+                    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+                        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+                    ) { uri ->
+                        if (uri != null) {
+                            runCatching {
+                                context.contentResolver.takePersistableUriPermission(
+                                    uri,
+                                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                                )
+                            }
+                            folderPref.set(uri.toString())
+                        }
+                    }
+                    eu.kanade.presentation.more.settings.widget.TextPreferenceWidget(
+                        title = stringResource(KMR.strings.mod69_save_folder),
+                        subtitle = if (folder.isBlank()) {
+                            stringResource(KMR.strings.mod69_save_folder_default)
+                        } else {
+                            android.net.Uri.decode(folder).substringAfterLast(':').ifBlank { folder }
+                        } + "\n" + stringResource(KMR.strings.mod69_save_folder_hint),
+                        onPreferenceClick = { picker.launch(null) },
+                    )
+                },
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_save_folder_reset),
+                    onClick = { readerPreferences.mod69SaveFolder().set("") },
+                ),
+                // KMK <--
             ),
         )
     }

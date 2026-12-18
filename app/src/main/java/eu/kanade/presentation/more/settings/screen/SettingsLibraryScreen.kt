@@ -171,6 +171,25 @@ object SettingsLibraryScreen : SearchableSettings {
                     )
                 }.toTypedArray(),
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69DuplicateWarning(),
+                    title = stringResource(KMR.strings.mod69_duplicate_warning),
+                    subtitle = stringResource(KMR.strings.mod69_duplicate_warning_summary),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = libraryPreferences.mod69DuplicateOrder(),
+                    entries = persistentMapOf(
+                        "default" to stringResource(KMR.strings.mod69_duplicate_order_default),
+                        "az" to stringResource(KMR.strings.mod69_duplicate_order_az),
+                        "chapters" to stringResource(KMR.strings.mod69_duplicate_order_chapters),
+                    ),
+                    title = stringResource(KMR.strings.mod69_duplicate_order),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69BadgeDuplicate(),
+                    title = stringResource(KMR.strings.mod69_badge_duplicate_setting),
+                    subtitle = stringResource(KMR.strings.mod69_badge_duplicate_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.mod69OnePageLibrary(),
                     title = stringResource(KMR.strings.mod69_one_page),
                     subtitle = stringResource(KMR.strings.mod69_one_page_summary),

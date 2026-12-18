@@ -236,8 +236,20 @@ class SyncChaptersWithSource(
         // <-- EXH
 
         if (removedChapters.isNotEmpty()) {
-            val toDeleteIds = removedChapters.map { it.id }
-            chapterRepository.removeChaptersWithIds(toDeleteIds)
+            // KMK --> 69 mod D5: downloaded chapters the source removed are kept (readable) or deleted
+            val mod69Mode = uy.kohesive.injekt.Injekt
+                .get<tachiyomi.domain.download.service.DownloadPreferences>().mod69RemovedChapters().get()
+            val mod69Downloaded = removedChapters.filter {
+                downloadManager.isChapterDownloaded(it.name, it.scanlator, it.url, manga.ogTitle, manga.source)
+            }.toSet()
+            if (mod69Mode == "delete" && mod69Downloaded.isNotEmpty()) {
+                downloadManager.deleteChapters(mod69Downloaded.toList(), manga, source, ignoreCategoryExclusion = true)
+            }
+            val toDeleteIds = removedChapters
+                .filterNot { mod69Mode == "keep" && it in mod69Downloaded }
+                .map { it.id }
+            // KMK <--
+            if (toDeleteIds.isNotEmpty()) chapterRepository.removeChaptersWithIds(toDeleteIds)
         }
 
         if (updatedToAdd.isNotEmpty()) {

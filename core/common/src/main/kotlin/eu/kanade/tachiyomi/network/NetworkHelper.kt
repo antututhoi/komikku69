@@ -71,6 +71,10 @@ import kotlin.random.Random
             builder.addNetworkInterceptor(httpLoggingInterceptor)
         }
 
+        // KMK --> 69 mod OT-5: optional proxy for all of the app's traffic
+        eu.kanade.tachiyomi.network.interceptor.Mod69Proxy.apply(builder, preferences.mod69Proxy().get())
+        // KMK <--
+
         when (preferences.dohProvider.get()) {
             PREF_DOH_CLOUDFLARE -> builder.dohCloudflare()
             PREF_DOH_GOOGLE -> builder.dohGoogle()

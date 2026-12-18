@@ -242,6 +242,9 @@ open class BrowseSourceScreenModel(
                         .stateIn(ioCoroutineScope)
                 }
                     .filter { !hideInLibraryItems || !it.value.first.favorite }
+                    // KMK --> 69 mod SR-4: hide titles with a blocked tag
+                    .filter { !eu.kanade.domain.source.Mod69BlockedTags.isBlocked(it.value.first) }
+                // KMK <--
             }
                 .cachedIn(ioCoroutineScope)
         }

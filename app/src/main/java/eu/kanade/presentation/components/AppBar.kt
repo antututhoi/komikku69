@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenuItem
@@ -384,6 +386,9 @@ fun SearchToolbar(
                 if (query != searchQuery) onChangeSearchQuery(query)
                 // KMK <--
                 onSearch(query)
+                // KMK --> 69 mod SR-3
+                Mod69RecentSearches.add(query)
+                // KMK <--
                 focusManager.clearFocus()
                 keyboardController?.hide()
                 // KMK -->
@@ -437,6 +442,34 @@ fun SearchToolbar(
                     container = {},
                 ),
             )
+            // KMK --> 69 mod SR-3: your last searches under the empty search box
+            val mod69Focused by interactionSource.collectIsFocusedAsState()
+            val mod69Recent by Mod69RecentSearches.listState()
+            androidx.compose.material3.DropdownMenu(
+                expanded = mod69Focused && searchFieldState.text.isEmpty() && mod69Recent.isNotEmpty(),
+                onDismissRequest = {},
+                properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+            ) {
+                mod69Recent.forEach { recent ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(recent, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingIcon = { Icon(Icons.Outlined.History, contentDescription = null) },
+                        onClick = {
+                            searchFieldState.setTextAndPlaceCursorAtEnd(recent)
+                            onChangeSearchQuery(recent)
+                            onSearch(recent)
+                            Mod69RecentSearches.add(recent)
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                        },
+                    )
+                }
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(tachiyomi.i18n.kmk.KMR.strings.mod69_clear_recent_searches)) },
+                    onClick = { Mod69RecentSearches.clear() },
+                )
+            }
+            // KMK <--
         },
         navigateUp = if (searchQuery == null) navigateUp else onClickCloseSearch,
         actions = {
@@ -546,3 +579,29 @@ sealed interface AppBar {
         val onClick: () -> Unit,
     ) : AppBarAction
 }
+
+// KMK -->
+/** 69 mod SR-3: the last 12 searches typed in any search box (can be turned off in Settings → Browse). */
+object Mod69RecentSearches {
+    private val prefs by lazy { uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>() }
+
+    @Composable
+    fun listState(): androidx.compose.runtime.State<List<String>> {
+        val on by remember { prefs.mod69RecentSearchesOn() }.collectAsState()
+        val raw by remember { prefs.mod69RecentSearches() }.collectAsState()
+        return remember(on, raw) {
+            mutableStateOf(if (on) raw.split('\n').filter { it.isNotBlank() } else emptyList())
+        }
+    }
+
+    fun add(query: String) {
+        if (!prefs.mod69RecentSearchesOn().get()) return
+        val q = query.trim().replace('\n', ' ')
+        if (q.isEmpty()) return
+        val list = listOf(q) + prefs.mod69RecentSearches().get().split('\n').filter { it.isNotBlank() && it != q }
+        prefs.mod69RecentSearches().set(list.take(12).joinToString("\n"))
+    }
+
+    fun clear() = prefs.mod69RecentSearches().set("")
+}
+// KMK <--

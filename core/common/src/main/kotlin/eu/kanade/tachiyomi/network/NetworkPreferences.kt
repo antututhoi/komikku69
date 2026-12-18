@@ -25,6 +25,9 @@ class NetworkPreferences(
     /** B2: address of a FlareSolverr server (e.g. http://192.168.1.5:8191). Empty = off. */
     fun mod69FlareSolverr(): Preference<String> = preferenceStore.getString("mod69_flaresolverr", "")
 
+    /** OT-5: proxy like "socks5://host:port" or "http://user:password@host:port". Empty = off. */
+    fun mod69Proxy(): Preference<String> = preferenceStore.getString("mod69_proxy", "")
+
     /** B3: block common ad / tracking hosts in the built-in browser. */
     fun mod69WebAdBlock(): Preference<Boolean> = preferenceStore.getBoolean("mod69_web_ad_block", true)
     // KMK <--

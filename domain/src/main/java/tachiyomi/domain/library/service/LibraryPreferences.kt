@@ -89,6 +89,15 @@ class LibraryPreferences(
     fun mod69BadgeUnread() = preferenceStore.getString("mod69_badge_unread", "start")
     fun mod69BadgeLanguage() = preferenceStore.getString("mod69_badge_language", "end")
     fun mod69BadgeSource() = preferenceStore.getString("mod69_badge_source", "end")
+
+    /** L1: warn "you may already have this" when adding an entry. */
+    fun mod69DuplicateWarning() = preferenceStore.getBoolean("mod69_duplicate_warning", true)
+
+    /** L1: order of that list: "default", "az" or "chapters". */
+    fun mod69DuplicateOrder() = preferenceStore.getString("mod69_duplicate_order", "default")
+
+    /** S6: "Duplicate" badge on covers of entries that are in the library twice. */
+    fun mod69BadgeDuplicate() = preferenceStore.getBoolean("mod69_badge_duplicate", false)
     fun mod69ChapterThumbs() = preferenceStore.getBoolean("mod69_chapter_thumbs", false)
     fun mod69LowMemoryCovers() = preferenceStore.getBoolean("mod69_low_memory_covers", false)
     fun mod69CoverOutline() = preferenceStore.getBoolean("mod69_cover_outline", false)

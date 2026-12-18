@@ -155,6 +155,24 @@ object SettingsMainScreen : Screen() {
                                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             }
                         }
+                        // KMK --> 69 mod UI-5: headings between the groups of settings
+                        androidx.compose.foundation.layout.Column {
+                            // KMK <--
+                            // KMK -->
+                            mod69Headings[item.titleRes]?.let { heading ->
+                            androidx.compose.material3.Text(
+                                text = stringResource(heading),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(
+                                    start = 24.dp,
+                                    end = 24.dp,
+                                    top = if (index == 0) 8.dp else 20.dp,
+                                    bottom = 4.dp,
+                                ),
+                            )
+                        }
+                        // KMK <--
                         CompositionLocalProvider(LocalContentColor provides contentColor) {
                             TextPreferenceWidget(
                                 modifier = modifier,
@@ -164,6 +182,9 @@ object SettingsMainScreen : Screen() {
                                 onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                             )
                         }
+                        // KMK -->
+                        }
+                        // KMK <--
                     }
                 }
             },
@@ -173,6 +194,16 @@ object SettingsMainScreen : Screen() {
     private fun Navigator.navigate(screen: VoyagerScreen, twoPane: Boolean) {
         if (twoPane) replaceAll(screen) else push(screen)
     }
+
+    // KMK -->
+    private val mod69Headings = mapOf(
+        MR.strings.pref_category_appearance to KMR.strings.mod69_settings_head_reading,
+        MR.strings.pref_category_tracking to KMR.strings.mod69_settings_head_sources,
+        MR.strings.label_data_storage to KMR.strings.mod69_settings_head_data,
+        SYMR.strings.pref_category_eh to KMR.strings.mod69_settings_head_special,
+        MR.strings.pref_category_advanced to KMR.strings.mod69_settings_head_app,
+    )
+    // KMK <--
 
     private data class Item(
         val titleRes: StringResource,
