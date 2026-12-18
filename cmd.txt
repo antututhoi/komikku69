@@ -1,3 +1,15 @@
 === r3
 host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; echo ff ok
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== r4
+sh su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.mod69.anime.Mod69PlayerActivity -d https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+sleep 12
+tapt ^Got it$
+sleep 2
+tap 1200 540
+sleep 1
+shot p1
+key HOME
+sleep 3
+shot p2
+sh dumpsys activity activities | grep -i -m3 "pinned\|PictureInPicture"
