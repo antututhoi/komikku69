@@ -144,3 +144,15 @@ sleep 1
 tap 818 1117
 sleep 1
 shot e6
+=== r16
+tap 708 1127
+sleep 1
+tap 477 1127
+key MOVE_END
+key DEL
+key DEL
+key DEL
+key DEL
+key DEL
+text Soon
+sleep 1
