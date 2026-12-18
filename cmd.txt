@@ -476,3 +476,23 @@ shot a5
 === p11
 sleep 30
 shot a6
+=== p12
+back
+sleep 1
+tapt ^Updates$
+sleep 4
+shot b1
+tapt ^History$
+sleep 3
+shot b2
+tap 137 212
+sleep 2
+tapt ^Novels$
+sleep 3
+shot b3
+tapt ^Library$
+sleep 3
+shot b4
+tapt ^Browse$
+sleep 3
+shot b5
