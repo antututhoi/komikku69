@@ -137,7 +137,10 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         v.settings = settings
         v.setOnApplyWindowInsetsListener { _, ins ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val fs = !ins.isVisible(android.view.WindowInsets.Type.statusBars())
+                // only when this window really knows about the status bar (the accessibility layer
+                // gets no status bar at all: that must not count as "full screen")
+                val bar = android.view.WindowInsets.Type.statusBars()
+                val fs = ins.getInsetsIgnoringVisibility(bar).top > 0 && !ins.isVisible(bar)
                 if (fs != fullscreen) { fullscreen = fs; main.post { applyRunState() } }
             }
             ins

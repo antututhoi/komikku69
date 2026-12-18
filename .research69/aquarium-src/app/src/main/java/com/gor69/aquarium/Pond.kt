@@ -1005,11 +1005,36 @@ class Pond(private val ctx: Context) {
         for (f in order) if (f.jumpT < 0f) f.draw(c, fill, stroke, this)
     }
 
-    /** a fish jumping out of the water: closer to you = bigger */
+    private val cam = android.graphics.Camera()
+    private val camM = android.graphics.Matrix()
+
+    /**
+     * A fish jumping out of the water, seen from above in 2.5D: the head comes up first (the fish
+     * tilts nose up toward you, so the head looks bigger and the tail shorter), it flattens at the
+     * top of the jump, then the head tips down and dives in first; the tail follows.
+     */
     fun drawJumper(c: Canvas, f: Fish, fill: Paint, stroke: Paint) {
-        val k = 1f + 0.55f * sin(f.jumpT * PI.toFloat())
+        val u = f.jumpT.coerceIn(0f, 1f)
+        val lift = sin(u * PI.toFloat())
+        // nose up (+) at the start, level at the top, nose down (-) at the end
+        val pitch = 62f * cos(u * PI.toFloat())
+        val k = 1f + 0.32f * lift
+        val deg = f.heading * 57.29578f
+        cam.save()
+        cam.setLocation(0f, 0f, -14f)
+        cam.rotateY(-pitch)
+        cam.getMatrix(camM)
+        cam.restore()
+        // turn around the middle of the body (x, y is the head)
+        val mx = f.x - cos(f.heading) * f.length * 0.45f
+        val my = f.y - sin(f.heading) * f.length * 0.45f
         c.save()
-        c.scale(k, k, f.x, f.y)
+        c.translate(mx, my)
+        c.scale(k, k)
+        c.rotate(deg)
+        c.concat(camM)
+        c.rotate(-deg)
+        c.translate(-mx, -my)
         f.draw(c, fill, stroke, this)
         c.restore()
     }

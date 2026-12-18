@@ -175,6 +175,8 @@ data class AquaSettings(
     val notifFood: Boolean = false,
     /** pause while an app is full screen (videos, games) */
     val pauseFullscreen: Boolean = true,
+    /** test only: jump every few seconds */
+    val jumpTest: Boolean = false,
 ) {
     /** colors for tinted color sets (null = natural colors) */
     val colors: IntArray?
@@ -343,6 +345,7 @@ data class AquaSettings(
                 tilt = p.getBoolean("tilt", false),
                 notifFood = p.getBoolean("notifFood", false),
                 pauseFullscreen = p.getBoolean("pauseFullscreen", true),
+                jumpTest = p.getBoolean("dbgJump", false),
             )
         }
     }

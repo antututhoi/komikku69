@@ -144,7 +144,7 @@ class Life(private val pond: Pond) {
                 sVx[i] = (rnd.nextFloat() - 0.5f) * d * 4f
                 sVy[i] = if (side) 0f else (rnd.nextFloat() - 0.5f) * d * 4f
                 sCol[i] = if (sKind[i] == PETAL) PETALS[rnd.nextInt(PETALS.size)] else if (sKind[i] == LEAF) LEAVES[rnd.nextInt(LEAVES.size)] else Color.WHITE
-                sSize[i] = d * (if (sKind[i] == LEAF) 7f + rnd.nextFloat() * 4f else if (sKind[i] == PETAL) 3.6f + rnd.nextFloat() * 1.4f else 1.6f + rnd.nextFloat())
+                sSize[i] = d * (if (sKind[i] == LEAF) 7f + rnd.nextFloat() * 4f else if (sKind[i] == PETAL) 5.5f + rnd.nextFloat() * 2f else 1.6f + rnd.nextFloat())
                 break
             }
         }
@@ -431,9 +431,9 @@ class Life(private val pond: Pond) {
             return
         }
         if (!st.koiJump) return
-        jumpWait -= dt
+        jumpWait -= if (st.jumpTest) dt * 20f else dt
         if (jumpWait > 0f) return
-        jumpWait = 45f + rnd.nextFloat() * 90f
+        jumpWait = if (st.jumpTest) 2f else 45f + rnd.nextFloat() * 90f
         val can = pond.fish.filter { it.species.kind == Kind.FISH && it.species.group != "Bottom" && !it.visitor }
         if (can.isEmpty()) return
         val f = can[rnd.nextInt(can.size)]
