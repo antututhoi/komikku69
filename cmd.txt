@@ -58,3 +58,7 @@ tapt Get started
 sleep 2
 tapt Finish
 sleep 4
+=== u5
+tap 540 1053
+sleep 5
+shot
