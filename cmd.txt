@@ -432,3 +432,5 @@ sleep 4
 shot c9
 === p1
 sh echo alive
+=== p2
+host for u in https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json https://raw.githubusercontent.com/Kohi-den/extensions/main/index.min.json https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json; do echo "== $u"; curl -sSL -m 20 "$u" | head -c 300; echo; done
