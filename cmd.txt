@@ -349,3 +349,15 @@ sleep 3
 tapt ^Create backup$
 sleep 3
 shot k1
+=== w26
+tapt ^OK$
+sleep 2
+tapt ^More$
+sleep 2
+tapt ^Settings$
+sleep 2
+tapt ^Data and storage$
+sleep 3
+tapt ^Create backup$
+sleep 3
+shot k1
