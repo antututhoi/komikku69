@@ -128,18 +128,19 @@ object Mod69Anime {
 
     private fun prefs(context: Context) = context.getSharedPreferences("mod69_anime", Context.MODE_PRIVATE)
 
-    fun saved(context: Context): List<Saved> = prefs(context).getStringSet("saved", emptySet()).orEmpty()
+    /** The old saved list (before the anime library, step 1b); only read once to move it over. */
+    fun legacySaved(context: Context): List<Saved> = prefs(context).getStringSet("saved", emptySet()).orEmpty()
         .mapNotNull { runCatching { Json.decodeFromString<Saved>(it) }.getOrNull() }
+
+    fun saved(context: Context): List<Saved> = Mod69AnimeLibrary.get(context).entries
+        .map { Saved(it.sourceId, it.url, it.title, it.thumbnail) }
         .sortedBy { it.title.lowercase() }
 
-    fun isSaved(context: Context, sourceId: Long, url: String) = saved(context).any { it.sourceId == sourceId && it.url == url }
+    fun isSaved(context: Context, sourceId: Long, url: String) = Mod69AnimeLibrary.isSaved(context, sourceId, url)
 
     fun toggleSaved(context: Context, sourceId: Long, anime: SAnime) {
-        val p = prefs(context)
-        val set = p.getStringSet("saved", emptySet()).orEmpty().toMutableSet()
-        val existing = set.firstOrNull { runCatching { Json.decodeFromString<Saved>(it) }.getOrNull()?.let { s -> s.sourceId == sourceId && s.url == anime.url } == true }
-        if (existing != null) set -= existing else set += Json.encodeToString(Saved(sourceId, anime.url, anime.title, anime.thumbnail_url))
-        p.edit { putStringSet("saved", set) }
+        Mod69AnimeLibrary.toggle(context, sourceId, anime)
+        Mod69AnimeLibrary.schedule(context)
     }
 
     fun isWatched(context: Context, sourceId: Long, episodeUrl: String) =
@@ -178,6 +179,7 @@ object Mod69Anime {
         // one row per anime: the last episode you watched
         val list = listOf(item) + history(context).filterNot { it.sourceId == sourceId && it.url == anime.url }
         prefs(context).edit { putString("history", Json.encodeToString(list.take(200))) }
+        Mod69AnimeLibrary.onWatched(context, sourceId, anime.url, episode.url)
     }
 
     fun removeHistory(context: Context, item: HistoryItem) {
@@ -186,35 +188,5 @@ object Mod69Anime {
     }
 
     fun clearHistory(context: Context) = prefs(context).edit { remove("history") }
-
-    /** Episodes of your saved anime that you haven't watched yet, newest first. */
-    data class NewEpisode(val saved: Saved, val episode: SEpisode)
-
-    suspend fun unwatched(context: Context, onProgress: (Int, Int) -> Unit = { _, _ -> }): Pair<List<NewEpisode>, List<String>> =
-        withIOContext {
-            load(context)
-            val saved = saved(context)
-            val failed = mutableListOf<String>()
-            val result = saved.flatMapIndexed { i, item ->
-                onProgress(i, saved.size)
-                val source = source(item.sourceId) ?: run {
-                    failed += item.title
-                    return@flatMapIndexed emptyList()
-                }
-                val anime = SAnime.create().apply {
-                    url = item.url
-                    title = item.title
-                }
-                runCatching { source.getEpisodeList(anime) }
-                    .onFailure { failed += item.title }
-                    .getOrDefault(emptyList())
-                    .filterNot { isWatched(context, item.sourceId, it.url) }
-                    // only the newest few of each anime, so a long show doesn't fill the list
-                    .sortedWith(compareByDescending<SEpisode> { it.date_upload }.thenByDescending { it.episode_number })
-                    .take(10)
-                    .map { NewEpisode(item, it) }
-            }
-            result.sortedWith(compareByDescending<NewEpisode> { it.episode.date_upload }.thenBy { it.saved.title }) to failed
-        }
 }
 // KMK <--

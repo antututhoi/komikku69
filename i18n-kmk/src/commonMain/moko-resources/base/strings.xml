@@ -803,4 +803,22 @@
     <string name="mod69_player_unlock">Unlock</string>
     <string name="mod69_player_locked">Locked. Tap the lock to unlock</string>
     <string name="mod69_player_error">Couldn\'t play this video (%1$s). Try another quality</string>
+    <string name="mod69_anime_new_episodes">%1$d new episodes</string>
+    <string name="mod69_anime_check_done">Done: %1$d new episodes</string>
+    <string name="mod69_anime_check_done_failed">Done: %1$d new episodes. Couldn\'t check: %2$s</string>
+    <string name="mod69_anime_check_now">Check for new episodes</string>
+    <string name="mod69_anime_sort_title">Title</string>
+    <string name="mod69_anime_sort_added">Recently added</string>
+    <string name="mod69_anime_sort_unwatched">Most unwatched</string>
+    <string name="mod69_anime_sort_watched">Last watched</string>
+    <string name="mod69_anime_unwatched_only">Unwatched only</string>
+    <string name="mod69_anime_auto_check">Check for new episodes every 12 h</string>
+    <string name="mod69_anime_edit_categories">Edit categories</string>
+    <string name="mod69_anime_new_category">New category</string>
+    <string name="mod69_anime_all">All</string>
+    <string name="mod69_anime_nothing_here">Nothing here</string>
+    <string name="mod69_anime_no_categories">No categories yet. Add them with Filter → Edit categories</string>
+    <string name="mod69_anime_remove">Remove from library</string>
+    <string name="mod69_anime_updates_first">Tap ⟳ to check your saved anime. The first check only learns the episode lists; new episodes show here from the next check on</string>
+    <string name="mod69_anime_clear_updates">Clear the list</string>
 </resources>

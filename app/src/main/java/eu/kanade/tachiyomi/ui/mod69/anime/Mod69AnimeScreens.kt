@@ -324,6 +324,10 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                     episodes = emptyList()
                 }
         }
+        // CMP-UI-4 step 1b: keep the library's unwatched count right
+        LaunchedEffect(episodes, watchedTick, saved) {
+            episodes?.takeIf { it.isNotEmpty() }?.let { Mod69AnimeLibrary.setCounts(context, sourceId, start.url, it) }
+        }
         Scaffold(
             topBar = { scrollBehavior ->
                 AppBar(
@@ -393,8 +397,8 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                     var builtIn by remember { mutableStateOf(Mod69Anime.builtInPlayer(context)) }
                     fun playVideo(index: Int, useBuiltIn: Boolean) {
                         videos = null
-                        Mod69Anime.setWatched(context, sourceId, episode.url, true)
                         Mod69Anime.addHistory(context, sourceId, anime, episode)
+                        Mod69Anime.setWatched(context, sourceId, episode.url, true)
                         watchedTick++
                         runCatching {
                             Mod69Anime.playWith(context, useBuiltIn, sourceId, "${anime.title} - ${episode.name}", list, index)

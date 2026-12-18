@@ -78,6 +78,7 @@ import exh.log.xLogD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import logcat.AndroidLogcatLogger
 import logcat.LogPriority
 import logcat.LogcatLogger
@@ -168,6 +169,13 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
         // KMK --> 69 mod: background extension update check (does nothing while the 69 setting is off)
         runCatching { eu.kanade.tachiyomi.extension.Mod69Extensions.schedule(this) }
+        // 69 mod CMP-UI-4: new-episode check for the anime library (only once something is saved)
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val anime = eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibrary
+                if (anime.get(this@App).entries.isNotEmpty()) anime.schedule(this@App)
+            }
+        }
         // 69 mod U1: check entries again once a CAPTCHA / Cloudflare check for their site is passed
         eu.kanade.tachiyomi.network.interceptor.Mod69CloudflareNotice.onPassed = { ctx, host ->
             eu.kanade.tachiyomi.data.library.Mod69CaptchaRecheck.onSolved(ctx, host)

@@ -53,7 +53,11 @@ import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.ui.mod69.anime.AnimeCover
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69Anime
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeDetailsScreen
-import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeSavedGrid
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeCategoriesDialog
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibraryActions
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibraryBody
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesActions
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesBody
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeSourcesList
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelBookList
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelReaderScreen
@@ -223,17 +227,19 @@ private fun WithAnimeSources(reload: Int, content: @Composable () -> Unit) {
 
 @Composable
 private fun AnimeLibrary() {
-    var reload by remember { mutableIntStateOf(0) }
+    var searching by remember { mutableStateOf(false) }
+    var editCategories by remember { mutableStateOf(false) }
     KindScaffold(
         tab = Mod69Kind.Tab.LIBRARY,
         actions = {
-            IconButton(onClick = { reload++ }) { Icon(Icons.Outlined.Refresh, contentDescription = null) }
+            Mod69AnimeLibraryActions(onSearch = { searching = !searching }, onEditCategories = { editCategories = true })
         },
     ) { padding ->
-        WithAnimeSources(reload) {
-            Mod69AnimeSavedGrid(reload, Modifier.padding(padding).fillMaxSize())
+        WithAnimeSources(0) {
+            Mod69AnimeLibraryBody(padding, searching, onCloseSearch = { searching = false })
         }
     }
+    if (editCategories) Mod69AnimeCategoriesDialog { editCategories = false }
 }
 
 @Composable
@@ -251,27 +257,6 @@ private fun AnimeBrowse() {
     }
 }
 
-/** New episodes of your saved anime; kept while you switch tabs. */
-private object AnimeUpdatesState {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    var job: Job? = null
-    var items by mutableStateOf<List<Mod69Anime.NewEpisode>?>(null)
-    var failed by mutableStateOf<List<String>>(emptyList())
-    var progress by mutableStateOf<Pair<Int, Int>?>(null)
-
-    fun check(context: android.content.Context) {
-        if (job?.isActive == true) return
-        job = scope.launch {
-            progress = 0 to 0
-            val (list, bad) = runCatching { Mod69Anime.unwatched(context) { i, n -> progress = i to n } }
-                .getOrDefault(emptyList<Mod69Anime.NewEpisode>() to emptyList())
-            items = list
-            failed = bad
-            progress = null
-        }
-    }
-}
-
 private fun formatDate(time: Long): String =
     if (time <= 0L) "" else DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(time))
 
@@ -283,84 +268,8 @@ private fun sAnimeOf(sourceUrl: String, title: String, thumbnail: String?) = SAn
 
 @Composable
 private fun AnimeUpdates() {
-    val context = LocalContext.current
-    val navigator = LocalNavigator.currentOrThrow
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        if (AnimeUpdatesState.items == null) AnimeUpdatesState.check(context.applicationContext)
-    }
-    KindScaffold(
-        tab = Mod69Kind.Tab.UPDATES,
-        actions = {
-            IconButton(onClick = { AnimeUpdatesState.check(context.applicationContext) }) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null)
-            }
-        },
-    ) { padding ->
-        val progress = AnimeUpdatesState.progress
-        val items = AnimeUpdatesState.items
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (progress != null) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.width(20.dp).height(20.dp), strokeWidth = 2.dp)
-                    Text(
-                        stringResource(KMR.strings.mod69_anime_updates_checking, progress.first + 1, progress.second),
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
-            }
-            AnimeUpdatesState.failed.takeIf { it.isNotEmpty() }?.let {
-                Text(
-                    stringResource(KMR.strings.mod69_anime_updates_failed, it.joinToString()),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-            val shown = remember(items, tick) {
-                items.orEmpty().filterNot { Mod69Anime.isWatched(context, it.saved.sourceId, it.episode.url) }
-            }
-            if (items != null && shown.isEmpty() && progress == null) {
-                Text(stringResource(KMR.strings.mod69_anime_updates_empty), modifier = Modifier.padding(16.dp))
-            }
-            LazyColumn {
-                items(shown, key = { "${it.saved.sourceId}|${it.saved.url}|${it.episode.url}" }) { item ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                navigator.push(
-                                    Mod69AnimeDetailsScreen(
-                                        item.saved.sourceId,
-                                        sAnimeOf(item.saved.url, item.saved.title, item.saved.thumbnail),
-                                    ),
-                                )
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        AnimeCover(
-                            item.saved.thumbnail,
-                            item.saved.sourceId,
-                            Modifier.width(44.dp).height(62.dp).clip(RoundedCornerShape(4.dp)),
-                        )
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(item.saved.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                            Text(item.episode.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-                            formatDate(item.episode.date_upload).takeIf { it.isNotEmpty() }?.let {
-                                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        IconButton(onClick = {
-                            Mod69Anime.setWatched(context, item.saved.sourceId, item.episode.url, true)
-                            tick++
-                        }) {
-                            Icon(Icons.Outlined.Check, contentDescription = stringResource(KMR.strings.mod69_anime_mark_watched))
-                        }
-                    }
-                }
-            }
-        }
+    KindScaffold(tab = Mod69Kind.Tab.UPDATES, actions = { Mod69AnimeUpdatesActions() }) { padding ->
+        WithAnimeSources(0) { Mod69AnimeUpdatesBody(padding) }
     }
 }
 
