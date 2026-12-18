@@ -278,3 +278,7 @@ shot menu
 tap 540 1150
 sleep 2
 shot menu
+=== b29
+tap 540 358
+sleep 2
+shot panel
