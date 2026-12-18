@@ -821,4 +821,11 @@
     <string name="mod69_anime_remove">Remove from library</string>
     <string name="mod69_anime_updates_first">Tap ⟳ to check your saved anime. The first check only learns the episode lists; new episodes show here from the next check on</string>
     <string name="mod69_anime_clear_updates">Clear the list</string>
+    <string name="mod69_player_resumed">Started where you stopped: %1$s</string>
+    <string name="mod69_player_skip_intro">Skip intro ⏭</string>
+    <string name="mod69_player_skip_ending">Skip ending ⏭</string>
+    <string name="mod69_player_skip_named">Skip %1$s ⏭</string>
+    <string name="mod69_player_next">Next: %1$s…</string>
+    <string name="mod69_player_next_button">Next ⏭</string>
+    <string name="mod69_player_auto_next">Play the next episode when one ends</string>
 </resources>

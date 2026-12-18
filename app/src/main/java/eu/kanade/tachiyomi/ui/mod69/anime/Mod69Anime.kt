@@ -111,11 +111,40 @@ object Mod69Anime {
 
     fun setBuiltInPlayer(context: Context, value: Boolean) = prefs(context).edit { putBoolean("builtin_player", value) }
 
+    fun autoNext(context: Context) = prefs(context).getBoolean("auto_next", true)
+
+    fun setAutoNext(context: Context, value: Boolean) = prefs(context).edit { putBoolean("auto_next", value) }
+
+    /** Where you stopped in an episode: (position, length) in ms. */
+    fun position(context: Context, sourceId: Long, episodeUrl: String): Pair<Long, Long> {
+        val p = prefs(context)
+        return p.getLong("pos_${sourceId}_$episodeUrl", 0L) to p.getLong("len_${sourceId}_$episodeUrl", 0L)
+    }
+
+    fun savePosition(context: Context, sourceId: Long, episodeUrl: String, position: Long, length: Long) =
+        prefs(context).edit {
+            putLong("pos_${sourceId}_$episodeUrl", position)
+            putLong("len_${sourceId}_$episodeUrl", length)
+        }
+
     /** Plays [videos][index] in the built-in player (with the other qualities to switch to) or in a video app. */
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun playWith(context: Context, builtIn: Boolean, sourceId: Long, title: String, videos: List<Video>, index: Int) {
+    fun playWith(
+        context: Context,
+        builtIn: Boolean,
+        sourceId: Long,
+        title: String,
+        videos: List<Video>,
+        index: Int,
+        anime: SAnime? = null,
+        episode: SEpisode? = null,
+        episodes: List<SEpisode> = emptyList(),
+    ) {
         if (builtIn) {
-            Mod69PlayerActivity.start(context, Mod69PlayerActivity.Session(sourceId, title, videos, index))
+            Mod69PlayerActivity.start(
+                context,
+                Mod69PlayerActivity.Session(sourceId, title, videos, index, anime, episode, episodes),
+            )
         } else {
             play(context, videos[index], title)
         }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -401,7 +402,17 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                         Mod69Anime.setWatched(context, sourceId, episode.url, true)
                         watchedTick++
                         runCatching {
-                            Mod69Anime.playWith(context, useBuiltIn, sourceId, "${anime.title} - ${episode.name}", list, index)
+                            Mod69Anime.playWith(
+                                context,
+                                useBuiltIn,
+                                sourceId,
+                                "${anime.title} - ${episode.name}",
+                                list,
+                                index,
+                                anime,
+                                episode,
+                                episodes.orEmpty(),
+                            )
                         }.onFailure { context.toast(KMR.strings.mod69_anime_no_player) }
                     }
                     Column {
@@ -423,6 +434,19 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                                 },
                                 label = { Text(stringResource(KMR.strings.mod69_player_external)) },
                             )
+                        }
+                        if (builtIn) {
+                            var autoNext by remember { mutableStateOf(Mod69Anime.autoNext(context)) }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.clickable {
+                                    autoNext = !autoNext
+                                    Mod69Anime.setAutoNext(context, autoNext)
+                                },
+                            ) {
+                                Checkbox(checked = autoNext, onCheckedChange = null)
+                                Text(stringResource(KMR.strings.mod69_player_auto_next), modifier = Modifier.padding(start = 8.dp))
+                            }
                         }
                         Text(
                             stringResource(KMR.strings.mod69_player_long_press),

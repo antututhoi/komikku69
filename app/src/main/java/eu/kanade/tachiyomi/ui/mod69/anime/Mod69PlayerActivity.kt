@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -38,9 +39,14 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.animesource.model.ChapterType
+import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.network.NetworkHelper
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.kmk.KMR
@@ -59,7 +65,16 @@ import kotlin.math.abs
 class Mod69PlayerActivity : ComponentActivity() {
 
     /** What to play. Videos can't go through an Intent, so they wait here. */
-    data class Session(val sourceId: Long, val title: String, val videos: List<Video>, val index: Int)
+    data class Session(
+        val sourceId: Long,
+        val title: String,
+        val videos: List<Video>,
+        val index: Int,
+        // 4c: the anime and its episodes, for resume and auto next
+        val anime: SAnime? = null,
+        val episode: SEpisode? = null,
+        val episodes: List<SEpisode> = emptyList(),
+    )
 
     companion object {
         @Volatile
@@ -83,6 +98,17 @@ class Mod69PlayerActivity : ComponentActivity() {
     private var resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
     private val hideInfo = Runnable { info.visibility = View.GONE }
     private val hideLock = Runnable { if (locked) lockButton.visibility = View.GONE }
+    private lateinit var titleView: TextView
+    private lateinit var skipButton: TextView
+    private var skipTo = -1L
+    private var lastSaved = 0L
+    private var nextJob: Job? = null
+    private val ticker = object : Runnable {
+        override fun run() {
+            onTick()
+            playerView.postDelayed(this, 500)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,7 +126,139 @@ class Mod69PlayerActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         buildViews(s)
         hideSystemBars()
-        play(savedInstanceState?.getLong("position") ?: 0L)
+        val start = savedInstanceState?.getLong("position") ?: resumePosition(s)
+        play(start)
+        if (savedInstanceState == null && start > 0) showInfo(stringResource(KMR.strings.mod69_player_resumed, time(start)))
+        playerView.post(ticker)
+    }
+
+    // ---------- 4c: resume, skip, auto next, picture-in-picture ----------
+
+    private fun resumePosition(s: Session): Long {
+        val ep = s.episode ?: return 0L
+        val (pos, duration) = Mod69Anime.position(this, s.sourceId, ep.url)
+        // start again when it was almost finished
+        return if (pos < 5_000 || (duration > 0 && pos > duration - 15_000)) 0L else pos
+    }
+
+    private fun savePosition() {
+        val s = session ?: return
+        val ep = s.episode ?: return
+        val p = player ?: return
+        if (p.duration <= 0) return
+        Mod69Anime.savePosition(this, s.sourceId, ep.url, p.currentPosition, p.duration)
+    }
+
+    private fun onTick() {
+        val p = player ?: return
+        val video = session?.videos?.getOrNull(index)
+        val seconds = p.currentPosition / 1000.0
+        val stamp = video?.timestamps?.firstOrNull { seconds >= it.start && seconds < it.end - 1 }
+        if (stamp != null && !isInPictureInPictureMode) {
+            skipTo = (stamp.end * 1000).toLong()
+            skipButton.text = when (stamp.type) {
+                ChapterType.Opening -> stringResource(KMR.strings.mod69_player_skip_intro)
+                ChapterType.Ending -> stringResource(KMR.strings.mod69_player_skip_ending)
+                else -> stringResource(KMR.strings.mod69_player_skip_named, stamp.name.ifBlank { "…" })
+            }
+            skipButton.visibility = View.VISIBLE
+        } else {
+            skipTo = -1L
+            skipButton.visibility = View.GONE
+        }
+        if (System.currentTimeMillis() - lastSaved > 5_000) {
+            lastSaved = System.currentTimeMillis()
+            savePosition()
+        }
+    }
+
+    /** The episode after this one: by episode number when the source gives them, else the list order. */
+    private fun nextEpisode(s: Session): SEpisode? {
+        val current = s.episode ?: return null
+        val list = s.episodes
+        val numbered = list.all { it.episode_number > 0 } && list.map { it.episode_number }.toSet().size == list.size
+        return if (numbered) {
+            list.filter { it.episode_number > current.episode_number }.minByOrNull { it.episode_number }
+        } else {
+            // sources usually list the newest first
+            list.indexOfFirst { it.url == current.url }.takeIf { it > 0 }?.let { list[it - 1] }
+        }
+    }
+
+    private fun playNext() {
+        val s = session ?: return
+        val next = nextEpisode(s) ?: return
+        val source = Mod69Anime.source(s.sourceId) ?: return
+        val anime = s.anime ?: return
+        nextJob?.cancel()
+        showInfo(stringResource(KMR.strings.mod69_player_next, next.name), keep = true)
+        nextJob = lifecycleScope.launch {
+            val videos = runCatching { Mod69Anime.videos(source, next) }.getOrDefault(emptyList())
+            if (videos.isEmpty()) {
+                showInfo(stringResource(KMR.strings.mod69_anime_no_video))
+                return@launch
+            }
+            // keep the same quality when the next episode has it
+            val oldTitle = s.videos.getOrNull(index)?.videoTitle
+            val newIndex = videos.indexOfFirst { it.videoTitle == oldTitle }.takeIf { it >= 0 } ?: 0
+            savePosition()
+            Mod69Anime.addHistory(this@Mod69PlayerActivity, s.sourceId, anime, next)
+            Mod69Anime.setWatched(this@Mod69PlayerActivity, s.sourceId, next.url, true)
+            val newSession = s.copy(title = "${anime.title} - ${next.name}", videos = videos, index = newIndex, episode = next)
+            session = newSession
+            savedSession = newSession
+            index = newIndex
+            titleView.text = newSession.title
+            play(resumePosition(newSession))
+            info.postDelayed(hideInfo, 900)
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        enterPip()
+    }
+
+    private fun enterPip() {
+        val p = player ?: return
+        if (!p.isPlaying || android.os.Build.VERSION.SDK_INT < 26) return
+        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+        val size = p.videoSize
+        val ratio = if (size.width > 0 && size.height > 0) {
+            android.util.Rational(size.width, size.height).let {
+                // Android only allows ratios between 1:2.39 and 2.39:1
+                val r = it.toFloat()
+                when {
+                    r > 2.39f -> android.util.Rational(239, 100)
+                    r < 1 / 2.39f -> android.util.Rational(100, 239)
+                    else -> it
+                }
+            }
+        } else {
+            android.util.Rational(16, 9)
+        }
+        runCatching {
+            enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(ratio).build())
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode) {
+            playerView.hideController()
+            playerView.useController = false
+            topBar.visibility = View.GONE
+            skipButton.visibility = View.GONE
+            info.visibility = View.GONE
+        } else {
+            playerView.useController = !locked
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        savePosition()
+        player?.pause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -111,7 +269,9 @@ class Mod69PlayerActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        player?.pause()
+        savePosition()
+        // keep playing in the small picture-in-picture window
+        if (!isInPictureInPictureMode) player?.pause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -120,6 +280,8 @@ class Mod69PlayerActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (::playerView.isInitialized) playerView.removeCallbacks(ticker)
+        savePosition()
         player?.release()
         player = null
         if (isFinishing) {
@@ -177,8 +339,9 @@ class Mod69PlayerActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(0x66000000)
             setPadding(dp(8), dp(4), dp(8), dp(4))
+            titleView = TextView(this@Mod69PlayerActivity)
             addView(
-                TextView(this@Mod69PlayerActivity).apply {
+                titleView.apply {
                     text = s.title
                     setTextColor(Color.WHITE)
                     textSize = 15f
@@ -188,6 +351,15 @@ class Mod69PlayerActivity : ComponentActivity() {
                 },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
+            addView(
+                textButton("+85 s") {
+                    player?.let { it.seekTo(it.currentPosition + 85_000) }
+                    showInfo("+85 s")
+                },
+            )
+            if (s.episode != null && nextEpisode(s) != null) {
+                addView(textButton(stringResource(KMR.strings.mod69_player_next_button)) { playNext() })
+            }
             if (s.videos.size > 1) {
                 addView(textButton(stringResource(KMR.strings.mod69_player_quality)) { pickQuality() })
             }
@@ -223,6 +395,23 @@ class Mod69PlayerActivity : ComponentActivity() {
             }
         }
         root.addView(info, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+
+        skipButton = textButton("") {
+            if (skipTo > 0) player?.seekTo(skipTo)
+        }.apply {
+            visibility = View.GONE
+            textSize = 16f
+            background = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(0xCC000000.toInt())
+                setStroke(dp(1), Color.WHITE)
+            }
+        }
+        root.addView(
+            skipButton,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END)
+                .apply { setMargins(0, 0, dp(32), dp(96)) },
+        )
 
         setContentView(root)
         setupGestures()
@@ -467,6 +656,15 @@ class Mod69PlayerActivity : ComponentActivity() {
                 playerView.player = created
                 created.addListener(
                     object : Player.Listener {
+                        override fun onPlaybackStateChanged(state: Int) {
+                            if (state == Player.STATE_ENDED) {
+                                val s = session ?: return
+                                s.episode?.let { Mod69Anime.savePosition(this@Mod69PlayerActivity, s.sourceId, it.url, 0L, 0L) }
+                                // auto next episode
+                                if (Mod69Anime.autoNext(this@Mod69PlayerActivity) && nextEpisode(s) != null) playNext()
+                            }
+                        }
+
                         override fun onPlayerError(error: PlaybackException) {
                             Toast.makeText(
                                 this@Mod69PlayerActivity,
