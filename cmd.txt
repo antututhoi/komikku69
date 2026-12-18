@@ -66,3 +66,11 @@ sleep 75
 sh dumpsys notification --noredact | grep -E 'android.title=|android.text=|android.bigText=' | head -30
 sh pm list packages | grep -i tachiyomi
 shot
+=== b8
+launch app.komikku.mod69
+sleep 4
+tap 756 2274
+sleep 4
+tapt Extensions
+sleep 8
+shot
