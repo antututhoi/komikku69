@@ -56,3 +56,7 @@ sleep 4
 tapt seed.tachibk
 sleep 4
 shot
+=== b6
+tap 301 1484
+sleep 5
+shot
