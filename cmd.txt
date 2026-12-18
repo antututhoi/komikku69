@@ -165,3 +165,16 @@ sh logcat -d -t 300 | grep -i -E "backup|Exception" | tail -15
 launch org.cygnusx1.continuum.mod69
 sleep 6
 shot c1
+=== w2
+tap 73 211
+sleep 2
+up
+sleep 1
+tapt ^Settings$
+sleep 3
+up
+up
+sleep 1
+tapt ^Advanced$
+sleep 3
+shot adv
