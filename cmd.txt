@@ -184,3 +184,7 @@ up
 up
 sleep 1
 shot more
+=== w4
+tapt ^Backup and Restore$
+sleep 3
+shot br
