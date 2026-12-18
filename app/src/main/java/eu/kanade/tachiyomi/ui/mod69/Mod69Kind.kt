@@ -52,13 +52,13 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.ui.mod69.anime.AnimeCover
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69Anime
-import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeDetailsScreen
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeCategoriesDialog
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeDetailsScreen
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibraryActions
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibraryBody
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeSourcesList
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesActions
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesBody
-import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeSourcesList
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelBookList
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelReaderScreen
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69Novels
