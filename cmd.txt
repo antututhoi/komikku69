@@ -43,3 +43,7 @@ sleep 1
 tapt Create backup
 sleep 4
 shot create
+=== v2
+tap 540 1053
+sleep 5
+shot picker
