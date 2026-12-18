@@ -33,3 +33,7 @@ sleep 3
 tap 328 1775
 sleep 3
 shot
+=== b3
+tap 788 1795
+sleep 4
+shot
