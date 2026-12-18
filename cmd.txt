@@ -67,3 +67,33 @@ sleep 3
 tapt seed2.tachibk
 sleep 4
 shot pick2
+=== t5
+tap 311 1650
+sleep 5
+tap 540 2253
+sleep 25
+shot restored
+key BACK
+sleep 2
+key BACK
+sleep 2
+tap 756 2274
+sleep 3
+tapt ^Extensions
+sleep 4
+tap 975 812
+sleep 2
+tapt ^Trust$
+sleep 3
+tap 971 2274
+sleep 2
+up
+sleep 1
+tapt ^Settings$
+sleep 2
+tapt ^Appearance$
+sleep 2
+up
+up
+sleep 1
+shot appear
