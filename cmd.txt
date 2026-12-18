@@ -205,3 +205,22 @@ tap 979 2252
 sleep 6
 sh ls -la /sdcard/Documents
 shot b3
+=== w8
+sh pm clear org.cygnusx1.continuum.mod69
+launch org.cygnusx1.continuum.mod69
+sleep 6
+tap 73 211
+sleep 2
+up
+sleep 1
+tapt ^Settings$
+sleep 3
+up
+up
+up
+sleep 1
+tapt ^Backup and Restore$
+sleep 3
+tapt ^Restore Settings$
+sleep 4
+shot r1
