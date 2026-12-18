@@ -69,3 +69,9 @@ sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; echo ok
 key BACK
 sleep 3
 shot after
+=== v6
+tap 540 1053
+sleep 5
+tapt Internal shared storage
+sleep 3
+shot list
