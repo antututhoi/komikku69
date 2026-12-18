@@ -77,6 +77,7 @@ class Mod69PlayerActivity : ComponentActivity() {
     private lateinit var info: TextView
     private lateinit var topBar: LinearLayout
     private lateinit var lockButton: ImageButton
+    private lateinit var fitButton: TextView
     private var index = 0
     private var locked = false
     private var resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -190,7 +191,8 @@ class Mod69PlayerActivity : ComponentActivity() {
             if (s.videos.size > 1) {
                 addView(textButton(stringResource(KMR.strings.mod69_player_quality)) { pickQuality() })
             }
-            addView(textButton(stringResource(KMR.strings.mod69_player_fit)) { cycleResize() })
+            fitButton = textButton(stringResource(KMR.strings.mod69_player_fit)) { cycleResize() }
+            addView(fitButton)
             addView(iconButton(R.drawable.ic_mod69_lock_24dp, stringResource(KMR.strings.mod69_player_lock)) { setLocked(true) })
         }
         root.addView(
@@ -256,15 +258,15 @@ class Mod69PlayerActivity : ComponentActivity() {
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
         playerView.resizeMode = resizeMode
-        showInfo(
-            stringResource(
-                when (resizeMode) {
-                    AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> KMR.strings.mod69_player_zoom
-                    AspectRatioFrameLayout.RESIZE_MODE_FILL -> KMR.strings.mod69_player_stretch
-                    else -> KMR.strings.mod69_player_fit
-                },
-            ),
+        val name = stringResource(
+            when (resizeMode) {
+                AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> KMR.strings.mod69_player_zoom
+                AspectRatioFrameLayout.RESIZE_MODE_FILL -> KMR.strings.mod69_player_stretch
+                else -> KMR.strings.mod69_player_fit
+            },
         )
+        fitButton.text = name
+        showInfo(name)
     }
 
     private fun pickQuality() {
