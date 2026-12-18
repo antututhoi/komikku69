@@ -121,3 +121,9 @@ sleep 5
 tap 971 2274
 sleep 3
 shot
+=== u11
+swipe 540 1800 540 600
+sleep 2
+tapt Settings
+sleep 3
+shot
