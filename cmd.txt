@@ -30,3 +30,10 @@ tapt Data and storage
 sleep 3
 tapt Restore backup
 sleep 4
+=== b3
+up
+sleep 1
+tapt seed.tachibk
+sleep 4
+tapt ^Restore$
+sleep 5
