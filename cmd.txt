@@ -102,3 +102,17 @@ sleep 1
 tapt ^Add$
 sleep 1
 shot e1
+=== r11
+key BACK
+tap 582 654
+sleep 1
+tap 708 654
+sleep 1
+key DEL
+key DEL
+key DEL
+key DEL
+text Watched
+tap 834 654
+sleep 1
+shot e2
