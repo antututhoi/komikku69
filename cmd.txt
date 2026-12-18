@@ -194,3 +194,17 @@ sleep 2
 tapt Update log
 sleep 3
 shot log
+=== t11
+key BACK
+sleep 2
+tap 108 2274
+sleep 3
+tapt ^Tensei Kizoku
+sleep 10
+tap 300 2250
+sleep 3
+tapt ^Pages$
+sleep 2
+tapt Load pages
+sleep 25
+shot pages
