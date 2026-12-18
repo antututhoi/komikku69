@@ -440,3 +440,14 @@ host curl -sSL https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.mi
 host curl -sSL https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json | jq -r '.[] | .apk' | grep -i -E "\.en\.|allanime|pahe|gogo|hianime|kai" | head -40
 === p5
 host cd /tmp && for a in aniyomi-all.anizone-v16.16.apk aniyomi-en.animepahe-v16.60.apk; do curl -sSL -o $a https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/$a && adb install -r $a 2>&1 | tail -1; done
+=== p6
+host cd /tmp && curl -sSL -o k65.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k65.apk 2>&1 | tail -1
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+stop app.komikku.mod69
+launch app.komikku.mod69
+sleep 6
+tapt ^OK$
+sleep 2
+tapt ^Library$
+sleep 3
+shot a1
