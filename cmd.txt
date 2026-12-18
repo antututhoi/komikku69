@@ -313,3 +313,16 @@ sleep 4
 tap 540 1742
 sleep 4
 shot r1
+=== w20
+tap 693 1322
+sleep 5
+shot r2
+tap 540 1935
+sleep 3
+tapt ^Confirm$
+sleep 4
+tap 540 2163
+sleep 3
+tapt ^Confirm$
+sleep 8
+shot r3
