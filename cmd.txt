@@ -116,3 +116,9 @@ text Watched
 tap 834 654
 sleep 1
 shot e2
+=== r12
+tap 880 212
+sleep 1
+tapt ^Edit categories$
+sleep 2
+shot e3
