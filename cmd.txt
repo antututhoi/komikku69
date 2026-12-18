@@ -570,3 +570,19 @@ sleep 2
 tap 1200 540
 sleep 1
 shot v3
+=== p18
+sh input tap 1800 600 & sleep 0.12; input tap 1800 600
+sleep 0.3
+shot g1
+sleep 2
+swipe 800 600 1600 600 800
+sleep 0.2
+shot g2
+sleep 2
+tap 2200 71
+sleep 0.5
+shot g3
+sleep 2
+tap 2310 71
+sleep 0.5
+shot g4
