@@ -112,3 +112,13 @@ sleep 3
 tapt seed2.tachibk
 sleep 5
 shot dlg
+=== v11
+swipe 540 1700 540 900 300
+sleep 1
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tapt seed2.tachibk
+sleep 5
+shot dlg
