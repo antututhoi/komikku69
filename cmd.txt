@@ -40,3 +40,17 @@ sleep 3
 tapt ^Get started$
 sleep 3
 shot o1
+=== r7
+tapt ^Select “Documents”$
+sleep 3
+tapt (?i)^allow$
+sleep 2
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
+shot o2
