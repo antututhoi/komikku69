@@ -467,3 +467,9 @@ shot a3
 tapt ^AniZone
 sleep 10
 shot a4
+=== p10
+back
+sleep 2
+tapt ^AnimePahe
+sleep 15
+shot a5
