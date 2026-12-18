@@ -127,7 +127,17 @@ object Mod69Extensions {
                     else -> failed += ext.name
                 }
             }
-            val names = Injekt.get<SourceManager>().let { sm -> notFound.map { sm.getOrStub(it).name } }
+            val names = Injekt.get<SourceManager>().let { sm ->
+                notFound.map { id -> sm.getOrStub(id).name.ifBlank { "source $id" } }
+            }
+            val untrusted = manager.untrustedExtensionsFlow.first().map { it.name }
+            val noStores = runCatching {
+                Injekt.get<mihon.domain.extension.repository.ExtensionStoreRepository>().getAll().isEmpty()
+            }.getOrDefault(false)
+            if (toInstall.isEmpty() && untrusted.isEmpty() && !noStores && names.isEmpty()) {
+                context.cancelMod69(id)
+                return@withLock 0
+            }
             Mod69Progress.finish(
                 context,
                 id,
@@ -136,11 +146,19 @@ object Mod69Extensions {
                     if (done.isNotEmpty()) add("Installed: ${done.joinToString()}")
                     if (waiting.isNotEmpty()) add("Waiting for your tap: ${waiting.joinToString()}")
                     if (failed.isNotEmpty()) add("Failed: ${failed.joinToString()}")
-                    if (names.isNotEmpty()) add("Not in your extension stores: ${names.joinToString()}")
+                    if (untrusted.isNotEmpty()) {
+                        add("Installed but waiting for Trust: ${untrusted.joinToString()} (Browse → Extensions → Trust)")
+                    }
+                    if (noStores) add("No extension stores added yet: add one in Browse → Extensions, then tap Install missing extensions")
+                    if (names.isNotEmpty() && !noStores) add("Not in your extension stores: ${names.joinToString()}")
                 },
             )
             toInstall.size + notFound.size
         }
+    }
+
+    private fun Context.cancelMod69(id: Int) {
+        runCatching { androidx.core.app.NotificationManagerCompat.from(this).cancel(id) }
     }
 
     fun schedule(context: Context) {
