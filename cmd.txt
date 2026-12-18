@@ -406,3 +406,8 @@ sleep 4
 tapt app\.komikku\.mod69_2026-12-18_15-21\.tachibk
 sleep 4
 shot c6
+=== w35
+tapt ^Restore$
+sleep 25
+shot c7
+sh dumpsys notification --noredact | grep -A3 -i "restore" | grep -E "android.title|android.text" | head
