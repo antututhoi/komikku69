@@ -1,0 +1,24 @@
+=== b1
+host git fetch -q origin backup69-files && git show FETCH_HEAD:seed.tachibk > /tmp/seed.tachibk && adb push /tmp/seed.tachibk /sdcard/Download/seed.tachibk
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+launch app.komikku.mod69
+sleep 6
+tapt OK
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 1053
+sleep 4
+tap 281 1216
+sleep 3
+tap 540 2274
+sleep 3
+tap 877 1388
+sleep 4
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 3
+shot
