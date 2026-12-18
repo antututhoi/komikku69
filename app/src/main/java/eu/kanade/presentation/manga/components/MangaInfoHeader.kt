@@ -295,18 +295,18 @@ fun MangaActionRow(
         if (!mod69HideLibrary) {
             // KMK <--
             MangaActionButton(
-            title = if (favorite) {
-                // KMK -->
-                mod69CategoryText.ifEmpty { stringResource(MR.strings.in_library) }
-                // KMK <--
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
-            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
-            onClick = onAddToLibraryClicked,
-            onLongClick = onEditCategory,
-        )
+                title = if (favorite) {
+                    // KMK -->
+                    mod69CategoryText.ifEmpty { stringResource(MR.strings.in_library) }
+                    // KMK <--
+                } else {
+                    stringResource(MR.strings.add_to_library)
+                },
+                icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+            )
             // KMK -->
         }
         // KMK <--
