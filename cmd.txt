@@ -152,3 +152,15 @@ shot k_top
 up
 sleep 2
 shot k_down
+=== t8
+tap 300 2250
+sleep 3
+shot p_chapters
+tapt ^Pages$
+sleep 3
+tapt Load pages
+sleep 10
+shot p_pages
+tapt ^Bookmarks$
+sleep 2
+shot p_bm
