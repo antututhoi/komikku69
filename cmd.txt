@@ -539,3 +539,19 @@ sleep 2
 tapt ^History$
 sleep 3
 shot n3
+=== p15
+sh printf 'Chapter 1\n\nIt was a quiet morning in the test town.\n\nChapter 2\n\nThe end.\n' > "/sdcard/Documents/books/Test Novel.txt"; ls -la /sdcard/Documents/books
+launch app.komikku.mod69
+sleep 3
+tapt ^History$
+sleep 2
+tapt ^Library$
+sleep 4
+tapt ^Test Novel$
+sleep 5
+shot n2
+tap 74 212
+sleep 2
+tapt ^History$
+sleep 3
+shot n3
