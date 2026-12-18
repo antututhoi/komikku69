@@ -200,3 +200,8 @@ sleep 1
 tapt ^OK$
 sleep 4
 shot b2
+=== w7
+tap 979 2252
+sleep 6
+sh ls -la /sdcard/Documents
+shot b3
