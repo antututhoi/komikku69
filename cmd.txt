@@ -128,3 +128,13 @@ sleep 1
 tap 708 1064
 sleep 1
 shot e4
+=== r14
+tap 477 1074
+key MOVE_END
+key DEL
+key DEL
+key DEL
+key DEL
+text Watched
+sleep 1
+shot e5
