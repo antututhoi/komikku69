@@ -170,7 +170,11 @@ internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifie
             TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
         }
         all == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        all.isEmpty() -> Text(stringResource(KMR.strings.mod69_novels_empty), modifier = modifier.padding(contentPadding).padding(16.dp))
+        // after a restore or a new install Android forgets the folder permission: offer to pick it again
+        all.isEmpty() -> Column(modifier.padding(contentPadding).padding(16.dp)) {
+            Text(stringResource(KMR.strings.mod69_novels_empty))
+            TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
+        }
         else -> {
             val tabs = listOf<String?>(null) + s.categories
             if (tab >= tabs.size) tab = 0
