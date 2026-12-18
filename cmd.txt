@@ -17,3 +17,26 @@ sh dumpsys activity activities | grep -i -m3 "pinned\|PictureInPicture"
 sleep 2
 shot p3
 sh dumpsys activity activities | grep -i -E "mode=pinned|windowingMode=2|Mod69Player" | head -5
+=== r6
+sh su 0 am force-stop app.komikku.mod69
+launch app.komikku.mod69
+sleep 6
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 3
+tap 281 1216
+sleep 2
+tap 540 2274
+sleep 2
+tap 877 1388
+sleep 2
+tapt ^Next$
+tapt ^Next$
+tapt ^Next$
+sleep 3
+tapt ^Get started$
+sleep 3
+shot o1
