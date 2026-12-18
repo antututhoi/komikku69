@@ -257,3 +257,7 @@ sleep 1
 tapt ^Next$
 sleep 2
 shot b2
+=== s6
+tapt ^Restore backup$
+sleep 3
+shot b3
