@@ -164,3 +164,8 @@ shot p_pages
 tapt ^Bookmarks$
 sleep 2
 shot p_bm
+=== t9
+tapt ^Pages$
+sleep 8
+shot pages2
+sh logcat -d -t 400 | grep -i -E "coil|mangadex|uploads|Mod69" | tail -15
