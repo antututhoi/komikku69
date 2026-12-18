@@ -282,3 +282,24 @@ shot menu
 tap 540 358
 sleep 2
 shot panel
+=== b30
+tap 234 382
+sleep 1
+tap 540 1500
+sleep 6
+shot running
+tap 300 1300
+sleep 0.5
+shot paused
+sleep 4
+shot paused_later
+tap 300 1300
+sleep 0.5
+shot resumed
+swipe 300 1700 300 900 200
+sleep 0.5
+shot faster
+sleep 5
+swipe 900 1300 100 1300 200
+sleep 0.5
+shot stopped
