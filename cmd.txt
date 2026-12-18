@@ -361,3 +361,7 @@ sleep 3
 tapt ^Create backup$
 sleep 3
 shot k1
+=== w27
+tapt ^Create$
+sleep 4
+shot k2
