@@ -289,3 +289,13 @@ sleep 3
 tapt ^Allow$
 sleep 4
 shot l5
+=== w18
+tap 540 1015
+sleep 3
+shot b1
+tap 540 1166
+sleep 3
+tap 540 1316
+sleep 4
+shot b2
+sh ls -la /sdcard/Documents
