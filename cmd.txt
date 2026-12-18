@@ -376,3 +376,7 @@ sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
 launch app.komikku.mod69
 sleep 8
 shot c1
+=== w30
+tapt ^OK$
+sleep 3
+shot c2
