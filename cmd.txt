@@ -156,3 +156,7 @@ key DEL
 key DEL
 text Soon
 sleep 1
+=== r17
+tap 835 729
+sleep 2
+shot e7
