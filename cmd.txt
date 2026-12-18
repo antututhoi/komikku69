@@ -188,3 +188,7 @@ shot more
 tapt ^Backup and Restore$
 sleep 3
 shot br
+=== w5
+tapt ^Backup Settings$
+sleep 4
+shot b1
