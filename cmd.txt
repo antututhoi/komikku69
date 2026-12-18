@@ -47,3 +47,12 @@ shot create
 tap 540 1053
 sleep 5
 shot picker
+=== v3
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow; echo ok
+tapt ^Cancel$
+sleep 2
+key BACK
+sleep 2
+tap 540 1053
+sleep 5
+shot picker
