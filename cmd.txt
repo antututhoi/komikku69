@@ -714,3 +714,16 @@ shot t3
 tapt ^Updates$
 sleep 3
 shot t4
+=== q7
+tap 2224 604
+sleep 1
+shot u1
+tapt ^Library$
+sleep 2
+tap 994 380
+sleep 1
+tapt ^All \(4\)$
+sleep 1
+longt ^Charlie Days$
+sleep 2
+shot u2
