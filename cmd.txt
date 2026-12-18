@@ -192,3 +192,11 @@ shot br
 tapt ^Backup Settings$
 sleep 4
 shot b1
+=== w6
+tap 540 1260
+text test6969
+key BACK
+sleep 1
+tapt ^OK$
+sleep 4
+shot b2
