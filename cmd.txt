@@ -139,3 +139,9 @@ sleep 2
 tapt Create backup
 sleep 4
 shot create
+=== v14
+tapt Data and storage
+sleep 3
+tapt Create backup
+sleep 4
+shot create
