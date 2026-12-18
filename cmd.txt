@@ -275,3 +275,7 @@ sh su 0 ls /data/data/org.cygnusx1.continuum.mod69/databases
 tap 774 674
 sleep 3
 shot l2
+=== w15
+tap 540 1377
+sleep 4
+shot l3
