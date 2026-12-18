@@ -115,3 +115,9 @@ sleep 3
 key BACK
 sh logcat -b crash -d | tail -30
 sh pidof app.komikku.mod69
+=== u10
+launch app.komikku.mod69
+sleep 5
+tap 971 2274
+sleep 3
+shot
