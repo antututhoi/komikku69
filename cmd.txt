@@ -467,3 +467,5 @@ shot sorted
 tap 912 1164
 sleep 0.5
 shot refresh
+=== b39
+quit
