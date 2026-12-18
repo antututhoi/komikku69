@@ -152,3 +152,8 @@ shot opts
 tapt ^Create$
 sleep 5
 shot save
+=== v16
+tap 978 1430
+sleep 8
+sh ls -la /sdcard/Documents/
+shot saved
