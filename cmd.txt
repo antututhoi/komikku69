@@ -88,3 +88,19 @@ tapt Floating category switcher
 tapt Big title with search
 sleep 1
 shot settings
+=== b10
+key BACK
+sleep 1
+key BACK
+sleep 1
+tap 108 2274
+sleep 3
+shot lib
+tapt ^Unread$
+sleep 2
+shot unread
+tapt ^Unread$
+sleep 1
+up
+sleep 2
+shot scrolled
