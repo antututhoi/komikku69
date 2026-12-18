@@ -45,3 +45,14 @@ sleep 3
 tapt seed.tachibk
 sleep 4
 shot
+=== b5
+sh cp /sdcard/Download/seed.tachibk /sdcard/Documents/seed.tachibk
+key BACK
+sleep 2
+key BACK
+sleep 2
+tap 788 1795
+sleep 4
+tapt seed.tachibk
+sleep 4
+shot
