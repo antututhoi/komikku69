@@ -231,3 +231,10 @@ shot entry
 tapt ^The New Gate$
 sleep 12
 shot entry
+=== b22
+tap 400 1960
+sleep 15
+shot reader
+longtap 540 1200
+sleep 3
+shot actions
