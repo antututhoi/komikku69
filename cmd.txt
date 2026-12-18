@@ -436,3 +436,5 @@ sh echo alive
 host for u in https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json https://raw.githubusercontent.com/Kohi-den/extensions/main/index.min.json https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json; do echo "== $u"; curl -sSL -m 20 "$u" | head -c 300; echo; done
 === p3
 host curl -sSL https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json | jq -r '.[] | select(.lang=="en" or .lang=="all") | "\(.apk) \(.nsfw)"' | head -60
+=== p4
+host curl -sSL https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json | jq -r '.[] | .apk' | grep -i -E "\.en\.|allanime|pahe|gogo|hianime|kai" | head -40
