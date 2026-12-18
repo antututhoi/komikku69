@@ -650,3 +650,9 @@ sleep 7
 tapt ^Library$
 sleep 4
 shot l1
+=== q3
+tapt ^OK$
+sleep 2
+tapt ^Library$
+sleep 4
+shot l1
