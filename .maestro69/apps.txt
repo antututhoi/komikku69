@@ -16,3 +16,7 @@ Yokai | null2264/yokai-nightly | mihon
 69-Media Helper | artifact:antututhoi/69-media-helper#x86_64 | other
 69-RSAF | artifact:antututhoi/RSAF69#x86_64 | other
 69-Aquarium | artifact:antututhoi/69-aquarium | other
+69-Next Player | artifact:antututhoi/nextplayer69 | other
+69-Material Files | artifact:antututhoi/MaterialFiles69 | other
+69-Continuum | artifact:antututhoi/continuum69 | other
+69-YTDLnis | artifact:antututhoi/ytdlnis69 | other
