@@ -4,3 +4,16 @@ sh dumpsys package app.komikku.mod69 | grep -m2 version
 launch app.komikku.mod69
 sleep 8
 shot
+=== u2
+tapt OK
+sleep 3
+shot
+tapt Browse
+sleep 4
+shot
+tapt More
+sleep 3
+tapt Settings
+sleep 3
+shot
+sh logcat -b crash -d | tail -20
