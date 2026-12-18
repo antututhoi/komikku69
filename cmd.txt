@@ -299,3 +299,17 @@ tap 540 1316
 sleep 4
 shot b2
 sh ls -la /sdcard/Documents
+=== w19
+sh grep -o '"theme[^,]*' /sdcard/Documents/settings.json | head
+sh pm clear com.noaisu.loliSnatcher.mod69
+launch com.noaisu.loliSnatcher.mod69
+sleep 8
+tap 540 1377
+sleep 3
+tap 540 351
+sleep 4
+tap 979 2252
+sleep 4
+tap 540 1742
+sleep 4
+shot r1
