@@ -1,2 +1,53 @@
 === t0
 host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /tmp/ff.log 2>&1; which ffmpeg
+=== t1
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+launch app.komikku.mod69
+sleep 6
+tapt OK
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 1053
+sleep 4
+tap 281 1216
+sleep 3
+tap 540 2274
+sleep 3
+tap 877 1388
+sleep 4
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 3
+tap 971 2274
+sleep 3
+tapt Data and storage
+sleep 3
+tapt Restore backup
+sleep 4
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tapt seed2.tachibk
+sleep 4
+tap 296 1300
+sleep 5
+tap 540 2253
+sleep 25
+key BACK
+sleep 2
+key BACK
+sleep 2
+tap 756 2274
+sleep 3
+tapt ^Extensions
+sleep 4
+tap 975 812
+sleep 2
+tapt ^Trust$
+sleep 3
+shot ext
