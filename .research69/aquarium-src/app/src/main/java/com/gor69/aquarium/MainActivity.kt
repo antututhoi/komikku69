@@ -32,6 +32,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.math.roundToInt
 
 /**
@@ -63,7 +64,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         dp = resources.displayMetrics.density
         // the Shizuku "Allow" answer arrives while this screen is paused, so listen for the whole life of the screen
         runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuListener) }
-        ui = pickUi(AquaSettings.load(this).theme)
+        ui = pickUi(AquaSettings.load(this).theme).let { withAccent(it) }
         build()
         // status bar style: only after the screen exists
         window.statusBarColor = ui.bg
@@ -85,6 +86,25 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             Ui(0xFFF4F6F7.toInt(), Color.WHITE, 0xFF15191B.toInt(), 0xFF5F6B72.toInt(), 0xFFE3E8EA.toInt(),
                 0xFF167F97.toInt(), Color.WHITE, 0xFFEDF1F2.toInt())
         }
+    }
+
+    /** the app's accent color: default, one of the fish color set, or your own */
+    private fun withAccent(u: Ui): Ui {
+        val mode = prefs.getInt("accentMode", 0)
+        if (mode == 0) return u
+        val st = AquaSettings.load(this)
+        var a = if (mode == 2) prefs.getInt("accentColor", u.accent)
+        else (st.colors ?: Palettes.colors("Natural")).let { it[prefs.getInt("accentPick", 0).coerceIn(0, it.size - 1)] }
+        a = a or 0xFF000000.toInt()
+        val dark = u.bg == Color.BLACK
+        val lum = (0.299 * Color.red(a) + 0.587 * Color.green(a) + 0.114 * Color.blue(a)) / 255.0
+        // keep it readable on the background
+        if (dark && lum < 0.35) a = Palettes.mix(a, Color.WHITE, 0.35f)
+        if (!dark && lum > 0.75) a = Palettes.mix(a, Color.BLACK, 0.35f)
+        val l2 = (0.299 * Color.red(a) + 0.587 * Color.green(a) + 0.114 * Color.blue(a)) / 255.0
+        val on = if (l2 > 0.6) 0xFF101415.toInt() else Color.WHITE
+        val chip = Palettes.mix(u.chip, a, if (dark) 0.12f else 0.08f)
+        return Ui(u.bg, u.card, u.text, u.sub, u.line, a, on, chip)
     }
 
     private fun put(k: String, v: Any) {
@@ -305,10 +325,25 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             number(R.drawable.ic_theme, "Light patterns", s.caustics, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("caustics", it) },
             divider(),
             number(R.drawable.ic_ripple, "Bubbles", s.bubbles, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("bubbles", it) },
-            divider(),
-            toggle(R.drawable.ic_fishline, "Also on the fish (much lighter)", s.fishFx, battery = 2) { put("fishFx", it) },
         ))
-        floorTab.addView(note("The fish swim near the surface, so they get only a little of the water color, blur and light."))
+        floorTab.addView(section("Deep look on the fish"))
+        floorTab.addView(card(
+            toggle(R.drawable.ic_fishline, "Deep water look on the fish", s.fishFx, battery = 2) { put("fishFx", it) },
+            divider(),
+            toggle(R.drawable.ic_link, "Same as the floor (lighter)", s.fishLink, battery = 0) { put("fishLink", it); recreate() },
+            *(if (s.fishLink) emptyArray() else arrayOf(
+                divider(),
+                row(R.drawable.ic_palette, "Water color on the fish", swatchButton("fishWater", 0xFF1E5A64.toInt(), "Water color on the fish")),
+                divider(),
+                number(R.drawable.ic_palette, "Water color over them", s.fishTint, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("fishTint", it) },
+                divider(),
+                number(R.drawable.ic_blur, "Out of focus", s.fishBlur, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 2) { put("fishBlur", it) },
+                divider(),
+                number(R.drawable.ic_theme, "Light patterns", s.fishLight, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("fishLight", it) },
+            )),
+        ))
+        floorTab.addView(note(if (s.fishLink) "Linked: the fish get a lighter copy of the floor's look (they swim near the surface). Turn the link off to set the fish on their own."
+            else "The fish have their own deep water look now."))
 
         // ================= WATER
         waterTab.addView(section("Ripples"))
@@ -335,6 +370,35 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             number(R.drawable.ic_battery, "Touch cooldown", s.touchCooldown / 50, 0, 20, 1, { if (it == 0) "Off" else "${it * 50} ms" }, battery = 0) { put("touchCooldown", it * 50) },
         ))
         waterTab.addView(note("Cooldown: the least time between two touch effects (ripple, scare, push). Longer = lighter on the phone."))
+
+        waterTab.addView(section("Life around the pond"))
+        val seasons = listOf("Auto (from the date)", "Spring: sakura petals", "Summer: more dragonflies", "Autumn: falling leaves", "Winter: snow", "Off")
+        waterTab.addView(card(
+            toggle(R.drawable.ic_theme, "Day and night colors", s.dayCycle, battery = 1) { put("dayCycle", it) },
+            divider(),
+            number(R.drawable.ic_leaf, "Season", s.season, 0, 5, 1, { seasons[it] }, battery = 1) { put("season", it) },
+            number(R.drawable.ic_leaf, "Petals, leaves, snow", s.seasonAmount, 1, 10, 1, { "$it" }, battery = 1) { put("seasonAmount", it) },
+            divider(),
+            toggle(R.drawable.ic_fish, "Visitors (dragonflies, butterflies, frog, fireflies)", s.visitors, battery = 1) { put("visitors", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "Koi jump out of the water", s.koiJump, battery = 0) { put("koiJump", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "A rare fish visits sometimes", s.rareVisitor, battery = 0) { put("rareVisitor", it) },
+        ))
+        waterTab.addView(note("Day and night follow your clock: warm sunrise and sunset, blue moonlight, glowing fish and fireflies at night. Lotus flowers close at night."))
+        waterTab.addView(section("Fun"))
+        waterTab.addView(card(
+            toggle(R.drawable.ic_touch, "Tilt the phone: the water moves", s.tilt, battery = 2) { put("tilt", it) },
+            divider(),
+            toggle(R.drawable.ic_fishline, "New notification = food", s.notifFood, battery = 0) { on ->
+                put("notifFood", on)
+                if (on && !foodAccess()) {
+                    Toast.makeText(this, "Turn on \"69-Aquarium food\" in the next screen", Toast.LENGTH_LONG).show()
+                    runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                }
+            },
+        ))
+        waterTab.addView(note("New notification = food: when a notification comes in, a few pellets fall into the water and the fish rush to them. It needs notification access only to notice that one came; it reads nothing in it."))
 
         // ================= SETTINGS
         setTab.addView(section("View"))
@@ -398,6 +462,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 recreate()
             },
             divider(),
+            toggle(R.drawable.ic_theme, "Show on Always On Display & charging screen", s.aodShow, battery = 3) { on ->
+                put("aodShow", on)
+                if (on && !full) Toast.makeText(this, "This needs Full visibility (100%) on", Toast.LENGTH_LONG).show()
+            },
+            number(R.drawable.ic_opacity, "Brightness there", s.aodDim, 10, 100, 5, { "$it%" }, battery = 1) { put("aodDim", it) },
+            divider(),
             segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Pixel art"), pixStyle, battery = 2) {
                 val size = prefs.getInt("pixelSize", 4)
                 if (it == 0) put("pixel", 0) else { prefs.edit().putInt("pixelMode", it - 1).putInt("pixel", size).apply() }
@@ -412,8 +482,28 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
             "\n\nPixel filter: the normal picture made blocky. Pixel art: hard pixels with outlines and flat colors."))
 
+        setTab.addView(section("Wallpaper & screen saver"))
+        setTab.addView(card(
+            row(R.drawable.ic_fish, "Set as live wallpaper", smallButton("Set") {
+                val i = Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                    .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(this, AquaWallpaper::class.java))
+                runCatching { startActivity(i) }.onFailure { runCatching { startActivity(Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } }
+            }),
+            divider(),
+            row(R.drawable.ic_theme, "Screen saver while charging", smallButton("Open") {
+                runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }.onFailure {
+                    Toast.makeText(this, "Your phone has no screen saver setting", Toast.LENGTH_LONG).show()
+                }
+            }),
+            divider(),
+            row(R.drawable.ic_palette, "Background there", swatchButton("sceneBg", 0xFF0A1C22.toInt(), "Background")),
+        ))
+        setTab.addView(note("Live wallpaper: the pond is your home and lock screen picture. Touch the water to play with the fish and tap to feed them (no Shizuku needed). Screen saver: choose 69-Aquarium in Screen saver, it shows while charging.\n\nAlways On Display: with Full visibility on, the fish keep swimming dimly on the AOD / charging screen, like Power Line does. It uses more battery while the screen is off."))
+
         setTab.addView(section("Battery"))
         setTab.addView(card(
+            toggle(R.drawable.ic_battery, "Pause in full-screen apps (videos, games)", s.pauseFullscreen, battery = 0) { put("pauseFullscreen", it) },
+            divider(),
             steps(R.drawable.ic_speed, "Frames per second", AquaSettings.FPS_STEPS, s.fps, { "$it fps" }, battery = 4) { put("fps", it) },
             divider(),
             toggle(R.drawable.ic_battery, "Pause in battery saver", s.pauseInSaver, battery = 0) { put("pauseInSaver", it) },
@@ -432,6 +522,13 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             segmented(R.drawable.ic_theme, "App theme", themes, themes.indexOf(s.theme).coerceAtLeast(0)) {
                 put("theme", themes[it])
                 recreate()
+            },
+            divider(),
+            segmented(R.drawable.ic_palette, "App color", listOf("Default", "Fish colors", "Custom"), prefs.getInt("accentMode", 0)) {
+                prefs.edit().putInt("accentMode", it).apply()
+                if (it == 1) prefs.edit().putInt("accentPick", (prefs.getInt("accentPick", -1) + 1) % 8).apply()
+                if (it == 2) editColor("App color", prefs.getInt("accentColor", ui.accent)) { c -> prefs.edit().putInt("accentColor", c).apply(); recreate() }
+                else recreate()
             },
             divider(),
             row(R.drawable.ic_palette, "Preview background", swatchButton("previewBg", 0xFF0B1A22.toInt(), "Preview background") { c -> tank.background = round(c, 14f) }),
@@ -1086,6 +1183,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             startForegroundService(Intent(this, AquariumService::class.java))
         }
         refresh()
+    }
+
+    private fun foodAccess(): Boolean {
+        val list = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+        return list.contains(packageName)
     }
 
     private fun askAccessibility() {

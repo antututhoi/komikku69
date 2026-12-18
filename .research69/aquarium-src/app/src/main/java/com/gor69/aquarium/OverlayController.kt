@@ -75,7 +75,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private val watchdog = object : Runnable {
         override fun run() {
             val v = view ?: return
-            if (shouldDraw()) {
+            if (shouldDraw() && !ambient()) {
                 if (!v.isRunning || v.visibility != View.VISIBLE) {
                     applyRunState()
                 } else if (SystemClock.uptimeMillis() - v.lastFrameUptime > 1500) {
@@ -111,8 +111,39 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         return pm.isInteractive && stateOn
     }
 
-    private fun shouldDraw() = screenOn() && !(settings.pauseInSaver && pm.isPowerSaveMode) &&
-        !(settings.hideInApp && AquaSettings.prefs(ctx).getBoolean("appOpen", false))
+    /**
+     * Always On Display / charging screen: the phone is "asleep" but the screen still shows the clock.
+     * Only the accessibility layer (Full visibility) is allowed to stay there.
+     */
+    private fun ambient(): Boolean {
+        if (normal || !settings.aodShow || pm.isInteractive) return false
+        val st = dm.getDisplay(Display.DEFAULT_DISPLAY)?.state ?: return false
+        return st == Display.STATE_DOZE || st == Display.STATE_DOZE_SUSPEND || st == Display.STATE_ON
+    }
+
+    /** an app is full screen (video, game): the status bar is hidden */
+    private var fullscreen = false
+
+    private fun shouldDraw(): Boolean {
+        val amb = ambient()
+        return (screenOn() || amb) && !(settings.pauseInSaver && pm.isPowerSaveMode) &&
+            !(!amb && settings.pauseFullscreen && fullscreen) &&
+            !(settings.hideInApp && AquaSettings.prefs(ctx).getBoolean("appOpen", false))
+    }
+
+    /** a new fish view with its listeners */
+    private fun newView(): AquariumView {
+        val v = AquariumView(ctx)
+        v.settings = settings
+        v.setOnApplyWindowInsetsListener { _, ins ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val fs = !ins.isVisible(android.view.WindowInsets.Type.statusBars())
+                if (fs != fullscreen) { fullscreen = fs; main.post { applyRunState() } }
+            }
+            ins
+        }
+        return v
+    }
 
     // ---------------------------------------------------------------- where things go
 
@@ -220,8 +251,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         // safety: touch mode never survives a restart
         setTouchMode(false)
         settings = AquaSettings.load(ctx)
-        val v = AquariumView(ctx)
-        v.settings = settings
+        val v = newView()
         val lp = params()
         wm.addView(v, lp)
         view = v
@@ -255,8 +285,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val old = view ?: return
         old.stop()
         runCatching { wm.removeView(old) }
-        val v = AquariumView(ctx)
-        v.settings = settings
+        val v = newView()
         val lp = params()
         runCatching { wm.addView(v, lp) }
         view = v
@@ -268,6 +297,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     }
 
     fun hide() {
+        tilt.set(false)
         main.removeCallbacks(watchdog)
         main.removeCallbacks(autoOff)
         reader?.stop()
@@ -291,6 +321,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     fun applyRunState() {
         val v = view ?: return
+        v.setAmbient(ambient(), settings.aodDim / 100f)
+        tilt.set(settings.tilt && shouldDraw() && !ambient())
         if (shouldDraw()) {
             if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
             if (!v.isRunning) v.start()
@@ -302,7 +334,10 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         syncTouch()
     }
 
+    private val tilt = Tilt(ctx) { x, y -> view?.pond?.let { it.tiltX = x; it.tiltY = y } }
+
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
+        if (key == "foodPing") { view?.feedRandom(); return }
         settings = AquaSettings.load(ctx)
         val v = view ?: return
         v.settings = settings

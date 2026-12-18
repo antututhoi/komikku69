@@ -2,4 +2,7 @@
 <resources>
     <string name="a11y_desc">Lets 69-Aquarium show the fish 100% visible on top of every app while your touches still go through. It does not read or change anything on your screen.</string>
     <string name="a11y_label">69-Aquarium (full visibility)</string>
+    <string name="wp_desc">A living pond: koi, plants, seasons and visitors. Touch the water to play, tap to feed.</string>
+    <string name="dream_label">69-Aquarium</string>
+    <string name="food_label">69-Aquarium food</string>
 </resources>

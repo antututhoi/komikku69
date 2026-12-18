@@ -144,6 +144,37 @@ data class AquaSettings(
     val hideInApp: Boolean,
     val running: Boolean,
     val popSeed: Long,
+    // ---- v8
+    /** fish use the floor's deep water look (true) or their own (below) */
+    val fishLink: Boolean = true,
+    val fishTint: Int = 3,
+    val fishBlur: Int = 1,
+    val fishLight: Int = 0,
+    val fishWater: Int = 0xFF1E5A64.toInt(),
+    /** Full visibility: keep swimming on the Always On Display / charging screen */
+    val aodShow: Boolean = false,
+    /** % brightness of the fish on the AOD */
+    val aodDim: Int = 60,
+    /** background of the live wallpaper and the screen saver */
+    val sceneBg: Int = 0xFF0A1C22.toInt(),
+    /** colors follow the real time of day (dawn, day, dusk, night) */
+    val dayCycle: Boolean = true,
+    /** 0 auto (from the date), 1 spring, 2 summer, 3 autumn, 4 winter, 5 off */
+    val season: Int = 0,
+    /** how many petals, leaves or snowflakes */
+    val seasonAmount: Int = 4,
+    /** dragonflies, butterflies, a frog on the lily pads, fireflies at night */
+    val visitors: Boolean = true,
+    /** koi sometimes jump out of the water */
+    val koiJump: Boolean = true,
+    /** a rare fish comes to visit sometimes */
+    val rareVisitor: Boolean = true,
+    /** tilting the phone moves the water a little */
+    val tilt: Boolean = false,
+    /** a new notification drops food */
+    val notifFood: Boolean = false,
+    /** pause while an app is full screen (videos, games) */
+    val pauseFullscreen: Boolean = true,
 ) {
     /** colors for tinted color sets (null = natural colors) */
     val colors: IntArray?
@@ -295,6 +326,23 @@ data class AquaSettings(
                 hideInApp = p.getBoolean("hideInApp", false),
                 running = p.getBoolean("running", false),
                 popSeed = p.getLong("popSeed", 69L),
+                fishLink = p.getBoolean("fishLink", true),
+                fishTint = p.getInt("fishTint", 3).coerceIn(0, 10),
+                fishBlur = p.getInt("fishBlur", 1).coerceIn(0, 10),
+                fishLight = p.getInt("fishLight", 0).coerceIn(0, 10),
+                fishWater = p.getInt("fishWater", 0xFF1E5A64.toInt()),
+                aodShow = p.getBoolean("aodShow", false),
+                aodDim = p.getInt("aodDim", 60).coerceIn(10, 100),
+                sceneBg = p.getInt("sceneBg", 0xFF0A1C22.toInt()),
+                dayCycle = p.getBoolean("dayCycle", true),
+                season = p.getInt("season", 0).coerceIn(0, 5),
+                seasonAmount = p.getInt("seasonAmount", 4).coerceIn(1, 10),
+                visitors = p.getBoolean("visitors", true),
+                koiJump = p.getBoolean("koiJump", true),
+                rareVisitor = p.getBoolean("rareVisitor", true),
+                tilt = p.getBoolean("tilt", false),
+                notifFood = p.getBoolean("notifFood", false),
+                pauseFullscreen = p.getBoolean("pauseFullscreen", true),
             )
         }
     }

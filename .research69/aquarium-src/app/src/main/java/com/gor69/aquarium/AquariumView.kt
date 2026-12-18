@@ -86,18 +86,41 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             invalidate()
         }
 
+    /** Always On Display: dimmer, fewer frames, and a slow drift so nothing burns into the screen */
+    private var ambient = false
+    fun setAmbient(on: Boolean, dim: Float) {
+        if (on == ambient && (!on || alpha == dim)) return
+        ambient = on
+        alpha = if (on) dim else 1f
+        if (!on) { translationX = 0f; translationY = 0f }
+    }
+    private val fps get() = if (ambient) minOf(10, pond.settings.fps) else pond.settings.fps
+    private var driftT = 0f
+
+    /** one step of the world (also used by the wallpaper and the screen saver) */
+    fun step(dt: Float) {
+        if (pond.settings.side) { pond.life.tank = tank; tank.update(dt) } else pond.update(dt)
+        pond.tickLife(dt)
+        if (ambient) {
+            driftT += dt
+            val d = resources.displayMetrics.density * 4f
+            translationX = kotlin.math.sin(driftT / 47f) * d
+            translationY = kotlin.math.cos(driftT / 61f) * d
+        }
+    }
+
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
             val now = SystemClock.uptimeMillis()
-            val dt = if (lastStep == 0L) 1f / pond.settings.fps else ((now - lastStep) / 1000f).coerceIn(0.001f, 0.12f)
+            val dt = if (lastStep == 0L) 1f / fps else ((now - lastStep) / 1000f).coerceIn(0.001f, 0.12f)
             lastStep = now
             lastFrameUptime = now
             if (width > 0) {
-                if (pond.settings.side) tank.update(dt) else pond.update(dt)
+                step(dt)
                 invalidate()
             }
-            postDelayed(this, (1000L / pond.settings.fps).coerceAtLeast(8L))
+            postDelayed(this, (1000L / fps).coerceAtLeast(8L))
         }
     }
 
@@ -241,6 +264,14 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
      * the floor), then ripples and the plants themselves.
      */
     private fun drawScene(c: Canvas, hw: Boolean) {
+        // time of day: warm dawn and dusk, blue night (one color layer over everything)
+        val tint = pond.life.dayTint()
+        if (tint != null) c.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), tint)
+        drawWorld(c, hw)
+        if (tint != null) c.restore()
+    }
+
+    private fun drawWorld(c: Canvas, hw: Boolean) {
         val s = pond.settings
         val aa = !pond.art
         fill.isAntiAlias = aa
@@ -261,6 +292,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             fishPass(c, hw) { tank.drawFish(it) }
             inWorld(c) { tank.drawSurface(it) }
             solid(c, s.plantOpacity) { inWorld(it) { w -> tank.drawFloating(w) } }
+            inWorld(c) { pond.life.drawAir(it, fill, stroke) { _, _ -> } }
             return
         }
         inWorld(c) { pond.drawFloor(it) }
@@ -272,6 +304,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         if (shadows && s.plantShade) shadowPass(c, hw, 1) { pond.drawPlantShadows(it, shadowPaint) }
         inWorld(c) { pond.drawTop(it, fill, stroke) }
         solid(c, s.plantOpacity) { inWorld(it) { w -> pond.drawPlants(w) } }
+        // above the water: petals, leaves, snow, the frog, a jumping koi, dragonflies, fireflies
+        inWorld(c) { pond.life.drawAir(it, fill, stroke) { cc, f -> pond.drawJumper(cc, f, fill, stroke) } }
     }
 
     /**
@@ -296,18 +330,20 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     @SuppressLint("NewApi")
     private inline fun fishPass(c: Canvas, hw: Boolean, draw: (Canvas) -> Unit) {
         val s = pond.settings
-        val tint = if (s.fishFx) s.floorTint / 10f * 0.35f else 0f
-        val blur = if (s.fishFx && !pond.pixel) s.floorBlur * 0.25f * pond.density else 0f
-        val light = if (s.fishFx && !pond.art) s.caustics * 4 else 0
+        // the fish's own deep water look, or (linked) a lighter copy of the floor's
+        val tint = if (!s.fishFx) 0f else if (s.fishLink) s.floorTint / 10f * 0.35f else s.fishTint / 10f * 0.6f
+        val blur = if (!s.fishFx || pond.pixel) 0f else (if (s.fishLink) s.floorBlur * 0.25f else s.fishBlur * 0.45f) * pond.density
+        val light = if (!s.fishFx || pond.art) 0 else if (s.fishLink) s.caustics * 4 else s.fishLight * 6
+        val water = if (s.fishLink) s.waterColor else s.fishWater
         val op = s.fishOpacity
         if (tint <= 0f && blur < 0.5f && light == 0) { solid(c, op) { inWorld(it, draw) }; return }
         if (hw && Build.VERSION.SDK_INT >= 31) {
             val node = (fishNode as? RenderNode) ?: RenderNode("fish").also { fishNode = it }
             node.setPosition(0, 0, width, height)
-            val key = "$tint|$blur|${s.waterColor}"
+            val key = "$tint|$blur|$water"
             if (key != fishFxKey) {
                 fishFxKey = key
-                val cf = if (tint > 0f) RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(Blur.water(s.waterColor, tint))) else null
+                val cf = if (tint > 0f) RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(Blur.water(water, tint))) else null
                 val bl = if (blur >= 0.5f) RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL) else null
                 node.setRenderEffect(when {
                     cf != null && bl != null -> RenderEffect.createChainEffect(cf, bl)
@@ -323,7 +359,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             solid(c, op) { it.drawRenderNode(node) }
         } else {
             // software (pixel styles): color only
-            fxPaint.colorFilter = if (tint > 0f) android.graphics.ColorMatrixColorFilter(Blur.water(s.waterColor, tint)) else null
+            fxPaint.colorFilter = if (tint > 0f) android.graphics.ColorMatrixColorFilter(Blur.water(water, tint)) else null
             solid(c, op) {
                 it.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), fxPaint)
                 it.concat(world)
@@ -418,6 +454,13 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         pt[0] = sx - winX; pt[1] = sy - winY
         inverse.mapPoints(pt)
         handle(action, pt[0], pt[1], feed)
+    }
+
+    /** food falls in at a random spot (a new notification) */
+    fun feedRandom() {
+        if (pond.width <= 2f) return
+        if (pond.settings.side) tank.dropFood(pond.left + pond.width * (0.15f + 0.7f * Math.random().toFloat()))
+        else { val p = pond.randomPoint(kotlin.random.Random, pond.density * 30f); pond.dropFood(p[0], p[1]) }
     }
 
     /** a tap somewhere on the phone (overlay: we only know that it happened) */

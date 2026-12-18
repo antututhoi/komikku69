@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import java.util.Calendar
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -390,6 +391,7 @@ class Pond(private val ctx: Context) {
         val newLookKey = "${s.palette}|${AquaSettings.encode(s.custom)}"
         val recolor = newLookKey != lookKey
         lookKey = newLookKey
+        visitorFish?.let { fish.remove(it) }
         while (fish.size > s.count) fish.removeAt(fish.size - 1)
         for (i in 0 until s.count) {
             val sp = speciesFor(i)
@@ -411,6 +413,7 @@ class Pond(private val ctx: Context) {
                 if (i < fish.size) fish[i] = f else fish.add(f)
             }
         }
+        visitorFish?.let { fish.add(it) }
     }
 
     private fun syncPlants() {
@@ -735,9 +738,40 @@ class Pond(private val ctx: Context) {
 
     // ================================================================ step
 
-    fun update(dt: Float) {
-        time += dt
-        now = System.currentTimeMillis()
+    /** life around the pond: seasons, visitors, jumps, day colors */
+    val life = Life(this)
+
+    /** phone tilt (-1..1), moves the water a little */
+    var tiltX = 0f
+    var tiltY = 0f
+
+    /** a rare fish visiting now (also in [fish], at the end) */
+    var visitorFish: Fish? = null
+        private set
+
+    fun spawnVisitor(r: Random): Boolean {
+        if (visitorFish != null || width <= 2f) return false
+        val chosen = settings.species.toSet()
+        val pool = Fishes.all.filter { it.group == "Fantasy" && it !in chosen && it.kind != Kind.SERPENT }
+            .ifEmpty { Fishes.all.filter { it.group == "Fantasy" } }
+        if (pool.isEmpty()) return false
+        val sp = pool[r.nextInt(pool.size)]
+        val pt = randomPoint(r, baseLen)
+        val f = Fish(x = pt[0], y = pt[1], species = sp, length = baseLen * ((sp.lenMin + sp.lenMax) / 2f), look = lookFor(999, sp), seed = r.nextInt())
+        f.visitor = true
+        f.fade = 0f
+        fish.add(f)
+        visitorFish = f
+        return true
+    }
+
+    fun removeVisitor() {
+        visitorFish?.let { fish.remove(it) }
+        visitorFish = null
+    }
+
+    /** keeps the clock, the night and the life around the pond going (both views) */
+    fun tickLife(dt: Float) {
         clockTimer -= dt
         if (clockTimer <= 0f) {
             clockTimer = 15f
@@ -750,8 +784,20 @@ class Pond(private val ctx: Context) {
                 else -> 0f
             }
         }
-        if (fish.size != settings.count) syncFish()
+        life.update(dt)
+    }
+
+    fun update(dt: Float) {
+        time += dt
+        now = System.currentTimeMillis()
+        if (fish.size - (if (visitorFish != null) 1 else 0) != settings.count) syncFish()
         for (f in fish) f.update(dt, this)
+        // the tilted phone: the water (and all in it) drifts a little to the low side
+        if (tiltX != 0f || tiltY != 0f) {
+            val k = density * 10f * dt
+            for (f in fish) { f.x += tiltX * k; f.y += tiltY * k }
+            for (p in plants) if (p.type.floating) { p.x += tiltX * k * 1.6f; p.y += tiltY * k * 1.6f }
+        }
         for (p in plants) p.update(dt, this)
         separatePlants(dt)
         for (p in plants) keepIn(p)
@@ -820,9 +866,8 @@ class Pond(private val ctx: Context) {
 
     /** call once per frame before the drawing passes */
     fun prepare() {
-        order.clear()
-        order.addAll(fish)
-        order.sortBy { it.z }
+        // steady order: overlapping fish never snap over each other (lower z = deeper = drawn first)
+        Layering.update(order, fish, { -it.z }) { a, b -> Layering.near(a.x, a.y, a.length * 0.6f, b.x, b.y, b.length * 0.6f) }
         for (f in order) f.shape()
     }
 
@@ -929,9 +974,11 @@ class Pond(private val ctx: Context) {
     fun drawFishShadows(c: Canvas, p: Paint) {
         val d = settings.shadowDist * density
         for (f in order) {
-            shadowVec(d * (0.4f + 0.8f * f.z), sv)
+            val lift = if (f.jumpT >= 0f) sin(f.jumpT * PI.toFloat()) else 0f
+            shadowVec(d * (0.4f + 0.8f * f.z + 3.5f * lift), sv)
             c.save()
             c.translate(sv[0], sv[1])
+            if (lift > 0f) c.scale(1f + 0.3f * lift, 1f + 0.3f * lift, f.x, f.y)
             f.drawShadow(c, p)
             c.restore()
         }
@@ -955,7 +1002,16 @@ class Pond(private val ctx: Context) {
     }
 
     fun drawFish(c: Canvas, fill: Paint, stroke: Paint) {
-        for (f in order) f.draw(c, fill, stroke, this)
+        for (f in order) if (f.jumpT < 0f) f.draw(c, fill, stroke, this)
+    }
+
+    /** a fish jumping out of the water: closer to you = bigger */
+    fun drawJumper(c: Canvas, f: Fish, fill: Paint, stroke: Paint) {
+        val k = 1f + 0.55f * sin(f.jumpT * PI.toFloat())
+        c.save()
+        c.scale(k, k, f.x, f.y)
+        f.draw(c, fill, stroke, this)
+        c.restore()
     }
 
     /** everything above the fish: sparkles, food, ripples, plants */

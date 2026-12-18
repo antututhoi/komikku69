@@ -61,6 +61,7 @@ class SideFish(val f: Fish) {
     val pace = 0.8f + r.nextFloat() * 0.4f
     val curious = r.nextFloat() < 0.55f
     fun rnd() = r.nextFloat()
+    var jumping = false
 
     companion object {
         const val CRUISE = 0
@@ -295,6 +296,19 @@ class Tank(private val pond: Pond) {
             val wantPitch = if (kind.crawls || kind == Kind.JELLY || kind == Kind.SEAHORSE) 0f
             else atan2(sf.vy, sf.speed + L * 0.3f).coerceIn(-0.45f, 0.45f)
             sf.pitch += (wantPitch - sf.pitch) * min(1f, 2.5f * dt)
+            // ---- a jump out of the water: an arc above the surface, nose up then down, splash
+            if (f.jumpT >= 0f) {
+                if (!sf.jumping) { sf.jumping = true; ripple(sf.x, L * 0.5f); sf.yaw = if (cos(sf.yaw) >= 0f) 0f else PIf; sf.yawVel = 0f; sf.speed = max(sf.speed, L * 2.2f) }
+                val u = f.jumpT
+                sf.y = top + L * 0.25f - sin(u * PIf) * L * 2.4f
+                sf.pitch = -0.85f * cos(u * PIf)
+                sf.vy = 0f
+            } else if (sf.jumping) {
+                sf.jumping = false
+                sf.y = top + L * 0.4f
+                ripple(sf.x, L * 1.2f)
+                repeat(5) { bubble(sf.x + (rnd.nextFloat() - 0.5f) * L, top + L * (0.3f + rnd.nextFloat() * 0.6f), true) }
+            }
             // tail beats faster when swimming faster; side fins fan more when it stays still
             val sizeF = sqrt(pond.baseLen / max(1f, L)).coerceIn(0.55f, 1.6f)
             sf.phase += dt * (0.7f + 2.6f * sf.thrust + abs(sf.yawVel) * 0.6f) * sizeF * 2f * PIf
@@ -387,13 +401,13 @@ class Tank(private val pond: Pond) {
 
     private val rpX = FloatArray(16); private val rpAge = FloatArray(16); private val rpMax = FloatArray(16); private val rpOn = BooleanArray(16)
 
-    private fun ripple(x: Float, size: Float) {
+    fun ripple(x: Float, size: Float) {
         if (!pond.settings.ripples) return
         for (i in rpOn.indices) if (!rpOn[i]) { rpOn[i] = true; rpX[i] = x; rpAge[i] = 0f; rpMax[i] = size; return }
     }
 
     /** the water surface height at x (ripples make small waves) */
-    private fun waveAt(x: Float): Float {
+    fun waveAt(x: Float): Float {
         var h = sin(x * 0.02f / pond.scale.coerceAtLeast(0.1f) + time * 1.3f) * pond.density * 0.8f
         val life = 2.4f * (1.6f - pond.settings.rippleSpeed * 0.11f)
         for (i in rpOn.indices) if (rpOn[i]) {
@@ -493,19 +507,20 @@ class Tank(private val pond: Pond) {
     }
 
     fun prepare() {
-        order.clear()
-        order.addAll(fish)
-        order.sortByDescending { it.z } // far ones first
+        // far ones first; overlapping fish keep their order until they are apart (no snapping)
+        Layering.update(order, fish, { it.z }) { a, b ->
+            Layering.near(a.x, a.y, a.f.length * 0.62f * (1f - 0.32f * a.z), b.x, b.y, b.f.length * 0.62f * (1f - 0.32f * b.z))
+        }
     }
 
     fun drawFish(c: Canvas) {
         val aa = !pond.art
         p.isAntiAlias = aa; s.isAntiAlias = aa
-        SideArt.water = pond.settings.waterColor
+        SideArt.water = pond.settings.let { if (it.fishLink) it.waterColor else it.fishWater }
         for (sf in order) {
             val f = sf.f
             val k = 1f - 0.32f * sf.z
-            val am = (1f - 0.25f * sf.z) * (if (f.species.special == Special.GHOST) 0.5f + 0.3f * sin(time * 0.35f + f.seed % 7) else 1f)
+            val am = f.fade * (1f - 0.25f * sf.z) * (if (f.species.special == Special.GHOST) 0.5f + 0.3f * sin(time * 0.35f + f.seed % 7) else 1f)
             SideArt.fog = (sf.z * 0.35f * 25f).toInt() / 25f
             c.save()
             c.translate(sf.x, sf.y)

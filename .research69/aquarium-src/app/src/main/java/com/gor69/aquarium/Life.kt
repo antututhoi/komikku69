@@ -1,0 +1,702 @@
+package com.gor69.aquarium
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import java.util.Calendar
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * Life around the pond (v8):
+ * - day colors: dawn, day, dusk and night tint, from the real clock
+ * - seasons: sakura petals (spring), leaves (autumn), snow (winter) on the water
+ * - visitors: dragonflies, butterflies, a frog on a lily pad, fireflies at night
+ * - koi jumps, and a rare fish visiting now and then
+ * Everything is small, pooled (no new objects per frame) and only drawn when it exists.
+ */
+class Life(private val pond: Pond) {
+    private val rnd = Random(System.nanoTime())
+    var tank: Tank? = null
+
+    private val st get() = pond.settings
+    private val d get() = pond.density
+    private val side get() = st.side
+
+    // ------------------------------------------------------------ day colors
+
+    private var dayKey = -1
+    private var dayFilter: ColorMatrixColorFilter? = null
+    val dayPaint = Paint()
+
+    /** the tint for the time of day, or null at plain daytime (no extra work then) */
+    fun dayTint(): Paint? {
+        if (!st.dayCycle) return null
+        val h = pond.hour
+        val key = (h * 12).toInt()
+        if (key != dayKey) {
+            dayKey = key
+            // warm at dawn and dusk, blue and darker at night
+            val warm = when {
+                h in 5f..8f -> sin(((h - 5f) / 3f) * PI).toFloat()
+                h in 16.5f..20f -> sin(((h - 16.5f) / 3.5f) * PI).toFloat()
+                else -> 0f
+            }
+            val night = pond.night
+            if (warm < 0.02f && night < 0.02f) {
+                dayFilter = null
+            } else {
+                val m = ColorMatrix()
+                val r = 1f + 0.12f * warm - 0.3f * night
+                val g = 1f - 0.04f * warm - 0.22f * night
+                val b = 1f - 0.18f * warm - 0.02f * night
+                m.setScale(r, g, b, 1f)
+                // a little lift into blue at night, so dark fish stay visible
+                val arr = m.array
+                arr[14] += 14f * night
+                arr[9] += 4f * night
+                dayFilter = ColorMatrixColorFilter(m)
+            }
+            dayPaint.colorFilter = dayFilter
+        }
+        return if (dayFilter == null) null else dayPaint
+    }
+
+    // ------------------------------------------------------------ seasons
+
+    /** 1 spring, 2 summer, 3 autumn, 4 winter, 0 off */
+    fun season(): Int {
+        if (st.season == 5) return 0
+        if (st.season in 1..4) return st.season
+        return when (Calendar.getInstance().get(Calendar.MONTH)) {
+            2, 3, 4 -> 1
+            5, 6, 7 -> 2
+            8, 9, 10 -> 3
+            else -> 4
+        }
+    }
+
+    private val N = 36
+    private val sx = FloatArray(N); private val sy = FloatArray(N); private val sa = FloatArray(N); private val sv = FloatArray(N)
+    private val sAge = FloatArray(N); private val sLife = FloatArray(N); private val sKind = IntArray(N); private val sCol = IntArray(N)
+    private val sSize = FloatArray(N); private val sOn = BooleanArray(N); private val sVx = FloatArray(N); private val sVy = FloatArray(N)
+    private var spawnT = 0f
+
+    private val PETALS = intArrayOf(0xFFF7C6D3.toInt(), 0xFFF3B3C6.toInt(), 0xFFFBDDE6.toInt())
+    private val LEAVES = intArrayOf(0xFFD9622B.toInt(), 0xFFE39B2F.toInt(), 0xFFB83A26.toInt(), 0xFFC98A3A.toInt(), 0xFF9C6B33.toInt())
+
+    private fun updateSeason(dt: Float) {
+        val se = season()
+        val amount = st.seasonAmount
+        val want = when (se) { 1 -> amount * 2; 3 -> amount * 2; 4 -> amount * 2; else -> 0 }
+        var alive = 0
+        for (i in 0 until N) if (sOn[i]) {
+            alive++
+            sAge[i] += dt
+            if (sAge[i] > sLife[i]) { sOn[i] = false; continue }
+            if (sKind[i] == SNOW) {
+                if (side) {
+                    // falls through the air, melts on the water
+                    sy[i] += d * 22f * dt; sx[i] += sin(sAge[i] * 1.7f + i) * d * 6f * dt
+                    val t = tank
+                    if (t != null && sy[i] >= t.surface + t.waveAt(sx[i])) { t.ripple(sx[i], d * 6f); sOn[i] = false }
+                } else if (sAge[i] >= sLife[i] - 0.05f) {
+                    pond.ripple(sx[i], sy[i], d * 7f, attract = false)
+                }
+            } else {
+                // floating: drifts slowly, turns, follows the tilt
+                sx[i] += (sVx[i] + pond.tiltX * d * 6f) * dt
+                sy[i] += (sVy[i] + pond.tiltY * d * 6f) * dt
+                sa[i] += sv[i] * dt
+                if (side) { val t = tank; if (t != null) sy[i] = t.surface + t.waveAt(sx[i]) }
+                if (sx[i] < pond.left - d * 20 || sx[i] > pond.right + d * 20) sOn[i] = false
+            }
+        }
+        if (want == 0) return
+        spawnT -= dt
+        if (alive < want && spawnT <= 0f) {
+            spawnT = if (se == 4) 0.6f + rnd.nextFloat() * 1.2f else 2f + rnd.nextFloat() * 4f
+            for (i in 0 until N) if (!sOn[i]) {
+                sOn[i] = true; sAge[i] = 0f
+                sKind[i] = when (se) { 1 -> PETAL; 3 -> LEAF; else -> SNOW }
+                if (side) {
+                    val t = tank
+                    sx[i] = pond.left + rnd.nextFloat() * pond.width
+                    sy[i] = if (sKind[i] == SNOW) pond.top - d * 10f else (t?.surface ?: pond.top)
+                } else {
+                    val p = pond.randomPoint(rnd, d * 10f)
+                    sx[i] = p[0]; sy[i] = p[1]
+                }
+                sLife[i] = if (sKind[i] == SNOW) (if (side) 30f else 1.2f + rnd.nextFloat() * 0.8f) else 35f + rnd.nextFloat() * 45f
+                sa[i] = rnd.nextFloat() * 360f
+                sv[i] = (rnd.nextFloat() - 0.5f) * 14f
+                sVx[i] = (rnd.nextFloat() - 0.5f) * d * 4f
+                sVy[i] = if (side) 0f else (rnd.nextFloat() - 0.5f) * d * 4f
+                sCol[i] = if (sKind[i] == PETAL) PETALS[rnd.nextInt(PETALS.size)] else if (sKind[i] == LEAF) LEAVES[rnd.nextInt(LEAVES.size)] else Color.WHITE
+                sSize[i] = d * (if (sKind[i] == LEAF) 7f + rnd.nextFloat() * 4f else if (sKind[i] == PETAL) 3.6f + rnd.nextFloat() * 1.4f else 1.6f + rnd.nextFloat())
+                break
+            }
+        }
+    }
+
+    private fun drawSeason(c: Canvas, p: Paint, s: Paint) {
+        for (i in 0 until N) if (sOn[i]) {
+            val inA = min(1f, sAge[i] / 1.5f)
+            val outA = min(1f, (sLife[i] - sAge[i]) / 2f)
+            var a = inA * outA
+            val r = sSize[i]
+            when (sKind[i]) {
+                SNOW -> {
+                    if (side) {
+                        p.color = Color.WHITE; p.alpha = (200 * a).toInt()
+                        c.drawCircle(sx[i], sy[i], r, p)
+                    } else {
+                        // falling toward the water: big and faint first, small and clear when it lands
+                        val u = (sAge[i] / sLife[i]).coerceIn(0f, 1f)
+                        p.color = Color.WHITE; p.alpha = (230 * (0.25f + 0.75f * u)).toInt()
+                        c.drawCircle(sx[i] - (1f - u) * d * 10f, sy[i] - (1f - u) * d * 14f, r * (1f + 2.2f * (1f - u)), p)
+                    }
+                }
+                else -> {
+                    c.save()
+                    c.translate(sx[i], sy[i])
+                    if (side) c.scale(1f, 0.28f) // seen from the side: flat on the water
+                    c.rotate(sa[i])
+                    if (sKind[i] == PETAL) petal(c, p, r, sCol[i], a) else leaf(c, p, s, r, sCol[i], a)
+                    c.restore()
+                }
+            }
+        }
+    }
+
+    private val path = Path()
+    private val rect = RectF()
+
+    private fun petal(c: Canvas, p: Paint, r: Float, col: Int, a: Float) {
+        // a sakura petal: soft oval with a small notch at the tip
+        path.rewind()
+        path.moveTo(-r, 0f)
+        path.cubicTo(-r * 0.6f, -r * 0.75f, r * 0.7f, -r * 0.7f, r, -r * 0.12f)
+        path.lineTo(r * 0.78f, 0f)
+        path.lineTo(r, r * 0.12f)
+        path.cubicTo(r * 0.7f, r * 0.7f, -r * 0.6f, r * 0.75f, -r, 0f)
+        path.close()
+        p.color = col; p.alpha = (235 * a).toInt()
+        c.drawPath(path, p)
+        p.color = Color.WHITE; p.alpha = (70 * a).toInt()
+        rect.set(-r * 0.6f, -r * 0.35f, r * 0.2f, r * 0.05f); c.drawOval(rect, p)
+    }
+
+    private fun leaf(c: Canvas, p: Paint, s: Paint, r: Float, col: Int, a: Float) {
+        // a small leaf with a stem and a middle line
+        path.rewind()
+        path.moveTo(-r, 0f)
+        path.quadTo(-r * 0.2f, -r * 0.75f, r, 0f)
+        path.quadTo(-r * 0.2f, r * 0.75f, -r, 0f)
+        path.close()
+        p.color = col; p.alpha = (240 * a).toInt()
+        c.drawPath(path, p)
+        s.color = Palettes.mix(col, Color.BLACK, 0.35f); s.alpha = (200 * a).toInt(); s.strokeWidth = max(1f, d * 0.5f)
+        c.drawLine(-r * 1.35f, 0f, r * 0.85f, 0f, s)
+        c.drawLine(-r * 0.2f, 0f, r * 0.2f, -r * 0.32f, s)
+        c.drawLine(-r * 0.2f, 0f, r * 0.2f, r * 0.32f, s)
+    }
+
+    // ------------------------------------------------------------ visitors
+
+    private class Flyer {
+        var kind = 0
+        var x = 0f; var y = 0f; var tx = 0f; var ty = 0f
+        var ang = 0f
+        var speed = 0f
+        /** 0 come in, 1 hover / flutter, 2 landed, 3 leave */
+        var state = 0
+        var timer = 0f
+        var phase = 0f
+        var size = 0f
+        var col = 0; var col2 = 0
+        var on: Plant? = null
+        var landX = 0f; var landY = 0f
+        var dir = 1f
+    }
+
+    private val flyers = ArrayList<Flyer>()
+    private var visitT = 20f
+
+    // the frog
+    private var frogOn: Plant? = null
+    private var frogT = 0f
+    private var frogJump = -1f
+    private var frogX = 0f; private var frogY = 0f; private var frogAng = 0f
+    private var frogJx = 0f; private var frogJy = 0f
+    private var blink = 0f
+    private var croak = 0f
+
+    // fireflies
+    private val FF = 10
+    private val fx = FloatArray(FF); private val fy = FloatArray(FF); private val fph = FloatArray(FF); private val fvx = FloatArray(FF); private val fvy = FloatArray(FF)
+    private var fireflyInit = false
+
+    private fun pads(): List<Plant> = pond.plantList().filter { (it.type == PlantType.LILY || it.type == PlantType.LOTUS) && it.radius > d * 9f }
+
+    private fun airTop() = pond.top + d * 14f
+    private fun airBottom(): Float = (tank?.surface ?: pond.top) - d * 10f
+
+    private fun spawnVisitor() {
+        val se = season()
+        val day = pond.night < 0.5f
+        val pads = pads()
+        val r = rnd.nextFloat()
+        when {
+            // the frog sits on a pad (not in winter)
+            r < 0.3f && se != 4 && frogOn == null && frogJump < 0f && pads.isNotEmpty() -> {
+                val pl = pads[rnd.nextInt(pads.size)]
+                frogOn = pl; frogT = 25f + rnd.nextFloat() * 50f; frogAng = rnd.nextFloat() * 360f
+                pond.ripple(pl.x, pl.y, d * 18f, attract = false)
+            }
+            se == 4 -> {} // winter: only the snow
+            r < 0.65f || !day -> { if (flyers.size < 2) flyers.add(newFlyer(DRAGONFLY)) }
+            else -> { if (flyers.size < 2 && day) flyers.add(newFlyer(BUTTERFLY)) }
+        }
+    }
+
+    private val DRAGON_COLS = intArrayOf(0xFF2E8FD6.toInt(), 0xFFD8432F.toInt(), 0xFF2FB38A.toInt(), 0xFF6A4FC9.toInt())
+    private val BUTTER_COLS = intArrayOf(0xFFF09A2E.toInt(), 0xFF5CA8E6.toInt(), 0xFFF5F0D8.toInt(), 0xFFF2D43A.toInt(), 0xFFE86BA5.toInt())
+
+    private fun newFlyer(kind: Int): Flyer {
+        val f = Flyer()
+        f.kind = kind
+        f.size = d * (if (kind == DRAGONFLY) 30f else 22f) * (0.85f + rnd.nextFloat() * 0.3f)
+        val ci = rnd.nextInt(if (kind == DRAGONFLY) DRAGON_COLS.size else BUTTER_COLS.size)
+        f.col = if (kind == DRAGONFLY) DRAGON_COLS[ci] else BUTTER_COLS[ci]
+        f.col2 = if (kind == BUTTERFLY && f.col == 0xFFF5F0D8.toInt()) 0xFF3A3A3A.toInt() else Palettes.mix(f.col, Color.BLACK, 0.6f)
+        // in from a side
+        val fromLeft = rnd.nextBoolean()
+        f.dir = if (fromLeft) 1f else -1f
+        if (side) {
+            f.x = if (fromLeft) pond.left - f.size else pond.right + f.size
+            f.y = airTop() + rnd.nextFloat() * max(1f, airBottom() - airTop())
+        } else {
+            f.x = if (fromLeft) pond.left - f.size else pond.right + f.size
+            f.y = pond.top + rnd.nextFloat() * pond.height
+        }
+        f.speed = d * (if (kind == DRAGONFLY) 150f else 55f)
+        f.timer = 6f + rnd.nextFloat() * 8f
+        f.phase = rnd.nextFloat() * 10f
+        pickTarget(f)
+        return f
+    }
+
+    private fun pickTarget(f: Flyer) {
+        if (side) {
+            f.tx = pond.left + rnd.nextFloat() * pond.width
+            f.ty = airTop() + rnd.nextFloat() * max(1f, airBottom() - airTop())
+        } else {
+            val p = pond.randomPoint(rnd, d * 10f)
+            f.tx = p[0]; f.ty = p[1]
+        }
+    }
+
+    private fun updateFlyers(dt: Float) {
+        val it = flyers.iterator()
+        while (it.hasNext()) {
+            val f = it.next()
+            f.phase += dt
+            f.timer -= dt
+            if (f.state == 2) {
+                // landed: stay on the pad (it drifts), then leave
+                val pl = f.on
+                if (pl != null) { f.x = pl.x + f.landX; f.y = if (side) (tank?.surface ?: f.y) - pl.radius * 0.14f else pl.y + f.landY }
+                if (f.timer <= 0f) { f.state = 3; f.on = null; f.tx = if (f.dir > 0) pond.right + f.size * 3 else pond.left - f.size * 3; f.ty = f.y - d * 40f }
+                continue
+            }
+            val dx = f.tx - f.x; val dy = f.ty - f.y
+            val dist = hypot(dx, dy)
+            if (f.kind == DRAGONFLY) {
+                // darts, then stops in the air
+                if (dist > d * 4f) {
+                    val sp = min(f.speed, dist * 4f)
+                    f.x += dx / dist * sp * dt; f.y += dy / dist * sp * dt
+                    if (!side) f.ang = atan2(dy, dx)
+                    else if (abs(dx) > 1f) f.dir = if (dx > 0) 1f else -1f
+                } else if (f.state == 3) {
+                    it.remove(); continue
+                } else {
+                    // hovering: choose the next dart, or land on a pad
+                    if (rnd.nextFloat() < dt * 0.9f) {
+                        val pads = pads()
+                        if (f.timer <= 0f) {
+                            f.state = 3
+                            f.tx = if (f.dir > 0) pond.right + f.size * 3 else pond.left - f.size * 3
+                        } else if (pads.isNotEmpty() && rnd.nextFloat() < 0.35f) {
+                            val pl = pads[rnd.nextInt(pads.size)]
+                            f.on = pl; f.landX = (rnd.nextFloat() - 0.5f) * pl.radius * 0.8f; f.landY = (rnd.nextFloat() - 0.5f) * pl.radius * 0.8f
+                            f.tx = pl.x + f.landX; f.ty = if (side) (tank?.surface ?: pl.y) - pl.radius * 0.14f else pl.y + f.landY
+                            f.state = 1
+                        } else pickTarget(f)
+                    }
+                    if (f.on != null && dist < d * 5f) { f.state = 2; f.timer = 5f + rnd.nextFloat() * 10f }
+                }
+            } else {
+                // butterfly: wavy flight, never lands on water
+                val sp = f.speed
+                if (dist > d * 6f) {
+                    val a = atan2(dy, dx) + sin(f.phase * 2.3f) * 0.6f
+                    f.x += cos(a) * sp * dt; f.y += sin(a) * sp * dt + (if (side) sin(f.phase * 3.1f) * d * 18f * dt else 0f)
+                    f.ang = a
+                    if (side && abs(dx) > 1f) f.dir = if (dx > 0) 1f else -1f
+                } else if (f.state == 3) { it.remove(); continue }
+                else if (f.timer <= 0f) { f.state = 3; f.tx = if (f.dir > 0) pond.right + f.size * 3 else pond.left - f.size * 3 }
+                else pickTarget(f)
+            }
+        }
+    }
+
+    private fun updateFrog(dt: Float) {
+        val pl = frogOn
+        if (frogJump >= 0f) {
+            frogJump += dt / 0.7f
+            if (frogJump >= 1f) {
+                frogJump = -1f
+                if (side) tank?.ripple(frogJx, d * 22f) else pond.ripple(frogJx, frogJy, d * 30f, attract = false)
+                if (!side) repeat(5) { pond.particle(frogJx, frogJy, 0xCCFFFFFF.toInt(), Pond.SPARK, d * 1.6f) }
+            }
+            return
+        }
+        if (pl == null) return
+        if (!pond.plantList().contains(pl)) { frogOn = null; return }
+        frogX = pl.x; frogY = pl.y
+        frogT -= dt
+        blink = max(0f, blink - dt)
+        if (rnd.nextFloat() < dt * 0.25f) blink = 0.18f
+        croak = max(0f, croak - dt)
+        if (rnd.nextFloat() < dt * 0.08f) croak = 0.9f
+        if (frogT <= 0f) {
+            // jump into the water
+            frogOn = null
+            frogJump = 0f
+            val a = frogAng * PI.toFloat() / 180f
+            frogJx = frogX + cos(a) * pl.radius * 1.8f
+            frogJy = frogY + sin(a) * pl.radius * 1.8f
+            if (side) frogJx = frogX + (if (cos(a) > 0) 1 else -1) * pl.radius * 2f
+        }
+    }
+
+    private fun updateFireflies(dt: Float) {
+        if (!fireflyInit) {
+            fireflyInit = true
+            for (i in 0 until FF) { fx[i] = pond.left + rnd.nextFloat() * pond.width; fy[i] = pond.top + rnd.nextFloat() * pond.height; fph[i] = rnd.nextFloat() * 10f }
+        }
+        for (i in 0 until FF) {
+            fph[i] += dt
+            fvx[i] += (rnd.nextFloat() - 0.5f) * d * 30f * dt; fvy[i] += (rnd.nextFloat() - 0.5f) * d * 30f * dt
+            fvx[i] *= 0.97f; fvy[i] *= 0.97f
+            fx[i] += fvx[i] * dt; fy[i] += fvy[i] * dt
+            val lo = if (side) airTop() else pond.top; val hi = if (side) airBottom() else pond.bottom
+            if (fx[i] < pond.left) fvx[i] = abs(fvx[i]); if (fx[i] > pond.right) fvx[i] = -abs(fvx[i])
+            if (fy[i] < lo) fvy[i] = abs(fvy[i]); if (fy[i] > hi) fvy[i] = -abs(fvy[i])
+        }
+    }
+
+    // ------------------------------------------------------------ koi jump + rare visitor
+
+    private var jumpWait = 40f + rnd.nextFloat() * 60f
+    private var jumper: Fish? = null
+    private var rareWait = 600f + rnd.nextFloat() * 1200f
+    private var rareLeft = 0f
+
+    private fun updateJump(dt: Float) {
+        val j = jumper
+        if (j != null) {
+            j.jumpT += dt / 1.3f
+            if (j.jumpT >= 1f) {
+                j.jumpT = -1f
+                jumper = null
+                if (!side) {
+                    pond.ripple(j.x, j.y, j.length * 1.1f, attract = false)
+                    repeat(8) { pond.particle(j.x, j.y, 0xDDFFFFFF.toInt(), Pond.SPARK, d * 1.8f) }
+                }
+            }
+            return
+        }
+        if (!st.koiJump) return
+        jumpWait -= dt
+        if (jumpWait > 0f) return
+        jumpWait = 45f + rnd.nextFloat() * 90f
+        val can = pond.fish.filter { it.species.kind == Kind.FISH && it.species.group != "Bottom" && !it.visitor }
+        if (can.isEmpty()) return
+        val f = can[rnd.nextInt(can.size)]
+        f.jumpT = 0f
+        jumper = f
+        if (!side) pond.ripple(f.x, f.y, f.length * 0.6f, attract = false)
+    }
+
+    private fun updateRare(dt: Float) {
+        val v = pond.visitorFish
+        if (v != null) {
+            rareLeft -= dt
+            v.fade = when {
+                rareLeft > 175f -> ((180f - rareLeft) / 5f).coerceIn(0f, 1f)
+                rareLeft < 5f -> (rareLeft / 5f).coerceIn(0f, 1f)
+                else -> 1f
+            }
+            if (rareLeft <= 0f) pond.removeVisitor()
+            return
+        }
+        if (!st.rareVisitor) return
+        rareWait -= dt
+        if (rareWait > 0f) return
+        rareWait = 900f + rnd.nextFloat() * 1500f
+        if (pond.spawnVisitor(rnd)) rareLeft = 180f
+    }
+
+    // ------------------------------------------------------------ step + draw
+
+    fun update(dt: Float) {
+        updateSeason(dt)
+        updateJump(dt)
+        updateRare(dt)
+        if (!st.visitors) { flyers.clear(); frogOn = null; return }
+        visitT -= dt
+        if (visitT <= 0f) {
+            visitT = (if (season() == 2) 25f else 45f) + rnd.nextFloat() * 70f
+            spawnVisitor()
+        }
+        updateFlyers(dt)
+        updateFrog(dt)
+        if (pond.night > 0.3f && season() != 4) updateFireflies(dt)
+    }
+
+    /** above the water: season things, the frog, jumping fish, flyers, fireflies */
+    fun drawAir(c: Canvas, p: Paint, s: Paint, drawJumper: (Canvas, Fish) -> Unit) {
+        drawSeason(c, p, s)
+        drawFrog(c, p, s)
+        jumper?.let { if (!side) drawJumper(c, it) }
+        for (f in flyers) {
+            if (!side) {
+                // its shadow on the water, far below it
+                pond.shadowVec(d * (if (f.state == 2) 4f else 26f), sv2)
+                c.save(); c.translate(f.x + sv2[0], f.y + sv2[1]); c.rotate(f.ang * DEG)
+                p.color = Color.BLACK; p.alpha = (255 * st.shadowDark * 0.5f).toInt()
+                rect.set(-f.size * 0.5f, -f.size * 0.12f, f.size * 0.3f, f.size * 0.12f); c.drawOval(rect, p)
+                c.restore()
+            }
+            if (f.kind == DRAGONFLY) dragonfly(c, p, s, f) else butterfly(c, p, s, f)
+        }
+        if (st.visitors && pond.night > 0.3f && season() != 4) {
+            val k = ((pond.night - 0.3f) / 0.7f).coerceIn(0f, 1f)
+            for (i in 0 until FF) {
+                val glow = (0.5f + 0.5f * sin(fph[i] * 2.2f + i)).let { it * it }
+                p.color = 0xFFD8F25C.toInt()
+                p.alpha = (60 * glow * k).toInt(); c.drawCircle(fx[i], fy[i], d * 7f, p)
+                p.alpha = (120 * glow * k).toInt(); c.drawCircle(fx[i], fy[i], d * 3.2f, p)
+                p.color = 0xFFFFFFE0.toInt(); p.alpha = (230 * glow * k).toInt(); c.drawCircle(fx[i], fy[i], d * 1.3f, p)
+            }
+        }
+    }
+
+    private val sv2 = FloatArray(2)
+
+    private fun dragonfly(c: Canvas, p: Paint, s: Paint, f: Flyer) {
+        val L = f.size
+        val flying = f.state != 2
+        c.save()
+        c.translate(f.x, f.y)
+        if (side) {
+            // side on: long body, wings above it
+            c.scale(f.dir, 1f)
+            val flick = if (flying) sin(f.phase * 70f) else 0f
+            p.color = Color.WHITE
+            for (k in 0..1) {
+                c.save(); c.rotate(-25f - k * 12f + flick * 28f, L * 0.1f, 0f)
+                p.alpha = if (flying) 55 else 80
+                rect.set(-L * 0.38f, -L * 0.09f, L * 0.12f, L * 0.03f); c.drawOval(rect, p)
+                c.restore()
+            }
+            s.color = f.col; s.alpha = 255; s.strokeWidth = L * 0.06f
+            c.drawLine(-L * 0.55f, L * 0.02f, L * 0.05f, 0f, s)
+            p.color = Palettes.mix(f.col, Color.BLACK, 0.25f); p.alpha = 255
+            rect.set(0f, -L * 0.06f, L * 0.22f, L * 0.06f); c.drawOval(rect, p)
+            p.color = Palettes.mix(f.col, Color.BLACK, 0.5f)
+            c.drawCircle(L * 0.26f, -L * 0.01f, L * 0.05f, p)
+            c.restore()
+            return
+        }
+        c.rotate(f.ang * DEG)
+        // wings: still when landed, a quick flicker in the air
+        val flick = if (flying) sin(f.phase * 80f) else 0f
+        val wl = L * 0.5f
+        for (k in 0..3) {
+            val up = if (k % 2 == 0) -1f else 1f
+            val back = k >= 2
+            val base = if (back) 100f else 75f
+            val angle = up * (base + flick * 10f)
+            c.save()
+            c.translate(L * (if (back) 0.08f else 0.15f), 0f)
+            c.rotate(angle)
+            p.color = Color.WHITE; p.alpha = if (flying) 45 + (20 * abs(flick)).toInt() else 70
+            rect.set(0f, -L * 0.055f, wl * (if (back) 0.95f else 1f), L * 0.055f); c.drawOval(rect, p)
+            s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.alpha = 70; s.strokeWidth = max(0.6f, d * 0.35f)
+            c.drawLine(0f, 0f, wl * 0.92f, 0f, s)
+            if (flying) { p.alpha = 18; c.rotate(up * 10f); c.drawOval(rect, p) }
+            c.restore()
+        }
+        // long thin abdomen with rings
+        s.color = f.col; s.alpha = 255; s.strokeWidth = L * 0.065f; s.strokeCap = Paint.Cap.ROUND
+        c.drawLine(-L * 0.55f, 0f, L * 0.06f, 0f, s)
+        s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.strokeWidth = max(0.6f, d * 0.4f)
+        for (k in 1..6) { val x = -L * 0.08f * k; c.drawLine(x, -L * 0.03f, x, L * 0.03f, s) }
+        // thorax and big eyes
+        p.color = Palettes.mix(f.col, Color.BLACK, 0.25f); p.alpha = 255
+        rect.set(L * 0.04f, -L * 0.065f, L * 0.24f, L * 0.065f); c.drawOval(rect, p)
+        p.color = Palettes.mix(f.col, 0xFF102020.toInt(), 0.55f)
+        c.drawCircle(L * 0.28f, -L * 0.045f, L * 0.05f, p); c.drawCircle(L * 0.28f, L * 0.045f, L * 0.05f, p)
+        p.color = Color.WHITE; p.alpha = 120
+        c.drawCircle(L * 0.29f, -L * 0.055f, L * 0.014f, p); c.drawCircle(L * 0.29f, L * 0.035f, L * 0.014f, p)
+        c.restore()
+    }
+
+    private fun butterfly(c: Canvas, p: Paint, s: Paint, f: Flyer) {
+        val L = f.size
+        val flap = abs(cos(f.phase * 9f))
+        c.save()
+        c.translate(f.x, f.y)
+        if (side) {
+            c.scale(f.dir, 1f)
+            // seen from the side: the wings go up and down
+            val up = -0.2f - 0.8f * flap
+            for (k in 0..1) {
+                path.rewind()
+                path.moveTo(0f, 0f)
+                path.lineTo(L * (0.25f - k * 0.3f), L * 0.55f * up)
+                path.lineTo(L * (-0.15f - k * 0.2f), L * 0.4f * up)
+                path.close()
+                p.color = if (k == 0) f.col else Palettes.mix(f.col, Color.BLACK, 0.2f); p.alpha = 235
+                c.drawPath(path, p)
+            }
+            p.color = 0xFF2A2420.toInt(); p.alpha = 255
+            rect.set(-L * 0.18f, -L * 0.04f, L * 0.16f, L * 0.04f); c.drawOval(rect, p)
+            c.restore()
+            return
+        }
+        c.rotate(f.ang * DEG)
+        // from above: the wings look narrower when they fold up
+        val w = 0.25f + 0.75f * flap
+        for (sideK in intArrayOf(-1, 1)) {
+            c.save()
+            c.scale(1f, sideK * w)
+            // fore wing
+            path.rewind()
+            path.moveTo(L * 0.05f, 0f)
+            path.cubicTo(L * 0.25f, L * 0.2f, L * 0.35f, L * 0.5f, L * 0.05f, L * 0.55f)
+            path.cubicTo(-L * 0.12f, L * 0.55f, -L * 0.1f, L * 0.25f, -L * 0.02f, 0f)
+            path.close()
+            p.color = f.col; p.alpha = 240; c.drawPath(path, p)
+            s.color = f.col2; s.alpha = 220; s.strokeWidth = max(1f, L * 0.035f); c.drawPath(path, s)
+            // hind wing
+            path.rewind()
+            path.moveTo(-L * 0.02f, 0f)
+            path.cubicTo(-L * 0.05f, L * 0.3f, -L * 0.3f, L * 0.4f, -L * 0.32f, L * 0.22f)
+            path.cubicTo(-L * 0.33f, L * 0.1f, -L * 0.2f, L * 0.03f, -L * 0.1f, 0f)
+            path.close()
+            p.color = Palettes.mix(f.col, Color.WHITE, 0.15f); c.drawPath(path, p)
+            c.drawPath(path, s)
+            // spots
+            p.color = f.col2; p.alpha = 220
+            c.drawCircle(L * 0.08f, L * 0.42f, L * 0.035f, p)
+            p.color = Color.WHITE; p.alpha = 200
+            c.drawCircle(L * 0.02f, L * 0.47f, L * 0.025f, p)
+            c.restore()
+        }
+        p.color = 0xFF2A2420.toInt(); p.alpha = 255
+        rect.set(-L * 0.2f, -L * 0.035f, L * 0.14f, L * 0.035f); c.drawOval(rect, p)
+        s.color = 0xFF2A2420.toInt(); s.alpha = 220; s.strokeWidth = max(0.6f, d * 0.4f)
+        c.drawLine(L * 0.12f, 0f, L * 0.26f, -L * 0.08f, s); c.drawLine(L * 0.12f, 0f, L * 0.26f, L * 0.08f, s)
+        c.restore()
+    }
+
+    private fun drawFrog(c: Canvas, p: Paint, s: Paint) {
+        val pl = frogOn
+        if (pl == null && frogJump < 0f) return
+        val L = d * 22f
+        var x = frogX; var y = frogY; var k = 1f
+        if (frogJump >= 0f) {
+            val u = frogJump
+            x = frogX + (frogJx - frogX) * u
+            y = if (side) frogY - sin(u * PI.toFloat()) * L * 1.6f + (if (u > 0.5f) (u - 0.5f) * L * 0.8f else 0f) else frogY + (frogJy - frogY) * u
+            k = if (side) 1f else 1f + 0.45f * sin(u * PI.toFloat())
+            if (!side && u > 0.85f) k *= (1f - (u - 0.85f) / 0.15f).coerceIn(0.2f, 1f)
+        }
+        val green = 0xFF5E9E3C.toInt()
+        c.save()
+        if (side) {
+            val surfaceY = (tank?.surface ?: y) - (pl?.radius ?: L) * 0.14f
+            if (frogJump < 0f) { y = surfaceY; frogY = y }
+            c.translate(x, y)
+            c.scale(if (cos(frogAng * PI.toFloat() / 180f) > 0) 1f else -1f, 1f)
+            // side: a hump, a folded back leg, the eye on top, a throat that puffs
+            p.color = Palettes.mix(green, Color.BLACK, 0.25f); p.alpha = 255
+            rect.set(-L * 0.5f, -L * 0.18f, -L * 0.05f, 0f); c.drawOval(rect, p)
+            p.color = green
+            path.rewind()
+            path.moveTo(-L * 0.45f, 0f)
+            path.cubicTo(-L * 0.45f, -L * 0.45f, L * 0.25f, -L * 0.45f, L * 0.42f, -L * 0.08f)
+            path.lineTo(L * 0.3f, 0f); path.close()
+            c.drawPath(path, p)
+            if (croak > 0f) { p.color = 0xFFE8E2B0.toInt(); c.drawCircle(L * 0.25f, -L * 0.02f, L * 0.12f * sin(croak / 0.9f * PI.toFloat()), p) }
+            p.color = Palettes.mix(green, Color.WHITE, 0.3f); c.drawCircle(L * 0.18f, -L * 0.3f, L * 0.09f, p)
+            p.color = Color.BLACK; c.drawCircle(L * 0.2f, -L * 0.3f, if (blink > 0f) L * 0.015f else L * 0.05f, p)
+            c.restore()
+            return
+        }
+        c.translate(x, y)
+        c.rotate(frogAng)
+        c.scale(k, k)
+        // shadow
+        p.color = Color.BLACK; p.alpha = (255 * st.shadowDark * 0.6f).toInt()
+        rect.set(-L * 0.45f + L * 0.08f, -L * 0.3f + L * 0.08f, L * 0.4f + L * 0.08f, L * 0.3f + L * 0.08f); c.drawOval(rect, p)
+        // folded back legs
+        p.color = Palettes.mix(green, Color.BLACK, 0.2f); p.alpha = 255
+        for (sg in intArrayOf(-1, 1)) {
+            rect.set(-L * 0.5f, sg * L * 0.12f - L * 0.13f, -L * 0.05f, sg * L * 0.12f + L * 0.13f)
+            c.save(); c.rotate(sg * 25f, -L * 0.25f, sg * L * 0.2f); c.drawOval(rect, p); c.restore()
+            // front feet
+            c.drawCircle(L * 0.3f, sg * L * 0.26f, L * 0.06f, p)
+        }
+        // body
+        p.color = green
+        rect.set(-L * 0.4f, -L * 0.25f, L * 0.42f, L * 0.25f); c.drawOval(rect, p)
+        p.color = Palettes.mix(green, Color.WHITE, 0.25f); p.alpha = 160
+        rect.set(-L * 0.3f, -L * 0.07f, L * 0.3f, L * 0.07f); c.drawOval(rect, p)
+        p.color = Palettes.mix(green, Color.BLACK, 0.45f); p.alpha = 200
+        c.drawCircle(-L * 0.15f, -L * 0.12f, L * 0.04f, p); c.drawCircle(-L * 0.05f, L * 0.14f, L * 0.035f, p); c.drawCircle(-L * 0.25f, L * 0.05f, L * 0.03f, p)
+        // eyes
+        for (sg in intArrayOf(-1, 1)) {
+            p.color = Palettes.mix(green, Color.WHITE, 0.15f); p.alpha = 255
+            c.drawCircle(L * 0.26f, sg * L * 0.15f, L * 0.085f, p)
+            p.color = if (blink > 0f) Palettes.mix(green, Color.BLACK, 0.2f) else 0xFF1A1A12.toInt()
+            c.drawCircle(L * 0.28f, sg * L * 0.16f, L * 0.05f, p)
+        }
+        c.restore()
+    }
+
+    companion object {
+        const val PETAL = 0
+        const val LEAF = 1
+        const val SNOW = 2
+        const val DRAGONFLY = 0
+        const val BUTTERFLY = 1
+        private const val DEG = 57.29578f
+    }
+}

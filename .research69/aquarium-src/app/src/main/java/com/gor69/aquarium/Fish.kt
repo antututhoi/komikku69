@@ -670,7 +670,14 @@ class Fish(
     }
 
     /** how see-through this fish is right now (ghost koi / shadow eel) */
-    private fun alphaMul(): Float = when (species.special) {
+    /** jumping out of the water: 0..1 while in the air, -1 = in the water */
+    var jumpT = -1f
+    /** a rare visitor (comes and goes) */
+    var visitor = false
+    /** fades in and out (visitors) */
+    var fade = 1f
+
+    private fun alphaMul(): Float = fade * when (species.special) {
         Special.GHOST -> 0.2f + 0.6f * (0.5f + 0.5f * sin(time * 0.35f + seed % 7))
         Special.SHADOW -> 0.3f + 0.7f * z
         else -> 1f
@@ -694,6 +701,7 @@ class Fish(
 
     /** The fish's shadow on the screen below. */
     fun drawShadow(c: Canvas, p: Paint) {
+        if (fade < 0.5f) return
         if (species.kind.critter) {
             c.drawCircle(x, y, length * (if (species.kind == Kind.TURTLE || species.kind == Kind.OCTOPUS) 0.36f else 0.26f), p)
             return
