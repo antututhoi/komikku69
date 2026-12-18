@@ -555,3 +555,12 @@ sleep 2
 tapt ^History$
 sleep 3
 shot n3
+=== p16
+host cd /tmp && curl -sSL -o k66.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k66.apk 2>&1 | tail -1
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+sh su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.mod69.anime.Mod69PlayerActivity -d https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+sleep 12
+shot v1
+tap 1200 540
+sleep 1
+shot v2
