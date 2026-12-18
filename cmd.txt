@@ -37,3 +37,24 @@ sleep 3
 tapt Settings
 sleep 3
 sh logcat -b crash -d | tail -20
+=== u4
+tapt Select a folder
+sleep 4
+tapt USE THIS FOLDER
+sleep 2
+tapt Use this folder
+sleep 2
+tapt ALLOW
+sleep 2
+tapt Allow
+sleep 3
+tapt Next
+sleep 2
+tapt Next
+sleep 2
+tapt Next
+sleep 2
+tapt Get started
+sleep 2
+tapt Finish
+sleep 4
