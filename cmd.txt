@@ -76,3 +76,13 @@ shot
 tap 540 2274
 sleep 3
 shot
+=== u8
+tap 877 1388
+sleep 4
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 2
+tap 540 2253
+sleep 3
+shot
