@@ -266,3 +266,11 @@ shot menu
 tap 928 2274
 sleep 2
 shot settings
+=== b27
+tap 187 1212
+sleep 2
+key BACK
+sleep 3
+tap 540 1200
+sleep 2
+shot menu
