@@ -269,3 +269,9 @@ shot done
 launch com.noaisu.loliSnatcher.mod69
 sleep 8
 shot l1
+=== w14
+sh su 0 ls -la /data/data/org.cygnusx1.continuum.mod69/shared_prefs
+sh su 0 ls /data/data/org.cygnusx1.continuum.mod69/databases
+tap 774 674
+sleep 3
+shot l2
