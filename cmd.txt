@@ -37,3 +37,11 @@ tapt seed.tachibk
 sleep 4
 tapt ^Restore$
 sleep 5
+=== b4
+sh ls -la /sdcard/Download/tour/; cp /sdcard/Download/tour/seed.tachibk /sdcard/Documents/seed.tachibk; ls -la /sdcard/Documents
+back
+sleep 2
+tapt Restore backup
+sleep 4
+tapt seed
+sleep 4
