@@ -4,6 +4,7 @@ import android.content.Context
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -13,7 +14,6 @@ import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Date
 import kotlin.math.absoluteValue
-import uy.kohesive.injekt.api.get
 
 // KMK --> 69 mod UI-1: the app's own 12 / 24 hour choice
 private fun mod69TimeFormatter(): DateTimeFormatter {
