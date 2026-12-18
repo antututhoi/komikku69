@@ -13,3 +13,7 @@ key HOME
 sleep 3
 shot p2
 sh dumpsys activity activities | grep -i -m3 "pinned\|PictureInPicture"
+=== r5
+sleep 2
+shot p3
+sh dumpsys activity activities | grep -i -E "mode=pinned|windowingMode=2|Mod69Player" | head -5
