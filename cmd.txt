@@ -496,3 +496,24 @@ shot b4
 tapt ^Browse$
 sleep 3
 shot b5
+=== p13
+sh mkdir -p /sdcard/Documents/books && printf 'Chapter 1\n\nIt was a quiet morning in the test town.\n\nChapter 2\n\nThe end.\n' > /sdcard/Documents/books/Test Novel.txt
+tapt ^Library$
+sleep 2
+tapt ^Pick my books folder$
+sleep 4
+tapt ^books$
+sleep 3
+tap 979 2252
+sleep 3
+tapt ^Allow$
+sleep 4
+shot n1
+tapt ^Test Novel$
+sleep 4
+shot n2
+back
+sleep 2
+tapt ^History$
+sleep 3
+shot n3
