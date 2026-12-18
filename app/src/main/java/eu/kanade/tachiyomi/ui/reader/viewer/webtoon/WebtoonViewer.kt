@@ -111,6 +111,11 @@ class WebtoonViewer(
             .threshold
 
     init {
+        // KMK --> 69 mod RD-3: touch controls while autoscroll runs
+        if (mod69Sideways == null) {
+            frame.mod69Intercept = Mod69AutoscrollGestures(activity, recycler)::onTouch
+        }
+        // KMK <--
         recycler.setItemViewCacheSize(
             // KMK --> 69 mod: low memory mode keeps fewer pages you've scrolled past
             if (Injekt.get<ReaderPreferences>().mod69LowMemory().get()) {
@@ -332,7 +337,13 @@ class WebtoonViewer(
         if (recycler.isGone) {
             logcat { "Recycler first layout" }
             val pages = chapters.currChapter.pages ?: return
-            moveToPage(pages[min(chapters.currChapter.requestedPage, pages.lastIndex)])
+            moveToPage(
+                pages[
+                    // KMK --> 69 mod S5: never start on a hidden page
+                    eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.nearestShown(pages, min(chapters.currChapter.requestedPage, pages.lastIndex))
+                    // KMK <--
+                ],
+            )
             recycler.isVisible = true
         }
     }

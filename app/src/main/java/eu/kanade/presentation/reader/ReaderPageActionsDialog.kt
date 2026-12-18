@@ -55,11 +55,15 @@ fun ReaderPageActionsDialog(
     onMod69AiSharpen: (() -> Unit)? = null,
     onMod69Translate: (() -> Unit)? = null,
     mod69Page: eu.kanade.tachiyomi.ui.reader.model.ReaderPage? = null,
+    onMod69HidePage: (() -> Unit)? = null,
+    mod69HiddenHere: List<Int> = emptyList(),
+    onMod69ShowPage: (Int) -> Unit = {},
     // KMK <--
 ) {
     // KMK -->
     var showMod69List by remember { mutableStateOf(false) }
     var showMod69Japanese by remember { mutableStateOf(false) }
+    var showMod69Hidden by remember { mutableStateOf(false) }
     var mod69Marked by remember {
         mutableStateOf(Mod69PageBookmarks.isBookmarked(mod69MangaId, mod69ChapterId, mod69PageIndex))
     }
@@ -69,6 +73,36 @@ fun ReaderPageActionsDialog(
     var useExtraPage by remember { mutableStateOf(false) }
     // SY <--
 
+    // KMK --> S5: choose pages to show again
+    if (showMod69Hidden) {
+        AlertDialog(
+            onDismissRequest = { showMod69Hidden = false },
+            title = { Text(stringResource(KMR.strings.mod69_hidden_pages_title)) },
+            text = {
+                Column {
+                    mod69HiddenHere.forEach { index ->
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(
+                                stringResource(KMR.strings.mod69_page_n, index + 1),
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(
+                                onClick = {
+                                    onMod69ShowPage(index)
+                                    showMod69Hidden = false
+                                    onDismissRequest()
+                                },
+                            ) { Text(stringResource(KMR.strings.mod69_show_again)) }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showMod69Hidden = false }) { Text(stringResource(MR.strings.action_close)) }
+            },
+        )
+    }
+    // KMK <--
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.padding(vertical = 16.dp)) {
             Row(
@@ -212,6 +246,30 @@ fun ReaderPageActionsDialog(
                             onDismissRequest()
                         },
                     )
+                }
+                // S5: hide this page for good / bring hidden pages back
+                if (onMod69HidePage != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                    ) {
+                        ActionButton(
+                            modifier = Modifier.weight(1f),
+                            title = stringResource(KMR.strings.mod69_hide_page),
+                            icon = androidx.compose.material.icons.Icons.Outlined.VisibilityOff,
+                            onClick = {
+                                onMod69HidePage()
+                                onDismissRequest()
+                            },
+                        )
+                        if (mod69HiddenHere.isNotEmpty()) {
+                            ActionButton(
+                                modifier = Modifier.weight(1f),
+                                title = stringResource(KMR.strings.mod69_hidden_pages_n, mod69HiddenHere.size),
+                                icon = androidx.compose.material.icons.Icons.Outlined.Visibility,
+                                onClick = { showMod69Hidden = true },
+                            )
+                        }
+                    }
                 }
             }
             // KMK <--

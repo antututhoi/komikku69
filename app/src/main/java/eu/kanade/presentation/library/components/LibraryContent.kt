@@ -17,7 +17,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.delay
@@ -53,6 +55,9 @@ fun LibraryContent(
     getDisplayMode: (Int) -> PreferenceMutableState<LibraryDisplayMode>,
     getColumnsForOrientation: (Boolean) -> PreferenceMutableState<Int>,
     getItemsForCategory: (Category) -> List<LibraryItem>,
+    // KMK -->
+    onSearchQueryChange: (String?) -> Unit = {},
+    // KMK <--
 ) {
     // KMK --> 69 mod: half-screen category panel over the library
     var mod69PanelOpen by Mod69LibraryPanel::open
@@ -74,6 +79,23 @@ fun LibraryContent(
             .filter { (key, group) -> key.isNotEmpty() && group.size > 1 }
             .values.flatten().map { it.id }.toSet()
     }
+    // LB-2 / LB-5 / VIS-2 / VIS-4
+    val mod69Prefs = remember { uy.kohesive.injekt.Injekt.get<tachiyomi.domain.library.service.LibraryPreferences>() }
+    val mod69ChipsOn by mod69Prefs.mod69QuickChips().collectAsState()
+    val mod69TilesOn by mod69Prefs.mod69CategoryTiles().collectAsState()
+    val mod69SwitcherOn by mod69Prefs.mod69FloatingSwitcher().collectAsState()
+    val mod69BigTitleOn by mod69Prefs.mod69BigTitle().collectAsState()
+    val mod69TilesMode = mod69TilesOn && !mod69OnePage && searchQuery.isNullOrEmpty() && categories.size > 1
+    val mod69OpenTile = if (mod69TilesMode) {
+        categories.indexOfFirst { it.id == Mod69LibraryState.openTile }
+    } else {
+        -1
+    }
+    val mod69TilePager = rememberPagerState(0) { 1 }
+    val mod69Header = remember { Mod69CollapsingHeader() }
+    androidx.activity.compose.BackHandler(enabled = mod69TilesMode && mod69OpenTile >= 0) {
+        Mod69LibraryState.openTile = null
+    }
     androidx.compose.runtime.CompositionLocalProvider(LocalMod69Duplicates provides mod69Duplicates) {
         Box(modifier = Modifier.fillMaxSize()) {
             // KMK <--
@@ -82,12 +104,46 @@ fun LibraryContent(
                     top = contentPadding.calculateTopPadding(),
                     start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
                     end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-                ),
+                )
+                    // KMK -->
+                    .then(
+                        if (mod69BigTitleOn && selection.isEmpty()) {
+                            Modifier.nestedScroll(mod69Header.connection)
+                        } else {
+                            Modifier
+                        },
+                    ),
+                // KMK <--
             ) {
                 val scope = rememberCoroutineScope()
                 var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
-                if (!mod69OnePage && showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
+                // KMK -->
+                if (mod69BigTitleOn && selection.isEmpty()) {
+                    Mod69BigTitleHeader(
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = onSearchQueryChange,
+                        modifier = mod69Header.modifier(),
+                    )
+                }
+                if (mod69ChipsOn) {
+                    Mod69QuickChips(modifier = Modifier.padding(vertical = 4.dp))
+                }
+                if (mod69TilesMode && mod69OpenTile < 0) {
+                    Mod69CategoryTiles(
+                        categories = categories,
+                        getItemsForCategory = getItemsForCategory,
+                        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                        onOpen = { index ->
+                            Mod69LibraryState.openTile = categories[index].id
+                            onChangeCurrentPage(index)
+                        },
+                    )
+                    return@Column
+                }
+                // KMK <--
+
+                if (!mod69OnePage && /* KMK --> */ !mod69TilesMode && /* KMK <-- */ showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
                     LaunchedEffect(categories) {
                         // KMK -->
                         val targetPage = when {
@@ -152,6 +208,30 @@ fun LibraryContent(
                         )
                         return@PullRefresh
                     }
+                    if (mod69TilesMode && mod69OpenTile >= 0) {
+                        LibraryPager(
+                            state = mod69TilePager,
+                            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                            hasActiveFilters = hasActiveFilters,
+                            selection = selection,
+                            searchQuery = searchQuery,
+                            onGlobalSearchClicked = onGlobalSearchClicked,
+                            getCategoryForPage = { categories[mod69OpenTile] },
+                            getDisplayMode = getDisplayMode,
+                            getColumnsForOrientation = getColumnsForOrientation,
+                            getItemsForCategory = getItemsForCategory,
+                            onClickManga = { category, manga ->
+                                if (selection.isNotEmpty()) {
+                                    onToggleSelection(category, manga)
+                                } else {
+                                    onClickManga(manga.manga.id)
+                                }
+                            },
+                            onLongClickManga = onToggleRangeSelection,
+                            onClickContinueReading = onContinueReadingClicked,
+                        )
+                        return@PullRefresh
+                    }
                     // KMK <--
                     LibraryPager(
                         state = pagerState,
@@ -177,19 +257,69 @@ fun LibraryContent(
                 }
 
                 LaunchedEffect(pagerState.currentPage) {
+                    // KMK -->
+                    if (mod69TilesMode) return@LaunchedEffect
+                    // KMK <--
                     onChangeCurrentPage(pagerState.currentPage)
                 }
             }
             // KMK -->
+            val mod69Scope = rememberCoroutineScope()
+            val mod69OnePageIndex by androidx.compose.runtime.remember(categories, mod69OnePage) {
+                androidx.compose.runtime.derivedStateOf {
+                    val first = mod69GridState.firstVisibleItemIndex
+                    categories.indices.lastOrNull { i ->
+                        (Mod69OnePage.headerIndex[categories[i].id] ?: Int.MAX_VALUE) <= first
+                    } ?: 0
+                }
+            }
+            val mod69CurrentIndex = when {
+                mod69TilesMode -> mod69OpenTile
+                mod69OnePage -> mod69OnePageIndex
+                else -> pagerState.currentPage
+            }.coerceIn(0, categories.lastIndex.coerceAtLeast(0))
+            val mod69Go: (Int) -> Unit = { index ->
+                val target = index.coerceIn(0, categories.lastIndex)
+                when {
+                    mod69TilesMode -> {
+                        Mod69LibraryState.openTile = categories[target].id
+                        onChangeCurrentPage(target)
+                    }
+                    mod69OnePage -> mod69Scope.launch {
+                        categories.getOrNull(target)?.let { category ->
+                            Mod69OnePage.headerIndex[category.id]?.let { mod69GridState.scrollToItem(it) }
+                        }
+                    }
+                    else -> mod69Scope.launch { pagerState.animateScrollToPage(target) }
+                }
+            }
+            if (mod69SwitcherOn && categories.size > 1 && selection.isEmpty() && searchQuery.isNullOrEmpty() &&
+                !(mod69TilesMode && mod69OpenTile < 0) && !mod69PanelOpen
+            ) {
+                Mod69FloatingSwitcher(
+                    name = categories[mod69CurrentIndex].name.ifBlank {
+                        tachiyomi.presentation.core.i18n.stringResource(tachiyomi.i18n.MR.strings.label_default)
+                    },
+                    canGoUp = mod69CurrentIndex > 0,
+                    canGoDown = mod69CurrentIndex < categories.lastIndex,
+                    onUp = { mod69Go(mod69CurrentIndex - 1) },
+                    onDown = { mod69Go(mod69CurrentIndex + 1) },
+                    onName = { mod69PanelOpen = true },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+                )
+            }
             if (mod69PanelOpen && categories.size > 1) {
-                val mod69Scope = rememberCoroutineScope()
                 Mod69CategoryPanel(
                     categories = categories,
-                    currentIndex = pagerState.currentPage.coerceAtMost(categories.lastIndex),
+                    currentIndex = mod69CurrentIndex,
                     getItemCountForCategory = getItemCountForCategory,
                     onPick = { index ->
                         mod69Scope.launch {
-                            if (mod69OnePage) {
+                            if (mod69TilesMode) {
+                                mod69Go(index)
+                            } else if (mod69OnePage) {
                                 categories.getOrNull(index)?.let { category ->
                                     Mod69OnePage.headerIndex[category.id]?.let { mod69GridState.scrollToItem(it) }
                                 }

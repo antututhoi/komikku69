@@ -528,6 +528,19 @@ open class ReaderActivity : BaseActivity() {
                         mod69PageIndex = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.index ?: 0,
                         onMod69AllPages = { mod69ThumbsOpen = true },
                         mod69Page = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page,
+                        // S5: hide a page for good
+                        onMod69HidePage = {
+                            (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.let { page ->
+                                Mod69HiddenPages.hide(page)
+                                toast(KMR.strings.mod69_page_hidden)
+                                mod69RefreshPages(page.index)
+                            }
+                        },
+                        mod69HiddenHere = Mod69HiddenPages.hiddenIn(state.currentChapter?.chapter?.id),
+                        onMod69ShowPage = { index ->
+                            state.currentChapter?.chapter?.id?.let { Mod69HiddenPages.show(it, index) }
+                            mod69RefreshPages(index)
+                        },
                         onMod69Translate = {
                             (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.let { page ->
                                 toast(KMR.strings.mod69_translate_started)
@@ -911,7 +924,9 @@ open class ReaderActivity : BaseActivity() {
                     repeatOnLifecycle(Lifecycle.State.STARTED) {
                         val interval = intervalFloat.seconds
                         while (true) {
-                            if (!viewModel.state.value.menuVisible) {
+                            if (!viewModel.state.value.menuVisible /* KMK --> */ &&
+                                !eu.kanade.tachiyomi.ui.reader.viewer.webtoon.Mod69AutoscrollState.paused /* KMK <-- */
+                            ) {
                                 viewModel.state.value.viewer.let { v ->
                                     when (v) {
                                         is PagerViewer -> v.moveToNext()
@@ -1201,6 +1216,16 @@ open class ReaderActivity : BaseActivity() {
      * method to the current viewer, but also set the subtitle on the toolbar, and
      * hides or disables the reader prev/next buttons if there's a prev or next chapter
      */
+    // KMK --> 69 mod S5: rebuild the page list after hiding / showing a page, then go to [index] or the next shown page
+    private fun mod69RefreshPages(index: Int) {
+        val chapters = viewModel.state.value.viewerChapters ?: return
+        viewModel.state.value.viewer?.setChapters(chapters)
+        val pages = chapters.currChapter.pages ?: return
+        if (pages.isEmpty()) return
+        moveToPageIndex(Mod69HiddenPages.nearestShown(pages, index))
+    }
+    // KMK <--
+
     @SuppressLint("RestrictedApi")
     private fun setChapters(viewerChapters: ViewerChapters) {
         binding.readerContainer.removeView(loadingIndicator)

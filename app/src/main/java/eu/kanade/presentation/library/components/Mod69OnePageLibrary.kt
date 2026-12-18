@@ -114,6 +114,8 @@ fun Mod69OnePageLibrary(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
+                    // VIS-3: sort and refresh just this category
+                    Mod69HeaderTools(category)
                     Icon(
                         imageVector = if (isCollapsed) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
                         contentDescription = null,

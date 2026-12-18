@@ -196,7 +196,18 @@ class LibraryScreenModel(
                 ),
                 // KMK <--
                 getLibraryItemPreferencesFlow(),
-            ) { (searchQuery, categories, favorites), (tracksMap, trackingFilters), (includedCategories, excludedCategories), itemPreferences ->
+                // KMK --> 69 mod LB-3: tag and source picker
+                combine(
+                    libraryPreferences.mod69FilterTagsIn().changes(),
+                    libraryPreferences.mod69FilterTagsOut().changes(),
+                    libraryPreferences.mod69FilterSources().changes(),
+                    ::Triple,
+                ),
+                // KMK <--
+            ) { (searchQuery, categories, favorites), (tracksMap, trackingFilters), (includedCategories, excludedCategories), itemPreferences, mod69Picks ->
+                // KMK -->
+                mod69AllFavorites = favorites
+                // KMK <--
                 val filteredFavorites = favorites
                     .applyFilters(
                         tracksMap,
@@ -207,6 +218,9 @@ class LibraryScreenModel(
                         excludedCategories,
                         // KMK <--
                     )
+                    // KMK -->
+                    .let { mod69ApplyPicks(it, mod69Picks.first, mod69Picks.second, mod69Picks.third) }
+                    // KMK <--
                     .let {
                         if (searchQuery == null) {
                             // Don't do anything
@@ -348,7 +362,14 @@ class LibraryScreenModel(
         combine(
             getLibraryItemPreferencesFlow(),
             getTrackingFiltersFlow(),
-        ) { prefs, trackFilters ->
+            // KMK -->
+            combine(
+                libraryPreferences.mod69FilterTagsIn().changes(),
+                libraryPreferences.mod69FilterTagsOut().changes(),
+                libraryPreferences.mod69FilterSources().changes(),
+            ) { a, b, c -> a.isNotEmpty() || b.isNotEmpty() || c.isNotEmpty() },
+            // KMK <--
+        ) { prefs, trackFilters, mod69PicksOn ->
             listOf(
                 prefs.filterDownloaded,
                 prefs.filterUnread,
@@ -363,7 +384,8 @@ class LibraryScreenModel(
             )
                 .fastAny { it != TriState.DISABLED } ||
                 // KMK -->
-                prefs.filterCategories
+                prefs.filterCategories ||
+                mod69PicksOn
             // KMK <--
         }
             .distinctUntilChanged()
@@ -729,6 +751,14 @@ class LibraryScreenModel(
                     manga1IndexOfTag.compareTo(manga2IndexOfTag)
                 }
                 // SY <--
+                // KMK --> 69 mod LB-3
+                LibrarySort.Type.Mod69Downloaded -> {
+                    manga1.downloadCount.compareTo(manga2.downloadCount)
+                }
+                LibrarySort.Type.Mod69SourceName -> {
+                    mod69SourceName(manga1).compareToWithCollator(mod69SourceName(manga2))
+                }
+                // KMK <--
             }
         }
 
@@ -1604,6 +1634,57 @@ class LibraryScreenModel(
     private fun mod69TitleKey(title: String): String = title.lowercase()
         .replace(Regex("\\(.*?\\)|\\[.*?\\]"), "")
         .replace(Regex("[^\\p{L}\\p{N}]"), "")
+
+    /** LB-3: every entry in the library before any filter, for the tag and source pickers. */
+    @Volatile
+    private var mod69AllFavorites: List<LibraryItem> = emptyList()
+
+    private fun mod69SourceName(item: LibraryItem): String =
+        item.source?.name ?: sourceManager.getOrStub(item.libraryManga.manga.source).name
+
+    private fun mod69ApplyPicks(
+        items: List<LibraryItem>,
+        tagsIn: Set<String>,
+        tagsOut: Set<String>,
+        sources: Set<String>,
+    ): List<LibraryItem> {
+        if (tagsIn.isEmpty() && tagsOut.isEmpty() && sources.isEmpty()) return items
+        return items.filter { item ->
+            val manga = item.libraryManga.manga
+            val tags = manga.genre.orEmpty().map { it.trim().lowercase() }.toSet()
+            (sources.isEmpty() || manga.source.toString() in sources) &&
+                tagsIn.all { it in tags } &&
+                tagsOut.none { it in tags }
+        }
+    }
+
+    /** LB-3: (tag as shown, lower-case key, number of entries), most used first. */
+    fun mod69TagCounts(): List<Triple<String, String, Int>> {
+        val shown = mutableMapOf<String, String>()
+        val counts = mutableMapOf<String, Int>()
+        mod69AllFavorites.distinctBy { it.id }.forEach { item ->
+            item.libraryManga.manga.genre.orEmpty()
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .distinctBy(String::lowercase)
+                .forEach { tag ->
+                    val key = tag.lowercase()
+                    shown.putIfAbsent(key, tag)
+                    counts[key] = (counts[key] ?: 0) + 1
+                }
+        }
+        return counts.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .map { Triple(shown[it.key] ?: it.key, it.key, it.value) }
+    }
+
+    /** LB-3: (source id, source name, number of entries), by name. */
+    fun mod69SourceCounts(): List<Triple<Long, String, Int>> {
+        return mod69AllFavorites.distinctBy { it.id }
+            .groupBy { it.libraryManga.manga.source }
+            .map { (id, list) -> Triple(id, mod69SourceName(list.first()), list.size) }
+            .sortedBy { it.second.lowercase() }
+    }
     // KMK <--
 
     fun invertSelection() {

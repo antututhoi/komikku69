@@ -74,6 +74,8 @@ fun LibrarySettingsDialog(
     // SY <--
     // KMK -->
     categories: List<Category>,
+    mod69TagCounts: () -> List<Triple<String, String, Int>> = { emptyList() },
+    mod69SourceCounts: () -> List<Triple<Long, String, Int>> = { emptyList() },
     // KMK <--
 ) {
     TabbedDialog(
@@ -85,6 +87,10 @@ fun LibrarySettingsDialog(
             // SY -->
             stringResource(SYMR.strings.group),
             // SY <--
+            // KMK --> 69 mod LB-3
+            stringResource(KMR.strings.mod69_tab_tags),
+            stringResource(KMR.strings.mod69_tab_sources),
+            // KMK <--
         ),
     ) { page ->
         Column(
@@ -112,6 +118,16 @@ fun LibrarySettingsDialog(
                     hasCategories = hasCategories,
                 )
                 // SY <--
+                // KMK -->
+                4 -> eu.kanade.presentation.library.components.Mod69TagsPage(
+                    libraryPreferences = screenModel.libraryPreferences,
+                    getTagCounts = mod69TagCounts,
+                )
+                5 -> eu.kanade.presentation.library.components.Mod69SourcesPage(
+                    libraryPreferences = screenModel.libraryPreferences,
+                    getSourceCounts = mod69SourceCounts,
+                )
+                // KMK <--
             }
         }
     }
@@ -267,6 +283,10 @@ private fun ColumnScope.SortPage(
             // SY -->
             tagSortPair,
             // SY <--
+            // KMK --> 69 mod LB-3
+            KMR.strings.mod69_sort_downloaded to LibrarySort.Type.Mod69Downloaded,
+            KMR.strings.mod69_sort_source to LibrarySort.Type.Mod69SourceName,
+            // KMK <--
             MR.strings.action_sort_random to LibrarySort.Type.Random,
         )
     }

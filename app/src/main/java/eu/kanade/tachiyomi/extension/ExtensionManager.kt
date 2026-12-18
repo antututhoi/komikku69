@@ -392,6 +392,12 @@ class ExtensionManager(
         installer.uninstallApk(extension.pkgName)
     }
 
+    // KMK --> 69 mod SR-2: remove an extension that could not be loaded
+    fun mod69Uninstall(pkgName: String) {
+        installer.uninstallApk(pkgName)
+    }
+    // KMK <--
+
     /**
      * Adds the given extension to the list of trusted extensions. It also loads in background the
      * now trusted extensions.
@@ -452,6 +458,9 @@ class ExtensionManager(
     private fun unregisterExtension(pkgName: String) {
         installedExtensionMapFlow.value -= pkgName
         untrustedExtensionMapFlow.value -= pkgName
+        // KMK --> 69 mod SR-2
+        Mod69BrokenExtensions.loaded(pkgName)
+        // KMK <--
     }
 
     /**

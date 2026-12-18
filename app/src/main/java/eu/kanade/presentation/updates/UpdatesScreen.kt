@@ -180,6 +180,9 @@ private fun UpdatesAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
+    // KMK -->
+    val mod69Navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
+    // KMK <--
     AppBar(
         modifier = modifier,
         title = stringResource(MR.strings.label_recent_updates),
@@ -202,6 +205,12 @@ private fun UpdatesAppBar(
                         icon = Icons.Outlined.Refresh,
                         onClick = onUpdateLibrary,
                     ),
+                    // KMK --> 69 mod U2: log of the last update checks
+                    AppBar.OverflowAction(
+                        title = stringResource(tachiyomi.i18n.kmk.KMR.strings.mod69_update_log),
+                        onClick = { mod69Navigator?.push(eu.kanade.tachiyomi.ui.updates.Mod69UpdateLogScreen()) },
+                    ),
+                    // KMK <--
                 ),
             )
         },

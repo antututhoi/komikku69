@@ -188,6 +188,9 @@ internal object ExtensionLoader {
             }
             .toList()
 
+        // KMK --> 69 mod SR-2
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.clear()
+        // KMK <--
         if (extPkgs.isEmpty()) return emptyList()
 
         // Load each extension concurrently and wait for completion
@@ -287,6 +290,9 @@ internal object ExtensionLoader {
 
         if (versionName.isNullOrEmpty()) {
             logcat(LogPriority.WARN) { "Missing versionName for extension $extName" }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(pkgName, extName, versionName, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.NoVersion, "Missing versionName")
+            // KMK <--
             return LoadResult.Error
         }
 
@@ -300,12 +306,24 @@ internal object ExtensionLoader {
             logcat(LogPriority.WARN) {
                 "Lib version is $libVersion, while only version(s) ${SUPPORTED_LIB_VERSIONS.joinToString()} are supported"
             }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(
+                pkgName,
+                extName,
+                versionName,
+                eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.WrongLib,
+                "Lib version $libVersion, supported: ${SUPPORTED_LIB_VERSIONS.joinToString()}",
+            )
+            // KMK <--
             return LoadResult.Error
         }
 
         val signatures = getSignatures(pkgInfo)
         if (signatures.isNullOrEmpty()) {
             logcat(LogPriority.WARN) { "Package $pkgName isn't signed" }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(pkgName, extName, versionName, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.NotSigned, "Package isn't signed")
+            // KMK <--
             return LoadResult.Error
         } else if (!trustExtension.isTrusted(pkgInfo, signatures)) {
             val extension = Extension.Untrusted(
@@ -322,6 +340,9 @@ internal object ExtensionLoader {
                 // KMK <--
             )
             logcat(LogPriority.WARN) { "Extension $pkgName isn't trusted" }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.loaded(pkgName)
+            // KMK <--
             return LoadResult.Untrusted(extension)
         }
 
@@ -329,6 +350,9 @@ internal object ExtensionLoader {
             appInfo.metaData.getInt(METADATA_NSFW) == 1
         if (!loadNsfwSource && isNsfw) {
             logcat(LogPriority.WARN) { "NSFW extension $pkgName not allowed" }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(pkgName, extName, versionName, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.Adult, "NSFW extension not allowed")
+            // KMK <--
             return LoadResult.Error
         }
 
@@ -336,6 +360,9 @@ internal object ExtensionLoader {
             ChildFirstPathClassLoader(appInfo.sourceDir, null, context.classLoader)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($pkgName)" }
+            // KMK -->
+            eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(pkgName, extName, versionName, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.LoadFailed, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.errorText(e))
+            // KMK <--
             return LoadResult.Error
         }
 
@@ -358,6 +385,9 @@ internal object ExtensionLoader {
                     }
                 } catch (e: Throwable) {
                     logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($it)" }
+                    // KMK -->
+                    eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.report(pkgName, extName, versionName, eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.Crashed, "$it\n" + eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.errorText(e))
+                    // KMK <--
                     return LoadResult.Error
                 }
             }
@@ -388,6 +418,9 @@ internal object ExtensionLoader {
             }?.label,
             // KMK <--
         )
+        // KMK -->
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.loaded(pkgName)
+        // KMK <--
         return LoadResult.Success(extension)
     }
 

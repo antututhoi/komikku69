@@ -193,6 +193,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             val groupExtra = inputData.getString(KEY_GROUP_EXTRA)
             // SY <--
             addMangaToQueue(categoryId, group, groupExtra)
+            // KMK --> 69 mod U2: only chapter checks go in the update log
+            if (target != Target.CHAPTERS) Mod69UpdateLog.discard()
+            // KMK <--
 
             // KMK <--
             withIOContext {
@@ -228,6 +231,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         } finally {
             notifier.cancelProgressNotification()
             libraryUpdateStatus.stop()
+            // KMK --> 69 mod U2: a stopped update still lands in the log
+            Mod69UpdateLog.finish(context, stopped = true)
+            // KMK <--
         }
         // KMK <--
     }
@@ -273,6 +279,8 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                 }
 
             notifier.showQueueSizeWarningNotificationIfNeeded(mangaToUpdate)
+            // 69 mod U2
+            Mod69UpdateLog.begin(context, emptyList())
             return
         }
         // KMK <--
@@ -393,6 +401,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             )
 
         notifier.showQueueSizeWarningNotificationIfNeeded(mangaToUpdate)
+        // KMK --> 69 mod U2: start a new entry in the update log, with the skipped entries and why
+        Mod69UpdateLog.begin(context, skippedUpdates)
+        // KMK <--
 
         if (skippedUpdates.isNotEmpty()) {
             // TODO: surface skipped reasons to user?
@@ -497,6 +508,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                                             newUpdates.add(manga to newChapters.toTypedArray())
                                         }
                                         clearErrorFromDB(mangaId = manga.id)
+                                        // KMK --> 69 mod U1 / U2
+                                        Mod69UpdateLog.checked(manga, newChapters.size)
+                                        Mod69CaptchaRecheck.done(context, manga)
+                                        // KMK <--
                                     } catch (e: Throwable) {
                                         val errorMessage = when (e) {
                                             is NoChaptersException ->
@@ -511,6 +526,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                                         }
                                         writeErrorToDB(manga to errorMessage)
                                         failedUpdates.add(manga to errorMessage)
+                                        // KMK --> 69 mod U1 / U2
+                                        Mod69UpdateLog.failed(manga, errorMessage)
+                                        Mod69CaptchaRecheck.failed(context, manga, e)
+                                        // KMK <--
                                     }
                                 }
                             }
@@ -521,6 +540,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         }
 
         notifier.cancelProgressNotification()
+        // KMK --> 69 mod U2
+        Mod69UpdateLog.finish(context)
+        // KMK <--
 
         if (newUpdates.isNotEmpty()) {
             notifier.showUpdateNotifications(newUpdates)

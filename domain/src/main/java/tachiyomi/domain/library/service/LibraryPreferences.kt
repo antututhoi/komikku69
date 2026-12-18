@@ -111,6 +111,30 @@ class LibraryPreferences(
     fun mod69ConfirmRemove() = preferenceStore.getBoolean("mod69_confirm_remove", false)
     fun mod69ShowDateAdded() = preferenceStore.getBoolean("mod69_show_date_added", false)
     fun mod69TidyTags() = preferenceStore.getBoolean("mod69_tidy_tags", false)
+
+    /** LB-2: row of quick filter chips above the library. */
+    fun mod69QuickChips() = preferenceStore.getBoolean("mod69_quick_chips", false)
+
+    /** LB-3: tags that must be on an entry (lower case). */
+    fun mod69FilterTagsIn() = preferenceStore.getStringSet("mod69_filter_tags_in", emptySet())
+
+    /** LB-3: tags that hide an entry (lower case). */
+    fun mod69FilterTagsOut() = preferenceStore.getStringSet("mod69_filter_tags_out", emptySet())
+
+    /** LB-3: source ids to show. Empty = all sources. */
+    fun mod69FilterSources() = preferenceStore.getStringSet("mod69_filter_sources", emptySet())
+
+    /** LB-5: library opens on a page of category tiles. */
+    fun mod69CategoryTiles() = preferenceStore.getBoolean("mod69_category_tiles", false)
+
+    /** VIS-2: small floating ↑ name ↓ category switcher at the bottom of the library. */
+    fun mod69FloatingSwitcher() = preferenceStore.getBoolean("mod69_floating_switcher", false)
+
+    /** VIS-3: sort and refresh buttons on each category header (all categories on one page). */
+    fun mod69HeaderTools() = preferenceStore.getBoolean("mod69_header_tools", true)
+
+    /** VIS-4: big "Library" title with the search box under it. */
+    fun mod69BigTitle() = preferenceStore.getBoolean("mod69_big_title", false)
     // KMK <--
 
     // KMK -->

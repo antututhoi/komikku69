@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,7 +126,7 @@ fun ExhUtils(
                             Modifier.weight(3f),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            var autoScrollFrequencyState by remember {
+                            var autoScrollFrequencyState by remember(/* KMK --> */ autoScrollFrequency /* KMK <-- */) {
                                 mutableStateOf(autoScrollFrequency)
                             }
                             TextField(
@@ -168,6 +169,9 @@ fun ExhUtils(
                         }
                     }
                 }
+                // KMK --> 69 mod RD-3: autoscroll touch controls
+                Mod69AutoscrollSwitches()
+                // KMK <--
                 Row(
                     Modifier.fillMaxWidth(0.9f),
                     verticalAlignment = Alignment.CenterVertically,
@@ -272,3 +276,41 @@ private fun ExhUtilsPreview() {
         )
     }
 }
+
+// KMK -->
+@Composable
+private fun Mod69AutoscrollSwitches() {
+    val prefs = remember { uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>() }
+    val gestures by remember { prefs.mod69AutoscrollGestures().changes() }
+        .collectAsState(prefs.mod69AutoscrollGestures().get())
+    val hints by remember { prefs.mod69AutoscrollHints().changes() }
+        .collectAsState(prefs.mod69AutoscrollHints().get())
+    Row(
+        Modifier.fillMaxWidth(0.9f),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(
+            Triple(tachiyomi.i18n.kmk.KMR.strings.mod69_as_gestures, gestures, prefs.mod69AutoscrollGestures()),
+            Triple(tachiyomi.i18n.kmk.KMR.strings.mod69_as_hints, hints, prefs.mod69AutoscrollHints()),
+        ).forEach { (label, on, pref) ->
+            Row(
+                Modifier
+                    .weight(1f)
+                    .padding(5.dp)
+                    .clickable { pref.set(!on) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(label),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
+                Switch(checked = on, onCheckedChange = null)
+            }
+        }
+    }
+}
+// KMK <--

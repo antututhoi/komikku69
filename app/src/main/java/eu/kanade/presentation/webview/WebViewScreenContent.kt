@@ -117,11 +117,21 @@ fun WebViewScreenContent(
     // KMK <--
     var isActive by remember { mutableStateOf(true) }
     // KMK -->
+    val mod69Context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    // KMK <--
+    // KMK -->
     var isRendererGone by remember { mutableStateOf(false) }
     // KMK <--
 
     DisposableEffect(Unit) {
-        onDispose { isActive = false }
+        onDispose {
+            isActive = false
+            // KMK --> 69 mod U1: leaving the web view after passing a check re-checks the entries that failed on it
+            url.toUri().host?.let { host ->
+                eu.kanade.tachiyomi.data.library.Mod69CaptchaRecheck.onSolved(mod69Context, host)
+            }
+            // KMK <--
+        }
     }
 
     val headersHost = remember { url.toUri().host }

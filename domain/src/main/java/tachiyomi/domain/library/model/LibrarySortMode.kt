@@ -37,6 +37,11 @@ data class LibrarySort(
         data object TagList : Type(0b00100100)
         // SY <--
 
+        // KMK --> 69 mod LB-3
+        data object Mod69Downloaded : Type(0b00101000)
+        data object Mod69SourceName : Type(0b00101100)
+        // KMK <--
+
         companion object {
             fun valueOf(flag: Long): Type {
                 return types.find { type -> type.flag == flag and type.mask } ?: default.type
@@ -83,6 +88,7 @@ data class LibrarySort(
                 Type.DateAdded,
                 Type.TrackerMean,
                 /* SY -->*/ Type.TagList, /* SY <--*/
+                /* KMK -->*/ Type.Mod69Downloaded, Type.Mod69SourceName, /* KMK <--*/
                 Type.Random,
             )
         }
@@ -114,6 +120,10 @@ data class LibrarySort(
                     // SY -->
                     "TAG_LIST" -> Type.TagList
                     // SY <--
+                    // KMK -->
+                    "MOD69_DOWNLOADED" -> Type.Mod69Downloaded
+                    "MOD69_SOURCE_NAME" -> Type.Mod69SourceName
+                    // KMK <--
                     "RANDOM" -> Type.Random
                     else -> Type.Alphabetical
                 }
@@ -139,6 +149,10 @@ data class LibrarySort(
             // SY -->
             Type.TagList -> "TAG_LIST"
             // SY <--
+            // KMK -->
+            Type.Mod69Downloaded -> "MOD69_DOWNLOADED"
+            Type.Mod69SourceName -> "MOD69_SOURCE_NAME"
+            // KMK <--
             Type.Random -> "RANDOM"
         }
         val direction = if (direction == Direction.Ascending) "ASCENDING" else "DESCENDING"

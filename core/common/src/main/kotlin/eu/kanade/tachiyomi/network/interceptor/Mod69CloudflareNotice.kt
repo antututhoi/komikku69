@@ -22,7 +22,12 @@ object Mod69CloudflareNotice {
 
     private val lastToast = ConcurrentHashMap<String, Long>()
 
+    /** U1: told when a check for a site is passed, so entries that failed on it can be checked again. */
+    @Volatile
+    var onPassed: ((Context, String) -> Unit)? = null
+
     fun passed(context: Context, host: String) {
+        runCatching { onPassed?.invoke(context, host) }
         val now = System.currentTimeMillis()
         val last = lastToast[host] ?: 0L
         if (now - last < 60_000) return

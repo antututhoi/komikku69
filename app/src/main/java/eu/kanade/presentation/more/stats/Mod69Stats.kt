@@ -183,7 +183,14 @@ fun Mod69StatsSection() {
                 }
             }
         }
-        Mod69Bars(stringResource(KMR.strings.mod69_stats_by_status), d.byStatus)
+        // OT-1: status as a ring chart, and the way to the detailed statistics
+        Text(stringResource(KMR.strings.mod69_stats_by_status), style = MaterialTheme.typography.labelLarge)
+        Mod69Pie(d.byStatus)
+        val mod69Navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
+        androidx.compose.material3.FilledTonalButton(
+            onClick = { mod69Navigator?.push(eu.kanade.tachiyomi.ui.stats.Mod69DetailedStatsScreen()) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(KMR.strings.mod69_stat_detailed)) }
         Mod69Bars(stringResource(KMR.strings.mod69_stats_by_source), d.bySource)
         Mod69Bars(stringResource(KMR.strings.mod69_stats_by_language), d.byLanguage)
         Text(

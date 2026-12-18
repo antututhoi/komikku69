@@ -19,6 +19,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.MR
+import eu.kanade.tachiyomi.util.system.toast
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -343,6 +344,20 @@ object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_slider_preview),
                     subtitle = stringResource(KMR.strings.mod69_slider_preview_summary),
                 ),
+                // S5: pages hidden for good
+                androidx.compose.ui.platform.LocalContext.current.let { context ->
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(KMR.strings.mod69_hidden_pages_setting),
+                        subtitle = stringResource(
+                            KMR.strings.mod69_hidden_pages_summary,
+                            readerPreferences.mod69HiddenPages().get().size,
+                        ),
+                        onClick = {
+                            readerPreferences.mod69HiddenPages().set(emptySet())
+                            context.toast(KMR.strings.mod69_hidden_pages_cleared)
+                        },
+                    )
+                },
             ),
         )
     }

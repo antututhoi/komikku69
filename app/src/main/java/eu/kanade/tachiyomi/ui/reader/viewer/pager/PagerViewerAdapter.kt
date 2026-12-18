@@ -75,7 +75,7 @@ class PagerViewerAdapter(
         val nextHasMissingChapters = calculateChapterGap(chapters.nextChapter, chapters.currChapter) > 0
 
         // Add previous chapter pages and transition
-        chapters.prevChapter?.pages?.let(newItems::addAll)
+        /* KMK --> */ eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(chapters.prevChapter?.pages) /* KMK <-- */?.let(newItems::addAll)
 
         // Skip transition page if the chapter is loaded & current page is not a transition page
         if (prevHasMissingChapters || forceTransition || chapters.prevChapter?.state !is ReaderChapter.State.Loaded) {
@@ -100,7 +100,9 @@ class PagerViewerAdapter(
                     preprocessed[key]?.let { pages.add(key + 1, it) }
                 }
 
-            newItems.addAll(pages)
+            // KMK --> 69 mod S5: leave hidden pages out
+            newItems.addAll(eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(pages) ?: pages)
+            // KMK <--
         }
 
         currentChapter = chapters.currChapter
@@ -117,7 +119,7 @@ class PagerViewerAdapter(
                 }
             }
 
-        chapters.nextChapter?.pages?.let(newItems::addAll)
+        /* KMK --> */ eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(chapters.nextChapter?.pages) /* KMK <-- */?.let(newItems::addAll)
 
         // Resets double-page splits, else insert pages get misplaced
         subItems.filterIsInstance<InsertPage>().also { subItems.removeAll(it) }

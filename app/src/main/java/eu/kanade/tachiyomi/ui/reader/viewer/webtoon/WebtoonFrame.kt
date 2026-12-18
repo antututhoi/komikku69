@@ -41,6 +41,10 @@ class WebtoonFrame(context: Context) : FrameLayout(context) {
         }
     // KMK <--
 
+    // KMK -->
+    var mod69Intercept: ((MotionEvent) -> Boolean)? = null
+    // KMK <--
+
     var zoomOutDisabled = false
         set(value) {
             field = value
@@ -57,6 +61,9 @@ class WebtoonFrame(context: Context) : FrameLayout(context) {
      * Dispatches a touch event to the detectors.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // KMK --> 69 mod RD-3: autoscroll touch controls get the touch first
+        if (mod69Intercept?.invoke(ev) == true) return true
+        // KMK <--
         scaleDetector.onTouchEvent(ev)
         flingDetector.onTouchEvent(ev)
 

@@ -309,6 +309,15 @@ class ReaderPreferences(
 
     /** N23: show a small picture of the page while dragging the page slider. */
     fun mod69SliderPreview() = preferenceStore.getBoolean("mod69_slider_preview", true)
+
+    /** RD-3: touch controls while autoscroll runs in a long strip. */
+    fun mod69AutoscrollGestures() = preferenceStore.getBoolean("mod69_autoscroll_gestures", true)
+
+    /** RD-3: small messages saying what each autoscroll gesture did. */
+    fun mod69AutoscrollHints() = preferenceStore.getBoolean("mod69_autoscroll_hints", true)
+
+    /** S5: pages hidden for good, as "chapterId:pageIndex". */
+    fun mod69HiddenPages() = preferenceStore.getStringSet("mod69_hidden_pages", emptySet())
     // KMK <--
 
     val useAutoWebtoon: Preference<Boolean> = preferenceStore.getBoolean("eh_use_auto_webtoon", true)

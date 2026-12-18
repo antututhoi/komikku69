@@ -156,10 +156,18 @@ data object LibraryTab : Tab {
                     defaultCategoryTitle = stringResource(MR.strings.label_default),
                     page = state.coercedActiveCategoryIndex,
                 )
+                // KMK --> 69 mod VIS-4: the big title replaces the small one until it is folded away
+                val mod69BigTitlePref = remember {
+                    Injekt.get<tachiyomi.domain.library.service.LibraryPreferences>().mod69BigTitle()
+                }
+                val mod69BigTitle by remember { mod69BigTitlePref.changes() }.collectAsState(mod69BigTitlePref.get())
+                val mod69BigTitleShown = mod69BigTitle && state.selection.isEmpty() &&
+                    !eu.kanade.presentation.library.components.Mod69LibraryState.bigTitleFolded
+                // KMK <--
                 LibraryToolbar(
                     hasActiveFilters = state.hasActiveFilters,
                     selectedCount = state.selection.size,
-                    title = title,
+                    title = /* KMK --> */ if (mod69BigTitleShown) title.copy(text = "") else /* KMK <-- */ title,
                     onClickUnselectAll = screenModel::clearSelection,
                     onClickSelectAll = screenModel::selectAll,
                     onClickInvertSelection = screenModel::invertSelection,
@@ -194,18 +202,8 @@ data object LibraryTab : Tab {
                             }
                         }
                     },
-                    onClickFindDuplicates = {
-                        val (groups, selected) = screenModel.mod69SelectDuplicates()
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                if (groups == 0) {
-                                    context.stringResource(KMR.strings.mod69_no_duplicates)
-                                } else {
-                                    context.stringResource(KMR.strings.mod69_duplicates_found, groups, selected)
-                                },
-                            )
-                        }
-                    },
+                    // LB-4: the full duplicates screen replaces the one-tap selection
+                    onClickFindDuplicates = { navigator.push(Mod69DuplicatesScreen()) },
                     onClickTrackSelection = { mod69TrackPick = true },
                     onClickPinSelection = {
                         val pinned = screenModel.mod69TogglePin()
@@ -240,7 +238,7 @@ data object LibraryTab : Tab {
                     onClickSyncExh = screenModel::openFavoritesSyncDialog.takeIf { state.showSyncExh },
                     isSyncEnabled = state.isSyncEnabled,
                     // SY <--
-                    searchQuery = state.searchQuery,
+                    searchQuery = /* KMK --> */ if (mod69BigTitle) null else /* KMK <-- */ state.searchQuery,
                     onSearchQueryChange = screenModel::search,
                     onInvalidateDownloadCache = { context ->
                         Injekt.get<DownloadCache>().invalidateCache()
@@ -400,6 +398,9 @@ data object LibraryTab : Tab {
                         getDisplayMode = { screenModel.getDisplayMode() },
                         getColumnsForOrientation = { screenModel.getColumnsForOrientation(it) },
                         getItemsForCategory = { state.getItemsForCategory(it) },
+                        // KMK -->
+                        onSearchQueryChange = screenModel::search,
+                        // KMK <--
                     )
                     // KMK --> 69 mod P22: suggestion chips while searching
                     val mod69Suggestions = remember(state.searchQuery, state.libraryData.favorites) {
@@ -484,6 +485,8 @@ data object LibraryTab : Tab {
                     // SY <--
                     // KMK -->
                     categories = state.libraryData.categories.filterNot(Category::isSystemCategory),
+                    mod69TagCounts = screenModel::mod69TagCounts,
+                    mod69SourceCounts = screenModel::mod69SourceCounts,
                     // KMK <--
                 )
             }

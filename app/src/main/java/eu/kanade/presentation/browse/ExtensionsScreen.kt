@@ -78,6 +78,10 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.fillMaxWidth
+import eu.kanade.tachiyomi.util.system.copyToClipboard
+import uy.kohesive.injekt.api.get
 
 @Composable
 fun ExtensionScreen(
@@ -159,6 +163,10 @@ private fun ExtensionContent(
     var trustState by remember { mutableStateOf<Extension.Untrusted?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
     // KMK -->
+    val mod69BrokenMap by eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.flow.collectAsState()
+    val mod69Broken = remember(mod69BrokenMap) { mod69BrokenMap.values.sortedBy { it.name.lowercase() } }
+    // KMK <--
+    // KMK -->
     val navigator = LocalNavigator.current
     // KMK <--
 
@@ -176,6 +184,19 @@ private fun ExtensionContent(
             }
         }
 
+        // KMK --> 69 mod SR-2: extensions that are installed but could not be loaded
+        if (mod69Broken.isNotEmpty()) {
+            item(key = "mod69-broken-header", contentType = "header") {
+                ExtensionHeader(
+                    text = stringResource(KMR.strings.mod69_ext_not_loaded, mod69Broken.size),
+                    modifier = Modifier.animateItemFastScroll(),
+                )
+            }
+            items(mod69Broken, key = { "mod69-broken-${it.pkgName}" }, contentType = { "mod69-broken" }) { item ->
+                Mod69BrokenExtensionItem(item)
+            }
+        }
+        // KMK <--
         state.items.forEach { (header, items) ->
             item(
                 contentType = "header",
@@ -686,6 +707,58 @@ private fun ExtensionItemContentPreview() {
                 )
                 ExtensionItemContent(extension = extUntrusted, installStep = InstallStep.Idle)
             }
+        }
+    }
+}
+// KMK <--
+
+// KMK -->
+@Composable
+private fun Mod69BrokenExtensionItem(item: eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Item) {
+    val context = LocalContext.current
+    val reason = when (item.reason) {
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.NoVersion -> KMR.strings.mod69_ext_why_version
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.WrongLib -> KMR.strings.mod69_ext_why_lib
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.NotSigned -> KMR.strings.mod69_ext_why_signed
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.Adult -> KMR.strings.mod69_ext_why_adult
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.LoadFailed -> KMR.strings.mod69_ext_why_load
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.Crashed -> KMR.strings.mod69_ext_why_crash
+        eu.kanade.tachiyomi.extension.Mod69BrokenExtensions.Reason.NotFound -> KMR.strings.mod69_ext_why_missing
+    }
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+    ) {
+        Text(
+            text = item.name + if (item.version.isNotEmpty()) "  v" + item.version else "",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = stringResource(reason),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        Text(
+            text = item.pkgName,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row {
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    context.copyToClipboard(
+                        item.name,
+                        "${item.name} (${item.pkgName}) v${item.version}\n${item.reason}\n${item.detail}",
+                    )
+                },
+            ) { Text(stringResource(KMR.strings.mod69_ext_copy_error)) }
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.extension.ExtensionManager>()
+                        .mod69Uninstall(item.pkgName)
+                },
+            ) { Text(stringResource(MR.strings.ext_uninstall)) }
         }
     }
 }

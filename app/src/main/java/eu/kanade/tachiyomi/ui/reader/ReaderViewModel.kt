@@ -852,7 +852,9 @@ class ReaderViewModel @JvmOverloads constructor(
                 (hasExtraPage && readerChapter.pages?.lastIndex?.minus(1) == page.index) ||
                 // SY <--
                 // KMK --> 69 mod S1: read once you pass the chosen share of its pages
-                mod69PassedReadShare(readerChapter, pageIndex)
+                mod69PassedReadShare(readerChapter, pageIndex) ||
+                // S5: the pages after this one are all hidden
+                Mod69HiddenPages.restHidden(readerChapter, pageIndex)
                 // KMK <--
             ) {
                 updateChapterProgressOnComplete(readerChapter)
@@ -1186,6 +1188,9 @@ class ReaderViewModel @JvmOverloads constructor(
     }
 
     fun toggleAutoScroll(enabled: Boolean) {
+        // KMK --> 69 mod RD-3
+        eu.kanade.tachiyomi.ui.reader.viewer.webtoon.Mod69AutoscrollState.paused = false
+        // KMK <--
         mutableState.update { it.copy(autoScroll = enabled) }
     }
 

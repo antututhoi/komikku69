@@ -195,6 +195,31 @@ object SettingsLibraryScreen : SearchableSettings {
                     subtitle = stringResource(KMR.strings.mod69_one_page_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69HeaderTools(),
+                    title = stringResource(KMR.strings.mod69_header_tools),
+                    subtitle = stringResource(KMR.strings.mod69_header_tools_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69QuickChips(),
+                    title = stringResource(KMR.strings.mod69_quick_chips),
+                    subtitle = stringResource(KMR.strings.mod69_quick_chips_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69CategoryTiles(),
+                    title = stringResource(KMR.strings.mod69_category_tiles),
+                    subtitle = stringResource(KMR.strings.mod69_category_tiles_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69FloatingSwitcher(),
+                    title = stringResource(KMR.strings.mod69_floating_switcher),
+                    subtitle = stringResource(KMR.strings.mod69_floating_switcher_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.mod69BigTitle(),
+                    title = stringResource(KMR.strings.mod69_big_title),
+                    subtitle = stringResource(KMR.strings.mod69_big_title_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.mod69StaggeredGrid(),
                     title = stringResource(KMR.strings.mod69_staggered),
                     subtitle = stringResource(KMR.strings.mod69_staggered_summary),

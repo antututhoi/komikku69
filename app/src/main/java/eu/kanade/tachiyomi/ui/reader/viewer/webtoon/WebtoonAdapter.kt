@@ -49,7 +49,7 @@ class WebtoonAdapter(
         val nextHasMissingChapters = calculateChapterGap(chapters.nextChapter, chapters.currChapter) > 0
 
         // Add previous chapter pages and transition.
-        chapters.prevChapter?.pages?.let(newItems::addAll)
+        /* KMK --> */ eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(chapters.prevChapter?.pages) /* KMK <-- */?.let(newItems::addAll)
 
         // Skip transition page if the chapter is loaded & current page is not a transition page
         if (prevHasMissingChapters || forceTransition || chapters.prevChapter?.state !is ReaderChapter.State.Loaded) {
@@ -59,7 +59,9 @@ class WebtoonAdapter(
         // Add current chapter.
         val currPages = chapters.currChapter.pages
         if (currPages != null) {
-            newItems.addAll(currPages)
+            // KMK --> 69 mod S5: leave hidden pages out
+            newItems.addAll(eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(currPages) ?: currPages)
+            // KMK <--
         }
 
         currentChapter = chapters.currChapter
@@ -69,7 +71,7 @@ class WebtoonAdapter(
             newItems.add(ChapterTransition.Next(chapters.currChapter, chapters.nextChapter))
         }
 
-        chapters.nextChapter?.pages?.let(newItems::addAll)
+        /* KMK --> */ eu.kanade.tachiyomi.ui.reader.Mod69HiddenPages.visible(chapters.nextChapter?.pages) /* KMK <-- */?.let(newItems::addAll)
 
         updateItems(newItems)
     }
