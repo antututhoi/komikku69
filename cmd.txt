@@ -72,3 +72,7 @@ sleep 4
 tap 540 2253
 sleep 2
 shot
+=== u7
+tap 540 2274
+sleep 3
+shot
