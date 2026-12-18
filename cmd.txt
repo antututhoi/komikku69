@@ -738,3 +738,18 @@ sleep 1
 tapt ^Library$
 sleep 2
 shot v1
+=== q9
+tap 880 212
+sleep 1
+tapt ^Edit categories$
+sleep 2
+tapt ^New category$
+text Later
+sleep 1
+tapt ^Add$
+sleep 1
+shot c1
+tapt ^Close$
+sleep 1
+shot c2
+sh su 0 dumpsys jobscheduler | grep -c mod69_anime 
