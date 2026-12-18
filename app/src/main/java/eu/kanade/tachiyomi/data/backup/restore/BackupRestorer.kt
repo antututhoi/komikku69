@@ -134,6 +134,11 @@ class BackupRestorer(
             if (options.extensionStores) {
                 restoreExtensionStores(backup.backupExtensionStores)
             }
+            // KMK --> 69 mod CMP-UI-4: anime and novel data
+            if (options.libraryEntries) {
+                eu.kanade.tachiyomi.data.backup.Mod69Backup.restore(context, backup.mod69Data)
+            }
+            // KMK <--
 
             // TODO: optionally trigger online library + tracker update
         }

@@ -103,6 +103,11 @@ object Mod69AnimeLibrary {
 
     fun get(context: Context): Store = state(context).value ?: Store()
 
+    /** Reads the file again (after a restore). */
+    fun reload(context: Context) {
+        stateFlow.value = read(context.applicationContext)
+    }
+
     private fun read(context: Context): Store {
         val f = file(context)
         if (f.exists()) {

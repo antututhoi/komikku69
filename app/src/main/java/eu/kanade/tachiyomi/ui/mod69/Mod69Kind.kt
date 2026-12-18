@@ -19,15 +19,20 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,7 +64,9 @@ import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibraryBody
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeSourcesList
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesActions
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesBody
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69CategoriesDialog
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelBookList
+import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibrary
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelReaderScreen
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69Novels
 import eu.kanade.tachiyomi.ui.mod69.novel.rememberMod69NovelFolderPicker
@@ -350,17 +357,99 @@ private fun ClearDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 
 @Composable
 private fun NovelLibrary() {
+    val context = LocalContext.current
     val pick = rememberMod69NovelFolderPicker()
+    val store by Mod69NovelLibrary.state(context).collectAsState()
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf(false) }
+    var editCategories by remember { mutableStateOf(false) }
+    val s = store ?: Mod69NovelLibrary.Store()
     KindScaffold(
         tab = Mod69Kind.Tab.LIBRARY,
         actions = {
+            IconButton(onClick = {
+                searching = !searching
+                if (!searching) query = ""
+            }) { Icon(Icons.Outlined.Search, contentDescription = stringResource(MR.strings.action_search)) }
+            Box {
+                IconButton(onClick = { menu = true }) {
+                    Icon(Icons.Outlined.FilterList, contentDescription = stringResource(MR.strings.action_filter))
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    MenuLabel(stringResource(MR.strings.action_sort))
+                    listOf(
+                        Mod69NovelLibrary.SORT_TITLE to KMR.strings.mod69_anime_sort_title,
+                        Mod69NovelLibrary.SORT_RECENT to KMR.strings.mod69_novels_sort_recent,
+                        Mod69NovelLibrary.SORT_PROGRESS to KMR.strings.mod69_novels_sort_progress,
+                    ).forEach { (key, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            leadingIcon = { RadioButton(selected = s.sort == key, onClick = null) },
+                            onClick = { Mod69NovelLibrary.setSort(context, key) },
+                        )
+                    }
+                    HorizontalDivider()
+                    MenuLabel(stringResource(MR.strings.action_filter))
+                    listOf(
+                        Mod69NovelLibrary.FILTER_ALL to KMR.strings.mod69_anime_all,
+                        Mod69NovelLibrary.FILTER_UNREAD to KMR.strings.mod69_novels_filter_unread,
+                        Mod69NovelLibrary.FILTER_READING to KMR.strings.mod69_novels_filter_reading,
+                        Mod69NovelLibrary.FILTER_FINISHED to KMR.strings.mod69_novels_filter_finished,
+                    ).forEach { (key, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            leadingIcon = { RadioButton(selected = s.filter == key, onClick = null) },
+                            onClick = { Mod69NovelLibrary.setFilter(context, key) },
+                        )
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(KMR.strings.mod69_anime_edit_categories)) },
+                        onClick = {
+                            menu = false
+                            editCategories = true
+                        },
+                    )
+                }
+            }
             IconButton(onClick = pick) {
                 Icon(Icons.Outlined.FolderOpen, contentDescription = stringResource(KMR.strings.mod69_novels_pick))
             }
         },
     ) { padding ->
-        Mod69NovelBookList(padding)
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (searching) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(MR.strings.action_search_hint)) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+            Mod69NovelBookList(PaddingValues(0.dp), query = query)
+        }
     }
+    if (editCategories) {
+        Mod69CategoriesDialog(
+            categories = s.categories,
+            onAdd = { Mod69NovelLibrary.addCategory(context, it) },
+            onRename = { old, new -> Mod69NovelLibrary.renameCategory(context, old, new) },
+            onDelete = { Mod69NovelLibrary.deleteCategory(context, it) },
+            onMove = { name, up -> Mod69NovelLibrary.moveCategory(context, name, up) },
+            onDismiss = { editCategories = false },
+        )
+    }
+}
+
+@Composable
+private fun MenuLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
 }
 
 @Composable

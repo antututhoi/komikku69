@@ -116,6 +116,7 @@ class BackupCreator(
 
                 // KMK -->
                 backupFeeds = backupFeeds(options),
+                mod69Data = if (options.libraryEntries) eu.kanade.tachiyomi.data.backup.Mod69Backup.create(context) else "",
                 // KMK <--
             )
 

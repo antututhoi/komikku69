@@ -311,7 +311,26 @@ private fun EntryDialog(entry: Mod69AnimeLibrary.Entry, categories: List<String>
 internal fun Mod69AnimeCategoriesDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val store by Mod69AnimeLibrary.state(context).collectAsState()
-    val categories = store?.categories.orEmpty()
+    Mod69CategoriesDialog(
+        categories = store?.categories.orEmpty(),
+        onAdd = { Mod69AnimeLibrary.addCategory(context, it) },
+        onRename = { old, new -> Mod69AnimeLibrary.renameCategory(context, old, new) },
+        onDelete = { Mod69AnimeLibrary.deleteCategory(context, it) },
+        onMove = { name, up -> Mod69AnimeLibrary.moveCategory(context, name, up) },
+        onDismiss = onDismiss,
+    )
+}
+
+/** CMP-UI-4: the category editor shared by the anime and novel libraries. */
+@Composable
+internal fun Mod69CategoriesDialog(
+    categories: List<String>,
+    onAdd: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
+    onMove: (String, Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var newName by remember { mutableStateOf("") }
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameText by remember { mutableStateOf("") }
@@ -331,22 +350,22 @@ internal fun Mod69AnimeCategoriesDialog(onDismiss: () -> Unit) {
                                     modifier = Modifier.weight(1f),
                                 )
                                 IconButton(onClick = {
-                                    Mod69AnimeLibrary.renameCategory(context, name, renameText)
+                                    onRename(name, renameText)
                                     renaming = null
                                 }) { Icon(Icons.Outlined.Check, contentDescription = null) }
                             } else {
                                 Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                IconButton(onClick = { Mod69AnimeLibrary.moveCategory(context, name, true) }) {
+                                IconButton(onClick = { onMove(name, true) }) {
                                     Icon(Icons.Outlined.ArrowUpward, contentDescription = null)
                                 }
-                                IconButton(onClick = { Mod69AnimeLibrary.moveCategory(context, name, false) }) {
+                                IconButton(onClick = { onMove(name, false) }) {
                                     Icon(Icons.Outlined.ArrowDownward, contentDescription = null)
                                 }
                                 IconButton(onClick = {
                                     renaming = name
                                     renameText = name
                                 }) { Icon(Icons.Outlined.Edit, contentDescription = null) }
-                                IconButton(onClick = { Mod69AnimeLibrary.deleteCategory(context, name) }) {
+                                IconButton(onClick = { onDelete(name) }) {
                                     Icon(Icons.Outlined.Delete, contentDescription = null)
                                 }
                             }
@@ -362,7 +381,7 @@ internal fun Mod69AnimeCategoriesDialog(onDismiss: () -> Unit) {
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = {
-                        Mod69AnimeLibrary.addCategory(context, newName)
+                        onAdd(newName)
                         newName = ""
                     }) { Text(stringResource(MR.strings.action_add)) }
                 }

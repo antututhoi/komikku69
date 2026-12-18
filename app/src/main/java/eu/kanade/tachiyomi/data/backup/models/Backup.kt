@@ -17,5 +17,7 @@ data class Backup(
     // KMK -->
     // Global Popular/Latest feeds
     @ProtoNumber(610) var backupFeeds: List<BackupFeed> = emptyList(),
+    // 69 mod CMP-UI-4: anime and novel data (JSON); other apps skip this field
+    @ProtoNumber(6900) var mod69Data: String = "",
     // KMK <--
 )

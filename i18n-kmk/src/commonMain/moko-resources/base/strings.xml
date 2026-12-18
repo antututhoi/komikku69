@@ -828,4 +828,10 @@
     <string name="mod69_player_next">Next: %1$s…</string>
     <string name="mod69_player_next_button">Next ⏭</string>
     <string name="mod69_player_auto_next">Play the next episode when one ends</string>
+    <string name="mod69_novels_sort_recent">Last read</string>
+    <string name="mod69_novels_sort_progress">Most read</string>
+    <string name="mod69_novels_filter_unread">Not started</string>
+    <string name="mod69_novels_filter_reading">Reading</string>
+    <string name="mod69_novels_filter_finished">Finished</string>
+    <string name="mod69_novels_no_categories">No categories yet. Add them with Filter → Edit categories</string>
 </resources>
