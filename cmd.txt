@@ -64,3 +64,8 @@ sleep 3
 tap 979 2252
 sleep 4
 shot after
+=== v5
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; echo ok
+key BACK
+sleep 3
+shot after
