@@ -235,3 +235,25 @@ sleep 3
 tapt ^Create$
 sleep 4
 shot b1
+=== s5
+tap 979 1432
+sleep 8
+sh ls -la /sdcard/Documents | grep tachibk
+sh su 0 am force-stop app.komikku.mod69
+sh pm clear app.komikku.mod69
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+launch app.komikku.mod69
+sleep 7
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 3
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+shot b2
