@@ -138,3 +138,9 @@ key DEL
 text Watched
 sleep 1
 shot e5
+=== r15
+tap 835 666
+sleep 1
+tap 818 1117
+sleep 1
+shot e6
