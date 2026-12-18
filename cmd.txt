@@ -104,3 +104,6 @@ sleep 1
 up
 sleep 2
 shot scrolled
+=== b11
+host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /tmp/ff.log 2>&1; which ffmpeg; tail -2 /tmp/ff.log
+shot lib
