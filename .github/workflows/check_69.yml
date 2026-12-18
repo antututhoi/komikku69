@@ -30,12 +30,15 @@ jobs:
           sed -i -e 's#services.gradle.org/distributions#downloads.gradle.org/distributions#' \
             -e 's/networkTimeout=10000/networkTimeout=120000/' gradle/wrapper/gradle-wrapper.properties
       - name: Format
-        run: ./gradlew spotlessApply > format.log 2>&1 || true; git diff > spotless.patch; git checkout gradle/wrapper/gradle-wrapper.properties
+        run: |
+          ./gradlew spotlessApply > format.log 2>&1 || true; git diff > spotless.patch; git checkout gradle/wrapper/gradle-wrapper.properties
       - name: Compile
-        run: ./gradlew :app:compileReleaseKotlin --continue > compile.log 2>&1; echo "exit=$?" >> compile.log
+        run: |
+          ./gradlew :app:compileReleaseKotlin --continue > compile.log 2>&1; echo "exit=$?" >> compile.log
       - name: Keep only errors
         if: always()
-        run: grep -E "^e: |What went wrong|FAILURE|BUILD|exit=" compile.log > errors.txt || true; tail -60 compile.log > tail.txt
+        run: |
+          grep -E "^e: |What went wrong|FAILURE|BUILD|exit=" compile.log > errors.txt || true; tail -60 compile.log > tail.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
