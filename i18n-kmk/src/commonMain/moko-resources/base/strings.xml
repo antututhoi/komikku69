@@ -777,4 +777,18 @@
     <string name="mod69_pages_none">No pages found</string>
     <string name="mod69_bookmarks_none">No bookmarked pages yet. In the reader, long-press a page → Bookmark page</string>
     <string name="mod69_read_again">Read again</string>
+    <string name="mod69_kind_manga">Manga</string>
+    <string name="mod69_kind_anime">Anime</string>
+    <string name="mod69_kind_novels">Novels</string>
+    <string name="mod69_kind_switch">69- Manga / Anime / Novels switch</string>
+    <string name="mod69_kind_switch_summary">Shows \"Manga ▾\" in the Library title. Picking Anime or Novels switches the Library, Updates, History and Browse tabs</string>
+    <string name="mod69_anime_updates_checking">Checking %1$d of %2$d…</string>
+    <string name="mod69_anime_updates_failed">Couldn\'t check: %1$s</string>
+    <string name="mod69_anime_updates_empty">No new episodes in your saved anime. Tap ⟳ to check again</string>
+    <string name="mod69_anime_mark_watched">Mark as watched</string>
+    <string name="mod69_clear_history">Clear history</string>
+    <string name="mod69_history_empty_anime">No anime watched yet</string>
+    <string name="mod69_history_empty_novels">No books opened yet</string>
+    <string name="mod69_novels_no_updates">Books from your folder don\'t get updates. Online novels come in a later step</string>
+    <string name="mod69_novels_browse_text">Online novel sources come in a later step. For now, books come from your novel folder:</string>
 </resources>

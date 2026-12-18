@@ -131,5 +131,68 @@ object Mod69Anime {
 
     fun setWatched(context: Context, sourceId: Long, episodeUrl: String, watched: Boolean) =
         prefs(context).edit { putBoolean("w_${sourceId}_$episodeUrl", watched) }
+
+    // ---------- CMP-UI-4: watch history (newest first, last 200) ----------
+
+    @Serializable
+    data class HistoryItem(
+        val sourceId: Long,
+        val url: String,
+        val title: String,
+        val thumbnail: String?,
+        val episodeUrl: String,
+        val episodeName: String,
+        val at: Long,
+    )
+
+    fun history(context: Context): List<HistoryItem> =
+        runCatching { Json.decodeFromString<List<HistoryItem>>(prefs(context).getString("history", "[]")!!) }
+            .getOrDefault(emptyList())
+
+    fun addHistory(context: Context, sourceId: Long, anime: SAnime, episode: SEpisode) {
+        val item = HistoryItem(
+            sourceId, anime.url, anime.title, anime.thumbnail_url, episode.url, episode.name, System.currentTimeMillis(),
+        )
+        // one row per anime: the last episode you watched
+        val list = listOf(item) + history(context).filterNot { it.sourceId == sourceId && it.url == anime.url }
+        prefs(context).edit { putString("history", Json.encodeToString(list.take(200))) }
+    }
+
+    fun removeHistory(context: Context, item: HistoryItem) {
+        val list = history(context).filterNot { it.sourceId == item.sourceId && it.url == item.url }
+        prefs(context).edit { putString("history", Json.encodeToString(list)) }
+    }
+
+    fun clearHistory(context: Context) = prefs(context).edit { remove("history") }
+
+    /** Episodes of your saved anime that you haven't watched yet, newest first. */
+    data class NewEpisode(val saved: Saved, val episode: SEpisode)
+
+    suspend fun unwatched(context: Context, onProgress: (Int, Int) -> Unit = { _, _ -> }): Pair<List<NewEpisode>, List<String>> =
+        withIOContext {
+            load(context)
+            val saved = saved(context)
+            val failed = mutableListOf<String>()
+            val result = saved.flatMapIndexed { i, item ->
+                onProgress(i, saved.size)
+                val source = source(item.sourceId) ?: run {
+                    failed += item.title
+                    return@flatMapIndexed emptyList()
+                }
+                val anime = SAnime.create().apply {
+                    url = item.url
+                    title = item.title
+                }
+                runCatching { source.getEpisodeList(anime) }
+                    .onFailure { failed += item.title }
+                    .getOrDefault(emptyList())
+                    .filterNot { isWatched(context, item.sourceId, it.url) }
+                    // only the newest few of each anime, so a long show doesn't fill the list
+                    .sortedWith(compareByDescending<SEpisode> { it.date_upload }.thenByDescending { it.episode_number })
+                    .take(10)
+                    .map { NewEpisode(item, it) }
+            }
+            result.sortedWith(compareByDescending<NewEpisode> { it.episode.date_upload }.thenBy { it.saved.title }) to failed
+        }
 }
 // KMK <--

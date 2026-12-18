@@ -67,7 +67,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
 @Composable
-private fun AnimeCover(url: String?, sourceId: Long, modifier: Modifier) {
+internal fun AnimeCover(url: String?, sourceId: Long, modifier: Modifier) {
     val context = LocalContext.current
     val source = remember(sourceId) { Mod69Anime.source(sourceId) as? AnimeHttpSource }
     AsyncImage(
@@ -123,49 +123,68 @@ class Mod69AnimeHomeScreen : Screen() {
                     return@Column
                 }
                 if (tab == 0) {
-                    val saved = remember(reload, tab) { Mod69Anime.saved(context) }
-                    if (saved.isEmpty()) {
-                        Text(stringResource(KMR.strings.mod69_anime_my_empty), modifier = Modifier.padding(16.dp))
-                    }
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(110.dp),
-                        contentPadding = PaddingValues(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        items(saved, key = { "${it.sourceId}${it.url}" }) { item ->
-                            Column(
-                                Modifier.clickable {
-                                    val anime = SAnime.create().apply {
-                                        url = item.url
-                                        title = item.title
-                                        thumbnail_url = item.thumbnail
-                                    }
-                                    navigator.push(Mod69AnimeDetailsScreen(item.sourceId, anime))
-                                },
-                            ) {
-                                AnimeCover(item.thumbnail, item.sourceId, Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(6.dp)))
-                                Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
-                    }
+                    Mod69AnimeSavedGrid(reload)
                 } else {
-                    val sources = Mod69Anime.sources()
-                    if (sources.isEmpty()) {
-                        Text(stringResource(KMR.strings.mod69_anime_no_ext), modifier = Modifier.padding(16.dp))
-                    }
-                    LazyColumn {
-                        items(sources, key = { it.id }) { source ->
-                            Text(
-                                "${source.name} (${source.lang})",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { navigator.push(Mod69AnimeBrowseScreen(source.id)) }
-                                    .padding(16.dp),
-                            )
-                        }
-                    }
+                    Mod69AnimeSourcesList()
                 }
+            }
+        }
+    }
+}
+
+/** CMP-UI-4: my saved anime as a cover grid (used by More → Anime and the Library tab). */
+@Composable
+internal fun Mod69AnimeSavedGrid(reload: Int, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(8.dp)) {
+    val navigator = LocalNavigator.currentOrThrow
+    val context = LocalContext.current
+    val saved = remember(reload) { Mod69Anime.saved(context) }
+    Column(modifier) {
+        if (saved.isEmpty()) {
+            Text(stringResource(KMR.strings.mod69_anime_my_empty), modifier = Modifier.padding(16.dp))
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(110.dp),
+            contentPadding = contentPadding,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(saved, key = { "${it.sourceId}${it.url}" }) { item ->
+                Column(
+                    Modifier.clickable {
+                        val anime = SAnime.create().apply {
+                            url = item.url
+                            title = item.title
+                            thumbnail_url = item.thumbnail
+                        }
+                        navigator.push(Mod69AnimeDetailsScreen(item.sourceId, anime))
+                    },
+                ) {
+                    AnimeCover(item.thumbnail, item.sourceId, Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(6.dp)))
+                    Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+/** CMP-UI-4: the anime sources from installed Aniyomi extensions (used by More → Anime and the Browse tab). */
+@Composable
+internal fun Mod69AnimeSourcesList(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
+    val navigator = LocalNavigator.currentOrThrow
+    val sources = Mod69Anime.sources()
+    Column(modifier) {
+        if (sources.isEmpty()) {
+            Text(stringResource(KMR.strings.mod69_anime_no_ext), modifier = Modifier.padding(16.dp))
+        }
+        LazyColumn(contentPadding = contentPadding) {
+            items(sources, key = { it.id }) { source ->
+                Text(
+                    "${source.name} (${source.lang})",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { navigator.push(Mod69AnimeBrowseScreen(source.id)) }
+                        .padding(16.dp),
+                )
             }
         }
     }
@@ -377,6 +396,7 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                                     .clickable {
                                         videos = null
                                         Mod69Anime.setWatched(context, sourceId, episode.url, true)
+                                        Mod69Anime.addHistory(context, sourceId, anime, episode)
                                         watchedTick++
                                         runCatching {
                                             Mod69Anime.play(context, video, "${anime.title} - ${episode.name}")

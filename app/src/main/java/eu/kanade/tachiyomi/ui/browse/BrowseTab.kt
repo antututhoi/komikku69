@@ -69,6 +69,13 @@ data object BrowseTab : Tab {
 
     @Composable
     override fun Content() {
+        // KMK --> 69 mod CMP-UI-4: Anime / Novels picked with the "Manga ▾" switch
+        val mod69Kind = eu.kanade.tachiyomi.ui.mod69.Mod69Kind.current()
+        if (mod69Kind != eu.kanade.tachiyomi.ui.mod69.Mod69Kind.MANGA) {
+            eu.kanade.tachiyomi.ui.mod69.Mod69KindTabContent(mod69Kind, eu.kanade.tachiyomi.ui.mod69.Mod69Kind.Tab.BROWSE)
+            return
+        }
+        // KMK <--
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         // SY -->

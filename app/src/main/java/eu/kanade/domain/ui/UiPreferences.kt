@@ -77,6 +77,12 @@ class UiPreferences(
 
     /** VIS-7: chapters, pages and bookmarks in a panel you pull up from the bottom of the entry page. */
     fun mod69EntryPanel() = preferenceStore.getBoolean("mod69_entry_panel", false)
+
+    /** CMP-UI-4: what the Library, Updates, History and Browse tabs show: "manga", "anime" or "novels". */
+    fun mod69ContentKind() = preferenceStore.getString("mod69_content_kind", "manga")
+
+    /** CMP-UI-4: show the "Manga ▾" switch in the Library title. */
+    fun mod69KindSwitch() = preferenceStore.getBoolean("mod69_kind_switch", true)
     // KMK <--
 
     val colorTheme: Preference<Int> = preferenceStore.getInt("pref_color_theme", 0xFFDF0090.toInt())

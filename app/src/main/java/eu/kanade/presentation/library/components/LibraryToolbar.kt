@@ -144,6 +144,11 @@ private fun LibraryRegularToolbar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.clickable { Mod69LibraryPanel.open = !Mod69LibraryPanel.open },
             ) {
+                // CMP-UI-4: "Manga ▾" switches the tabs to Anime or Novels
+                if (eu.kanade.tachiyomi.ui.mod69.Mod69Kind.switchShown()) {
+                    eu.kanade.tachiyomi.ui.mod69.Mod69KindButton()
+                    if (title.text.isNotEmpty()) Text(" · ", maxLines = 1)
+                }
                 // KMK <--
                 Text(
                     text = title.text,

@@ -69,48 +69,122 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** 69 mod O1: light novels / EPUB / TXT from a folder you pick. */
 private fun prefs(context: Context) = context.getSharedPreferences("mod69_novels", Context.MODE_PRIVATE)
 
+/** CMP-UI-4: shared novel state, so the Library tab and More → Novels see the same folder and history. */
+object Mod69Novels {
+    var folder by mutableStateOf<String?>(null)
+    private var loaded = false
+
+    fun init(context: Context) {
+        if (loaded) return
+        folder = prefs(context).getString("folder", null)
+        loaded = true
+    }
+
+    fun setFolder(context: Context, uri: Uri) {
+        runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        prefs(context).edit { putString("folder", uri.toString()) }
+        folder = uri.toString()
+    }
+
+    fun progress(context: Context, uri: String) = prefs(context).getInt("pct_$uri", 0)
+
+    /** Books you opened, newest first: (uri, name, time). */
+    fun recent(context: Context): List<Triple<String, String, Long>> =
+        prefs(context).getString("recent", "").orEmpty().lines().mapNotNull { line ->
+            val parts = line.split('\t')
+            if (parts.size < 3) null else Triple(parts[0], parts[1], parts[2].toLongOrNull() ?: 0L)
+        }
+
+    fun addRecent(context: Context, uri: String, name: String) {
+        val list = listOf(Triple(uri, name, System.currentTimeMillis())) + recent(context).filterNot { it.first == uri }
+        prefs(context).edit {
+            putString("recent", list.take(100).joinToString("\n") { "${it.first}\t${it.second.replace('\t', ' ')}\t${it.third}" })
+        }
+    }
+
+    fun removeRecent(context: Context, uri: String) {
+        val list = recent(context).filterNot { it.first == uri }
+        prefs(context).edit { putString("recent", list.joinToString("\n") { "${it.first}\t${it.second}\t${it.third}" }) }
+    }
+
+    fun clearRecent(context: Context) = prefs(context).edit { remove("recent") }
+}
+
+@Composable
+internal fun rememberMod69NovelFolderPicker(): () -> Unit {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) Mod69Novels.setFolder(context, uri)
+    }
+    return { picker.launch(null) }
+}
+
+/** CMP-UI-4: the list of books in the novel folder (used by More → Novels and the Library tab). */
+@Composable
+internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+    val navigator = LocalNavigator.currentOrThrow
+    val context = LocalContext.current
+    remember { Mod69Novels.init(context) }
+    val folder = Mod69Novels.folder
+    val pick = rememberMod69NovelFolderPicker()
+    var books by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    LaunchedEffect(folder) {
+        val f = folder ?: run {
+            books = emptyList()
+            return@LaunchedEffect
+        }
+        books = null
+        books = withIOContext {
+            runCatching {
+                val dir = UniFile.fromUri(context, Uri.parse(f))
+                fun walk(d: UniFile?, depth: Int): List<UniFile> = d?.listFiles().orEmpty().flatMap {
+                    if (it.isDirectory && depth < 3) walk(it, depth + 1) else listOf(it)
+                }
+                walk(dir, 0)
+                    .filter { it.name?.lowercase()?.let { n -> n.endsWith(".epub") || n.endsWith(".txt") } == true }
+                    .sortedBy { it.name?.lowercase() }
+                    .map { it.name.orEmpty() to it.uri.toString() }
+            }.getOrDefault(emptyList())
+        }
+    }
+    val list = books
+    when {
+        folder == null -> Column(modifier.padding(contentPadding).padding(16.dp)) {
+            Text(stringResource(KMR.strings.mod69_novels_intro))
+            TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
+        }
+        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        list.isEmpty() -> Text(stringResource(KMR.strings.mod69_novels_empty), modifier = modifier.padding(contentPadding).padding(16.dp))
+        else -> LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+            itemsIndexed(list, key = { _, it -> it.second }) { _, (name, uri) ->
+                val progress = Mod69Novels.progress(context, uri)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { navigator.push(Mod69NovelReaderScreen(uri, name)) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Text(name.substringBeforeLast('.'), modifier = Modifier.weight(1f))
+                    if (progress > 0) Text("$progress%", color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+}
+
 class Mod69NovelLibraryScreen : Screen() {
 
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val context = LocalContext.current
-        var folder by remember { mutableStateOf(prefs(context).getString("folder", null)) }
-        var books by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
-        val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            context.contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-            prefs(context).edit { putString("folder", uri.toString()) }
-            folder = uri.toString()
-        }
-        LaunchedEffect(folder) {
-            val f = folder ?: run {
-                books = emptyList()
-                return@LaunchedEffect
-            }
-            books = withIOContext {
-                runCatching {
-                    val dir = UniFile.fromUri(context, Uri.parse(f))
-                    fun walk(d: UniFile?, depth: Int): List<UniFile> = d?.listFiles().orEmpty().flatMap {
-                        if (it.isDirectory && depth < 3) walk(it, depth + 1) else listOf(it)
-                    }
-                    walk(dir, 0)
-                        .filter { it.name?.lowercase()?.let { n -> n.endsWith(".epub") || n.endsWith(".txt") } == true }
-                        .sortedBy { it.name?.lowercase() }
-                        .map { it.name.orEmpty() to it.uri.toString() }
-                }.getOrDefault(emptyList())
-            }
-        }
+        val pick = rememberMod69NovelFolderPicker()
         Scaffold(
             topBar = { scrollBehavior ->
                 AppBar(
                     title = stringResource(KMR.strings.mod69_novels),
                     navigateUp = navigator::pop,
                     actions = {
-                        IconButton(onClick = { picker.launch(null) }) {
+                        IconButton(onClick = pick) {
                             Icon(Icons.Outlined.FolderOpen, contentDescription = stringResource(KMR.strings.mod69_novels_pick))
                         }
                     },
@@ -118,29 +192,7 @@ class Mod69NovelLibraryScreen : Screen() {
                 )
             },
         ) { padding ->
-            val list = books
-            when {
-                folder == null -> Column(Modifier.padding(padding).padding(16.dp)) {
-                    Text(stringResource(KMR.strings.mod69_novels_intro))
-                    TextButton(onClick = { picker.launch(null) }) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
-                }
-                list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                list.isEmpty() -> Text(stringResource(KMR.strings.mod69_novels_empty), modifier = Modifier.padding(padding).padding(16.dp))
-                else -> LazyColumn(contentPadding = padding) {
-                    itemsIndexed(list, key = { _, it -> it.second }) { _, (name, uri) ->
-                        val progress = prefs(context).getInt("pct_$uri", 0)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { navigator.push(Mod69NovelReaderScreen(uri, name)) }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                        ) {
-                            Text(name.substringBeforeLast('.'), modifier = Modifier.weight(1f))
-                            if (progress > 0) Text("$progress%", color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-            }
+            Mod69NovelBookList(padding)
         }
     }
 }
@@ -168,6 +220,7 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
         val listState = rememberLazyListState()
 
         LaunchedEffect(Unit) {
+            Mod69Novels.addRecent(context, uri, name)
             runCatching { book = withIOContext { Mod69Book.load(context, Uri.parse(uri), name) } }
                 .onFailure { error = it.message ?: it.toString() }
         }

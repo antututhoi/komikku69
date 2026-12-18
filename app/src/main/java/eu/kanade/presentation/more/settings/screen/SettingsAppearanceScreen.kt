@@ -214,6 +214,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     subtitle = stringResource(KMR.strings.mod69_entry_panel_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69KindSwitch(),
+                    title = stringResource(KMR.strings.mod69_kind_switch),
+                    subtitle = stringResource(KMR.strings.mod69_kind_switch_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.mod69CoverGrow(),
                     title = stringResource(KMR.strings.mod69_cover_grow),
                     subtitle = stringResource(KMR.strings.mod69_cover_grow_summary),
