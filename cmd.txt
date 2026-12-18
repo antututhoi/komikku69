@@ -451,3 +451,11 @@ sleep 2
 tapt ^Library$
 sleep 3
 shot a1
+=== p7
+tap 422 212
+sleep 1
+tap 142 212
+sleep 2
+tapt ^Anime$
+sleep 6
+shot a2
