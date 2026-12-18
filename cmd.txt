@@ -197,3 +197,25 @@ sleep 3
 tap 1006 212
 sleep 2
 shot updmenu
+=== b19
+key BACK
+sleep 1
+tap 1006 212
+sleep 1
+tap 324 2274
+sleep 1
+sh am broadcast -a noop >/dev/null; echo
+tapt ^Library$
+sleep 2
+tap 1006 212
+sleep 2
+tapt Update library
+sleep 90
+shot afterupd
+tap 324 2274
+sleep 3
+tap 1006 212
+sleep 2
+tapt Update log
+sleep 3
+shot log
