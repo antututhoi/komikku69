@@ -52,3 +52,6 @@ tapt ^tour$
 sleep 3
 tapt seed2.tachibk
 sleep 4
+=== b6
+tap 296 1300
+sleep 5
