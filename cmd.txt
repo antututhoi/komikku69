@@ -57,3 +57,13 @@ shot now
 tapt Restore backup
 sleep 5
 shot picker
+=== t4
+tapt sdk_gphone64_x86_64
+sleep 3
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tapt seed2.tachibk
+sleep 4
+shot pick2
