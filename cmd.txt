@@ -626,3 +626,6 @@ sh dumpsys media.audio_flinger >/dev/null; dumpsys activity top | grep -m3 -i "m
 === p23
 swipe 1900 900 1900 200
 sh logcat -d -t 400 | grep -i -E "InputDispatch|drop|komikku|mod69" | tail -20
+=== p24
+tap 1200 540
+shot l1
