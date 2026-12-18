@@ -64,8 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.network.NetworkHeaders
-import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.hippo.unifile.UniFile
@@ -131,7 +129,8 @@ fun Mod69StartReadingButton(chapters: List<Chapter>, onClick: () -> Unit) {
     val next = chapters
         .filter { !it.read }
         .minByOrNull { it.sourceOrder.let { order -> -order } }
-    if (next == null && chapters.isNotEmpty() && chapters.all { it.read }) return
+    if (chapters.isEmpty()) return
+    val allRead = next == null
     val label = next?.let { mod69ShortChapterName(it) }.orEmpty()
     Button(
         onClick = onClick,
@@ -144,10 +143,14 @@ fun Mod69StartReadingButton(chapters: List<Chapter>, onClick: () -> Unit) {
         Icon(Icons.Filled.PlayArrow, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Text(
-            text = stringResource(
-                if (started) KMR.strings.mod69_continue_reading else KMR.strings.mod69_start_reading,
-                label,
-            ).trim(),
+            text = if (allRead) {
+                stringResource(KMR.strings.mod69_read_again)
+            } else {
+                stringResource(
+                    if (started) KMR.strings.mod69_continue_reading else KMR.strings.mod69_start_reading,
+                    label,
+                ).trim()
+            },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -406,7 +409,7 @@ fun mod69LanguageName(code: String): String {
 sealed interface Mod69PageRef {
     data class File(val file: UniFile) : Mod69PageRef
     data class Zip(val file: UniFile, val entry: String) : Mod69PageRef
-    data class Url(val url: String, val headers: NetworkHeaders) : Mod69PageRef
+    data class Online(val source: HttpSource, val page: eu.kanade.tachiyomi.source.model.Page) : Mod69PageRef
 }
 
 private val imageExt = setOf("jpg", "jpeg", "png", "webp", "gif", "avif", "jxl", "heif", "heic")
@@ -438,15 +441,26 @@ suspend fun mod69LoadPages(manga: Manga, chapter: Chapter, online: Boolean): Lis
     }
     if (!online) return@withIOContext emptyList()
     val http = source as? HttpSource ?: return@withIOContext emptyList()
-    val headers = NetworkHeaders.Builder().apply {
-        http.headers.names().forEach { name -> set(name, http.headers[name].orEmpty()) }
-    }.build()
     runCatching {
-        http.getPageList(chapter.toSChapter()).map { page ->
-            val url = page.imageUrl ?: http.getImageUrl(page)
-            Mod69PageRef.Url(url, headers)
-        }
+        http.getPageList(chapter.toSChapter()).map { Mod69PageRef.Online(http, it) }
     }.getOrDefault(emptyList())
+}
+
+private val onlineCache = android.util.LruCache<String, Bitmap>(80)
+
+/** Downloads one page through the source (its own headers and rules) and makes a small picture. */
+private suspend fun decodeOnline(ref: Mod69PageRef.Online): Bitmap? {
+    val key = "${ref.source.id}|${ref.page.url}|${ref.page.index}"
+    onlineCache.get(key)?.let { return it }
+    return runCatching {
+        if (ref.page.imageUrl == null) ref.page.imageUrl = ref.source.getImageUrl(ref.page)
+        val bytes = ref.source.getImage(ref.page).use { it.body.bytes() }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= 240) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }.getOrNull()?.also { onlineCache.put(key, it) }
 }
 
 private fun decodeZipEntry(ref: Mod69PageRef.Zip): Bitmap? = runCatching {
@@ -485,18 +499,12 @@ fun Mod69PageThumb(ref: Mod69PageRef, number: Int, onClick: () -> Unit, modifier
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            is Mod69PageRef.Url -> AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(ref.url)
-                    .httpHeaders(ref.headers)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            is Mod69PageRef.Zip -> {
-                val bitmap by produceState<Bitmap?>(null, ref) { value = withIOContext { decodeZipEntry(ref) } }
+            is Mod69PageRef.Online, is Mod69PageRef.Zip -> {
+                val bitmap by produceState<Bitmap?>(null, ref) {
+                    value = withIOContext {
+                        if (ref is Mod69PageRef.Zip) decodeZipEntry(ref) else decodeOnline(ref as Mod69PageRef.Online)
+                    }
+                }
                 bitmap?.let {
                     Image(
                         bitmap = it.asImageBitmap(),
@@ -520,6 +528,10 @@ fun Mod69PageThumb(ref: Mod69PageRef, number: Int, onClick: () -> Unit, modifier
     }
 }
 
+private object Mod69PagesOpened {
+    val state = mutableStateOf(setOf<Long>())
+}
+
 /** VIS-7 Pages tab: chapter by chapter, small pictures of every page, with a grid size slider. */
 @Composable
 fun Mod69PagesTab(
@@ -529,7 +541,7 @@ fun Mod69PagesTab(
     onOpenPage: (Chapter, Int) -> Unit,
 ) {
     var columns by remember { mutableStateOf(4f) }
-    val opened = remember { mutableStateOf(setOf<Long>()) }
+    val opened = Mod69PagesOpened.state
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),

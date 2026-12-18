@@ -1833,14 +1833,21 @@ private fun Mod69EntryPanelSheet(
                         androidx.compose.material3.Tab(
                             selected = tab == index,
                             onClick = { tab = index },
-                            text = { Text(title, maxLines = 1) },
+                            text = {
+                                Text(
+                                    title,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            },
                         )
                     }
                 }
                 androidx.compose.material3.IconButton(onClick = onFilterClicked) {
                     Icon(Icons.Outlined.FilterList, contentDescription = null)
                 }
-                androidx.compose.material3.FilledTonalButton(
+                androidx.compose.material3.FilledTonalIconButton(
                     onClick = {
                         onDismiss()
                         onContinueReading()

@@ -776,4 +776,5 @@
     <string name="mod69_pages_load">Load pages</string>
     <string name="mod69_pages_none">No pages found</string>
     <string name="mod69_bookmarks_none">No bookmarked pages yet. In the reader, long-press a page → Bookmark page</string>
+    <string name="mod69_read_again">Read again</string>
 </resources>
