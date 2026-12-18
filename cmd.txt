@@ -564,3 +564,9 @@ shot v1
 tap 1200 540
 sleep 1
 shot v2
+=== p17
+tapt ^Got it$
+sleep 2
+tap 1200 540
+sleep 1
+shot v3
