@@ -421,3 +421,29 @@ shot opened
 key BACK
 sleep 2
 shot backtiles
+=== b36
+tap 971 2274
+sleep 2
+up
+sleep 1
+tapt ^Settings$
+sleep 2
+tapt ^Library$
+sleep 2
+up
+up
+up
+up
+up
+sleep 1
+tapt Category tiles
+tapt all categories on one page
+sleep 1
+shot set
+key BACK
+sleep 1
+key BACK
+sleep 1
+tap 108 2274
+sleep 3
+shot onepage
