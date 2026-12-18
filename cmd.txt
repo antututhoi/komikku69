@@ -127,3 +127,86 @@ sleep 2
 tapt Settings
 sleep 3
 shot
+=== u12
+tap 280 375
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 575
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 775
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 975
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 1175
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 1375
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 1575
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 1775
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 1975
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+tap 280 2175
+sleep 3
+swipe 540 1900 540 400
+sleep 1
+swipe 540 1900 540 400
+sleep 1
+key BACK
+sleep 2
+sh logcat -b crash -d | tail -30
+sh pidof app.komikku.mod69
