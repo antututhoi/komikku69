@@ -86,19 +86,19 @@ object Mod69AnimeLibrary {
     const val SORT_WATCHED = "watched"
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val _state = MutableStateFlow<Store?>(null)
+    private val stateFlow = MutableStateFlow<Store?>(null)
     private val lock = Mutex()
 
     private fun file(context: Context) = File(context.filesDir, "mod69_anime_library.json")
 
     /** Loads the library once; the first time it moves the old saved list over. */
     fun state(context: Context): StateFlow<Store?> {
-        if (_state.value == null) {
+        if (stateFlow.value == null) {
             synchronized(this) {
-                if (_state.value == null) _state.value = read(context.applicationContext)
+                if (stateFlow.value == null) stateFlow.value = read(context.applicationContext)
             }
         }
-        return _state.asStateFlow()
+        return stateFlow.asStateFlow()
     }
 
     fun get(context: Context): Store = state(context).value ?: Store()
@@ -126,7 +126,7 @@ object Mod69AnimeLibrary {
     @Synchronized
     fun edit(context: Context, change: (Store) -> Store) {
         val new = change(get(context))
-        _state.value = new
+        stateFlow.value = new
         write(context.applicationContext, new)
     }
 
