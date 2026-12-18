@@ -188,3 +188,12 @@ tapt ^Sources$
 sleep 2
 shot sources
 key BACK
+=== b18
+sh logcat -b crash -d | grep -m5 -A8 "mod69\|FATAL"
+launch app.komikku.mod69
+sleep 4
+tap 324 2274
+sleep 3
+tap 1006 212
+sleep 2
+shot updmenu
