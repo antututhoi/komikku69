@@ -102,3 +102,13 @@ shot data
 tapt Restore backup
 sleep 5
 shot pick
+=== v10
+tapt Internal shared storage
+sleep 3
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tapt seed2.tachibk
+sleep 5
+shot dlg
