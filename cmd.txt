@@ -380,3 +380,7 @@ shot c1
 tapt ^OK$
 sleep 3
 shot c2
+=== w31
+tapt ^Next$
+sleep 2
+shot c3
