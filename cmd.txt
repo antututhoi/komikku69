@@ -131,3 +131,11 @@ sleep 5
 tapt seed2.tachibk
 sleep 5
 shot dlg
+=== v13
+tap 540 2253
+sleep 25
+key BACK
+sleep 2
+tapt Create backup
+sleep 4
+shot create
