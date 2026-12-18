@@ -120,3 +120,20 @@ sleep 1
 tap 690 2023
 sleep 3
 shot switcher_down
+=== b13
+tap 880 212
+sleep 2
+shot sheet
+tapt ^Tags$
+sleep 2
+shot tags
+tapt ^Sources$
+sleep 2
+shot sources
+tapt ^Sort$
+sleep 2
+up
+sleep 1
+shot sort
+key BACK
+sleep 1
