@@ -97,3 +97,24 @@ up
 up
 sleep 1
 shot appear
+=== t6
+down
+sleep 1
+tapt Entry page look
+sleep 2
+tapt ^J2K style$
+sleep 2
+key BACK
+sleep 1
+key BACK
+sleep 1
+tap 108 2274
+sleep 3
+tapt ^Plan to read$
+sleep 2
+tapt ^The New Gate$
+sleep 12
+shot j2k_top
+up
+sleep 2
+shot j2k_list
