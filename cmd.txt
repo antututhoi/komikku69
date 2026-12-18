@@ -459,3 +459,7 @@ sleep 2
 tapt ^Anime$
 sleep 6
 shot a2
+=== p8
+tapt ^Browse$
+sleep 6
+shot a3
