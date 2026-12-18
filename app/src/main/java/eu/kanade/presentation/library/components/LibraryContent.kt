@@ -75,72 +75,95 @@ fun LibraryContent(
             .values.flatten().map { it.id }.toSet()
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalMod69Duplicates provides mod69Duplicates) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        // KMK <--
-        Column(
-            modifier = Modifier.padding(
-                top = contentPadding.calculateTopPadding(),
-                start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
-                end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-            ),
-        ) {
-            val scope = rememberCoroutineScope()
-            var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
+        Box(modifier = Modifier.fillMaxSize()) {
+            // KMK <--
+            Column(
+                modifier = Modifier.padding(
+                    top = contentPadding.calculateTopPadding(),
+                    start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
+                ),
+            ) {
+                val scope = rememberCoroutineScope()
+                var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
-            if (!mod69OnePage && showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
-                LaunchedEffect(categories) {
-                    // KMK -->
-                    val targetPage = when {
-                        categories.isEmpty() -> 0
-                        activeCategoryIndex != pagerState.currentPage -> activeCategoryIndex.coerceAtMost(categories.size - 1)
-                        pagerState.currentPage >= categories.size -> categories.size - 1
-                        else -> pagerState.currentPage
+                if (!mod69OnePage && showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
+                    LaunchedEffect(categories) {
+                        // KMK -->
+                        val targetPage = when {
+                            categories.isEmpty() -> 0
+                            activeCategoryIndex != pagerState.currentPage -> activeCategoryIndex.coerceAtMost(categories.size - 1)
+                            pagerState.currentPage >= categories.size -> categories.size - 1
+                            else -> pagerState.currentPage
+                        }
+                        if (targetPage != pagerState.currentPage) {
+                            pagerState.scrollToPage(targetPage)
+                        }
+                        // KMK <--
                     }
-                    if (targetPage != pagerState.currentPage) {
-                        pagerState.scrollToPage(targetPage)
-                    }
-                    // KMK <--
+                    LibraryTabs(
+                        categories = categories,
+                        pagerState = pagerState,
+                        getItemCountForCategory = getItemCountForCategory,
+                        onTabItemClick = {
+                            scope.launch {
+                                pagerState.animateScrollToPage(it)
+                            }
+                        },
+                        // KMK -->
+                        onOpenCategoryPanel = { mod69PanelOpen = !mod69PanelOpen },
+                        // KMK <--
+                    )
                 }
-                LibraryTabs(
-                    categories = categories,
-                    pagerState = pagerState,
-                    getItemCountForCategory = getItemCountForCategory,
-                    onTabItemClick = {
+
+                PullRefresh(
+                    refreshing = isRefreshing,
+                    enabled = selection.isEmpty(),
+                    onRefresh = {
+                        val started = onRefresh()
+                        if (!started) return@PullRefresh
                         scope.launch {
-                            pagerState.animateScrollToPage(it)
+                            // Fake refresh status but hide it after a second as it's a long running task
+                            isRefreshing = true
+                            delay(1.seconds)
+                            isRefreshing = false
                         }
                     },
+                ) {
                     // KMK -->
-                    onOpenCategoryPanel = { mod69PanelOpen = !mod69PanelOpen },
-                    // KMK <--
-                )
-            }
-
-            PullRefresh(
-                refreshing = isRefreshing,
-                enabled = selection.isEmpty(),
-                onRefresh = {
-                    val started = onRefresh()
-                    if (!started) return@PullRefresh
-                    scope.launch {
-                        // Fake refresh status but hide it after a second as it's a long running task
-                        isRefreshing = true
-                        delay(1.seconds)
-                        isRefreshing = false
+                    if (mod69OnePage) {
+                        Mod69OnePageLibrary(
+                            categories = categories,
+                            gridState = mod69GridState,
+                            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                            selection = selection,
+                            getDisplayMode = getDisplayMode,
+                            getColumnsForOrientation = getColumnsForOrientation,
+                            getItemsForCategory = getItemsForCategory,
+                            onClickContinueReading = onContinueReadingClicked,
+                            onClickManga = { category, manga ->
+                                if (selection.isNotEmpty()) {
+                                    onToggleSelection(category, manga)
+                                } else {
+                                    onClickManga(manga.manga.id)
+                                }
+                            },
+                            onLongClickManga = onToggleRangeSelection,
+                        )
+                        return@PullRefresh
                     }
-                },
-            ) {
-                // KMK -->
-                if (mod69OnePage) {
-                    Mod69OnePageLibrary(
-                        categories = categories,
-                        gridState = mod69GridState,
+                    // KMK <--
+                    LibraryPager(
+                        state = pagerState,
                         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                        hasActiveFilters = hasActiveFilters,
                         selection = selection,
+                        searchQuery = searchQuery,
+                        onGlobalSearchClicked = onGlobalSearchClicked,
+                        getCategoryForPage = { page -> categories[page] },
                         getDisplayMode = getDisplayMode,
                         getColumnsForOrientation = getColumnsForOrientation,
                         getItemsForCategory = getItemsForCategory,
-                        onClickContinueReading = onContinueReadingClicked,
                         onClickManga = { category, manga ->
                             if (selection.isNotEmpty()) {
                                 onToggleSelection(category, manga)
@@ -149,62 +172,39 @@ fun LibraryContent(
                             }
                         },
                         onLongClickManga = onToggleRangeSelection,
+                        onClickContinueReading = onContinueReadingClicked,
                     )
-                    return@PullRefresh
                 }
-                // KMK <--
-                LibraryPager(
-                    state = pagerState,
-                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                    hasActiveFilters = hasActiveFilters,
-                    selection = selection,
-                    searchQuery = searchQuery,
-                    onGlobalSearchClicked = onGlobalSearchClicked,
-                    getCategoryForPage = { page -> categories[page] },
-                    getDisplayMode = getDisplayMode,
-                    getColumnsForOrientation = getColumnsForOrientation,
-                    getItemsForCategory = getItemsForCategory,
-                    onClickManga = { category, manga ->
-                        if (selection.isNotEmpty()) {
-                            onToggleSelection(category, manga)
-                        } else {
-                            onClickManga(manga.manga.id)
+
+                LaunchedEffect(pagerState.currentPage) {
+                    onChangeCurrentPage(pagerState.currentPage)
+                }
+            }
+            // KMK -->
+            if (mod69PanelOpen && categories.size > 1) {
+                val mod69Scope = rememberCoroutineScope()
+                Mod69CategoryPanel(
+                    categories = categories,
+                    currentIndex = pagerState.currentPage.coerceAtMost(categories.lastIndex),
+                    getItemCountForCategory = getItemCountForCategory,
+                    onPick = { index ->
+                        mod69Scope.launch {
+                            if (mod69OnePage) {
+                                categories.getOrNull(index)?.let { category ->
+                                    Mod69OnePage.headerIndex[category.id]?.let { mod69GridState.scrollToItem(it) }
+                                }
+                            } else {
+                                pagerState.scrollToPage(index)
+                            }
                         }
                     },
-                    onLongClickManga = onToggleRangeSelection,
-                    onClickContinueReading = onContinueReadingClicked,
+                    onDismiss = { mod69PanelOpen = false },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = contentPadding.calculateBottomPadding()),
                 )
             }
-
-            LaunchedEffect(pagerState.currentPage) {
-                onChangeCurrentPage(pagerState.currentPage)
-            }
         }
-        // KMK -->
-        if (mod69PanelOpen && categories.size > 1) {
-            val mod69Scope = rememberCoroutineScope()
-            Mod69CategoryPanel(
-                categories = categories,
-                currentIndex = pagerState.currentPage.coerceAtMost(categories.lastIndex),
-                getItemCountForCategory = getItemCountForCategory,
-                onPick = { index ->
-                    mod69Scope.launch {
-                        if (mod69OnePage) {
-                            categories.getOrNull(index)?.let { category ->
-                                Mod69OnePage.headerIndex[category.id]?.let { mod69GridState.scrollToItem(it) }
-                            }
-                        } else {
-                            pagerState.scrollToPage(index)
-                        }
-                    }
-                },
-                onDismiss = { mod69PanelOpen = false },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = contentPadding.calculateBottomPadding()),
-            )
-        }
-    }
     }
     // KMK <--
 }

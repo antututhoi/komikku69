@@ -160,29 +160,29 @@ object SettingsMainScreen : Screen() {
                             // KMK <--
                             // KMK -->
                             mod69Headings[item.titleRes]?.let { heading ->
-                            androidx.compose.material3.Text(
-                                text = stringResource(heading),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(
-                                    start = 24.dp,
-                                    end = 24.dp,
-                                    top = if (index == 0) 8.dp else 20.dp,
-                                    bottom = 4.dp,
-                                ),
-                            )
-                        }
-                        // KMK <--
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
-                        }
-                        // KMK -->
+                                androidx.compose.material3.Text(
+                                    text = stringResource(heading),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(
+                                        start = 24.dp,
+                                        end = 24.dp,
+                                        top = if (index == 0) 8.dp else 20.dp,
+                                        bottom = 4.dp,
+                                    ),
+                                )
+                            }
+                            // KMK <--
+                            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                TextPreferenceWidget(
+                                    modifier = modifier,
+                                    title = stringResource(item.titleRes),
+                                    subtitle = item.formatSubtitle(),
+                                    icon = item.icon,
+                                    onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
+                                )
+                            }
+                            // KMK -->
                         }
                         // KMK <--
                     }
