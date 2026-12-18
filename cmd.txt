@@ -430,3 +430,5 @@ sleep 3
 tapt ^Library$
 sleep 4
 shot c9
+=== p1
+sh echo alive
