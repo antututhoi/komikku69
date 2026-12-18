@@ -473,3 +473,6 @@ sleep 2
 tapt ^AnimePahe
 sleep 15
 shot a5
+=== p11
+sleep 30
+shot a6
