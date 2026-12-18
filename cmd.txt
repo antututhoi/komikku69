@@ -17,3 +17,23 @@ tapt Settings
 sleep 3
 shot
 sh logcat -b crash -d | tail -20
+=== u3
+tapt Next
+sleep 2
+tapt Next
+sleep 2
+tapt Next
+sleep 2
+tapt Next
+sleep 2
+tapt Get started
+sleep 3
+tapt Browse
+sleep 4
+tapt Extensions
+sleep 6
+tapt More
+sleep 3
+tapt Settings
+sleep 3
+sh logcat -b crash -d | tail -20
