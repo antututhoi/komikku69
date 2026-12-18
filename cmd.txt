@@ -265,3 +265,7 @@ sleep 1
 tapt ^OK$
 sleep 6
 shot done
+=== w13
+launch com.noaisu.loliSnatcher.mod69
+sleep 8
+shot l1
