@@ -370,3 +370,9 @@ tap 979 1432
 sleep 8
 shot k3
 sh ls -la /sdcard/Documents | grep tachibk
+=== w29
+sh pm clear app.komikku.mod69
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+launch app.komikku.mod69
+sleep 8
+shot c1
