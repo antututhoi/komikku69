@@ -108,6 +108,7 @@ object HomeScreen : Screen() {
 
         // KMK --> 69 mod UI-3: starting screen and "Back goes to the starting screen"
         val mod69Prefs = remember { Injekt.get<UiPreferences>() }
+        val mod69Enabled = TABS.fastFilter { it.isEnabled() }
         val mod69StartTab = remember {
             val wanted = mod69Prefs.mod69StartScreen().get().let {
                 if (it == "last") mod69Prefs.mod69LastScreen().get() else it
@@ -118,7 +119,7 @@ object HomeScreen : Screen() {
                 "browse" -> BrowseTab
                 "more" -> MoreTab
                 else -> LibraryTab
-            }.takeIf { it.isEnabled() } ?: LibraryTab
+            }.takeIf { it in mod69Enabled } ?: LibraryTab
         }
         val mod69BackToStart by remember { mod69Prefs.mod69BackToStart() }.collectAsState()
         // KMK <--
