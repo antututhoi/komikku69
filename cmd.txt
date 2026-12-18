@@ -337,3 +337,15 @@ sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
 === w24
 host cd /tmp && curl -sSL -o k64.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; ls -la k64.apk; adb install -r k64.apk 2>&1 | tail -2
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== w25
+launch app.komikku.mod69
+sleep 6
+tapt ^More$
+sleep 2
+tapt ^Settings$
+sleep 2
+tapt ^Data and storage$
+sleep 3
+tapt ^Create backup$
+sleep 3
+shot k1
