@@ -1650,8 +1650,12 @@ class LibraryScreenModel(
     @Volatile
     private var mod69AllFavorites: List<LibraryItem> = emptyList()
 
-    private fun mod69SourceName(item: LibraryItem): String =
-        item.source?.name ?: sourceManager.getOrStub(item.libraryManga.manga.source).name
+    private fun mod69SourceName(item: LibraryItem): String {
+        val id = item.libraryManga.manga.source
+        return item.source?.name?.takeIf { it.isNotBlank() }
+            ?: sourceManager.getOrStub(id).name.takeIf { it.isNotBlank() }
+            ?: id.toString()
+    }
 
     private fun mod69ApplyPicks(
         items: List<LibraryItem>,

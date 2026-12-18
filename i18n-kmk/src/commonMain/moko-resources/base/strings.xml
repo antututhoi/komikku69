@@ -730,6 +730,7 @@
     <string name="mod69_log_stopped">stopped</string>
     <string name="mod69_log_summary">%1$d checked · %2$d new · %3$d failed · %4$d skipped · %5$d s</string>
     <string name="mod69_stat_detailed">View detailed statistics</string>
+    <string name="mod69_stat_detailed_title">Detailed statistics</string>
     <string name="mod69_stat_by_type">Series type</string>
     <string name="mod69_stat_by_status">Status</string>
     <string name="mod69_stat_by_tag">Tag</string>

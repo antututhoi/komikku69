@@ -20,7 +20,7 @@ class Mod69DetailedStatsScreen : Screen() {
         Scaffold(
             topBar = { scrollBehavior ->
                 AppBar(
-                    title = stringResource(KMR.strings.mod69_stat_detailed),
+                    title = stringResource(KMR.strings.mod69_stat_detailed_title),
                     navigateUp = navigator::pop,
                     scrollBehavior = scrollBehavior,
                 )

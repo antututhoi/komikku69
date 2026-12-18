@@ -303,6 +303,11 @@ fun Mod69FloatingSwitcher(
  * The header is moved up and cut, so the list below gets the space.
  */
 class Mod69CollapsingHeader {
+    init {
+        // a new header starts open, so the small title must hide again
+        Mod69LibraryState.bigTitleFolded = false
+    }
+
     private var height = 0
     private var offset by mutableFloatStateOf(0f)
 

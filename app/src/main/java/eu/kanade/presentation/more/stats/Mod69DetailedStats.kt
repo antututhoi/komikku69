@@ -179,7 +179,7 @@ internal val mod69PieColors = listOf(
 
 /** A ring chart: one slice per (name, count), with a small legend. Shows the 9 biggest, the rest as "Other". */
 @Composable
-fun Mod69Pie(rows: List<Pair<String, Int>>, size: Dp = 140.dp) {
+fun Mod69Pie(rows: List<Pair<String, Int>>, size: Dp = 140.dp, percentOf: Int? = null) {
     if (rows.isEmpty()) return
     val sorted = rows.sortedByDescending { it.second }
     val shown = if (sorted.size > 10) {
@@ -216,7 +216,7 @@ fun Mod69Pie(rows: List<Pair<String, Int>>, size: Dp = 140.dp) {
                             .background(mod69PieColors[i % mod69PieColors.size], CircleShape),
                     )
                     Text(
-                        text = " $name · $count (${count * 100 / total}%)",
+                        text = " $name · $count (${count * 100 / (percentOf ?: total).coerceAtLeast(1)}%)",
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -306,7 +306,8 @@ fun Mod69DetailedStatsContent(padding: PaddingValues) {
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                Mod69Pie(groups.map { it.key to it.value.size }, size = 150.dp)
+                // tags and trackers: one entry can be in many groups, so % is of the entries
+                Mod69Pie(groups.map { it.key to it.value.size }, size = 150.dp, percentOf = filtered.size)
             }
         }
         items(groups, key = { "g-${by.name}-${it.key}" }) { (name, list) ->
