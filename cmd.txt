@@ -208,3 +208,5 @@ sleep 2
 tapt Load pages
 sleep 25
 shot pages
+=== u1
+host for r in nextplayer69 MaterialFiles69 LoliSnatcher_Droid69 continuum69 ytdlnis69 RSAF69 69-media-helper; do echo "== $r"; curl -s https://api.github.com/repos/antututhoi/$r/releases | python3 -c "import json,sys;d=json.load(sys.stdin);[print(r['tag_name'],a['name'],a['browser_download_url']) for r in d[:2] for a in r['assets'] if a['name'].endswith('.apk')]" 2>&1 | head -6; done
