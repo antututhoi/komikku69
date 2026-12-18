@@ -250,6 +250,7 @@ fun MangaActionRow(
     status: Long,
     interval: Int,
     mangaId: Long? = null,
+    mod69HideLibrary: Boolean = false,
     // KMK <--
     modifier: Modifier = Modifier,
 ) {
@@ -290,7 +291,10 @@ fun MangaActionRow(
     }
 
     Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
-        MangaActionButton(
+        // KMK --> 69 mod VIS-10: the Kaisoku look has its own library button
+        if (!mod69HideLibrary) {
+            // KMK <--
+            MangaActionButton(
             title = if (favorite) {
                 // KMK -->
                 mod69CategoryText.ifEmpty { stringResource(MR.strings.in_library) }
@@ -303,6 +307,9 @@ fun MangaActionRow(
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
         )
+            // KMK -->
+        }
+        // KMK <--
         MangaActionButton(
             title = when (nextUpdateDays) {
                 null -> stringResource(MR.strings.not_applicable)

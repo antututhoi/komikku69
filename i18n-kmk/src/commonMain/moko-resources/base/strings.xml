@@ -746,4 +746,34 @@
     <string name="mod69_stat_any">Any %1$s</string>
     <string name="mod69_stat_entries">%1$d entries</string>
     <string name="mod69_stat_group_line">%1$d chapters read · %2$s reading</string>
+    <string name="mod69_skipped_title">%1$d entries skipped</string>
+    <string name="mod69_skipped_text">Reasons come from Settings → Library → Smart update. Details: Updates → ⋮ → Update log</string>
+    <!-- 69 mod batch 5 -->
+    <string name="mod69_entry_look">69- Entry page look</string>
+    <string name="mod69_entry_look_default">Komikku (as now)</string>
+    <string name="mod69_entry_look_j2k">J2K style</string>
+    <string name="mod69_entry_look_kaisoku">Kaisoku style</string>
+    <string name="mod69_entry_panel">69- Pull-up panel on entry pages</string>
+    <string name="mod69_entry_panel_summary">Chapters, Pages and Bookmarks in a panel you pull up from the bottom, like Kaisoku</string>
+    <string name="mod69_start_reading">Start reading %1$s</string>
+    <string name="mod69_continue_reading">Continue reading %1$s</string>
+    <string name="mod69_about_entry">About this series</string>
+    <string name="mod69_favorite_this">Favorite this</string>
+    <string name="mod69_info_source">Source</string>
+    <string name="mod69_info_language">Translation</string>
+    <string name="mod69_info_author">Author</string>
+    <string name="mod69_info_state">State</string>
+    <string name="mod69_info_chapters">Chapters</string>
+    <string name="mod69_info_chapters_value">%1$d (≈ %2$d h %3$d m)</string>
+    <string name="mod69_info_progress">Progress</string>
+    <string name="mod69_panel_chapters">Chapters (%1$d)</string>
+    <string name="mod69_panel_read">Read</string>
+    <string name="mod69_panel_tab_chapters">Chapters</string>
+    <string name="mod69_panel_tab_pages">Pages</string>
+    <string name="mod69_panel_tab_bookmarks">Bookmarks</string>
+    <string name="mod69_panel_volume">Volume %1$s</string>
+    <string name="mod69_pages_size">Size</string>
+    <string name="mod69_pages_load">Load pages</string>
+    <string name="mod69_pages_none">No pages found</string>
+    <string name="mod69_bookmarks_none">No bookmarked pages yet. In the reader, long-press a page → Bookmark page</string>
 </resources>

@@ -37,6 +37,7 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.math.RoundingMode
@@ -147,6 +148,40 @@ class LibraryUpdateNotifier(
             setContentIntent(NotificationHandler.openUrl(context, HELP_WARNING_URL))
         }
     }
+
+    // KMK --> 69 mod: entries a manual update skipped, grouped by reason
+    fun mod69ShowSkipped(skipped: List<Pair<Manga, String?>>) {
+        val text = skipped.groupBy { it.second.orEmpty() }
+            .entries
+            .sortedByDescending { it.value.size }
+            .joinToString("\n") { (reason, list) -> "${list.size} · $reason" }
+        context.notify(
+            -169,
+            Notifications.CHANNEL_LIBRARY_ERROR,
+        ) {
+            setContentTitle(context.stringResource(KMR.strings.mod69_skipped_title, skipped.size))
+            setContentText(context.stringResource(KMR.strings.mod69_skipped_text))
+            setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    text + "\n" + context.stringResource(KMR.strings.mod69_skipped_text),
+                ),
+            )
+            setSmallIcon(R.drawable.ic_komikku)
+            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setAutoCancel(true)
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                setContentIntent(
+                    android.app.PendingIntent.getActivity(
+                        context,
+                        169,
+                        it,
+                        android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+            }
+        }
+    }
+    // KMK <--
 
     /**
      * Shows notification containing update entries that failed with action to open full log.

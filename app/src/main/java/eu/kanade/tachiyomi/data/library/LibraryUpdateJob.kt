@@ -373,7 +373,11 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                         false
                     }
 
-                    MANGA_OUTSIDE_RELEASE_PERIOD in restrictions && it.manga.nextUpdate > fetchWindowUpperBound -> {
+                    MANGA_OUTSIDE_RELEASE_PERIOD in restrictions && it.manga.nextUpdate > fetchWindowUpperBound &&
+                        // KMK --> 69 mod: an update you start yourself checks entries even when no release is expected
+                        WORK_NAME_MANUAL !in tags
+                    // KMK <--
+                    -> {
                         skippedUpdates.add(
                             it.manga to
                                 context.stringResource(MR.strings.skipped_reason_not_in_release_period),
@@ -403,6 +407,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         notifier.showQueueSizeWarningNotificationIfNeeded(mangaToUpdate)
         // KMK --> 69 mod U2: start a new entry in the update log, with the skipped entries and why
         Mod69UpdateLog.begin(context, skippedUpdates)
+        // 69 mod: tell what was skipped (and why) when you started the update yourself
+        if (WORK_NAME_MANUAL in tags && skippedUpdates.isNotEmpty()) {
+            notifier.mod69ShowSkipped(skippedUpdates)
+        }
         // KMK <--
 
         if (skippedUpdates.isNotEmpty()) {

@@ -199,6 +199,20 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.mod69LargeTopBar(),
                     title = stringResource(KMR.strings.mod69_large_top_bar),
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.mod69EntryLook(),
+                    entries = persistentMapOf(
+                        "default" to stringResource(KMR.strings.mod69_entry_look_default),
+                        "j2k" to stringResource(KMR.strings.mod69_entry_look_j2k),
+                        "kaisoku" to stringResource(KMR.strings.mod69_entry_look_kaisoku),
+                    ),
+                    title = stringResource(KMR.strings.mod69_entry_look),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69EntryPanel(),
+                    title = stringResource(KMR.strings.mod69_entry_panel),
+                    subtitle = stringResource(KMR.strings.mod69_entry_panel_summary),
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.mod69CoverGrow(),
                     title = stringResource(KMR.strings.mod69_cover_grow),

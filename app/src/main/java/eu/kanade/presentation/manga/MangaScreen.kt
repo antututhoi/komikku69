@@ -134,6 +134,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.FilterList
 
 @Composable
 fun MangaScreen(
@@ -448,6 +459,10 @@ private fun MangaScreenSmallImpl(
     var offsetX by remember { mutableFloatStateOf(0f) }
     val fabPosition by uiPreferences.readButtonPosition.collectAsState()
     val readButtonPosition = uiPreferences.readButtonPosition
+    // 69 mod VIS-6 / VIS-10 / VIS-7: entry page looks and the pull-up panel
+    val mod69Look by uiPreferences.mod69EntryLook().collectAsState()
+    val mod69Panel by uiPreferences.mod69EntryPanel().collectAsState()
+    var mod69PanelOpen by remember { mutableStateOf(false) }
     // KMK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -521,7 +536,16 @@ private fun MangaScreenSmallImpl(
             val selectedChapters = remember(chapters) {
                 chapters.filter { it.selected }
             }
-            SharedMangaBottomActionMenu(
+            // KMK --> 69 mod VIS-7: bar to pull the chapters panel up
+            if (mod69Panel && !isAnySelected) {
+                Mod69PanelBar(
+                    count = chapters.size,
+                    onOpen = { mod69PanelOpen = true },
+                    onRead = onContinueReading,
+                )
+            } else {
+                // KMK <--
+                SharedMangaBottomActionMenu(
                 selected = selectedChapters,
                 onMultiBookmarkClicked = onMultiBookmarkClicked,
                 onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
@@ -530,11 +554,17 @@ private fun MangaScreenSmallImpl(
                 onMultiDeleteClicked = onMultiDeleteClicked,
                 fillFraction = 1f,
             )
+            // KMK -->
+            }
+            // KMK <--
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            val isFABVisible = remember(chapters) {
-                chapters.fastAny { !it.chapter.read } && !isAnySelected
+            val isFABVisible = remember(chapters, /* KMK --> */ mod69Look, mod69Panel /* KMK <-- */) {
+                chapters.fastAny { !it.chapter.read } && !isAnySelected &&
+                    // KMK --> 69 mod: the other looks have their own read button
+                    mod69Look == "default" && !mod69Panel
+                // KMK <--
             }
             SmallExtendedFloatingActionButton(
                 text = {
@@ -594,6 +624,11 @@ private fun MangaScreenSmallImpl(
         // KMK <--
     ) { contentPadding ->
         val topPadding = contentPadding.calculateTopPadding()
+        // KMK --> 69 mod VIS-10: blurred cover behind the whole page
+        if (mod69Look == "kaisoku") {
+            eu.kanade.presentation.manga.components.Mod69EntryBackdrop(state.manga)
+        }
+        // KMK <--
 
         PullRefresh(
             refreshing = state.isRefreshingData,
@@ -620,6 +655,31 @@ private fun MangaScreenSmallImpl(
                         key = MangaScreenItem.INFO_BOX,
                         contentType = MangaScreenItem.INFO_BOX,
                     ) {
+                        // KMK --> 69 mod VIS-10
+                        if (mod69Look == "kaisoku") {
+                            eu.kanade.presentation.manga.components.Mod69KaisokuHeader(
+                                appBarPadding = topPadding,
+                                manga = state.manga,
+                                sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
+                                language = remember {
+                                    eu.kanade.presentation.manga.components.mod69LanguageName(state.source.lang)
+                                },
+                                chapters = remember(chapters) { chapters.map { it.chapter } },
+                                onCoverClick = onCoverClicked,
+                                onLibraryClick = {
+                                    if (state.manga.favorite && onEditCategoryClicked != null) {
+                                        onEditCategoryClicked()
+                                    } else {
+                                        onAddToLibraryClicked()
+                                    }
+                                },
+                                onLibraryLongClick = onEditCategoryClicked,
+                                onSourceClick = onSourceClick,
+                                onAuthorClick = { onSearch(it, true) },
+                            )
+                            return@item
+                        }
+                        // KMK <--
                         MangaInfoBox(
                             isTabletUi = false,
                             appBarPadding = topPadding,
@@ -662,9 +722,28 @@ private fun MangaScreenSmallImpl(
                             status = state.manga.status,
                             interval = state.manga.fetchInterval,
                             mangaId = state.manga.id,
+                            mod69HideLibrary = mod69Look == "kaisoku",
                             // KMK <--
                         )
                     }
+
+                    // KMK --> 69 mod VIS-6: one wide read button
+                    if (mod69Look != "default" && !mod69Panel) {
+                        item(key = "mod69-read") {
+                            eu.kanade.presentation.manga.components.Mod69StartReadingButton(
+                                chapters = remember(chapters) { chapters.map { it.chapter } },
+                                onClick = onContinueReading,
+                            )
+                        }
+                    }
+                    if (mod69Look == "j2k") {
+                        item(key = "mod69-about") {
+                            eu.kanade.presentation.manga.components.Mod69SectionTitle(
+                                stringResource(KMR.strings.mod69_about_entry),
+                            )
+                        }
+                    }
+                    // KMK <--
 
                     // SY -->
                     if (metadataDescription != null) {
@@ -779,6 +858,12 @@ private fun MangaScreenSmallImpl(
                     }
                     // SY <--
 
+                    // KMK --> 69 mod VIS-7: chapters live in the pull-up panel
+                    if (mod69Panel) {
+                        item(key = "mod69-panel-space") { Spacer(Modifier.height(24.dp)) }
+                        return@LazyColumn
+                    }
+                    // KMK <--
                     item(
                         key = MangaScreenItem.CHAPTER_HEADER,
                         contentType = MangaScreenItem.CHAPTER_HEADER,
@@ -813,11 +898,32 @@ private fun MangaScreenSmallImpl(
                         onDownloadChapter = onDownloadChapter,
                         onChapterSelected = onChapterSelected,
                         onChapterSwipe = onChapterSwipe,
+                        // KMK --> 69 mod VIS-6: chapters in a rounded card
+                        mod69Card = mod69Look == "j2k",
+                        // KMK <--
                     )
                 }
             }
         }
     }
+
+    // KMK --> 69 mod VIS-7
+    if (mod69PanelOpen) {
+        Mod69EntryPanelSheet(
+            state = state,
+            chapters = listItem,
+            onDismiss = { mod69PanelOpen = false },
+            chapterSwipeStartAction = chapterSwipeStartAction,
+            chapterSwipeEndAction = chapterSwipeEndAction,
+            onChapterClicked = onChapterClicked,
+            onDownloadChapter = onDownloadChapter,
+            onChapterSelected = onChapterSelected,
+            onChapterSwipe = onChapterSwipe,
+            onFilterClicked = onFilterClicked,
+            onContinueReading = onContinueReading,
+        )
+    }
+    // KMK <--
 }
 
 @Composable
@@ -1335,6 +1441,10 @@ private fun LazyListScope.sharedChapterItems(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
+    // KMK --> 69 mod VIS-6 / VIS-7
+    mod69Card: Boolean = false,
+    mod69CurrentId: Long? = null,
+    // KMK <--
 ) {
     // KMK --> 69 mod D4: chapters as a grid of numbered tiles
     val mod69Columns = uy.kohesive.injekt.Injekt
@@ -1381,6 +1491,10 @@ private fun LazyListScope.sharedChapterItems(
         .get<LibraryPreferences>()
         .mod69ChapterThumbs()
         .get()
+    val mod69Items = eu.kanade.presentation.manga.components.Mod69ChapterSearch.filter(chapters)
+        .filterIsInstance<ChapterList.Item>()
+    val mod69FirstId = mod69Items.firstOrNull()?.id
+    val mod69LastId = mod69Items.lastOrNull()?.id
     // KMK <--
     items(
         // KMK --> 69 mod D5
@@ -1406,6 +1520,16 @@ private fun LazyListScope.sharedChapterItems(
                 // KMK --> 69 mod P14: first-page picture of downloaded chapters
                 androidx.compose.foundation.layout.Row(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    modifier = if (mod69Card) {
+                        val top = if (item.id == mod69FirstId) 16.dp else 0.dp
+                        val bottom = if (item.id == mod69LastId) 16.dp else 0.dp
+                        Modifier
+                            .padding(horizontal = 12.dp)
+                            .clip(RoundedCornerShape(top, top, bottom, bottom))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    } else {
+                        Modifier
+                    },
                 ) {
                     if (mod69ChapterThumbs && item.downloadState == Download.State.DOWNLOADED) {
                         eu.kanade.presentation.manga.components.Mod69ChapterThumb(
@@ -1418,7 +1542,8 @@ private fun LazyListScope.sharedChapterItems(
                         // KMK -->
                         modifier = Modifier.weight(1f),
                         // KMK <--
-                        title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
+                        title = /* KMK --> VIS-7: ▶ on the chapter you are on */ (if (item.id == mod69CurrentId) "▶ " else "") +
+                            /* KMK <-- */ if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                             stringResource(
                                 MR.strings.display_mode_chapter,
                                 formatChapterNumber(item.chapter.chapterNumber),
@@ -1594,6 +1719,188 @@ private fun mod69PickDownloadFolder(context: android.content.Context, manga: tac
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+}
+// KMK <--
+
+// KMK --> 69 mod VIS-7: Kaisoku-style panel with Chapters / Pages / Bookmarks
+
+@Composable
+private fun Mod69PanelBar(count: Int, onOpen: () -> Unit, onRead: () -> Unit) {
+    androidx.compose.material3.Surface(
+        tonalElevation = 6.dp,
+        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        onClick = onOpen,
+    ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
+            Box(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .size(width = 36.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                    .align(Alignment.CenterHorizontally),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.List,
+                    contentDescription = null,
+                )
+                Text(
+                    text = stringResource(KMR.strings.mod69_panel_chapters, count),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp),
+                )
+                androidx.compose.material3.Button(onClick = onRead) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.size(4.dp))
+                    Text(stringResource(KMR.strings.mod69_panel_read))
+                }
+            }
+        }
+    }
+}
+
+private val mod69VolumeRegex = Regex("""(?i)\bvol(?:ume)?\.?\s*(\d+(?:\.\d+)?)""")
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun Mod69EntryPanelSheet(
+    state: MangaScreenModel.State.Success,
+    chapters: List<ChapterList>,
+    onDismiss: () -> Unit,
+    chapterSwipeStartAction: LibraryPreferences.ChapterSwipeAction,
+    chapterSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
+    onChapterClicked: (Chapter) -> Unit,
+    onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
+    onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
+    onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
+    onFilterClicked: () -> Unit,
+    onContinueReading: () -> Unit,
+) {
+    val context = LocalContext.current
+    val items = remember(chapters) { chapters.filterIsInstance<ChapterList.Item>() }
+    var tab by remember { mutableStateOf(0) }
+    val current = remember(items) {
+        items.filter { !it.chapter.read }.maxByOrNull { it.chapter.sourceOrder }
+            ?: items.minByOrNull { it.chapter.sourceOrder }
+    }
+    val groups = remember(chapters) {
+        val out = mutableListOf<Pair<String?, MutableList<ChapterList>>>()
+        chapters.forEach { entry ->
+            val vol = (entry as? ChapterList.Item)?.chapter?.name
+                ?.let { mod69VolumeRegex.find(it)?.groupValues?.get(1) }
+            if (out.isEmpty() || (entry is ChapterList.Item && out.last().first != vol)) {
+                out.add(vol to mutableListOf())
+            }
+            out.last().second.add(entry)
+        }
+        out
+    }
+    fun openPage(chapterId: Long, page: Int) {
+        onDismiss()
+        context.startActivity(
+            eu.kanade.tachiyomi.ui.reader.ReaderActivity.newIntent(context, state.manga.id, chapterId, page),
+        )
+    }
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false),
+    ) {
+        Column(modifier = Modifier.fillMaxHeight(0.92f)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.PrimaryTabRow(
+                    selectedTabIndex = tab,
+                    modifier = Modifier.weight(1f),
+                    divider = {},
+                ) {
+                    listOf(
+                        stringResource(KMR.strings.mod69_panel_tab_chapters),
+                        stringResource(KMR.strings.mod69_panel_tab_pages),
+                        stringResource(KMR.strings.mod69_panel_tab_bookmarks),
+                    ).forEachIndexed { index, title ->
+                        androidx.compose.material3.Tab(
+                            selected = tab == index,
+                            onClick = { tab = index },
+                            text = { Text(title, maxLines = 1) },
+                        )
+                    }
+                }
+                androidx.compose.material3.IconButton(onClick = onFilterClicked) {
+                    Icon(Icons.Outlined.FilterList, contentDescription = null)
+                }
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = {
+                        onDismiss()
+                        onContinueReading()
+                    },
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                }
+            }
+            when (tab) {
+                0 -> LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    item(key = "mod69-panel-search") {
+                        eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
+                    }
+                    groups.forEachIndexed { index, (vol, list) ->
+                        if (vol != null) {
+                            item(key = "mod69-vol-$index-$vol") {
+                                Text(
+                                    text = stringResource(KMR.strings.mod69_panel_volume, vol),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                                )
+                            }
+                        }
+                        sharedChapterItems(
+                            manga = state.manga,
+                            mergedData = state.mergedData,
+                            chapters = list,
+                            isAnyChapterSelected = false,
+                            chapterSwipeStartAction = chapterSwipeStartAction,
+                            chapterSwipeEndAction = chapterSwipeEndAction,
+                            alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                            onChapterClicked = {
+                                onDismiss()
+                                onChapterClicked(it)
+                            },
+                            onDownloadChapter = onDownloadChapter,
+                            onChapterSelected = { item, selected, range ->
+                                onDismiss()
+                                onChapterSelected(item, selected, range)
+                            },
+                            onChapterSwipe = onChapterSwipe,
+                            mod69CurrentId = current?.id,
+                        )
+                    }
+                }
+                1 -> eu.kanade.presentation.manga.components.Mod69PagesTab(
+                    manga = state.manga,
+                    chapters = remember(items) { items.map { it.chapter } },
+                    isDownloaded = { chapter ->
+                        items.firstOrNull { it.id == chapter.id }?.downloadState == Download.State.DOWNLOADED
+                    },
+                    onOpenPage = { chapter, page -> openPage(chapter.id, page) },
+                )
+                else -> eu.kanade.presentation.manga.components.Mod69BookmarksTab(
+                    mangaId = state.manga.id,
+                    onOpenPage = ::openPage,
+                )
+            }
+        }
     }
 }
 // KMK <--
