@@ -303,3 +303,24 @@ sleep 5
 swipe 900 1300 100 1300 200
 sleep 0.5
 shot stopped
+=== b31
+key BACK
+sleep 2
+key BACK
+sleep 2
+key BACK
+sleep 2
+tap 971 2274
+sleep 2
+tapt ^Statistics$
+sleep 6
+up
+up
+sleep 1
+shot stats
+tapt View detailed statistics
+sleep 12
+shot detailed
+tapt ^Tag$
+sleep 2
+shot bytag
