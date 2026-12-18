@@ -74,3 +74,13 @@ sleep 4
 tapt Extensions
 sleep 8
 shot
+=== b9
+key BACK
+sleep 2
+key BACK
+sleep 2
+key BACK
+sleep 2
+tap 756 2274
+sleep 4
+shot
