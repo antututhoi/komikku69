@@ -83,3 +83,8 @@ sleep 3
 tap 979 2252
 sleep 4
 shot after
+=== v8
+shot s
+tap 540 2253
+sleep 3
+shot n1
