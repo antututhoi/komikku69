@@ -586,3 +586,16 @@ sleep 2
 tap 2310 71
 sleep 0.5
 shot g4
+=== p19
+tap 300 540
+sleep 0.4
+tapt ^Unlock$
+tap 2400 540
+sleep 1
+tap 1200 540
+sleep 1
+shot u1
+swipe 1900 800 1900 300 700
+sleep 0.2
+shot u2
+sh dumpsys audio | grep -m3 "STREAM_MUSIC" 
