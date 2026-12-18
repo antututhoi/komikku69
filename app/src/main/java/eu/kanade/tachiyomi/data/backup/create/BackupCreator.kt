@@ -85,7 +85,13 @@ class BackupCreator(
                 UniFile.fromUri(context, uri)
             }
 
-            if (file == null || !file.isFile) {
+            // KMK --> 69 mod: some pickers (69-Material Files, MiXplorer) give a link to a file that is only made
+            // when it is first written to, so check that it can be written instead of that it exists already
+            val mod69Writable = file != null && !file.isFile && !isAutoBackup && runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")?.use { } != null
+            }.getOrDefault(false)
+            // KMK <--
+            if (file == null || (!file.isFile && /* KMK --> */ !mod69Writable /* KMK <-- */)) {
                 throw IllegalStateException(context.stringResource(MR.strings.create_backup_file_error))
             }
 
