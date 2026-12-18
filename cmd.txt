@@ -334,3 +334,6 @@ sh dumpsys package app.komikku.mod69 | grep -m2 -E "versionCode|versionName"
 === w23
 host cd /tmp && curl -sSL -o k64.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/$(curl -sSL https://api.github.com/repos/antututhoi/komikku69/releases/tags/mod69-latest | jq -r '[.assets[]|select(.name|test("x86_64|universal";"i"))][0].name') 2>&1 | tail -3; ls -la k64.apk; adb install -r k64.apk 2>&1 | tail -2
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== w24
+host cd /tmp && curl -sSL -o k64.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; ls -la k64.apk; adb install -r k64.apk 2>&1 | tail -2
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
