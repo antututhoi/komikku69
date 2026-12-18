@@ -267,3 +267,17 @@ sleep 4
 tapt app\.komikku\.mod69_2026-12-18_22-40\.tachibk
 sleep 4
 shot b4
+=== s8
+tapt ^Restore$
+sleep 10
+key BACK
+sleep 1
+key BACK
+sleep 1
+key BACK
+sleep 2
+tapt ^Get started$
+sleep 2
+tapt ^Library$
+sleep 3
+shot b5
