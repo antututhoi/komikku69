@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.mod69.anime
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
@@ -387,23 +389,55 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                 onDismissRequest = { videos = null },
                 title = { Text(episode.name) },
                 text = {
-                    LazyColumn {
-                        items(list) { video ->
-                            Text(
-                                video.videoTitle.ifBlank { video.videoUrl.take(50) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        videos = null
-                                        Mod69Anime.setWatched(context, sourceId, episode.url, true)
-                                        Mod69Anime.addHistory(context, sourceId, anime, episode)
-                                        watchedTick++
-                                        runCatching {
-                                            Mod69Anime.play(context, video, "${anime.title} - ${episode.name}")
-                                        }.onFailure { context.toast(KMR.strings.mod69_anime_no_player) }
-                                    }
-                                    .padding(vertical = 10.dp),
+                    // CMP-OT-4: built-in player or a video app; long-press a video for the other one this time
+                    var builtIn by remember { mutableStateOf(Mod69Anime.builtInPlayer(context)) }
+                    fun playVideo(index: Int, useBuiltIn: Boolean) {
+                        videos = null
+                        Mod69Anime.setWatched(context, sourceId, episode.url, true)
+                        Mod69Anime.addHistory(context, sourceId, anime, episode)
+                        watchedTick++
+                        runCatching {
+                            Mod69Anime.playWith(context, useBuiltIn, sourceId, "${anime.title} - ${episode.name}", list, index)
+                        }.onFailure { context.toast(KMR.strings.mod69_anime_no_player) }
+                    }
+                    Column {
+                        Text(stringResource(KMR.strings.mod69_player_play_in), style = MaterialTheme.typography.labelMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = builtIn,
+                                onClick = {
+                                    builtIn = true
+                                    Mod69Anime.setBuiltInPlayer(context, true)
+                                },
+                                label = { Text(stringResource(KMR.strings.mod69_player_builtin)) },
                             )
+                            FilterChip(
+                                selected = !builtIn,
+                                onClick = {
+                                    builtIn = false
+                                    Mod69Anime.setBuiltInPlayer(context, false)
+                                },
+                                label = { Text(stringResource(KMR.strings.mod69_player_external)) },
+                            )
+                        }
+                        Text(
+                            stringResource(KMR.strings.mod69_player_long_press),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        LazyColumn {
+                            itemsIndexed(list) { index, video ->
+                                Text(
+                                    video.videoTitle.ifBlank { video.videoUrl.take(50) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .combinedClickable(
+                                            onClick = { playVideo(index, builtIn) },
+                                            onLongClick = { playVideo(index, !builtIn) },
+                                        )
+                                        .padding(vertical = 10.dp),
+                                )
+                            }
                         }
                     }
                 },

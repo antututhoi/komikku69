@@ -105,6 +105,22 @@ object Mod69Anime {
         context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    // ---------- CMP-OT-4: built-in player or a video app ----------
+
+    fun builtInPlayer(context: Context) = prefs(context).getBoolean("builtin_player", true)
+
+    fun setBuiltInPlayer(context: Context, value: Boolean) = prefs(context).edit { putBoolean("builtin_player", value) }
+
+    /** Plays [videos][index] in the built-in player (with the other qualities to switch to) or in a video app. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun playWith(context: Context, builtIn: Boolean, sourceId: Long, title: String, videos: List<Video>, index: Int) {
+        if (builtIn) {
+            Mod69PlayerActivity.start(context, Mod69PlayerActivity.Session(sourceId, title, videos, index))
+        } else {
+            play(context, videos[index], title)
+        }
+    }
+
     // ---------- my anime list, kept on the phone ----------
 
     @Serializable
@@ -151,7 +167,13 @@ object Mod69Anime {
 
     fun addHistory(context: Context, sourceId: Long, anime: SAnime, episode: SEpisode) {
         val item = HistoryItem(
-            sourceId, anime.url, anime.title, anime.thumbnail_url, episode.url, episode.name, System.currentTimeMillis(),
+            sourceId,
+            anime.url,
+            anime.title,
+            anime.thumbnail_url,
+            episode.url,
+            episode.name,
+            System.currentTimeMillis(),
         )
         // one row per anime: the last episode you watched
         val list = listOf(item) + history(context).filterNot { it.sourceId == sourceId && it.url == anime.url }

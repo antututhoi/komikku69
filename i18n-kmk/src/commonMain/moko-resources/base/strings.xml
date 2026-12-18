@@ -791,4 +791,16 @@
     <string name="mod69_history_empty_novels">No books opened yet</string>
     <string name="mod69_novels_no_updates">Books from your folder don\'t get updates. Online novels come in a later step</string>
     <string name="mod69_novels_browse_text">Online novel sources come in a later step. For now, books come from your novel folder:</string>
+    <string name="mod69_player_play_in">Play in</string>
+    <string name="mod69_player_builtin">Built-in player</string>
+    <string name="mod69_player_external">Video app</string>
+    <string name="mod69_player_long_press">Long-press a video to use the other one just this time</string>
+    <string name="mod69_player_quality">Quality</string>
+    <string name="mod69_player_fit">Fit</string>
+    <string name="mod69_player_zoom">Zoom</string>
+    <string name="mod69_player_stretch">Stretch</string>
+    <string name="mod69_player_lock">Lock</string>
+    <string name="mod69_player_unlock">Unlock</string>
+    <string name="mod69_player_locked">Locked. Tap the lock to unlock</string>
+    <string name="mod69_player_error">Couldn\'t play this video (%1$s). Try another quality</string>
 </resources>
