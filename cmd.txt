@@ -62,3 +62,13 @@ sleep 4
 tap 540 1053
 sleep 5
 shot
+=== u6
+tap 281 1216
+sleep 3
+tap 540 2274
+sleep 3
+tapt ALLOW
+sleep 4
+tap 540 2253
+sleep 2
+shot
