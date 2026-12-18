@@ -233,3 +233,8 @@ shot s
 swipe 5 1200 700 1200 300
 sleep 2
 shot drawer
+=== w10
+sh logcat -b crash -d | grep -A12 "continuum" | head -40
+sh monkey -p org.cygnusx1.continuum.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; echo
+sleep 6
+shot s2
