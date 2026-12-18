@@ -629,3 +629,12 @@ sh logcat -d -t 400 | grep -i -E "InputDispatch|drop|komikku|mod69" | tail -20
 === p24
 tap 1200 540
 shot l1
+=== p25
+sh input tap 1200 540; sleep 0.6; input tap 262 540
+sleep 2
+sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
+swipe 1900 900 1900 300
+sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
+swipe 1900 300 1900 700
+sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
+sh input swipe 600 900 600 300 300 & sleep 0.25; screencap -p /sdcard/br.png
