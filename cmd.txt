@@ -178,3 +178,9 @@ sleep 1
 tapt ^Advanced$
 sleep 3
 shot adv
+=== w3
+up
+up
+up
+sleep 1
+shot more
