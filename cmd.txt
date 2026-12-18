@@ -279,3 +279,7 @@ shot l2
 tap 540 1377
 sleep 4
 shot l3
+=== w16
+tap 540 351
+sleep 4
+shot l4
