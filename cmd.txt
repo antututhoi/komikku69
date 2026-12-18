@@ -79,3 +79,12 @@ up
 up
 up
 sleep 1
+=== b9
+up
+up
+sleep 1
+tapt Quick filter chips
+tapt Floating category switcher
+tapt Big title with search
+sleep 1
+shot settings
