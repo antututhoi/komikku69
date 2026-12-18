@@ -281,3 +281,14 @@ sleep 2
 tapt ^Library$
 sleep 3
 shot b5
+=== s9
+sh su 0 ls -la /data/data/app.komikku.mod69/files/ | grep mod69
+sh su 0 cat /data/data/app.komikku.mod69/files/mod69_novel_library.json
+sh su 0 sh -c 'cat /data/data/app.komikku.mod69/files/mod69_anime_library.json | head -c 300'
+launch app.komikku.mod69
+sleep 6
+tapt ^Get started$
+sleep 2
+tapt ^Library$
+sleep 3
+shot b6
