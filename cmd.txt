@@ -447,3 +447,13 @@ sleep 1
 tap 108 2274
 sleep 3
 shot onepage
+=== b37
+tap 335 976
+sleep 2
+shot sortmenu
+tapt ^Total chapters$
+sleep 3
+shot sorted
+tap 912 976
+sleep 0.5
+shot refresh
