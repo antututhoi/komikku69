@@ -85,7 +85,10 @@ class Mod69PlayerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val s = pending ?: savedSession
+        // a plain video link also works (used for testing: am start with a URL)
+        val s = pending ?: savedSession ?: intent?.data?.let { uri ->
+            Session(-1L, uri.lastPathSegment ?: uri.toString(), listOf(Video(videoUrl = uri.toString(), videoTitle = "Video")), 0)
+        }
         if (s == null) {
             finish()
             return
