@@ -421,3 +421,12 @@ sleep 3
 tapt ^Library$
 sleep 4
 shot c8
+=== w37
+stop com.noaisu.loliSnatcher.mod69
+launch app.komikku.mod69
+sleep 6
+tapt ^Get started$
+sleep 3
+tapt ^Library$
+sleep 4
+shot c9
