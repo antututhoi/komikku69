@@ -411,3 +411,13 @@ tapt ^Restore$
 sleep 25
 shot c7
 sh dumpsys notification --noredact | grep -A3 -i "restore" | grep -E "android.title|android.text" | head
+=== w36
+back
+sleep 1
+back
+sleep 2
+tapt ^Get started$
+sleep 3
+tapt ^Library$
+sleep 4
+shot c8
