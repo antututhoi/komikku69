@@ -69,3 +69,16 @@ tapt ^Next$
 sleep 2
 tapt ^Get started$
 sleep 3
+=== r9
+tap 979 2252
+sleep 3
+tapt (?i)^allow$
+sleep 2
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
