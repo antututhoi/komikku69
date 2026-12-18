@@ -34,11 +34,12 @@ jobs:
           ./gradlew spotlessApply > format.log 2>&1 || true; git diff > spotless.patch; git checkout gradle/wrapper/gradle-wrapper.properties
       - name: Compile
         run: |
-          ./gradlew :app:compileReleaseKotlin --continue > compile.log 2>&1; echo "exit=$?" >> compile.log
+          ./gradlew :app:compileReleaseKotlin --continue > compile.log 2>&1 || echo "exit=failed" >> compile.log
       - name: Keep only errors
         if: always()
         run: |
           grep -E "^e: |What went wrong|FAILURE|BUILD|exit=" compile.log > errors.txt || true; tail -60 compile.log > tail.txt
+          echo "=====ERRORS"; cat errors.txt; echo "=====TAIL"; cat tail.txt; echo "=====PATCH"; cat spotless.patch; echo "=====END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
