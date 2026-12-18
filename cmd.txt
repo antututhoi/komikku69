@@ -223,3 +223,15 @@ back
 tapt ^History$
 sleep 2
 shot n4
+=== s4
+tapt ^More$
+sleep 2
+tapt ^Settings$
+sleep 2
+tapt ^Data and storage$
+sleep 3
+tapt ^Create backup$
+sleep 3
+tapt ^Create$
+sleep 4
+shot b1
