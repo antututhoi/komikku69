@@ -261,3 +261,9 @@ shot b2
 tapt ^Restore backup$
 sleep 3
 shot b3
+=== s7
+tap 788 401
+sleep 4
+tapt app\.komikku\.mod69_2026-12-18_22-40\.tachibk
+sleep 4
+shot b4
