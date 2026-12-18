@@ -122,3 +122,9 @@ sleep 1
 tapt ^Edit categories$
 sleep 2
 shot e3
+=== r13
+tap 582 1064
+sleep 1
+tap 708 1064
+sleep 1
+shot e4
