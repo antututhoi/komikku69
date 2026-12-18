@@ -756,3 +756,6 @@ sh su 0 dumpsys jobscheduler | grep -c mod69_anime
 === r1
 host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; echo ff ok
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== r2
+host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; echo ff ok
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
