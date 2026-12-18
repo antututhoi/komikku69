@@ -1570,7 +1570,7 @@ class LibraryScreenModel(
                     .thenByDescending { it.libraryManga.totalChapters },
             ).drop(1).map { it.id }
         }.toSet()
-        lastSelectionCategory = null
+        lastSelection = null
         mutableState.update { it.copy(selection = extra) }
         return groups.size to extra.size
     }
