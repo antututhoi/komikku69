@@ -106,7 +106,7 @@ class WebtoonViewer(
         // KMK -->
         readerPreferences
             // KMK <--
-            .readerHideThreshold()
+            .readerHideThreshold
             .get()
             .threshold
 
@@ -208,7 +208,7 @@ class WebtoonViewer(
         }
 
         config.webtoonScaleTypeChangedListener = f@{ scaleType ->
-            if (!isContinuous && !readerPreferences.longStripGapSmartScale().get()) return@f
+            if (!isContinuous && !readerPreferences.longStripGapSmartScale.get()) return@f
             // KMK --> 69 mod P2
             if (mod69Sideways != null) return@f
             // KMK <--

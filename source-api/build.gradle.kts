@@ -1,43 +1,51 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    id("mihon.library")
-    kotlin("multiplatform")
-    kotlin("plugin.serialization")
+    alias(mihonx.plugins.kotlin.multiplatform)
+    alias(mihonx.plugins.spotless)
+
+    alias(libs.plugins.kotlin.serialization)
+
     id("com.github.ben-manes.versions")
 }
 
 kotlin {
-    androidTarget()
-    sourceSets {
-        val commonMain by getting {
-            dependencies {
-                api(kotlinx.serialization.json)
-                api(libs.injekt)
-                api(libs.rxjava)
-                api(libs.jsoup)
-
-                // SY -->
-                api(projects.i18n)
-                api(projects.i18nSy)
-                api(kotlinx.reflect)
-                // SY <--
-
-                implementation(project.dependencies.platform(compose.bom))
-                implementation(compose.runtime)
-            }
+    @Suppress("UnstableApiUsage")
+    android {
+        namespace = "eu.kanade.tachiyomi.source"
+        optimization {
+            consumerKeepRules.file("consumer-proguard.pro")
         }
-        val androidMain by getting {
+
+        // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
+        withHostTest { }
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    dependencies {
+        api(libs.kotlinx.serialization.json)
+        api(libs.injekt)
+        api(libs.rxJava)
+        api(libs.jsoup)
+
+        implementation(platform(libs.androidx.compose.bom))
+        implementation(libs.androidx.compose.runtime)
+
+        // SY -->
+        api(projects.i18n)
+        api(projects.i18nSy)
+        api(libs.kotlin.reflect)
+        // SY <--
+    }
+
+    sourceSets {
+        androidMain {
             dependencies {
                 implementation(projects.core.common)
-                api(libs.preferencektx)
+                api(libs.androidx.preference)
                 // KMK --> 69 mod O2: anime extensions (Aniyomi API) need a small web server class
                 api("org.nanohttpd:nanohttpd:2.3.1")
                 // KMK <--
-
-                // Workaround for https://youtrack.jetbrains.com/issue/KT-57605
-                implementation(kotlinx.coroutines.android)
-                implementation(project.dependencies.platform(kotlinx.coroutines.bom))
             }
         }
     }
@@ -45,13 +53,5 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
-    }
-}
-
-android {
-    namespace = "eu.kanade.tachiyomi.source"
-
-    defaultConfig {
-        consumerProguardFile("consumer-proguard.pro")
     }
 }

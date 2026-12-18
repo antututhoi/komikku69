@@ -87,7 +87,7 @@ class DownloadCache(
      */
     private val renewInterval // = 1.hours.inWholeMilliseconds
         // KMK -->
-        get() = downloadPreferences.downloadCacheRenewInterval().get()
+        get() = downloadPreferences.downloadCacheRenewInterval.get()
             .hours.inWholeMilliseconds
     // KMK <--
 
@@ -121,6 +121,16 @@ class DownloadCache(
                         val diskCache = diskCacheFile.inputStream().use {
                             ProtoBuf.decodeFromByteArray<RootDirectory>(it.readBytes())
                         }
+                        // KMK -->
+                        // The disk cache stores a folder shared by several source ids once per id, so link
+                        // those ids to one copy again, as renewCache does
+                        val sourceDirsByUri = diskCache.sourceDirs.values
+                            .mapNotNull { sourceDir -> sourceDir.dir?.uri?.let { it to sourceDir } }
+                            .toMap()
+                        diskCache.sourceDirs = diskCache.sourceDirs.mapValues { (_, sourceDir) ->
+                            sourceDir.dir?.uri?.let { sourceDirsByUri[it] } ?: sourceDir
+                        }
+                        // KMK <--
                         rootDownloadsDir = diskCache
                         lastRenew = System.currentTimeMillis()
                     }
@@ -186,7 +196,8 @@ class DownloadCache(
     fun getTotalDownloadCount(): Int {
         renewCache()
 
-        return rootDownloadsDir.sourceDirs.values.sumOf { sourceDir ->
+        // The disk index stores a folder shared by several ids once per id
+        return rootDownloadsDir.sourceDirs.values.distinctBy { it.dir?.uri }.sumOf { sourceDir ->
             sourceDir.mangaDirs.values.sumOf { mangaDir ->
                 mangaDir.chapterDirs.size
             }
@@ -425,7 +436,8 @@ class DownloadCache(
             }
             // SY <--
 
-            val sourceMap = sources.associate { provider.getSourceDirName(it).lowercase() to it.id }
+            // A stored stub can share its name with an installed source, so a folder can belong to several ids
+            val sourceIdsByDirName = sources.groupBy({ provider.getSourceDirName(it).lowercase() }, { it.id })
 
             rootDownloadsDirMutex.withLock {
                 val updatedRootDir = RootDirectory(storageManager.getDownloadsDirectory())
@@ -439,12 +451,12 @@ class DownloadCache(
                 val topDirs = updatedRootDir.dir?.listFiles().orEmpty()
                     .filter { it.isDirectory && !it.name.isNullOrBlank() }
                 // folders copied back from a PC (named after categories) are recognised here
-                runCatching { Mod69DownloadFolders.learn(provider, topDirs, sourceMap.keys) }
+                runCatching { Mod69DownloadFolders.learn(provider, topDirs, sourceIdsByDirName.keys) }
                 val categoryIndex = Mod69DownloadFolders.index(provider)
                 val extraMangaDirs = HashMap<Long, MutableMap<String, MangaDirectory>>()
                 if (categoryIndex.isNotEmpty()) {
                     val folders = categoryIndex.keys.map { it.first }.toSet()
-                    topDirs.filter { sourceMap[it.name!!.lowercase()] == null && it.name!!.lowercase() in folders }
+                    topDirs.filter { sourceIdsByDirName[it.name!!.lowercase()] == null && it.name!!.lowercase() in folders }
                         .forEach { catDir ->
                             catDir.listFiles().orEmpty()
                                 .filter { it.isDirectory && !it.name.isNullOrBlank() }
@@ -457,22 +469,24 @@ class DownloadCache(
                 }
                 // KMK <--
                 updatedRootDir.sourceDirs = topDirs
-                    .mapNotNull { dir ->
-                        val sourceId = sourceMap[dir.name!!.lowercase()]
-                        sourceId?.let { it to SourceDirectory(dir) }
+                    .flatMap { dir ->
+                        val sourceDir = SourceDirectory(dir)
+                        sourceIdsByDirName[dir.name!!.lowercase()].orEmpty().map { it to sourceDir }
                     }
                     .toMap()
                     // KMK -->
                     .let { map -> map + (extraMangaDirs.keys - map.keys).associateWith { SourceDirectory(null) } }
                 // KMK <--
 
-                updatedRootDir.sourceDirs.entries.map { (sourceId, sourceDir) ->
+                // KMK --> 69 mod: one folder can belong to several source ids, each may have extra category folders
+                updatedRootDir.sourceDirs.entries.groupBy({ it.value }, { it.key }).map { (sourceDir, sourceIds) ->
+                    // KMK <--
                     async {
                         sourceDir.mangaDirs = sourceDir.dir?.listFiles().orEmpty()
                             .filter { it.isDirectory && !it.name.isNullOrBlank() }
                             .associate { it.name!! to MangaDirectory(it) }
                             // KMK -->
-                            .plus(extraMangaDirs[sourceId].orEmpty())
+                            .plus(sourceIds.flatMap { extraMangaDirs[it].orEmpty().entries }.associate { it.toPair() })
                         // KMK <--
 
                         sourceDir.mangaDirs.values.forEach { mangaDir ->

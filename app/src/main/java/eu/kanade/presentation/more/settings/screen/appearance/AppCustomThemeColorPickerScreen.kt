@@ -41,10 +41,10 @@ class AppCustomThemeColorPickerScreen(
         val navigator = LocalNavigator.currentOrThrow
         val controller = rememberColorPickerController()
 
-        val customColorPref = /* KMK --> */ if (mod69Secondary) uiPreferences.mod69SecondaryColor() else /* KMK <-- */ uiPreferences.colorTheme()
+        val customColorPref = /* KMK --> */ if (mod69Secondary) uiPreferences.mod69SecondaryColor() else /* KMK <-- */ uiPreferences.colorTheme
         val customColor by customColorPref.collectAsState()
 
-        val appThemePref = uiPreferences.appTheme()
+        val appThemePref = uiPreferences.appTheme
 
         val currentColor by remember {
             mutableIntStateOf(customColor)

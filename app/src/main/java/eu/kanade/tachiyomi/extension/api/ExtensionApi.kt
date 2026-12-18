@@ -1,45 +1,43 @@
 package eu.kanade.tachiyomi.extension.api
 
 import android.content.Context
+import eu.kanade.domain.extension.interactor.RefreshExtensionStores
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.LoadResult
+import eu.kanade.tachiyomi.extension.model.findAvailable
+import eu.kanade.tachiyomi.extension.model.isOutdatedComparedTo
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import exh.source.BlacklistedSources
 import exh.source.ExhPreferences
 import logcat.LogPriority
-import mihon.domain.extension.interactor.UpdateExtensionStores
+import mihon.domain.extension.model.FetchedExtensions
 import mihon.domain.extension.repository.ExtensionStoreRepository
-import tachiyomi.core.common.preference.Preference
-import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
-import java.time.Instant
-import kotlin.time.Duration.Companion.days
 
 internal class ExtensionApi {
 
     private val repository: ExtensionStoreRepository by injectLazy()
 
-    private val preferenceStore: PreferenceStore by injectLazy()
-    private val updateExtensionStores: UpdateExtensionStores by injectLazy()
+    // KMK -->
+    private val refreshExtensionStores: RefreshExtensionStores by injectLazy()
     private val extensionManager: ExtensionManager by injectLazy()
+    // KMK <--
 
     // SY -->
     private val sourcePreferences: SourcePreferences by injectLazy()
     // SY <--
 
-    private val lastExtCheck: Preference<Long> by lazy {
-        preferenceStore.getLong(Preference.appStateKey("last_ext_check"), 0)
-    }
-
-    suspend fun findExtensions(): List<Extension.Available> {
+    // KMK -->
+    suspend fun findExtensions(): FetchedExtensions {
+        // KMK <--
         // KMK -->
-        val disabledRepos = sourcePreferences.disabledRepos().get()
+        val disabledRepos = sourcePreferences.disabledRepos.get()
         // KMK <--
         return withIOContext {
             repository.fetchExtensions(
@@ -50,27 +48,20 @@ internal class ExtensionApi {
         }
     }
 
-    suspend fun checkForUpdates(
-        context: Context,
-        fromAvailableExtensionList: Boolean = false,
-    ): List<Extension.Installed>? {
-        // Limit checks to once a day at most
-        if (!fromAvailableExtensionList &&
-            Instant.now().toEpochMilli() < lastExtCheck.get() + 1.days.inWholeMilliseconds
-        ) {
-            return null
-        }
+    suspend fun checkForUpdates(context: Context) {
+        // KMK -->
+        val changedStores = refreshExtensionStores().toMutableList()
+        // KMK <--
 
-        updateExtensionStores()
-
-        val extensions = if (fromAvailableExtensionList) {
-            extensionManager.availableExtensionsFlow.value
-        } else {
-            findExtensions().also { lastExtCheck.set(Instant.now().toEpochMilli()) }
-        }
+        val extensions = findExtensions()
+            // KMK -->
+            .also { changedStores += it.changedStores }
+            .extensions
+        extensionManager.warnAboutChangedStores(changedStores)
+        // KMK <--
 
         // SY -->
-        val blacklistEnabled = sourcePreferences.enableSourceBlacklist().get()
+        val blacklistEnabled = sourcePreferences.enableSourceBlacklist.get()
         // SY <--
 
         val installedExtensions = ExtensionLoader.loadExtensions(context)
@@ -82,11 +73,11 @@ internal class ExtensionApi {
 
         val extensionsWithUpdate = mutableListOf<Extension.Installed>()
         for (installedExt in installedExtensions) {
-            val pkgName = installedExt.pkgName
-            val availableExt = extensions.find { it.pkgName == pkgName } ?: continue
-            val hasUpdatedVer = availableExt.versionCode > installedExt.versionCode
-            val hasUpdatedLib = availableExt.libVersion > installedExt.libVersion
-            val hasUpdate = hasUpdatedVer || hasUpdatedLib
+            // KMK -->
+            // Match on package name and signing key: other stores can publish the same package name
+            val availableExt = installedExt.findAvailable(extensions) ?: continue
+            val hasUpdate = installedExt.isOutdatedComparedTo(availableExt)
+            // KMK <--
             if (hasUpdate) {
                 extensionsWithUpdate.add(installedExt)
             }
@@ -98,7 +89,7 @@ internal class ExtensionApi {
             if (sourcePreferences.mod69AutoUpdateExtensions().get()) {
                 try {
                     // refreshing the list marks the updates and starts them (ExtensionManager.mod69AutoUpdateAll)
-                    if (!fromAvailableExtensionList) extensionManager.findAvailableExtensions()
+                    extensionManager.findAvailableExtensions()
                     extensionManager.mod69AutoUpdateAll()
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e) { "69: auto update failed" }
@@ -106,15 +97,13 @@ internal class ExtensionApi {
             }
             // KMK <--
         }
-
-        return extensionsWithUpdate
     }
 
     // SY -->
     private fun Extension.isBlacklisted(
-        blacklistEnabled: Boolean = sourcePreferences.enableSourceBlacklist().get(),
+        blacklistEnabled: Boolean = sourcePreferences.enableSourceBlacklist.get(),
         // KMK -->
-        isHentaiEnabled: Boolean = Injekt.get<ExhPreferences>().isHentaiEnabled().get(),
+        isHentaiEnabled: Boolean = Injekt.get<ExhPreferences>().isHentaiEnabled.get(),
         // KMK <--
     ): Boolean {
         return pkgName in BlacklistedSources.BLACKLISTED_EXTENSIONS &&

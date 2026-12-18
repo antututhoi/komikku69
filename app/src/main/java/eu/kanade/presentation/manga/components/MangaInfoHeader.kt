@@ -142,8 +142,8 @@ fun MangaInfoBox(
     // KMK <--
 ) {
     // KMK -->
-    val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo().collectAsState()
-    val topAlignCover by Injekt.get<UiPreferences>().topAlignCover().collectAsState()
+    val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
+    val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
     // KMK <--
     Box(modifier = modifier) {
         // Backdrop
@@ -265,7 +265,7 @@ fun MangaActionRow(
     // KMK <--
     // KMK -->
     val libraryPreferences: LibraryPreferences = Injekt.get()
-    val restrictions = libraryPreferences.autoUpdateMangaRestrictions().get()
+    val restrictions = libraryPreferences.autoUpdateMangaRestrictions.get()
     val notSkipCompleted = MANGA_NON_COMPLETED !in restrictions || status != SManga.COMPLETED.toLong()
     val selectedInterval by remember(interval) { mutableIntStateOf(if (interval < 0) -interval else 0) }
     // KMK <--
@@ -384,7 +384,7 @@ fun ExpandableMangaDescription(
 ) {
     // KMK -->
     val uiPreferences = Injekt.get<UiPreferences>()
-    val pureDarkMode = uiPreferences.themeDarkAmoled().get()
+    val pureDarkMode = uiPreferences.themeDarkAmoled.get()
     val libraryPrefs = remember { Injekt.get<tachiyomi.domain.library.service.LibraryPreferences>() }
     val context = androidx.compose.ui.platform.LocalContext.current
     // KMK <--
@@ -971,7 +971,7 @@ private fun MangaSummary(
     modifier: Modifier = Modifier,
 ) {
     val preferences = remember { Injekt.get<UiPreferences>() }
-    val loadImages = remember { preferences.imagesInDescription().get() }
+    val loadImages = remember { preferences.imagesInDescription.get() }
     val animProgress by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,
         label = "summary",

@@ -227,7 +227,7 @@ class DownloadProvider(
     fun getSourceDirName(source: Source): String {
         return DiskUtil.buildValidFilename(
             source.toString(),
-            disallowNonAscii = libraryPreferences.disallowNonAsciiFilenames().get(),
+            disallowNonAscii = libraryPreferences.disallowNonAsciiFilenames.get(),
         )
     }
 
@@ -245,7 +245,7 @@ class DownloadProvider(
     fun mod69MangaDirName(mangaTitle: String, short: Boolean): String {
         val full = DiskUtil.buildValidFilename(
             mangaTitle,
-            disallowNonAscii = libraryPreferences.disallowNonAsciiFilenames().get(),
+            disallowNonAscii = libraryPreferences.disallowNonAsciiFilenames.get(),
         )
         return if (short) mod69Shorten(full, mangaTitle, downloadPreferences.mod69ShortNameLength()) else full
     }
@@ -276,9 +276,9 @@ class DownloadProvider(
         chapterName: String,
         chapterScanlator: String?,
         chapterUrl: String,
-        disallowNonAsciiFilenames: Boolean = libraryPreferences.disallowNonAsciiFilenames().get(),
+        disallowNonAsciiFilenames: Boolean = libraryPreferences.disallowNonAsciiFilenames.get(),
         // SY -->
-        includeChapterUrlHash: Boolean = downloadPreferences.includeChapterUrlHash().get(),
+        includeChapterUrlHash: Boolean = downloadPreferences.includeChapterUrlHash.get(),
         // SY <--
         // KMK --> 69 mod
         scanlatorPrefix: Boolean = downloadPreferences.mod69ScanlatorInChapterNames().get(),
@@ -335,9 +335,9 @@ class DownloadProvider(
                 chapterName,
                 chapterScanlator,
                 chapterUrl,
-                !libraryPreferences.disallowNonAsciiFilenames().get(),
+                !libraryPreferences.disallowNonAsciiFilenames.get(),
                 // SY -->
-                !downloadPreferences.includeChapterUrlHash().get(),
+                !downloadPreferences.includeChapterUrlHash.get(),
                 // SY <--
             )
 
