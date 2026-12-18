@@ -123,3 +123,10 @@ sh logcat -b crash -d | tail -20
 sh pidof app.komikku.mod69
 === c3
 shot
+=== c4
+tap 754 212
+sleep 3
+swipe 540 2000 540 900
+sleep 1
+shot
+sh logcat -b crash -d | tail -5
