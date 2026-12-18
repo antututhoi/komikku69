@@ -22,3 +22,14 @@ sleep 2
 tap 540 2253
 sleep 3
 shot
+=== b2
+sh ls -la /sdcard/Download/
+tap 971 2274
+sleep 3
+swipe 540 1800 540 600
+sleep 2
+tapt Settings
+sleep 3
+tap 328 1775
+sleep 3
+shot
