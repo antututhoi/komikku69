@@ -53,3 +53,7 @@ sleep 3
 shot ext
 === t2
 shot now
+=== t3
+tapt Restore backup
+sleep 5
+shot picker
