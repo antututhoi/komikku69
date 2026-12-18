@@ -255,3 +255,10 @@ shot actions2
 tapt Hidden pages
 sleep 2
 shot hiddenlist
+=== b25
+tapt Show again
+sleep 4
+shot shown
+tap 540 1200
+sleep 2
+shot menu
