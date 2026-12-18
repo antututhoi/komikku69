@@ -25,3 +25,8 @@ tap 540 2253
 sleep 3
 tap 971 2274
 sleep 3
+=== b2
+tapt Data and storage
+sleep 3
+tapt Restore backup
+sleep 4
