@@ -367,7 +367,16 @@ class Mod69PlayerActivity : ComponentActivity() {
                         }
                         Drag.VOLUME -> {
                             val value = (startValue - dy / playerView.height * maxVolume * 1.5f).coerceIn(0f, maxVolume.toFloat())
+                            val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                             audio.setStreamVolume(AudioManager.STREAM_MUSIC, value.toInt(), 0)
+                            // Android's safe headphone volume refuses big jumps up: step up and let it ask
+                            if (value.toInt() > before && audio.getStreamVolume(AudioManager.STREAM_MUSIC) <= before) {
+                                audio.adjustStreamVolume(
+                                    AudioManager.STREAM_MUSIC,
+                                    AudioManager.ADJUST_RAISE,
+                                    AudioManager.FLAG_SHOW_UI,
+                                )
+                            }
                             showInfo("🔊 ${(value / maxVolume * 100).toInt()}%", keep = true)
                         }
                         Drag.NONE -> Unit
