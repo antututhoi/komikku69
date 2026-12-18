@@ -396,3 +396,7 @@ sleep 2
 tapt ^Next$
 sleep 2
 shot c4
+=== w33
+tapt ^Restore backup$
+sleep 3
+shot c5
