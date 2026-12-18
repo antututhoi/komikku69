@@ -283,3 +283,9 @@ shot l3
 tap 540 351
 sleep 4
 shot l4
+=== w17
+tap 979 2252
+sleep 3
+tapt ^Allow$
+sleep 4
+shot l5
