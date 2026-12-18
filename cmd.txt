@@ -274,3 +274,7 @@ sleep 3
 tap 540 1200
 sleep 2
 shot menu
+=== b28
+tap 540 1150
+sleep 2
+shot menu
