@@ -610,3 +610,11 @@ shot w1
 swipe 1900 800 1900 300 700
 sleep 0.2
 shot w2
+=== p21
+sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
+swipe 1900 900 1900 200 600
+sleep 1
+sh cmd media_session volume --stream 3 --get 2>/dev/null | tail -1
+swipe 600 900 600 200 600
+sleep 1
+sh dumpsys window | grep -m2 -i "screenBrightness\|brightness="
