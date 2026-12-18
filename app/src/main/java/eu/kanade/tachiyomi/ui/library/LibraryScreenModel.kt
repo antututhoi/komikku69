@@ -699,6 +699,17 @@ class LibraryScreenModel(
             }
         }
 
+        // KMK --> 69 mod LB-3: downloaded chapters, also when the download badge is off
+        val mod69DlCache = HashMap<Long, Int>()
+        fun mod69Downloads(item: LibraryItem): Int = mod69DlCache.getOrPut(item.id) {
+            if (item.downloadCount > 0) {
+                item.downloadCount.toInt()
+            } else {
+                downloadManager.getDownloadCount(item.libraryManga.manga)
+            }
+        }
+        // KMK <--
+
         fun LibrarySort.comparator(): Comparator<LibraryItem> = Comparator { manga1, manga2 ->
             // SY -->
             val sort = groupSort ?: this
@@ -753,7 +764,7 @@ class LibraryScreenModel(
                 // SY <--
                 // KMK --> 69 mod LB-3
                 LibrarySort.Type.Mod69Downloaded -> {
-                    manga1.downloadCount.compareTo(manga2.downloadCount)
+                    mod69Downloads(manga1).compareTo(mod69Downloads(manga2))
                 }
                 LibrarySort.Type.Mod69SourceName -> {
                     mod69SourceName(manga1).compareToWithCollator(mod69SourceName(manga2))

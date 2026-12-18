@@ -55,12 +55,8 @@ fun TabbedDialog(
 
         Column {
             Row {
-                PrimaryTabRow(
-                    modifier = Modifier.weight(1f),
-                    selectedTabIndex = pagerState.currentPage,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    divider = {},
-                ) {
+                // KMK --> 69 mod: many tabs (library sheet with Tags / Sources) scroll instead of squeezing
+                val mod69Tabs: @Composable () -> Unit = {
                     tabTitles.fastForEachIndexed { index, tab ->
                         Tab(
                             selected = pagerState.currentPage == index,
@@ -70,6 +66,27 @@ fun TabbedDialog(
                         )
                     }
                 }
+                if (tabTitles.size > 4) {
+                    androidx.compose.material3.PrimaryScrollableTabRow(
+                        modifier = Modifier.weight(1f),
+                        selectedTabIndex = pagerState.currentPage,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        edgePadding = androidx.compose.ui.unit.Dp(0f),
+                        divider = {},
+                        tabs = mod69Tabs,
+                    )
+                } else {
+                    // KMK <--
+                    PrimaryTabRow(
+                        modifier = Modifier.weight(1f),
+                        selectedTabIndex = pagerState.currentPage,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        divider = {},
+                        tabs = mod69Tabs,
+                    )
+                    // KMK -->
+                }
+                // KMK <--
 
                 tabOverflowMenuContent?.let { MoreMenu(it) }
             }
