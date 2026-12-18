@@ -202,3 +202,24 @@ tapt ^Fantasy$
 tapt ^OK$
 sleep 2
 shot n2
+=== s3
+tapt ^Alpha Book$
+sleep 4
+down
+sleep 2
+back
+sleep 2
+tap 880 212
+sleep 1
+tapt ^Not started$
+sleep 1
+back
+sleep 1
+shot n3
+tap 880 212
+sleep 1
+tapt ^All$
+back
+tapt ^History$
+sleep 2
+shot n4
