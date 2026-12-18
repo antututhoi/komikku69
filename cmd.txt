@@ -689,3 +689,28 @@ sleep 1
 text del
 sleep 1
 shot s4
+=== q6
+tap 700 380
+sleep 1
+text del
+sleep 1
+key BACK
+sleep 1
+shot t1
+tap 2235 380
+sleep 1
+tapt ^Search…$
+tap 1060 380
+sleep 1
+longt ^Charlie Days$
+sleep 2
+shot t2
+tapt ^Fav$
+tapt ^OK$
+sleep 1
+tapt ^Fav \(.\)$
+sleep 1
+shot t3
+tapt ^Updates$
+sleep 3
+shot t4
