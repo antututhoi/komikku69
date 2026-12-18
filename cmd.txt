@@ -88,3 +88,33 @@ shot
 tap 675 358
 sleep 8
 shot
+=== b11
+tap 971 2274
+sleep 3
+swipe 540 1800 540 600
+sleep 2
+tapt Settings
+sleep 3
+tap 273 975
+sleep 3
+swipe 540 1800 540 400
+sleep 1
+swipe 540 1800 540 400
+sleep 1
+shot
+key BACK
+sleep 2
+tap 260 2175
+sleep 3
+swipe 540 1900 540 300
+sleep 1
+swipe 540 1900 540 300
+sleep 1
+swipe 540 1900 540 300
+sleep 1
+swipe 540 1900 540 300
+sleep 1
+swipe 540 1900 540 300
+sleep 1
+shot
+sh logcat -b crash -d | tail -5
