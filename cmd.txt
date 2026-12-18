@@ -107,3 +107,16 @@ shot scrolled
 === b11
 host (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /tmp/ff.log 2>&1; which ffmpeg; tail -2 /tmp/ff.log
 shot lib
+=== b12
+down
+down
+sleep 2
+shot top
+tap 122 665
+sleep 2
+shot unread
+tapt ^Unread$
+sleep 1
+tap 690 2023
+sleep 3
+shot switcher_down
