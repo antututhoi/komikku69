@@ -227,3 +227,7 @@ sleep 3
 tapt ^Blue Lock$
 sleep 10
 shot entry
+=== b21
+tapt ^The New Gate$
+sleep 12
+shot entry
