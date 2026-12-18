@@ -166,6 +166,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
         val scope = ProcessLifecycleOwner.get().lifecycleScope
 
+        // KMK --> 69 mod: background extension update check (does nothing while the 69 setting is off)
+        runCatching { eu.kanade.tachiyomi.extension.Mod69Extensions.schedule(this) }
+        // KMK <--
         // KMK --> 69 mod: category download folders follow category renames and category changes
         eu.kanade.tachiyomi.data.download.Mod69DownloadFolders.watch(scope)
         // KMK <--

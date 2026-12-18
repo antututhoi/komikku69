@@ -70,7 +70,47 @@ object Mod69PageQuality {
      * A smaller WebP of the picture (fits inside max width x max height, keeps its shape),
      * or null when it would not be smaller.
      */
+    // "phone effort": how many pictures are made smaller at once and how long to rest after each one
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+    private val effortLock = java.lang.Object()
+    private var effortRunning = 0
+
     private fun shrinkBytes(bytes: ByteArray): ByteArray? {
+        if (isAnimated(bytes)) return null
+        val effort = prefs.mod69CompressPerformance().get()
+        val maxAtOnce = when (effort) {
+            "low" -> 1
+            "medium" -> 2
+            else -> Int.MAX_VALUE
+        }
+        val restMs = when (effort) {
+            "low" -> 400L
+            "medium" -> 120L
+            else -> 0L
+        }
+        synchronized(effortLock) {
+            while (effortRunning >= maxAtOnce) effortLock.wait(200)
+            effortRunning++
+        }
+        val oldPriority = android.os.Process.getThreadPriority(android.os.Process.myTid())
+        if (effort != "default") {
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+        }
+        try {
+            return shrinkBytesNow(bytes)
+        } finally {
+            if (effort != "default") runCatching { android.os.Process.setThreadPriority(oldPriority) }
+            if (restMs > 0) Thread.sleep(restMs)
+            synchronized(effortLock) {
+                effortRunning--
+                effortLock.notifyAll()
+            }
+        }
+    }
+
+    private fun shrinkBytesNow(bytes: ByteArray): ByteArray? {
+        // moving pictures (GIF, animated WebP / PNG) are kept as they are: shrinking keeps only the first frame
+        if (isAnimated(bytes)) return null
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
         // Android can't read it (e.g. AVIF on older phones, JPEG XL): use the reader's decoder
@@ -115,6 +155,27 @@ object Mod69PageQuality {
         bmp.compress(format, prefs.mod69PageWebpQuality(), out)
         bmp.recycle()
         return if (out.size() <= 0 || out.size() >= bytes.size) null else out.toByteArray()
+    }
+
+    /** True for GIFs and for animated WebP / PNG pictures, read from the file's first bytes. */
+    fun isAnimated(bytes: ByteArray): Boolean {
+        fun at(i: Int, text: String) = bytes.size >= i + text.length &&
+            text.indices.all { bytes[i + it] == text[it].code.toByte() }
+        if (at(0, "GIF8")) return true
+        // WebP: "RIFF....WEBPVP8X" with the animation flag
+        if (at(0, "RIFF") && at(8, "WEBPVP8X") && bytes.size > 20) return (bytes[20].toInt() and 0x02) != 0
+        // PNG: an "acTL" block before the picture data means animated PNG
+        if (bytes.size > 8 && bytes[1] == 'P'.code.toByte() && bytes[2] == 'N'.code.toByte() && bytes[3] == 'G'.code.toByte()) {
+            var i = 8
+            while (i + 8 <= bytes.size) {
+                val len = ((bytes[i].toInt() and 0xFF) shl 24) or ((bytes[i + 1].toInt() and 0xFF) shl 16) or
+                    ((bytes[i + 2].toInt() and 0xFF) shl 8) or (bytes[i + 3].toInt() and 0xFF)
+                if (at(i + 4, "acTL")) return true
+                if (at(i + 4, "IDAT") || len < 0) return false
+                i += 12 + len
+            }
+        }
+        return false
     }
 
     private fun shrinkFile(file: UniFile, dir: UniFile, filename: String): UniFile {

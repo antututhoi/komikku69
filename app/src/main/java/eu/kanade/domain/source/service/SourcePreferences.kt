@@ -105,7 +105,11 @@ class SourcePreferences(
     )
 
     // KMK -->
-    val migrationSmartSearchSingleEntry: Preference<Boolean> = preferenceStore.getBoolean("migration_smart_search_single_entry", false)
+    val migrationSmartSearchSingleEntry: Preference<Boolean> = preferenceStore.getBoolean(
+        "migration_smart_search_single_entry",
+        // 69 mod: one entry is searched in your sources too (was: straight to manual search)
+        true,
+    )
 
     val globalSearchPinnedState: Preference<SourceFilter> = preferenceStore.getEnum(
         Preference.appStateKey("global_search_pinned_toggle_state"),

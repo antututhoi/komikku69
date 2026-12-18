@@ -96,6 +96,8 @@ class CloudflareInterceptor(
                 // KMK -->
                 try {
                     solve(request, response, clearance)
+                    // 69 mod: small message instead of nothing
+                    Mod69CloudflareNotice.passed(context, host)
                 } finally {
                     solveAttempts.merge(host, 1, Int::plus)
                 }
@@ -149,6 +151,9 @@ class CloudflareInterceptor(
         var challengeFailed = false
         var isWebViewOutdated = false
         var isRenderProcessGone = false
+        // KMK -->
+        var mod69NeedsYou = false
+        // KMK <--
 
         val origRequestUrl = originalRequest.url.toString()
         // A WebView can only load a page with GET, and loading the url of another method usually reaches an
@@ -167,7 +172,12 @@ class CloudflareInterceptor(
             fun onChallengeEvent(event: String) {
                 when (event) {
                     // The challenge cannot be solved non-interactively, abort.
-                    "interactiveBegin" -> latch.countDown()
+                    "interactiveBegin" -> {
+                        // KMK -->
+                        mod69NeedsYou = true
+                        // KMK <--
+                        latch.countDown()
+                    }
                     "fail" -> {
                         challengeFailed = true
                         latch.countDown()
@@ -289,6 +299,9 @@ class CloudflareInterceptor(
                 context.toast(MR.strings.information_webview_outdated, Toast.LENGTH_LONG)
             }
 
+            // KMK --> 69 mod: a check that needs a tap is offered as a notification, never opened full screen
+            if (mod69NeedsYou) Mod69CloudflareNotice.needsYou(context, challengeUrl, originalRequest.url.host)
+            // KMK <--
             throw CloudflareBypassException()
         }
     }

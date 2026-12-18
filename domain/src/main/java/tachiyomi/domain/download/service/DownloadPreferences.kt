@@ -69,6 +69,9 @@ class DownloadPreferences(
     /** P17: speed limit in KB per second for all downloads together (0 = no limit). */
     fun mod69SpeedLimitKb() = preferenceStore.getInt("mod69_speed_limit_kb", 0)
 
+    /** How hard the phone works when making pages smaller: "default", "medium" or "low" (cooler, slower). */
+    fun mod69CompressPerformance() = preferenceStore.getString("mod69_compress_performance", "default")
+
     /** WebP quality 1..100. */
     fun mod69PageWebpQuality(): Int = mod69PageWebpQualityText().get().trim().toIntOrNull()?.coerceIn(1, 100) ?: 80
     // KMK <--

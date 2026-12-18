@@ -259,6 +259,14 @@
     <string name="mod69_page_quality_smaller">Smaller (resize + WebP)</string>
     <string name="mod69_page_max_width">69- Max page width</string>
     <string name="mod69_page_webp_quality">69- WebP quality</string>
+    <string name="mod69_cloudflare_passed">✓ Cloudflare check passed: %1$s</string>
+    <string name="mod69_cloudflare_needs_you">Cloudflare check needs a tap: %1$s</string>
+    <string name="mod69_cloudflare_needs_you_summary">Tap to open the site and pass the check, then go back and retry</string>
+    <string name="mod69_compress_performance">69- Making pages smaller: phone effort</string>
+    <string name="mod69_compress_performance_summary">%s. Lower keeps the phone cooler but takes longer</string>
+    <string name="mod69_compress_performance_default">Default (fastest)</string>
+    <string name="mod69_compress_performance_medium">Medium</string>
+    <string name="mod69_compress_performance_low">Low (coolest)</string>
     <string name="mod69_redownload_all_smaller">69- Redownload everything downloaded – smaller</string>
     <string name="mod69_redownload_all_original">69- Redownload everything downloaded – original</string>
     <string name="mod69_redownload_queued">%1$d chapters queued again</string>
@@ -280,7 +288,11 @@
     <string name="mod69_page_max_height">69- Max page height</string>
     <string name="mod69_storage_repick">69- Picked with 69-Material Files – tap and pick the folder again with the phone\'s picker (downloaded chapters could not open)</string>
     <string name="mod69_auto_update_extensions">69- Update extensions automatically</string>
-    <string name="mod69_auto_update_extensions_summary">When the daily check finds extension updates, they are installed right away (silent with the Private or Shizuku installer)</string>
+    <string name="mod69_auto_update_extensions_summary">Checks every 12 hours and when the app opens, then updates them with a progress notification (no taps with the Private or Shizuku installer)</string>
+    <string name="mod69_update_extensions_now">69- Update all extensions now</string>
+    <string name="mod69_install_missing_extensions">69- Install missing extensions</string>
+    <string name="mod69_install_missing_extensions_summary">Installs the extensions your library needs from your extension stores (also runs by itself after restoring a backup)</string>
+    <string name="mod69_check_notification">Started, see the notification</string>
     <string name="mod69_redownload">Redownload</string>
     <string name="mod69_convert_here">Make smaller on the phone (no download)</string>
     <string name="mod69_redownload_all_entry_smaller">69- Redownload downloaded chapters – smaller</string>
@@ -368,9 +380,9 @@
     <string name="mod69_update_parallel_summary">Lower = slower but gentler on your phone and the sources</string>
     <string name="mod69_no_limit">No limit</string>
     <string name="mod69_speed_limit">69- Download speed limit</string>
-    <string name="mod69_speed_limit_summary">Caps all downloads together so browsing and streaming stay fast</string>
+    <string name="mod69_speed_limit_summary">%s. Caps all downloads together so browsing and streaming stay fast</string>
     <string name="mod69_download_delay">69- Pause before each picture</string>
-    <string name="mod69_download_delay_summary">Gentler for sources that block fast downloads</string>
+    <string name="mod69_download_delay_summary">%s. One picture at a time across all downloads, gentler for sources that block fast downloads</string>
     <string name="mod69_download_retries">69- Tries again after a failed picture</string>
     <string name="mod69_github_mirror">69- GitHub mirror</string>
     <string name="mod69_github_mirror_summary">For when GitHub is blocked. An address that is put in front of GitHub links (extension lists, downloads, updates), for example https://ghproxy.net/ . Leave empty to switch off</string>

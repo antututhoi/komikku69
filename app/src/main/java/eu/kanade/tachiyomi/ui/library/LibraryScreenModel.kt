@@ -895,7 +895,9 @@ class LibraryScreenModel(
         // SY -->
         val mergedManga = getMergedMangaById.await(manga.id).associateBy { it.id }
         // KMK -->
-        val chapters = if (manga.id == MERGED_SOURCE_ID) {
+        // 69 mod: merged entries are found by their source, not their id
+        val isMerged = manga.source == MERGED_SOURCE_ID
+        val chapters = if (isMerged) {
             // KMK <--
             getMergedChaptersByMangaId.await(manga.id, applyFilter = true)
         } else {
@@ -903,11 +905,35 @@ class LibraryScreenModel(
             // KMK -->
         }
         return chapters.getNextUnread(manga, downloadManager, mergedManga)
-            // 69 mod: everything read -> re-read from the first chapter
-            ?: chapters.sortedWith(getChapterSort(manga, sortDescending = false)).firstOrNull()
+            // 69 mod: everything read -> re-read from the first chapter. The entry's chapter filters
+            // (e.g. "unread only" or "downloaded only") are ignored here, or read chapters would be hidden.
+            ?: mod69FirstChapter(manga, isMerged).takeIf { chapters.all { it.read } }
         // KMK <--
         // SY <--
     }
+
+    // KMK -->
+    /**
+     * 69 mod: the first chapter, for re-reading. Chapter filters are ignored, and when the entry has no chapters
+     * saved yet (e.g. restored from a backup and never opened) they are loaded from the source first.
+     */
+    private suspend fun mod69FirstChapter(manga: Manga, isMerged: Boolean): Chapter? {
+        suspend fun all() = if (isMerged) {
+            getMergedChaptersByMangaId.await(manga.id, applyFilter = false)
+        } else {
+            getChaptersByMangaId.await(manga.id, applyFilter = false)
+        }
+        var chapters = all()
+        if (chapters.isEmpty()) {
+            runCatching {
+                Injekt.get<mihon.domain.source.interactor.UpdateMangaFromRemote>()
+                    .invoke(manga, fetchChapters = true)
+            }
+            chapters = all()
+        }
+        return chapters.sortedWith(getChapterSort(manga, sortDescending = false)).firstOrNull()
+    }
+    // KMK <--
 
     /**
      * Returns the mix (non-common) categories for the given list of manga.

@@ -660,6 +660,28 @@ object SettingsAdvancedScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_auto_update_extensions),
                     subtitle = stringResource(KMR.strings.mod69_auto_update_extensions_summary),
                 ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_update_extensions_now),
+                    onClick = {
+                        kotlinx.coroutines.MainScope().launch(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching {
+                                Injekt.get<eu.kanade.tachiyomi.extension.ExtensionManager>().findAvailableExtensions()
+                                eu.kanade.tachiyomi.extension.Mod69Extensions.updateAll(context, force = true)
+                            }
+                        }
+                        context.toast(KMR.strings.mod69_check_notification)
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_install_missing_extensions),
+                    subtitle = stringResource(KMR.strings.mod69_install_missing_extensions_summary),
+                    onClick = {
+                        kotlinx.coroutines.MainScope().launch(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { eu.kanade.tachiyomi.extension.Mod69Extensions.installMissing(context) }
+                        }
+                        context.toast(KMR.strings.mod69_check_notification)
+                    },
+                ),
                 // KMK <--
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),

@@ -33,6 +33,8 @@ object Mod69Progress {
     const val ID_AI_UPSCALE = -6914
     const val ID_TRANSLATE = -6915
     const val ID_PC_IMPORT = -6916
+    const val ID_EXT_UPDATE = -6917
+    const val ID_EXT_INSTALL = -6918
 
     private const val EXTRA_ID = "mod69_job_id"
     private val stopped = ConcurrentHashMap.newKeySet<Int>()

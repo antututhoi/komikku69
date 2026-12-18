@@ -328,27 +328,11 @@ class ExtensionManager(
     }
 
     // KMK -->
-    private val mod69AutoUpdating = java.util.concurrent.atomic.AtomicBoolean(false)
-
-    /** 69 mod: when "auto update extensions" is on, update every extension that has an update. */
+    /** 69 mod: when "auto update extensions" is on, update every extension that has an update (with notifications). */
     fun mod69AutoUpdateAll() {
         if (!preferences.mod69AutoUpdateExtensions().get()) return
-        val pending = installedExtensionMapFlow.value.values.filter { it.hasUpdate }
-        if (pending.isEmpty()) return
-        if (!mod69AutoUpdating.compareAndSet(false, true)) return
-        scope.launch {
-            try {
-                pending.forEach { ext ->
-                    try {
-                        updateExtension(ext).collect { }
-                    } catch (e: Exception) {
-                        logcat(LogPriority.ERROR, e) { "69: auto update of ${ext.name} failed" }
-                    }
-                }
-            } finally {
-                mod69AutoUpdating.set(false)
-            }
-        }
+        if (installedExtensionMapFlow.value.values.none { it.hasUpdate }) return
+        scope.launch { Mod69Extensions.updateAll(context) }
     }
     // KMK <--
 

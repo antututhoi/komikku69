@@ -552,8 +552,9 @@ class Downloader(
         page.progress = 0
         return flow {
             // KMK --> 69 mod W4: pause before each picture
+            // shared by all pages and downloads running at the same time, so pictures really start one by one
             val mod69Delay = downloadPreferences.mod69DownloadDelayMs().get().toLong()
-            if (mod69Delay > 0) delay(mod69Delay)
+            if (mod69Delay > 0) Mod69Throttle.waitTurn(mod69Delay)
             // KMK <--
             val response = source.getImage(page, dataSaver)
             val file = tmpDir.createFile("$filename.tmp")!!
@@ -899,6 +900,19 @@ private const val MIN_DISK_SPACE = 200L * 1024 * 1024
 /** Shares one speed limit between all pictures that download at the same time. */
 internal object Mod69Throttle {
     private var nextFree = 0L
+    private var nextPicture = 0L
+
+    /** Waits so that two pictures never start less than [pauseMs] apart, across all downloads. */
+    suspend fun waitTurn(pauseMs: Long) {
+        val wait: Long
+        synchronized(this) {
+            val now = System.currentTimeMillis()
+            val start = maxOf(now, nextPicture)
+            nextPicture = start + pauseMs
+            wait = start - now
+        }
+        if (wait > 0) delay(wait)
+    }
 
     fun consume(bytes: Int, limitBytesPerSecond: Long) {
         if (limitBytesPerSecond <= 0) return

@@ -25,6 +25,19 @@ class ThemingDelegateImpl : ThemingDelegate {
         val uiPreferences = Injekt.get<UiPreferences>()
         ThemingDelegate.getThemeResIds(uiPreferences.appTheme.get(), uiPreferences.themeDarkAmoled.get())
             .forEach(activity::setTheme)
+        // KMK --> 69 mod: the custom theme also colors the older (non-Compose) parts of the app: dialogs, switches,
+        // sliders, text boxes, progress bars. Before, they kept the default blue because this theme has no colors.
+        if (uiPreferences.appTheme.get() == AppTheme.CUSTOM && android.os.Build.VERSION.SDK_INT >= 31) {
+            runCatching {
+                com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(
+                    activity,
+                    com.google.android.material.color.DynamicColorsOptions.Builder()
+                        .setContentBasedSource(uiPreferences.colorTheme.get())
+                        .build(),
+                )
+            }
+        }
+        // KMK <--
     }
 }
 

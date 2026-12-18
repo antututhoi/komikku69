@@ -25,6 +25,9 @@ dependencies {
     // SY -->
     implementation(projects.i18nSy)
     // SY <--
+    // KMK --> 69 mod: Cloudflare messages
+    implementation(projects.i18nKmk)
+    // KMK <--
 
     api(libs.logcat)
 

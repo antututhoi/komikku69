@@ -73,6 +73,11 @@ class BackupRestorer(
             logFile.name,
             isSync,
         )
+        // KMK --> 69 mod: install the extensions the restored library needs
+        if (!isSync) {
+            runCatching { eu.kanade.tachiyomi.extension.Mod69Extensions.installMissing(context) }
+        }
+        // KMK <--
     }
 
     private suspend fun restoreFromFile(uri: Uri, options: RestoreOptions) {

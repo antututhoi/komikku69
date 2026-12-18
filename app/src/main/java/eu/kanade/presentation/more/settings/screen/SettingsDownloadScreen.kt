@@ -152,6 +152,16 @@ object SettingsDownloadScreen : SearchableSettings {
                 subtitle = "%s (1 – 100)",
                 onValueChanged = { it.trim().toIntOrNull()?.let { n -> n in 1..100 } ?: false },
             ),
+            Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.mod69CompressPerformance(),
+                entries = persistentMapOf(
+                    "default" to stringResource(KMR.strings.mod69_compress_performance_default),
+                    "medium" to stringResource(KMR.strings.mod69_compress_performance_medium),
+                    "low" to stringResource(KMR.strings.mod69_compress_performance_low),
+                ),
+                title = stringResource(KMR.strings.mod69_compress_performance),
+                subtitle = stringResource(KMR.strings.mod69_compress_performance_summary),
+            ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(KMR.strings.mod69_redownload_all_smaller),
                 onClick = { mod69RedownloadAll("smaller") },

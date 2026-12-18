@@ -88,9 +88,8 @@ internal class ExtensionApi {
             // KMK --> 69 mod: update them right away
             if (sourcePreferences.mod69AutoUpdateExtensions().get()) {
                 try {
-                    // refreshing the list marks the updates and starts them (ExtensionManager.mod69AutoUpdateAll)
                     extensionManager.findAvailableExtensions()
-                    extensionManager.mod69AutoUpdateAll()
+                    eu.kanade.tachiyomi.extension.Mod69Extensions.updateAll(context)
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e) { "69: auto update failed" }
                 }
