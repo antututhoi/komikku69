@@ -365,3 +365,8 @@ shot k1
 tapt ^Create$
 sleep 4
 shot k2
+=== w28
+tap 979 1432
+sleep 8
+shot k3
+sh ls -la /sdcard/Documents | grep tachibk
