@@ -463,3 +463,7 @@ shot a2
 tapt ^Browse$
 sleep 6
 shot a3
+=== p9
+tapt ^AniZone
+sleep 10
+shot a4
