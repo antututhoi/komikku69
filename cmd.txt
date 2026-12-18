@@ -121,3 +121,5 @@ sleep 1
 shot
 sh logcat -b crash -d | tail -20
 sh pidof app.komikku.mod69
+=== c3
+shot
