@@ -56,3 +56,11 @@ sleep 2
 tap 540 1053
 sleep 5
 shot picker
+=== v4
+tapt Internal shared storage
+sleep 3
+tapt ^Documents$
+sleep 3
+tap 979 2252
+sleep 4
+shot after
