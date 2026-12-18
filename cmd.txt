@@ -82,3 +82,23 @@ tapt ^Next$
 sleep 2
 tapt ^Get started$
 sleep 3
+=== r10
+tap 142 212
+sleep 2
+tapt ^Anime$
+sleep 4
+tap 880 212
+sleep 1
+tapt ^Edit categories$
+sleep 2
+tapt ^New category$
+text Later
+sleep 1
+tapt ^Add$
+sleep 1
+tapt ^New category$
+text Done
+sleep 1
+tapt ^Add$
+sleep 1
+shot e1
