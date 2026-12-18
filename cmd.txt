@@ -517,3 +517,25 @@ sleep 2
 tapt ^History$
 sleep 3
 shot n3
+=== p14
+tapt ^Library$
+sleep 2
+tapt ^Pick my books folder$
+sleep 4
+tapt ^Documents$
+sleep 3
+tapt ^books$
+sleep 3
+tapt (?i)^use this folder$
+sleep 3
+tapt (?i)^allow$
+sleep 5
+shot n1
+tapt ^Test Novel$
+sleep 5
+shot n2
+back
+sleep 2
+tapt ^History$
+sleep 3
+shot n3
