@@ -4,7 +4,9 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 
 class DownloadPreferences(
-    preferenceStore: PreferenceStore,
+    // KMK --> 69 mod: kept as a property for the 69 settings
+    private val preferenceStore: PreferenceStore,
+    // KMK <--
 ) {
 
     val downloadOnlyOverWifi: Preference<Boolean> = preferenceStore.getBoolean(

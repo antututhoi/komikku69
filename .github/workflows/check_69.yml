@@ -1,0 +1,44 @@
+name: Check 69-Komikku update
+
+on:
+  push:
+    branches:
+      - update69
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Use Gradle's second download address
+        run: |
+          sed -i -e 's#services.gradle.org/distributions#downloads.gradle.org/distributions#' \
+            -e 's/networkTimeout=10000/networkTimeout=120000/' gradle/wrapper/gradle-wrapper.properties
+      - name: Format
+        run: ./gradlew spotlessApply > format.log 2>&1 || true; git diff > spotless.patch; git checkout gradle/wrapper/gradle-wrapper.properties
+      - name: Compile
+        run: ./gradlew :app:compileReleaseKotlin --continue > compile.log 2>&1; echo "exit=$?" >> compile.log
+      - name: Keep only errors
+        if: always()
+        run: grep -E "^e: |What went wrong|FAILURE|BUILD|exit=" compile.log > errors.txt || true; tail -60 compile.log > tail.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check
+          path: |
+            errors.txt
+            tail.txt
+            format.log
+            spotless.patch

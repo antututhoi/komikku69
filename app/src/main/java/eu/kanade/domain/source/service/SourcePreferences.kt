@@ -11,7 +11,9 @@ import tachiyomi.core.common.preference.getLongArray
 import tachiyomi.domain.library.model.LibraryDisplayMode
 
 class SourcePreferences(
-    preferenceStore: PreferenceStore,
+    // KMK --> 69 mod: kept as a property for the 69 settings
+    private val preferenceStore: PreferenceStore,
+    // KMK <--
 ) {
 
     val sourceDisplayMode: Preference<LibraryDisplayMode> = preferenceStore.getObjectFromString(

@@ -347,7 +347,7 @@ class DownloadProvider(
             add(chapterNameV1)
             add(otherChapterDirName)
             // KMK --> 69 mod: names made with the scanlator / short name settings switched either way
-            val nonAscii = libraryPreferences.disallowNonAsciiFilenames().get()
+            val nonAscii = libraryPreferences.disallowNonAsciiFilenames.get()
             val shortLength = downloadPreferences.mod69ShortNameLength()
             for (scanlator in listOf(true, false)) {
                 for (short in listOf(0, shortLength)) {

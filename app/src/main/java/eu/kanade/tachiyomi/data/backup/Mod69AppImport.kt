@@ -59,9 +59,9 @@ object Mod69AppImport {
             }
 
             val sourcePrefs = Injekt.get<SourcePreferences>()
-            val languages = sourcePrefs.enabledLanguages().get()
-            val disabled = sourcePrefs.disabledSources().get()
-            val pinned = sourcePrefs.pinnedSources().get()
+            val languages = sourcePrefs.enabledLanguages.get()
+            val disabled = sourcePrefs.disabledSources.get()
+            val pinned = sourcePrefs.pinnedSources.get()
             val sources = Injekt.get<SourceManager>().getOnlineSources()
                 .filter { it.lang in languages && it.id.toString() !in disabled }
                 .sortedByDescending { it.id.toString() in pinned }

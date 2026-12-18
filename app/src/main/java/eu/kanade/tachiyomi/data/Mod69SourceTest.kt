@@ -30,8 +30,8 @@ object Mod69SourceTest {
         running = true
         scope.launch {
             val prefs = Injekt.get<SourcePreferences>()
-            val languages = prefs.enabledLanguages().get()
-            val disabled = prefs.disabledSources().get()
+            val languages = prefs.enabledLanguages.get()
+            val disabled = prefs.disabledSources.get()
             val sources = Injekt.get<SourceManager>().getOnlineSources()
                 .filter { it.lang in languages && it.id.toString() !in disabled }
             val title = "Testing sources"
@@ -85,7 +85,7 @@ object Mod69SourceTest {
     fun hideBroken(): Int {
         val prefs = Injekt.get<SourcePreferences>()
         val broken = prefs.mod69BrokenSources().get()
-        prefs.disabledSources().set(prefs.disabledSources().get() + broken)
+        prefs.disabledSources.set(prefs.disabledSources.get() + broken)
         return broken.size
     }
 }

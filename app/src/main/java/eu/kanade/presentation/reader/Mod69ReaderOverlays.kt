@@ -89,7 +89,7 @@ fun Mod69ReaderInfoBar(
     val showBattery by readerPreferences.mod69InfoBarBattery().collectAsState()
     val showChapter by readerPreferences.mod69InfoBarChapter().collectAsState()
     val showCount by readerPreferences.mod69InfoBarPage().collectAsState()
-    val fullscreen by readerPreferences.fullscreen().collectAsState()
+    val fullscreen by readerPreferences.fullscreen.collectAsState()
     val clockFormat by readerPreferences.mod69ClockFormat().collectAsState()
     val context = LocalContext.current
     val clockOn = showClock && fullscreen

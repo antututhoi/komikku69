@@ -265,9 +265,9 @@ object Mod69AniMatch {
             val started = System.currentTimeMillis()
             Mod69Progress.start(context, id, title)
             val prefs = Injekt.get<SourcePreferences>()
-            val languages = prefs.enabledLanguages().get()
-            val disabled = prefs.disabledSources().get()
-            val pinned = prefs.pinnedSources().get()
+            val languages = prefs.enabledLanguages.get()
+            val disabled = prefs.disabledSources.get()
+            val pinned = prefs.pinnedSources.get()
             val sources = Injekt.get<SourceManager>().getOnlineSources()
                 .filter { it.lang in languages && it.id.toString() !in disabled }
                 .sortedByDescending { it.id.toString() in pinned }

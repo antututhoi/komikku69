@@ -157,9 +157,9 @@ class MangaCoverScreenModel(
         mod69Searching.value = true
         mod69Job = screenModelScope.launchIO {
             val sourcePreferences = Injekt.get<SourcePreferences>()
-            val languages = sourcePreferences.enabledLanguages().get()
-            val disabled = sourcePreferences.disabledSources().get()
-            val pinned = sourcePreferences.pinnedSources().get()
+            val languages = sourcePreferences.enabledLanguages.get()
+            val disabled = sourcePreferences.disabledSources.get()
+            val pinned = sourcePreferences.pinnedSources.get()
             val sources = Injekt.get<SourceManager>().getOnlineSources()
                 .filter { it.id != manga.source && it.lang in languages && it.id.toString() !in disabled }
                 .sortedByDescending { it.id.toString() in pinned }

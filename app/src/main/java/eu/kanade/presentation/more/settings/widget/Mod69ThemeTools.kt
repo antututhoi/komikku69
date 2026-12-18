@@ -77,10 +77,10 @@ private fun saveThemes(uiPreferences: UiPreferences, list: List<Mod69SavedTheme>
 }
 
 private fun apply(context: Context, uiPreferences: UiPreferences, seed: Long, style: PaletteStyle, secondary: Int = 0) {
-    uiPreferences.colorTheme().set(seed.toInt())
+    uiPreferences.colorTheme.set(seed.toInt())
     uiPreferences.mod69SecondaryColor().set(secondary)
-    uiPreferences.customThemeStyle().set(style)
-    uiPreferences.appTheme().set(AppTheme.CUSTOM)
+    uiPreferences.customThemeStyle.set(style)
+    uiPreferences.appTheme.set(AppTheme.CUSTOM)
     (context as? Activity)?.let { ActivityCompat.recreate(it) }
 }
 
@@ -92,7 +92,7 @@ fun Mod69ThemeTools(uiPreferences: UiPreferences) {
     val navigator = LocalNavigator.currentOrThrow
     var themes by remember { mutableStateOf(loadThemes(uiPreferences)) }
     var saving by remember { mutableStateOf(false) }
-    val mainColor = remember { uiPreferences.colorTheme().get() }
+    val mainColor = remember { uiPreferences.colorTheme.get() }
     val secondColor = remember { uiPreferences.mod69SecondaryColor().get() }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -104,10 +104,10 @@ fun Mod69ThemeTools(uiPreferences: UiPreferences) {
         if (uri == null) return@rememberLauncherForActivityResult
         runCatching {
             val json = JSONObject()
-                .put("seed", uiPreferences.colorTheme().get())
-                .put("style", uiPreferences.customThemeStyle().get().name)
+                .put("seed", uiPreferences.colorTheme.get())
+                .put("style", uiPreferences.customThemeStyle.get().name)
                 .put("secondary", uiPreferences.mod69SecondaryColor().get())
-                .put("amoled", uiPreferences.themeDarkAmoled().get())
+                .put("amoled", uiPreferences.themeDarkAmoled.get())
             context.contentResolver.openOutputStream(uri)?.use { it.write(json.toString(2).toByteArray()) }
         }.onSuccess { context.toast(KMR.strings.mod69_theme_exported) }
             .onFailure { context.toast(it.message ?: "Error") }
@@ -125,7 +125,7 @@ fun Mod69ThemeTools(uiPreferences: UiPreferences) {
             val json = JSONObject(text)
             val style = PaletteStyle.entries.firstOrNull { it.name == json.getString("style") }
                 ?: PaletteStyle.TonalSpot
-            uiPreferences.themeDarkAmoled().set(json.optBoolean("amoled", false))
+            uiPreferences.themeDarkAmoled.set(json.optBoolean("amoled", false))
             apply(context, uiPreferences, json.getInt("seed").toLong() and 0xFFFFFFFFL, style, json.optInt("secondary", 0))
         }.onFailure { context.toast(KMR.strings.mod69_theme_import_failed) }
     }
@@ -215,13 +215,13 @@ fun Mod69ThemeTools(uiPreferences: UiPreferences) {
                         onClick = {
                             val t = Mod69SavedTheme(
                                 name = name.trim(),
-                                seed = uiPreferences.colorTheme().get(),
+                                seed = uiPreferences.colorTheme.get(),
                                 secondary = uiPreferences.mod69SecondaryColor().get(),
-                                style = uiPreferences.customThemeStyle().get(),
+                                style = uiPreferences.customThemeStyle.get(),
                             )
                             themes = themes.filterNot { it.name == t.name } + t
                             saveThemes(uiPreferences, themes)
-                            uiPreferences.appTheme().set(AppTheme.CUSTOM)
+                            uiPreferences.appTheme.set(AppTheme.CUSTOM)
                             saving = false
                         },
                     ) { Text(stringResource(MR.strings.action_save)) }

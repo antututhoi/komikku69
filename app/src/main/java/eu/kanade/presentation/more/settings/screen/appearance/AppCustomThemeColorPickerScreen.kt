@@ -68,7 +68,7 @@ class AppCustomThemeColorPickerScreen(
             ) {
                 ThemeColorPickerWidget(
                     controller = controller,
-                    initialColor = Color(/* KMK --> */ if (currentColor != 0) currentColor else uiPreferences.colorTheme().get() /* KMK <-- */),
+                    initialColor = Color(/* KMK --> */ if (currentColor != 0) currentColor else uiPreferences.colorTheme.get() /* KMK <-- */),
                     onItemClick = { color, appTheme ->
                         customColorPref.set(color.toArgb())
                         appThemePref.set(appTheme)
