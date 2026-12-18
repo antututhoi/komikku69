@@ -51,3 +51,5 @@ sleep 2
 tapt ^Trust$
 sleep 3
 shot ext
+=== t2
+shot now
