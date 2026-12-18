@@ -45,3 +45,10 @@ tapt Restore backup
 sleep 4
 tapt seed
 sleep 4
+=== b5
+tapt ^Download$
+sleep 3
+tapt ^tour$
+sleep 3
+tapt seed2.tachibk
+sleep 4
