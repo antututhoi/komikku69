@@ -326,3 +326,5 @@ sleep 3
 tapt ^Confirm$
 sleep 8
 shot r3
+=== w21
+sh pm list packages | grep -i -E "mod69|69"
