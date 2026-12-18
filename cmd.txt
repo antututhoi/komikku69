@@ -599,3 +599,14 @@ swipe 1900 800 1900 300 700
 sleep 0.2
 shot u2
 sh dumpsys audio | grep -m3 "STREAM_MUSIC" 
+=== p20
+tap 1200 540
+sleep 0.5
+tap 137 540
+sleep 1
+tap 1200 540
+sleep 1
+shot w1
+swipe 1900 800 1900 300 700
+sleep 0.2
+shot w2
