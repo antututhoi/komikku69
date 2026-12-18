@@ -55,3 +55,12 @@ sleep 4
 === b6
 tap 296 1300
 sleep 5
+=== b7
+tap 540 2253
+sleep 25
+key BACK
+sleep 2
+key BACK
+sleep 2
+tapt ^Library$
+sleep 5
