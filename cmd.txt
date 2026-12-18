@@ -86,3 +86,32 @@ sleep 2
 tap 540 2253
 sleep 3
 shot
+=== u9
+tap 756 2274
+sleep 4
+tapt Extensions
+sleep 5
+tap 971 2274
+sleep 3
+tapt Settings
+sleep 3
+tapt Appearance
+sleep 3
+key BACK
+tapt Library
+sleep 3
+key BACK
+tapt Reader
+sleep 3
+key BACK
+tapt Downloads
+sleep 3
+key BACK
+tapt Advanced
+sleep 3
+key BACK
+tapt Browse
+sleep 3
+key BACK
+sh logcat -b crash -d | tail -30
+sh pidof app.komikku.mod69
