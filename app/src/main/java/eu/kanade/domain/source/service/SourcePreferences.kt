@@ -71,6 +71,9 @@ class SourcePreferences(
     /** SR-4: tags to hide, comma separated. */
     fun mod69BlockedTags() = preferenceStore.getString("mod69_blocked_tags", "")
 
+    /** CMP-OT-2: LNReader novel plugin repos (JSON list). */
+    fun mod69JsRepositories() = preferenceStore.getString("mod69_js_repositories", "")
+
     /** SR-5: saved sets of switched-on sources, as JSON {"name": [source ids]}. */
     fun mod69SourcePresets() = preferenceStore.getString("mod69_source_presets", "{}")
 

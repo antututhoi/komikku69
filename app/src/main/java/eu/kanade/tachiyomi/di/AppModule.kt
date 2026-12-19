@@ -171,6 +171,9 @@ class AppModule(val app: Application) : InjektModule {
         addSingletonFactory { NetworkHelper(app, get()) }
         addSingletonFactory { JavaScriptEngine(app) }
 
+        // KMK --> 69 mod CMP-OT-2: LNReader novel plugins
+        addSingletonFactory { eu.kanade.tachiyomi.jsplugin.JsPluginManager(app, get(), get(), get()) }
+        // KMK <--
         addSingletonFactory<SourceManager> { AndroidSourceManager(app, get(), get()) }
         addSingletonFactory { ExtensionManager(app) }
 

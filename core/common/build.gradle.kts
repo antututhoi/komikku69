@@ -57,7 +57,9 @@ dependencies {
     implementation(libs.natural.comparator)
 
     // JavaScript engine
-    implementation(libs.quickJs)
+    // KMK --> 69 mod CMP-OT-2: quickjs-kt instead of quickjs-android (app.cash.quickjs is kept by a small adapter)
+    api(libs.quickjs.kt)
+    // KMK <--
 
     testImplementation(libs.bundles.test)
     testRuntimeOnly(libs.junit.platform.launcher)

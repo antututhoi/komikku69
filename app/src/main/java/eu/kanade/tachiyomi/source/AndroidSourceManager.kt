@@ -70,7 +70,12 @@ class AndroidSourceManager(
 
     private val stubSourcesMap = ConcurrentHashMap<Long, StubSource>()
 
-    override val sources: Flow<List<Source>> = sourcesMapFlow.map { it.values.toList() }
+    override val sources: Flow<List<Source>> = sourcesMapFlow.map {
+        it.values.toList()
+            // KMK --> 69 mod CMP-OT-2: novel plugins are listed on the Novels side only
+            .filterNot { s -> s is eu.kanade.tachiyomi.jsplugin.source.JsSource }
+        // KMK <--
+    }
 
     // SY -->
     private val exhPreferences: ExhPreferences by injectLazy()
@@ -93,7 +98,11 @@ class AndroidSourceManager(
                 ) { (a, b), c -> Triple(a, b, c) }
                 // KMK <--
                 // SY <--
-                .collectLatest { (extensions, enableExhentai/* KMK --> */, isHentaiEnabled/* KMK <-- */) ->
+                // KMK --> 69 mod CMP-OT-2: LNReader novel plugins are sources too
+                .combine(Injekt.get<eu.kanade.tachiyomi.jsplugin.JsPluginManager>().jsSources) { triple, js -> triple to js }
+                .collectLatest { (triple, mod69JsSources) ->
+                    val (extensions, enableExhentai, isHentaiEnabled) = triple
+                    // KMK <--
                     val mutableMap = ConcurrentHashMap<Long, Source>(
                         mapOf(
                             LocalSource.ID to LocalSource(
@@ -143,6 +152,12 @@ class AndroidSourceManager(
                             registerStubSource(StubSource.from(it))
                         }
                     }
+                    // KMK --> 69 mod CMP-OT-2
+                    mod69JsSources.forEach {
+                        mutableMap[it.id] = it
+                        registerStubSource(StubSource.from(it))
+                    }
+                    // KMK <--
                     sourcesMapFlow.value = mutableMap
                     _isInitialized.value = true
                 }
@@ -237,7 +252,10 @@ class AndroidSourceManager(
 
     override fun getVisibleSources() = sourcesMapFlow.value.values
         .filter {
-            it.id !in BlacklistedSources.HIDDEN_SOURCES
+            it.id !in BlacklistedSources.HIDDEN_SOURCES &&
+                // KMK --> 69 mod CMP-OT-2
+                it !is eu.kanade.tachiyomi.jsplugin.source.JsSource
+            // KMK <--
         }
 
     fun getDelegatedSources() = sourcesMapFlow.value.values

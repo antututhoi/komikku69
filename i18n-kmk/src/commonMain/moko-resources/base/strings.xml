@@ -834,4 +834,13 @@
     <string name="mod69_novels_filter_reading">Reading</string>
     <string name="mod69_novels_filter_finished">Finished</string>
     <string name="mod69_novels_no_categories">No categories yet. Add them with Filter → Edit categories</string>
+    <string name="mod69_novels_books_tab">My books</string>
+    <string name="mod69_novels_books_text">EPUB and TXT books from a folder on your phone show in the Library tab</string>
+    <string name="mod69_novels_no_sources">No novel plugins yet. Install some in the Extensions tab</string>
+    <string name="mod69_novels_repos">Plugin repos</string>
+    <string name="mod69_novels_no_repos">Novel plugins come from a repo link, like manga extensions. Add one:</string>
+    <string name="mod69_novels_add_lnreader">Add the LNReader repo</string>
+    <string name="mod69_novels_add_repo">Add a repo</string>
+    <string name="mod69_novels_installed">Installed (%1$d)</string>
+    <string name="mod69_novels_ext_failed">Didn\'t work. Check your connection and try again</string>
 </resources>

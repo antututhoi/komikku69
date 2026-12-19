@@ -519,12 +519,8 @@ private fun NovelHistory() {
 
 @Composable
 private fun NovelBrowse() {
-    val pick = rememberMod69NovelFolderPicker()
     KindScaffold(tab = Mod69Kind.Tab.BROWSE) { padding ->
-        Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(KMR.strings.mod69_novels_browse_text))
-            TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
-        }
+        eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelBrowseBody(padding)
     }
 }
 // KMK <--
