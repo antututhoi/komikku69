@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.jsplugin.library.JSLibraryProvider
 import eu.kanade.tachiyomi.jsplugin.library.JsWebViewFetcher
 import eu.kanade.tachiyomi.jsplugin.model.InstalledJsPlugin
 import eu.kanade.tachiyomi.jsplugin.model.JsPlugin
+import eu.kanade.tachiyomi.jsplugin.normalizeHtmlDescription
 import eu.kanade.tachiyomi.jsplugin.resolveJsPluginSite
 import eu.kanade.tachiyomi.jsplugin.runtime.PluginRuntime
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -18,7 +19,6 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
-import eu.kanade.tachiyomi.jsplugin.normalizeHtmlDescription
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

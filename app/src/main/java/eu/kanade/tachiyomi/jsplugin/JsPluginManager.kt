@@ -99,7 +99,6 @@ class JsPluginManager(
             loadInstalledPlugins()
             loadCachedPluginList()
         }
-
     }
 
     private fun saveCachedPluginList(plugins: List<JsPlugin>) {
