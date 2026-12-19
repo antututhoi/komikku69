@@ -843,4 +843,12 @@
     <string name="mod69_novels_add_repo">Add a repo</string>
     <string name="mod69_novels_installed">Installed (%1$d)</string>
     <string name="mod69_novels_ext_failed">Didn\'t work. Check your connection and try again</string>
+    <string name="mod69_novels_plugin_missing">The novel plugin for this entry isn\'t installed</string>
+    <string name="mod69_novels_no_chapters">No chapters yet</string>
+    <string name="mod69_novels_chapter_error">Couldn\'t load this chapter: %1$s</string>
+    <string name="mod69_novels_retry">Try again</string>
+    <string name="mod69_novels_open_web">Open in WebView</string>
+    <string name="mod69_novels_next_chapter">Next: %1$s</string>
+    <string name="mod69_novels_online">Online</string>
+    <string name="mod69_novels_online_empty">No online novels in your library yet. Find some in Browse → Sources</string>
 </resources>

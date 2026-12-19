@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.mod69.novel
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -309,6 +310,64 @@ private fun BooksFolder() {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(KMR.strings.mod69_novels_books_text))
         TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
+    }
+}
+// KMK <--
+
+// KMK -->
+/** 69 mod CMP-OT-2 (step 2b): novels from plugins that are in your library (the normal library database). */
+@Composable
+fun Mod69OnlineNovelsGrid(query: String, modifier: Modifier = Modifier) {
+    val navigator = LocalNavigator.currentOrThrow
+    val library by remember {
+        Injekt.get<tachiyomi.domain.manga.interactor.GetLibraryManga>().subscribe()
+    }.collectAsState(initial = null)
+    val sources by remember { Injekt.get<JsPluginManager>().jsSources }.collectAsState()
+    val sourceIds = sources.map { it.id }.toSet()
+    val all = library ?: run {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+    val novels = all
+        .filter { it.manga.source in sourceIds }
+        .distinctBy { it.manga.id }
+        .filter { query.isBlank() || it.manga.title.contains(query.trim(), ignoreCase = true) }
+        .sortedBy { it.manga.title.lowercase() }
+    if (novels.isEmpty()) {
+        Text(stringResource(KMR.strings.mod69_novels_online_empty), modifier = modifier.padding(16.dp))
+        return
+    }
+    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+        columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(110.dp),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier,
+    ) {
+        items(novels.size, key = { novels[it].manga.id }) { i ->
+            val item = novels[i]
+            Column(Modifier.clickable { navigator.push(eu.kanade.tachiyomi.ui.manga.MangaScreen(item.manga.id)) }) {
+                Box {
+                    eu.kanade.presentation.manga.components.MangaCover.Book(
+                        data = item.manga,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (item.unreadCount > 0) {
+                        Text(
+                            item.unreadCount.toString(),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MaterialTheme.colorScheme.primary)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+                Text(item.manga.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
+            }
+        }
     }
 }
 // KMK <--

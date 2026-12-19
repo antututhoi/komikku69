@@ -163,6 +163,10 @@ open class ReaderActivity : BaseActivity() {
             page: Int? = null, /* SY <-- */
         ): Intent {
             // KMK -->
+            // 69 mod CMP-OT-2: chapters of novels from novel plugins open in the text reader
+            if (mangaId != null && eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelChapterActivity.isNovel(mangaId)) {
+                return eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelChapterActivity.newIntent(context, mangaId, chapterId)
+            }
             // R20: a separate activity so it gets its own task (the main one is singleTask)
             val mod69OwnWindow = Injekt.get<ReaderPreferences>().mod69ReaderOwnWindow().get()
             val mod69Target = if (mod69OwnWindow) Mod69ReaderWindowActivity::class.java else ReaderActivity::class.java

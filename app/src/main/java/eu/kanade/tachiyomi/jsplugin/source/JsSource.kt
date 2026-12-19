@@ -59,7 +59,8 @@ class JsSource(
     private val siteOverride: String? = null,
 ) : CatalogueSource, ConfigurableSource {
 
-    private val plugin: JsPlugin = installedPlugin.plugin
+    // 69 mod: public so the novel reader can open the site
+    val plugin: JsPlugin = installedPlugin.plugin
     private val jsCode: String = installedPlugin.code
     private val context: Context = Injekt.get()
     private val networkHelper: NetworkHelper = Injekt.get()

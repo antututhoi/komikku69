@@ -428,7 +428,25 @@ private fun NovelLibrary() {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
-            Mod69NovelBookList(PaddingValues(0.dp), query = query)
+            // 69 mod CMP-OT-2: online novels (from plugins) and your own books
+            var mode by remember { mutableIntStateOf(0) }
+            androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
+                androidx.compose.material3.Tab(
+                    selected = mode == 0,
+                    onClick = { mode = 0 },
+                    text = { Text(stringResource(KMR.strings.mod69_novels_online)) },
+                )
+                androidx.compose.material3.Tab(
+                    selected = mode == 1,
+                    onClick = { mode = 1 },
+                    text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) },
+                )
+            }
+            if (mode == 0) {
+                eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelsGrid(query)
+            } else {
+                Mod69NovelBookList(PaddingValues(0.dp), query = query)
+            }
         }
     }
     if (editCategories) {
