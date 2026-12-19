@@ -1,0 +1,33 @@
+# block t6  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 02:49:45
+! tapt 'Search…' at 146,918
+[C   ]  180,359  t='' d='' id=
+[    ]  180,358  t='Sources' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[    ]  492,506  t='Plugin repos' d='' id=
+[C   ] 1007,507  t='' d='' id=
+[    ]  114,611  t='LNReader' d='' id=
+[    ]  424,653  t='https://raw.githubusercontent.com/LNReader/lnreader-plugins/plugins/v3.0.0/.dist' d='' id=
+[Cxk ]  874,632  t='' d='' id=
+[C   ] 1007,633  t='' d='' id=
+[C   ]  141,759  t='' d='' id=
+[    ]  141,758  t='Add a repo' d='' id=
+[CL  ]  540,918  t='Royal' d='' id=
+[    ]  129,1071 t='English (1)' d='' id=
+[    ]  252,1162 t='Royal Road' d='' id=
+[    ]  441,1204 t='English · v2.3.5 · www.royalroad.com' d='' id=
+[C   ]  986,1184 t='' d='' id=
+[    ]  986,1183 t='Install' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
