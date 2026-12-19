@@ -496,42 +496,42 @@ private fun NovelHistory() {
     ) { padding ->
         var mode by remember { mutableIntStateOf(0) }
         Column(Modifier.padding(padding).fillMaxSize()) {
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
-            androidx.compose.material3.Tab(selected = mode == 0, onClick = { mode = 0 }, text = { Text(stringResource(KMR.strings.mod69_novels_online)) })
-            androidx.compose.material3.Tab(selected = mode == 1, onClick = { mode = 1 }, text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) })
-        }
-        if (mode == 0) {
-            eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelHistory()
-            return@Column
-        }
-        if (list.isEmpty()) {
-            Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = Modifier.padding(16.dp))
-        }
-        LazyColumn {
-            items(list, key = { it.first }) { (uri, name, at) ->
-                val progress = Mod69Novels.progress(context, uri)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { navigator.push(Mod69NovelReaderScreen(uri, name)) }
-                        .padding(start = 16.dp, top = 4.dp, bottom = 4.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(name.substringBeforeLast('.'), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            formatDate(at) + if (progress > 0) " · $progress%" else "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
+                androidx.compose.material3.Tab(selected = mode == 0, onClick = { mode = 0 }, text = { Text(stringResource(KMR.strings.mod69_novels_online)) })
+                androidx.compose.material3.Tab(selected = mode == 1, onClick = { mode = 1 }, text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) })
+            }
+            if (mode == 0) {
+                eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelHistory()
+                return@Column
+            }
+            if (list.isEmpty()) {
+                Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = Modifier.padding(16.dp))
+            }
+            LazyColumn {
+                items(list, key = { it.first }) { (uri, name, at) ->
+                    val progress = Mod69Novels.progress(context, uri)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { navigator.push(Mod69NovelReaderScreen(uri, name)) }
+                            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(name.substringBeforeLast('.'), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                formatDate(at) + if (progress > 0) " · $progress%" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = {
+                            Mod69Novels.removeRecent(context, uri)
+                            tick++
+                        }) { Icon(Icons.Outlined.Close, contentDescription = null) }
                     }
-                    IconButton(onClick = {
-                        Mod69Novels.removeRecent(context, uri)
-                        tick++
-                    }) { Icon(Icons.Outlined.Close, contentDescription = null) }
                 }
             }
-        }
         }
     }
     if (confirmClear) {
