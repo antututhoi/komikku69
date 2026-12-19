@@ -851,4 +851,5 @@
     <string name="mod69_novels_next_chapter">Next: %1$s</string>
     <string name="mod69_novels_online">Online</string>
     <string name="mod69_novels_online_empty">No online novels in your library yet. Find some in Browse → Sources</string>
+    <string name="mod69_novels_updates_empty">No new chapters in the last 90 days. Library updates check online novels too</string>
 </resources>

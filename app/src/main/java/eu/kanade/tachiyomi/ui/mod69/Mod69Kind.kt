@@ -473,7 +473,7 @@ private fun MenuLabel(text: String) {
 @Composable
 private fun NovelUpdates() {
     KindScaffold(tab = Mod69Kind.Tab.UPDATES) { padding ->
-        Text(stringResource(KMR.strings.mod69_novels_no_updates), modifier = Modifier.padding(padding).padding(16.dp))
+        eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelUpdates(Modifier.padding(padding))
     }
 }
 
@@ -494,10 +494,20 @@ private fun NovelHistory() {
             }
         },
     ) { padding ->
-        if (list.isEmpty()) {
-            Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = Modifier.padding(padding).padding(16.dp))
+        var mode by remember { mutableIntStateOf(0) }
+        Column(Modifier.padding(padding).fillMaxSize()) {
+        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
+            androidx.compose.material3.Tab(selected = mode == 0, onClick = { mode = 0 }, text = { Text(stringResource(KMR.strings.mod69_novels_online)) })
+            androidx.compose.material3.Tab(selected = mode == 1, onClick = { mode = 1 }, text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) })
         }
-        LazyColumn(contentPadding = padding) {
+        if (mode == 0) {
+            eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelHistory()
+            return@Column
+        }
+        if (list.isEmpty()) {
+            Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = Modifier.padding(16.dp))
+        }
+        LazyColumn {
             items(list, key = { it.first }) { (uri, name, at) ->
                 val progress = Mod69Novels.progress(context, uri)
                 Row(
@@ -521,6 +531,7 @@ private fun NovelHistory() {
                     }) { Icon(Icons.Outlined.Close, contentDescription = null) }
                 }
             }
+        }
         }
     }
     if (confirmClear) {

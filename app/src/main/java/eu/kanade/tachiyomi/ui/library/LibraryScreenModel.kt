@@ -847,7 +847,10 @@ class LibraryScreenModel(
             getLibraryItemPreferencesFlow(),
             downloadCache.changes,
         ) { libraryManga, preferences, _ ->
-            libraryManga.map { manga ->
+            // KMK --> 69 mod CMP-OT-2: novels from plugins are on the Novels side
+            val mod69Novels = eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.ids()
+            // KMK <--
+            libraryManga/* KMK --> */.filterNot { it.manga.source in mod69Novels }/* KMK <-- */.map { manga ->
                 // Display mode based on user preference: take it from global library setting or category
                 // KMK -->
                 val source = sourceManager.getOrStub(manga.manga.source)

@@ -438,6 +438,12 @@ class HistoryScreenModel(
             unfinishedChapter = pref.filterUnfinishedChapter.toBooleanOrNull(),
             nonLibraryEntries = pref.filterNonLibraryManga.toBooleanOrNull(),
         )
+            // KMK --> 69 mod CMP-OT-2: novels show on the Novels side
+            .map { list ->
+                val novels = eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.ids()
+                list.filterNot { h -> h.coverData.sourceId in novels }
+            }
+        // KMK <--
     }
 
     fun showFilterDialog() {

@@ -375,3 +375,95 @@ fun Mod69OnlineNovelsGrid(query: String, modifier: Modifier = Modifier) {
     }
 }
 // KMK <--
+
+// KMK -->
+/** 69 mod CMP-OT-2: new chapters of online novels in your library (Novels → Updates). */
+@Composable
+fun Mod69OnlineNovelUpdates(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val updates by remember {
+        Injekt.get<tachiyomi.domain.updates.interactor.GetUpdates>().subscribe(
+            java.time.Instant.now().minus(java.time.Duration.ofDays(90)),
+            unread = null,
+            started = null,
+            bookmarked = null,
+            hideExcludedScanlators = false,
+        )
+    }.collectAsState(initial = null)
+    val list = updates?.filter { eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.isNovel(it.sourceId) }
+    when {
+        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        list.isEmpty() -> Text(stringResource(KMR.strings.mod69_novels_updates_empty), modifier = modifier.padding(16.dp))
+        else -> LazyColumn(modifier) {
+            items(list, key = { it.chapterId }) { u ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { context.startActivity(Mod69NovelChapterActivity.newIntent(context, u.mangaId, u.chapterId)) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    eu.kanade.presentation.manga.components.MangaCover.Book(data = u.coverData, modifier = Modifier.size(44.dp, 62.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(u.mangaTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            u.chapterName,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (u.read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(u.dateFetch)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 69 mod CMP-OT-2: reading history of online novels (Novels → History). */
+@Composable
+fun Mod69OnlineNovelHistory(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val history by remember {
+        Injekt.get<tachiyomi.domain.history.interactor.GetHistory>().subscribe(
+            "",
+            unfinishedManga = null,
+            unfinishedChapter = null,
+            nonLibraryEntries = null,
+        )
+    }.collectAsState(initial = null)
+    val list = history?.filter { eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.isNovel(it.coverData.sourceId) }
+    when {
+        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        list.isEmpty() -> Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = modifier.padding(16.dp))
+        else -> LazyColumn(modifier) {
+            items(list, key = { it.id }) { h ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { context.startActivity(Mod69NovelChapterActivity.newIntent(context, h.mangaId, h.chapterId)) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    eu.kanade.presentation.manga.components.MangaCover.Book(data = h.coverData, modifier = Modifier.size(44.dp, 62.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(h.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                        val chapter = if (h.chapterNumber >= 0) "Ch. ${h.chapterNumber.toString().removeSuffix(".0")}" else ""
+                        val date = h.readAt?.let { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(it) }.orEmpty()
+                        Text(
+                            listOf(chapter, date).filter { it.isNotBlank() }.joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+// KMK <--

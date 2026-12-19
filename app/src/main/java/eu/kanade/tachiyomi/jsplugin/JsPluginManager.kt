@@ -593,6 +593,8 @@ class JsPluginManager(
             "JsPluginManager: rebuildSources() - emitting ${sources.size} sources to jsSources StateFlow"
         }
         _jsSources.value = sources
+        // 69 mod: remember these as novel sources
+        runCatching { Mod69NovelSources.remember(sources.map { it.id }) }
         logcat(LogPriority.INFO) {
             "JsPluginManager: rebuildSources() - _jsSources.value updated, new count: ${_jsSources.value.size}"
         }

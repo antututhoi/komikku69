@@ -105,6 +105,12 @@ class UpdatesScreenModel(
                             bookmarked = it.filterBookmarked.toBooleanOrNull(),
                             hideExcludedScanlators = it.filterExcludedScanlators,
                         ).distinctUntilChanged()
+                            // KMK --> 69 mod CMP-OT-2: novel chapters show on the Novels side
+                            .map { list ->
+                                val novels = eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.ids()
+                                list.filterNot { u -> u.sourceId in novels }
+                            }
+                        // KMK <--
                     },
                 downloadCache.changes,
                 downloadManager.queueState,
