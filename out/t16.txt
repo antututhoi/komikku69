@@ -1,0 +1,40 @@
+# block t16  focus: ?  time: 03:18:25
+! 03:16:32.021  8708  8728 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:3)
+--
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: FATAL EXCEPTION: DefaultDispatcher-worker-6
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: Process: app.komikku.mod69:error_handler, PID: 8762
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: uy.kohesive.injekt.api.InjektionException: No registered instance or factory for type class android.content.Context
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at eu.kanade.tachiyomi.data.backup.create.BackupCreator$$ExternalSyntheticLambda0.m(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:63)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at dev.mihon.injekt.PatchedDefaultRegister.getInstance(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:24)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at uy.kohesive.injekt.api.InjektScope.getInstance(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:6)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:27)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:159)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager$loadInstalledPlugins$1.invokeSuspend(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:2340)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:8)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:108)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:4)
+12-19 03:16:32.443  8762  8792 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:3)
+--
+12-19 03:16:32.809  8811  8829 E AndroidRuntime: FATAL EXCEPTION: DefaultDispatcher-worker-1
+12-19 03:16:32.809  8811  8829 E AndroidRuntime: Process: app.komikku.mod69:error_handler, PID: 8811
+12-19 03:16:32.809  8811  8829 E AndroidRuntime: uy.kohesive.injekt.api.InjektionException: No registered instance or factory for type class android.content.Context
+12-19 03:16:32.809  8811  8829 E AndroidRuntime: 	at eu.kanade.tachiyomi.data.backup.create.BackupCreator$$ExternalSyntheticLambda0.m(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:63)
+
+[    ]  180,358  t='Sources' d='' id=
+[C   ]  540,359  t='' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[    ]  451,485  t='No novel plugins yet. Install some in the Extensions tab' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
