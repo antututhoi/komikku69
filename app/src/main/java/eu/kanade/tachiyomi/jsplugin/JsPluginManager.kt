@@ -280,8 +280,10 @@ class JsPluginManager(
 
             logcat(LogPriority.INFO) { "Installed plugin: ${plugin.name} v${plugin.version}" }
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // 69 mod: an Error (e.g. a missing class) is logged too
             logcat(LogPriority.ERROR, e) { "Failed to install plugin ${plugin.name}" }
+            if (e !is Exception) throw e
             false
         } finally {
             _isLoading.value = false

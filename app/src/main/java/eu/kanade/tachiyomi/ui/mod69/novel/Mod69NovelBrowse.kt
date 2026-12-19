@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.jsplugin.model.JsPlugin
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -134,8 +135,11 @@ private fun ExtensionsList() {
     fun run(id: String, action: suspend () -> Boolean) {
         busy = id
         scope.launch {
-            val ok = runCatching { action() }.getOrDefault(false)
-            if (!ok) context.toast(KMR.strings.mod69_novels_ext_failed)
+            val result = runCatching { action() }
+            if (result.getOrDefault(false) != true) {
+                val why = result.exceptionOrNull()?.let { "\n${it::class.simpleName}: ${it.message}" }.orEmpty()
+                context.toast(context.stringResource(KMR.strings.mod69_novels_ext_failed) + why, android.widget.Toast.LENGTH_LONG)
+            }
             busy = null
         }
     }

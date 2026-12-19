@@ -23,6 +23,11 @@
 -keep,allowoptimization class org.jsoup.** { public protected *; }
 -keep,allowoptimization class rx.** { public protected *; }
 -keep,allowoptimization class app.cash.quickjs.** { public protected *; }
+# KMK --> 69 mod CMP-OT-2: quickjs-kt (its native code looks up these classes by name)
+-keep,allowoptimization class com.dokar.quickjs.** { public protected *; }
+-keep class com.dokar.quickjs.MemoryUsage { *; }
+-keepclassmembers class kotlin.UByteArray { <init>(...); }
+# KMK <--
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
 -keep,allowoptimization class com.squareup.zstd.** { public protected *; }
 
