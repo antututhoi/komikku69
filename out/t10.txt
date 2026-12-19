@@ -1,0 +1,73 @@
+# block t10  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 02:52:10
+! 
+! tapt 'Extensions' at 540,358
+! tapt 'Uninstall' at 964,1183
+! tapt 'Install' at 986,1183
+! ResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-19 02:51:55.442  7949  7949 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bcdb; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(909, 2132 - 1035, 2258); boundsInWindow: Rect(909, 2132 - 1035, 2258); packageName: app.komikku.mod69; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: uy.kohesive.injekt.api.InjektionException: No registered instance or factory for type class android.content.Context
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:27)
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:159)
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.ui.home.HomeScreen$Content$1$4$1.invokeSuspend$eu$kanade$tachiyomi$jsplugin$JsPluginManager$installPlugin$2(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:500)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: uy.kohesive.injekt.api.InjektionException: No registered instance or factory for type class android.content.Context
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:27)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:159)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.ui.home.HomeScreen$Content$1$4$1.invokeSuspend$eu$kanade$tachiyomi$jsplugin$JsPluginManager$installPlugin$2(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:500)
+12-19 02:51:58.968   519  2408 W NotificationService: Toast already killed. pkg=app.komikku.mod69 token=android.os.BinderProxy@4aef4c3
+
+[C   ]  180,359  t='' d='' id=
+[    ]  180,358  t='Sources' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[S   ]  540,1274 t='' d='' id=
+[    ]  492,506  t='Plugin repos' d='' id=
+[C   ] 1007,507  t='' d='' id=
+[    ]  114,611  t='LNReader' d='' id=
+[    ]  424,653  t='https://raw.githubusercontent.com/LNReader/lnreader-plugins/plugins/v3.0.0/.dist' d='' id=
+[Cxk ]  874,632  t='' d='' id=
+[C   ] 1007,633  t='' d='' id=
+[C   ]  141,759  t='' d='' id=
+[    ]  141,758  t='Add a repo' d='' id=
+[CL  ]  540,918  t='' d='' id=
+[    ]  146,918  t='Search…' d='' id=
+[    ]  140,1071 t='Installed (1)' d='' id=
+[    ]  294,1162 t='Baca Light Novel' d='' id=
+[    ]  498,1204 t='Bahasa Indonesia · v1.2.12 · bacalightnovel.co' d='' id=
+[C   ]  964,1184 t='' d='' id=
+[    ]  964,1183 t='Uninstall' d='' id=
+[    ]  224,1315 t='Bahasa Indonesia (13)' d='' id=
+[    ]  226,1406 t='Grensia' d='' id=
+[    ]  520,1448 t='Bahasa Indonesia · v1.0.1 · grensia.blogspot.com' d='' id=
+[C   ]  986,1428 t='' d='' id=
+[    ]  986,1427 t='Install' d='' id=
+[    ]  275,1554 t='IndoWebNovel' d='' id=
+[    ]  491,1596 t='Bahasa Indonesia · v1.3.2 · indowebnovel.id' d='' id=
+[C   ]  986,1576 t='' d='' id=
+[    ]  986,1575 t='Install' d='' id=
+[    ]  248,1702 t='MeioNovel' d='' id=
+[    ]  492,1744 t='Bahasa Indonesia · v3.0.0 · meionovels.com' d='' id=
+[C   ]  986,1724 t='' d='' id=
+[    ]  986,1723 t='Install' d='' id=
+[    ]  280,1850 t='MTL Novel (ID)' d='' id=
+[    ]  498,1892 t='Bahasa Indonesia · v1.1.4 · id.mtlnovels.com' d='' id=
+[C   ]  986,1872 t='' d='' id=
+[    ]  986,1871 t='Install' d='' id=
+[    ]  264,1998 t='NovelBookID' d='' id=
+[    ]  505,2040 t='Bahasa Indonesia · v2.5.0 · www.novelbook.id' d='' id=
+[C   ]  986,2020 t='' d='' id=
+[    ]  986,2019 t='Install' d='' id=
+[    ]  256,2126 t='NovelGratis' d='' id=
+[C   ]  986,2116 t='' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
