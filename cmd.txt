@@ -135,3 +135,5 @@ sleep 2
 === t15
 sh logcat -d -b crash | tail -40
 sh logcat -d | grep -i -E "jsplugin|Failed to install" | tail -10
+=== t16
+sh logcat -d -b crash | grep -v "Suppressed\|DiagnosticCoroutine" | grep -A12 "FATAL EXCEPTION: DefaultDispatcher" | head -60
