@@ -1,0 +1,71 @@
+# block t5  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 02:49:18
+! Success
+
+! 
+! tapt 'OK' at 768,1353
+! tapt 'Next' at 540,2253
+! tapt 'Next' at 540,2253
+! tapt 'Next' at 540,2253
+! NOT FOUND: ^Next$
+! tapt 'Get started' at 540,2253
+! tapt 'Novels' at 132,590
+! tapt 'Browse' at 756,2274
+! tapt 'Extensions' at 540,358
+! tapt 'Add the LNReader repo' at 294,732
+[C   ]  180,359  t='' d='' id=
+[    ]  180,358  t='Sources' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[S   ]  540,1274 t='' d='' id=
+[    ]  466,506  t='Plugin repos' d='' id=
+[C   ] 1007,507  t='' d='' id=
+[    ]  114,611  t='LNReader' d='' id=
+[    ]  424,653  t='https://raw.githubusercontent.com/LNReader/lnreader-plugins/plugins/v3.0.0/.dist' d='' id=
+[Cxk ]  874,632  t='' d='' id=
+[C   ] 1007,633  t='' d='' id=
+[C   ]  141,759  t='' d='' id=
+[    ]  141,758  t='Add a repo' d='' id=
+[CL  ]  540,918  t='' d='' id=
+[    ]  146,918  t='Search…' d='' id=
+[    ]  224,1071 t='Bahasa Indonesia (14)' d='' id=
+[    ]  294,1162 t='Baca Light Novel' d='' id=
+[    ]  511,1204 t='Bahasa Indonesia · v1.2.12 · bacalightnovel.co' d='' id=
+[C   ]  986,1184 t='' d='' id=
+[    ]  986,1183 t='Install' d='' id=
+[    ]  226,1310 t='Grensia' d='' id=
+[    ]  520,1352 t='Bahasa Indonesia · v1.0.1 · grensia.blogspot.com' d='' id=
+[C   ]  986,1332 t='' d='' id=
+[    ]  986,1331 t='Install' d='' id=
+[    ]  275,1458 t='IndoWebNovel' d='' id=
+[    ]  491,1500 t='Bahasa Indonesia · v1.3.2 · indowebnovel.id' d='' id=
+[C   ]  986,1480 t='' d='' id=
+[    ]  986,1479 t='Install' d='' id=
+[    ]  248,1606 t='MeioNovel' d='' id=
+[    ]  492,1648 t='Bahasa Indonesia · v3.0.0 · meionovels.com' d='' id=
+[C   ]  986,1628 t='' d='' id=
+[    ]  986,1627 t='Install' d='' id=
+[    ]  280,1754 t='MTL Novel (ID)' d='' id=
+[    ]  498,1796 t='Bahasa Indonesia · v1.1.4 · id.mtlnovels.com' d='' id=
+[C   ]  986,1776 t='' d='' id=
+[    ]  986,1775 t='Install' d='' id=
+[    ]  264,1902 t='NovelBookID' d='' id=
+[    ]  505,1944 t='Bahasa Indonesia · v2.5.0 · www.novelbook.id' d='' id=
+[C   ]  986,1924 t='' d='' id=
+[    ]  986,1923 t='Install' d='' id=
+[    ]  256,2050 t='NovelGratis' d='' id=
+[    ]  490,2092 t='Bahasa Indonesia · v1.0.0 · novelgratis.com' d='' id=
+[C   ]  986,2068 t='' d='' id=
+[    ]  986,2071 t='Install' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
