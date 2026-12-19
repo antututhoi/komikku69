@@ -17,6 +17,8 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.jsplugin.normalizeHtmlDescription
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -643,8 +645,19 @@ class JsSource(
         return JsonObject(filterEntries).toString()
     }
 
-    @Suppress("OVERRIDE_DEPRECATION")
-    override suspend fun getMangaDetails(manga: SManga): SManga = withContext(Dispatchers.IO) {
+    // 69 mod: Komikku's source API asks for both in one call
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        val details = if (fetchDetails) getMangaDetails(manga) else manga
+        val list = if (fetchChapters) getChapterList(manga) else chapters
+        return SMangaUpdate(details, list)
+    }
+
+    suspend fun getMangaDetails(manga: SManga): SManga = withContext(Dispatchers.IO) {
         try {
             // parseNovelCached dedupes the fetch with getChapterList; parsing the raw JSON is cheap.
             parseNovelDetails(parseNovelCached(manga.url), manga)
@@ -656,8 +669,7 @@ class JsSource(
         }
     }
 
-    @Suppress("OVERRIDE_DEPRECATION")
-    override suspend fun getChapterList(manga: SManga): List<SChapter> = withContext(Dispatchers.IO) {
+    suspend fun getChapterList(manga: SManga): List<SChapter> = withContext(Dispatchers.IO) {
         try {
             // Check cache first
             val cached = chaptersCache[manga.url]
@@ -1135,14 +1147,7 @@ class JsSource(
                 genre = obj["genres"]?.jsonPrimitive?.content?.decodeEntities()
                     ?: obj["tags"]?.jsonPrimitive?.content?.decodeEntities()
                     ?: obj["genre"]?.jsonPrimitive?.content?.decodeEntities()
-                // Parse alternative names if available
-                val altNames = obj["alternativeNames"]?.jsonPrimitive?.content?.decodeEntities()
-                    ?: obj["altNames"]?.jsonPrimitive?.content?.decodeEntities()
-                if (!altNames.isNullOrBlank()) {
-                    altTitles = altNames.split(",", ";", "/", "|")
-                        .map { it.trim() }
-                        .filter { it.isNotBlank() && it != title }
-                }
+                // 69 mod: Komikku's SManga has no alternative titles field
                 // Validate cover URL
                 val coverUrl = obj["cover"]?.jsonPrimitive?.content
                 thumbnail_url = when {
@@ -1573,11 +1578,6 @@ class JsSource(
     }
 
     suspend fun fetchPageText(page: Page): String = withContext(Dispatchers.IO) {
-        // If the page already has text content (set by getPageList), return it directly
-        if (!page.text.isNullOrBlank()) {
-            return@withContext page.text!!
-        }
-
         // Validate URL before calling plugin - avoid fetching base URL with empty path
         if (normalizePluginPath(page.url).isBlank()) {
             logcat(LogPriority.WARN) { "[$id] fetchPageText: page.url is blank, cannot parse chapter" }
