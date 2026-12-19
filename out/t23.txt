@@ -1,0 +1,50 @@
+# block t23  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:34:59
+! tapt 'Add to library' at 208,865
+! NOT FOUND: ^OK$
+[S   ]  540,1200 t='' d='' id=
+[C   ]  173,535  t='' d='' id=
+[    ]  173,535  t='' d='Cover' id=
+[CL  ]  692,468  t='2000 Years of Magic History in My Head' d='' id=
+[CL  ]  531,573  t=', N/A, Sancheon' d='' id=
+[    ]  470,651  t='Ongoing' d='' id=
+[    ]  556,651  t='•' d='' id=
+[CL  ]  753,652  t='Baca Light Novel (🇮🇩)' d='' id=
+[CL  ]  208,833  t='' d='' id=
+[    ]  208,865  t='In library' d='' id=
+[C   ]  540,833  t='' d='' id=
+[    ]  540,865  t='6 days' d='' id=
+[C   ]  872,833  t='' d='' id=
+[    ]  872,865  t='Tracking' d='' id=
+[C   ]  540,1074 t='' d='' id=
+[    ]  540,1045 t='Kang Min-hyuk, pecundang dari pos pemeriksaan, memperoleh peradaban magis tingka' d='' id=
+[    ]  540,1182 t='' d='Less' id=
+[C   ]  158,1320 t='' d='' id=
+[    ]  158,1320 t='Adventure' d='' id=
+[C   ]  540,1469 t='' d='' id=
+[    ]  163,1481 t='Suggestions' d='' id=
+[S   ]  540,1811 t='' d='' id=
+[CL  ]    5,1811 t='' d='' id=
+[CL  ]  147,1811 t='' d='' id=
+[    ]  147,1984 t='Youngest Son of the Renowned Magic Clan' d='' id=
+[CL  ]  410,1811 t='' d='' id=
+[    ]  410,1984 t='The Guardians’ Throne – The First Magic Swordsman' d='' id=
+[CL  ]  673,1811 t='' d='' id=
+[    ]  673,1984 t='Research Life of a New Professor at Magic University' d='' id=
+[CL  ]  936,1811 t='' d='' id=
+[    ]  936,1984 t='I Became the Only Magicless Person in the Academy' d='' id=
+[CL  ] 1076,1787 t='' d='' id=
+[C   ]  540,2187 t='' d='' id=
+[    ]  503,2186 t='See Recommendations' d='' id=
+[    ]  733,2186 t='' d='Arrow' id=
+[C   ]  540,2313 t='' d='' id=
+[    ]  157,2312 t='73 chapters' d='' id=
+[CL  ]  540,2383 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  906,2221 t='' d='' id=
