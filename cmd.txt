@@ -111,3 +111,24 @@ tapt ^Sources$
 sleep 2
 sh logcat -d | grep -c .
 sh logcat -d | grep -i "jsplugin" | tail -15
+=== t14
+host cd /tmp && curl -sSL -o k76.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k76.apk 2>&1 | tail -1
+launch app.komikku.mod69
+sleep 7
+tapt ^OK$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 3
+tapt ^Uninstall$
+sleep 3
+tapt ^Search…$
+text Royal
+key BACK
+sleep 2
+tapt ^Install$
+sleep 12
+shot i1
+tapt ^Sources$
+sleep 2
