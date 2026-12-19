@@ -1,0 +1,56 @@
+# block t21  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:33:52
+! royalroad 403
+bacalightnovel 200
+
+! tapt 'Baca Light Novel' at 167,490
+! 12-19 03:31:57.672  5335  5458 E UndispatchedCoroutine: java.lang.Exception: Plugin error while executing [plugin.popularNovels(1, { showLatestNovels: false, filters: plugin.filters })]: Error: Royal Road request failed (HTTP 0). Try again later.
+12-19 03:31:57.672  5335  5458 E UndispatchedCoroutine: java.lang.Exception: Plugin error while executing [plugin.popularNovels(1, { showLatestNovels: false, filters: plugin.filters })]: Error: Royal Road request failed (HTTP 0). Try again later.
+12-19 03:31:57.674  5335  5458 E MangaDexFollowsPagingSource: eu.kanade.tachiyomi.jsplugin.source.JsSourceListingException: Could not load the listing from Royal Road
+12-19 03:31:57.674  5335  5458 E MangaDexFollowsPagingSource: Caused by: java.lang.Exception: Plugin error while executing [plugin.popularNovels(1, { showLatestNovels: false, filters: plugin.filters })]: Error: Royal Road request failed (HTTP 0). Try again later.
+12-19 03:32:46.725  1768  2237 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-19 03:32:46.725  1768  2237 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-19 03:33:16.126  1768  2241 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-19 03:33:16.126  1768  2241 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+
+[S   ]  540,1200 t='' d='' id=
+[CL  ]  190,695  t='' d='' id=
+[    ]  190,864  t='0.01 Second Sword Master [RAW]' d='' id=
+[CL  ]  540,695  t='' d='' id=
+[    ]  540,864  t='2000 Years of Magic History in My Head' d='' id=
+[CL  ]  890,694  t='' d='' id=
+[    ]  890,862  t='2nd Rank Has Returned [RAW]' d='' id=
+[CL  ]  190,1204 t='' d='' id=
+[    ]  190,1373 t='A Billion Stars Can’t Amount to You' d='' id=
+[CL  ]  540,1204 t='' d='' id=
+[    ]  540,1373 t='A Demon Lord’s Tale: Dungeons, Monster Girls, and Heartwarming Bliss' d='' id=
+[CL  ]  890,1203 t='' d='' id=
+[    ]  890,1371 t='A Depressed Kendo Player Possesses a Reckless Aristocrat [RAW]' d='' id=
+[CL  ]  190,1713 t='' d='' id=
+[    ]  190,1882 t='A Dungeon Beneath My House Let Me Gain 800% EXP' d='' id=
+[CL  ]  540,1713 t='' d='' id=
+[    ]  540,1882 t='A Frontline Soldier Awakened as a Gamer In The War!' d='' id=
+[CL  ]  890,1712 t='' d='' id=
+[    ]  890,1880 t='A Genius Wizard Who Escaped From Prison [RAW]' d='' id=
+[CL  ]  190,2186 t='' d='' id=
+[    ]  190,2371 t='A Heroine Who Can Never Be Abandoned [RAW]' d='' id=
+[CL  ]  540,2186 t='' d='' id=
+[    ]  540,2371 t='A Legion Grows From My Smartphone [RAW]' d='' id=
+[CL  ]  890,2186 t='' d='' id=
+[    ]  890,2370 t='A Medieval Knight in a Martial Arts Novel' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  351,212  t='Baca Light Novel' d='' id=
+[CL  ]  629,213  t='' d='' id=
+[    ]  628,212  t='' d='Search' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Display mode' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Bulk selection mode' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[Cxk ]  150,359  t='' d='' id=
+[    ]  173,359  t='Popular' d='' id=
+[Ck  ]  417,359  t='' d='' id=
+[    ]  440,359  t='Latest' d='' id=
+[Ck  ]  663,359  t='' d='' id=
+[    ]  686,359  t='Filter' d='' id=
