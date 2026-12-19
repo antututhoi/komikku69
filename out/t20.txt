@@ -1,0 +1,37 @@
+# block t20  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:32:48
+! 12-19 03:29:32.632  5335  5385 I JsPluginManager: Loaded 1 repositories from SharedPreferences backup
+12-19 03:29:32.643  5335  5382 I JsPluginManager: JsPluginManager: rebuildSources() - emitting 1 sources to jsSources StateFlow
+12-19 03:29:32.664  5335  5382 I JsPluginManager: JsPluginManager: rebuildSources() - _jsSources.value updated, new count: 1
+12-19 03:31:07.069  5335  5666 I JsPluginManager: JsPluginManager: rebuildSources() - emitting 2 sources to jsSources StateFlow
+12-19 03:31:07.070  5335  5666 I JsPluginManager: JsPluginManager: rebuildSources() - _jsSources.value updated, new count: 2
+12-19 03:31:27.157  5335  5818 I JSLibraryProvider: [royalroad] Plugin loaded: Royal Road
+12-19 03:31:27.159  5335  5818 I JsSource: JsSource[royalroad]: Executing: plugin.filters || {}
+12-19 03:31:27.163  5335  5818 I JsSource: JsSource[royalroad]: Result: {"keyword":{"type":"Text","label":"Keyword (title or description)","value":""},"author":{"type":"Text","label":"Author","value":""},"genres":{"type":"XCheckbox","label":"Genres","value":{"include":[],
+12-19 03:31:27.318  5335  5818 I JsSource: JsSource[royalroad]: Executing: plugin.popularNovels(1, { showLatestNovels: false, filters: plugin.filters })
+12-19 03:31:27.330  5335  5818 I JSLibraryProvider: [royalroad] [FETCH] Calling URL: https://www.royalroad.com/fictions/search?page=1&minPages=0&maxPages=20000&minRating=0.0&maxRating=5.0&status=ALL&orderBy=relevance&dir=desc&type=ALL
+
+[    ]  540,1173 t='ಥ_ಥ' d='' id=
+[    ]  540,1331 t='JsSourceListingException: Could not load the listing from Royal Road' d='' id=
+[C   ]  215,1531 t='' d='' id=
+[    ]  215,1568 t='Retry' d='' id=
+[C   ]  540,1558 t='' d='' id=
+[    ]  540,1595 t='Open in WebView' d='' id=
+[C   ]  865,1531 t='' d='' id=
+[    ]  865,1568 t='Help' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  290,212  t='Royal Road' d='' id=
+[CL  ]  629,213  t='' d='' id=
+[    ]  628,212  t='' d='Search' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Display mode' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Bulk selection mode' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[Cxk ]  150,359  t='' d='' id=
+[    ]  173,359  t='Popular' d='' id=
+[Ck  ]  417,359  t='' d='' id=
+[    ]  440,359  t='Latest' d='' id=
+[Ck  ]  663,359  t='' d='' id=
+[    ]  686,359  t='Filter' d='' id=
