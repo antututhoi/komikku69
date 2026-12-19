@@ -74,3 +74,13 @@ sleep 4
 tapt ^Install$
 sleep 10
 sh logcat -d | grep -v -E "^--------- beginning" | grep -i -E "JsPlugin|JsSource|Exception|Error|quickjs|komikku" | head -40
+=== t11
+tapt ^More$
+sleep 2
+tapt ^Settings$
+sleep 2
+tapt ^Advanced$
+sleep 2
+tapt (?i)verbose logging
+sleep 1
+shot v1
