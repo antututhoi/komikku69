@@ -1,0 +1,96 @@
+# block t24  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:35:28
+[S   ]  540,1200 t='' d='' id=
+[CL  ]  540,16   t='' d='' id=
+[CL  ]  540,130  t='' d='' id=
+[    ]   52,101  t='' d='Unread' id=
+[    ]  170,101  t='Chapter 72' d='' id=
+[    ]  102,165  t='9/12/22' d='' id=
+[CL  ] 1007,107  t='' d='' id=
+[    ] 1007,121  t='' d='Download' id=
+[CL  ]  540,305  t='' d='' id=
+[    ]   52,281  t='' d='Unread' id=
+[    ]  170,276  t='Chapter 71' d='' id=
+[    ]  102,340  t='9/12/22' d='' id=
+[CL  ] 1007,321  t='' d='' id=
+[    ] 1007,306  t='' d='Download' id=
+[CL  ]  540,480  t='' d='' id=
+[    ]   52,451  t='' d='Unread' id=
+[    ]  170,451  t='Chapter 70' d='' id=
+[    ]  102,515  t='9/12/22' d='' id=
+[CL  ] 1007,478  t='' d='' id=
+[    ] 1007,478  t='' d='Download' id=
+[CL  ]  540,655  t='' d='' id=
+[    ]   52,626  t='' d='Unread' id=
+[    ]  170,626  t='Chapter 69' d='' id=
+[    ]  102,690  t='9/12/22' d='' id=
+[CL  ] 1007,653  t='' d='' id=
+[    ] 1007,653  t='' d='Download' id=
+[CL  ]  540,830  t='' d='' id=
+[    ]   52,801  t='' d='Unread' id=
+[    ]  170,801  t='Chapter 68' d='' id=
+[    ]  102,865  t='9/12/22' d='' id=
+[CL  ] 1007,828  t='' d='' id=
+[    ] 1007,828  t='' d='Download' id=
+[CL  ]  540,1005 t='' d='' id=
+[    ]   52,976  t='' d='Unread' id=
+[    ]  170,976  t='Chapter 67' d='' id=
+[    ]  102,1040 t='9/12/22' d='' id=
+[CL  ] 1007,1003 t='' d='' id=
+[    ] 1007,1003 t='' d='Download' id=
+[CL  ]  540,1180 t='' d='' id=
+[    ]   52,1151 t='' d='Unread' id=
+[    ]  170,1151 t='Chapter 66' d='' id=
+[    ]  102,1215 t='9/12/22' d='' id=
+[CL  ] 1007,1178 t='' d='' id=
+[    ] 1007,1178 t='' d='Download' id=
+[CL  ]  540,1355 t='' d='' id=
+[    ]   52,1326 t='' d='Unread' id=
+[    ]  170,1326 t='Chapter 65' d='' id=
+[    ]  102,1390 t='9/12/22' d='' id=
+[CL  ] 1007,1353 t='' d='' id=
+[    ] 1007,1353 t='' d='Download' id=
+[CL  ]  540,1530 t='' d='' id=
+[    ]   52,1501 t='' d='Unread' id=
+[    ]  170,1501 t='Chapter 64' d='' id=
+[    ]  102,1565 t='9/12/22' d='' id=
+[CL  ] 1007,1528 t='' d='' id=
+[    ] 1007,1528 t='' d='Download' id=
+[CL  ]  540,1705 t='' d='' id=
+[    ]   52,1676 t='' d='Unread' id=
+[    ]  170,1676 t='Chapter 63' d='' id=
+[    ]  102,1740 t='9/12/22' d='' id=
+[CL  ] 1007,1703 t='' d='' id=
+[    ] 1007,1703 t='' d='Download' id=
+[CL  ]  540,1880 t='' d='' id=
+[    ]   52,1851 t='' d='Unread' id=
+[    ]  170,1851 t='Chapter 62' d='' id=
+[    ]  102,1915 t='9/12/22' d='' id=
+[CL  ] 1007,1878 t='' d='' id=
+[    ] 1007,1878 t='' d='Download' id=
+[CL  ]  540,2055 t='' d='' id=
+[    ]   52,2026 t='' d='Unread' id=
+[    ]  170,2026 t='Chapter 61' d='' id=
+[    ]  102,2090 t='9/12/22' d='' id=
+[CL  ] 1007,2053 t='' d='' id=
+[    ] 1007,2053 t='' d='Download' id=
+[CL  ]  540,2230 t='' d='' id=
+[    ]   52,2201 t='' d='Unread' id=
+[    ]  170,2201 t='Chapter 60' d='' id=
+[    ]  102,2265 t='9/12/22' d='' id=
+[CL  ] 1054,2228 t='' d='' id=
+[    ] 1039,2228 t='' d='Download' id=
+[CL  ]  540,2359 t='' d='' id=
+[    ]   52,2376 t='' d='Unread' id=
+[    ]  170,2375 t='Chapter 59' d='' id=
+[CL  ] 1007,2370 t='' d='' id=
+[    ] 1007,2384 t='' d='Download' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  414,212  t='2000 Years of Magic History in My Head' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  964,2221 t='' d='' id=
