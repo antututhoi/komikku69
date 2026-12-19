@@ -52,3 +52,12 @@ sleep 2
 key BACK
 sleep 1
 shot e2
+=== t7
+tap 986 1183
+sleep 10
+shot e3
+tapt ^Sources$
+sleep 2
+tapt ^Royal Road$
+sleep 15
+shot e4
