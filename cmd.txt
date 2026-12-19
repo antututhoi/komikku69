@@ -61,3 +61,5 @@ sleep 2
 tapt ^Royal Road$
 sleep 15
 shot e4
+=== t8
+sh logcat -d -t 2000 | grep -i -E "JsPlugin|JsSource|rebuildSources|quickjs" | tail -25
