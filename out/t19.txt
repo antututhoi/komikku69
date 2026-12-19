@@ -1,0 +1,23 @@
+# block t19  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:31:58
+! tapt 'Extensions' at 540,358
+! tapt 'Search…' at 146,918
+! tapt 'Install' at 986,1183
+! tapt 'Sources' at 180,358
+! tapt 'Royal Road' at 125,668
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  290,212  t='Royal Road' d='' id=
+[CL  ]  629,213  t='' d='' id=
+[    ]  628,212  t='' d='Search' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Display mode' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Bulk selection mode' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[Cxk ]  150,359  t='' d='' id=
+[    ]  173,359  t='Popular' d='' id=
+[Ck  ]  417,359  t='' d='' id=
+[    ]  440,359  t='Latest' d='' id=
+[Ck  ]  663,359  t='' d='' id=
+[    ]  686,359  t='Filter' d='' id=
