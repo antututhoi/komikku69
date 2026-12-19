@@ -1,0 +1,21 @@
+# block t25  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelChapterActivity  time: 03:36:08
+! tapt 'Chapter 70' at 170,451
+[S   ]  540,1232 t='' d='' id=
+[C   ]  540,399  t='Episode 70: S-Class Dungeon Dark City (5)' d='' id=
+[C   ]  540,675  t='Untuk mengalahkan monster kelas A, atau dikalahkan olehnya adalah penilaian keku' d='' id=
+[C   ]  540,952  t='ketakutan mutlak , tapi bagi Jeong Pan-ho, tidak seperti itu.' d='' id=
+[C   ]  134,1087 t='Coang!' d='' id=
+[C   ]  540,1540 t='Percikan api yang kuat terbang dari pertemuan pedang gelap Death Knight dan peda' d='' id=
+[C   ]  274,1995 t='L… Mati manusia!)' d='' id=
+[C   ]  197,2094 t='…… serang!)' d='' id=
+[C   ]  540,2247 t='Mata merah dari lusinan Death Knight muncul dari kegelapan. Aura-api membakar da' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  286,185  t='Chapter 70' d='' id=
+[    ]  420,248  t='2000 Years of Magic History in My Head' d='' id=
+[C   ]  755,213  t='' d='' id=
+[C   ]  881,213  t='' d='' id=
+[C   ] 1007,213  t='' d='' id=
+[C   ]   75,2264 t='' d='' id=
+[    ]  540,2263 t='71 / 73' d='' id=
+[C   ] 1007,2264 t='' d='' id=
