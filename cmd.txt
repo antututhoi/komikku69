@@ -180,3 +180,7 @@ tapt ^Baca Light Novel$
 sleep 30
 shot b1
 sh logcat -d | grep -i -E "Exception|Error" | grep -i -E "js|plugin|quickjs|cheerio" | tail -8
+=== t22
+tapt ^2000 Years of Magic History in My Head$
+sleep 20
+shot d1
