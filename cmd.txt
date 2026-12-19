@@ -168,3 +168,7 @@ sleep 2
 tapt ^Royal Road$
 sleep 25
 shot s3
+=== t20
+sleep 30
+shot s4
+sh logcat -d | grep -i -E "JsSource|JsPlugin|PluginRuntime|JSLibrary" | tail -12
