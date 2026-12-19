@@ -1,0 +1,25 @@
+# block t27  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:37:49
+[CL  ]  190,566  t='' d='' id=
+[    ]  190,735  t='2000 Years of Magic History in My Head' d='' id=
+[    ]   71,362  t='72' d='' id=
+[    ]  313,362  t='�' d='' id=
+[C   ]  276,212  t='' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Manga' d='' id=
+[    ]  314,212  t='·' d='' id=
+[    ]  422,212  t='Library' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Search' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[C   ]  756,2232 t='' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
