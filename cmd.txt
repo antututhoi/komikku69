@@ -172,3 +172,11 @@ shot s3
 sleep 30
 shot s4
 sh logcat -d | grep -i -E "JsSource|JsPlugin|PluginRuntime|JSLibrary" | tail -12
+=== t21
+host curl -s -o /dev/null -w "royalroad %{http_code}\n" -A "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" "https://www.royalroad.com/fictions/best-rated"; curl -s -o /dev/null -w "bacalightnovel %{http_code}\n" -A "Mozilla/5.0" https://bacalightnovel.co/
+back
+sleep 2
+tapt ^Baca Light Novel$
+sleep 30
+shot b1
+sh logcat -d | grep -i -E "Exception|Error" | grep -i -E "js|plugin|quickjs|cheerio" | tail -8
