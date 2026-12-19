@@ -1,0 +1,21 @@
+# block t9  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 02:51:21
+! 12-19 02:28:34.352   953   953 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+
+[    ]  180,358  t='Sources' d='' id=
+[C   ]  540,359  t='' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[    ]  451,485  t='No novel plugins yet. Install some in the Extensions tab' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
