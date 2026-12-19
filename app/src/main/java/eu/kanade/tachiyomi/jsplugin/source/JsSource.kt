@@ -62,7 +62,7 @@ class JsSource(
     // 69 mod: public so the novel reader can open the site
     val plugin: JsPlugin = installedPlugin.plugin
     private val jsCode: String = installedPlugin.code
-    private val context: Context = Injekt.get()
+    private val context: Context = Injekt.get<android.app.Application>()
     private val networkHelper: NetworkHelper = Injekt.get()
 
     private val json = Json { ignoreUnknownKeys = true }

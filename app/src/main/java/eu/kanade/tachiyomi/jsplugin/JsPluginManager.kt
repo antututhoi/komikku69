@@ -575,12 +575,18 @@ class JsPluginManager(
         val oldSources = _jsSources.value.filterIsInstance<JsSource>()
         val oldById = oldSources.associateBy { it.id }
         // Rebuilds fire on every storage change; recreating untouched sources kills their in-flight calls.
-        val sources = _installedPlugins.value.map { installedPlugin ->
+        val sources = _installedPlugins.value.mapNotNull { installedPlugin ->
             val existing = oldById[installedPlugin.plugin.sourceId()]
             if (existing != null && existing.isSamePlugin(installedPlugin)) {
                 existing
             } else {
-                JsSource(installedPlugin)
+                // 69 mod: one broken plugin must not crash the app (this runs at start-up)
+                try {
+                    JsSource(installedPlugin)
+                } catch (e: Throwable) {
+                    logcat(LogPriority.ERROR, e) { "Couldn't load plugin ${installedPlugin.plugin.name}" }
+                    null
+                }
             }
         }
         logcat(LogPriority.INFO) {

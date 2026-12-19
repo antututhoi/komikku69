@@ -50,7 +50,7 @@ class JSLibraryProvider(
 ) {
     private val networkHelper: NetworkHelper = Injekt.get()
     private val client = networkHelper.client
-    private val context: Context = Injekt.get()
+    private val context: Context = Injekt.get<android.app.Application>()
     private val webViewFetcher = JsWebViewFetcher(context, networkHelper::defaultUserAgentProvider)
 
     // Experimental: parse plugin HTML with bundled real cheerio (native JS) instead of the
