@@ -137,3 +137,5 @@ sh logcat -d -b crash | tail -40
 sh logcat -d | grep -i -E "jsplugin|Failed to install" | tail -10
 === t16
 sh logcat -d -b crash | grep -v "Suppressed\|DiagnosticCoroutine" | grep -A12 "FATAL EXCEPTION: DefaultDispatcher" | head -60
+=== t17
+sh logcat -d -b crash | grep -E "FATAL|Exception:|Caused by|at eu\.kanade|at app\.|at tachiyomi|at mihon|at exh" | grep -v "Suppressed\|Diagnostic" | head -40
