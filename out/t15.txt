@@ -1,0 +1,48 @@
+# block t15  focus: ?  time: 03:18:05
+! 3:18:02.193 19462 19492 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@9a093ce, Dispatchers.IO]
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: FATAL EXCEPTION: DefaultDispatcher-worker-5
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: Process: app.komikku.mod69:error_handler, PID: 19513
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: uy.kohesive.injekt.api.InjektionException: No registered instance or factory for type class android.content.Context
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at eu.kanade.tachiyomi.data.backup.create.BackupCreator$$ExternalSyntheticLambda0.m(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:63)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at dev.mihon.injekt.PatchedDefaultRegister.getInstance(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:24)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at uy.kohesive.injekt.api.InjektScope.getInstance(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:6)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:27)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:159)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager$loadInstalledPlugins$1.invokeSuspend(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:2340)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:8)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:108)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:4)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:3)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:1)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(r8-map-id-c8ea16279fbc2810b6fa4ce6fb8882c6f542792b2fc40ad4b82dcf0b418283af:60)
+12-19 03:18:02.608 19513 19542 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@f68591b, Dispatchers.IO]
+
+! 12-19 02:51:48.968  6910  7921 I JsPluginManager: JsPluginManager: rebuildSources() - emitting 0 sources to jsSources StateFlow
+12-19 02:51:48.968  6910  7921 I JsPluginManager: JsPluginManager: rebuildSources() - _jsSources.value updated, new count: 0
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: Failed to install plugin Baca Light Novel
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:27)
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:159)
+12-19 02:51:56.343  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.ui.home.HomeScreen$Content$1$4$1.invokeSuspend$eu$kanade$tachiyomi$jsplugin$JsPluginManager$installPlugin$2(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:500)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: Failed to install plugin Baca Light Novel
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.source.JsSource.<init>(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:27)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.jsplugin.JsPluginManager.rebuildSources(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:159)
+12-19 02:51:56.344  6910  7915 E DispatchedCoroutine: 	at eu.kanade.tachiyomi.ui.home.HomeScreen$Content$1$4$1.invokeSuspend$eu$kanade$tachiyomi$jsplugin$JsPluginManager$installPlugin$2(r8-map-id-9a99d424f8b5b203f80af8c20a6b2fcea3d677e150ff08598b2e5d8d76cc5e9a:500)
+
+[    ]  180,358  t='Sources' d='' id=
+[C   ]  540,359  t='' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[    ]  451,485  t='No novel plugins yet. Install some in the Extensions tab' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
