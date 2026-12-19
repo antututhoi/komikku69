@@ -1,0 +1,35 @@
+# block t26  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:37:20
+! tapt 'Library' at 108,2274
+! tapt 'Manga' at 131,338
+! NOT FOUND: ^Browse$
+[C   ]  540,1232 t='' d='' id=
+[C   ]  540,1786 t='' d='' id=
+[S   ]  540,1298 t='' d='' id=
+[    ]  118,1297 t='Filter' d='' id=
+[C   ]  354,1298 t='' d='' id=
+[    ]  354,1297 t='Sort' d='' id=
+[C   ]  591,1298 t='' d='' id=
+[    ]  591,1297 t='Display' d='' id=
+[C   ]  827,1298 t='' d='' id=
+[    ]  827,1297 t='Group' d='' id=
+[C   ] 1012,1298 t='' d='' id=
+[    ] 1051,1297 t='Tags' d='' id=
+[S   ]  540,1850 t='' d='' id=
+[C   ]  540,1437 t='' d='' id=
+[    ]  293,1442 t='Downloaded' d='' id=
+[C   ]  540,1552 t='' d='' id=
+[    ]  248,1557 t='Unread' d='' id=
+[C   ]  540,1667 t='' d='' id=
+[    ]  250,1672 t='Started' d='' id=
+[C   ]  540,1782 t='' d='' id=
+[    ]  293,1787 t='Bookmarked' d='' id=
+[C   ]  540,1897 t='' d='' id=
+[    ]  279,1902 t='Completed' d='' id=
+[C   ]  540,2012 t='' d='' id=
+[    ]  436,2017 t='Customized update frequency' d='' id=
+[C   ]  540,2130 t='' d='' id=
+[    ]  233,2132 t='Lewd' d='' id=
+[C   ]  540,2253 t='' d='' id=
+[    ]  279,2253 t='Categories' d='' id=
+[C   ]  941,2254 t='' d='' id=
+[    ]  941,2253 t='Edit' d='' id=
