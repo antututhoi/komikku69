@@ -1,0 +1,30 @@
+# block t18  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 03:30:27
+! Success
+
+! 
+! tapt 'OK' at 768,1353
+! tapt 'Browse' at 756,2274
+! tapt 'Sources' at 180,358
+! NOT FOUND: ^Royal Road$
+[    ]  180,358  t='Sources' d='' id=
+[C   ]  540,359  t='' d='' id=
+[    ]  540,358  t='Extensions' d='' id=
+[C   ]  900,359  t='' d='' id=
+[    ]  900,358  t='My books' d='' id=
+[C   ]  540,511  t='' d='' id=
+[    ]  167,490  t='Baca Light Novel' d='' id=
+[    ]   56,532  t='id' d='' id=
+[C   ]  954,512  t='' d='' id=
+[    ]  954,511  t='Latest' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Novels' d='' id=
+[    ]  409,212  t='· Browse' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[C   ]  972,2232 t='' d='' id=
+[    ]  971,2274 t='More' d='' id=
