@@ -184,3 +184,12 @@ sh logcat -d | grep -i -E "Exception|Error" | grep -i -E "js|plugin|quickjs|chee
 tapt ^2000 Years of Magic History in My Head$
 sleep 20
 shot d1
+=== t23
+tapt ^Add to library$
+sleep 3
+tapt ^OK$
+sleep 2
+down
+down
+sleep 2
+shot d2
