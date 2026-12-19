@@ -13,3 +13,35 @@ sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
 host cd /tmp && (gh api repos/antututhoi/komikku69/releases/assets/904055823 -H "Accept: application/octet-stream" > k75.apk 2>&1 || curl -sSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/octet-stream" -o k75.apk https://api.github.com/repos/antututhoi/komikku69/releases/assets/904055823); ls -la k75.apk; adb install -r k75.apk 2>&1 | tail -1
 sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== t5
+host cd /tmp && curl -sSL -o k75.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k75.apk 2>&1 | tail -1
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+launch app.komikku.mod69
+sleep 7
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 3
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
+tap 142 212
+sleep 2
+tapt ^Novels$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 2
+tapt ^Add the LNReader repo$
+sleep 15
+shot e1
