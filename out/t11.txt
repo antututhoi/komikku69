@@ -1,0 +1,36 @@
+# block t11  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 02:52:46
+! tapt 'More' at 971,2274
+! NOT FOUND: ^Settings$
+! NOT FOUND: ^Advanced$
+! NOT FOUND: (?i)verbose logging
+[S   ]  540,1063 t='' d='' id=
+[C   ]  540,693  t='' d='' id=
+[    ]  328,672  t='Downloaded only' d='' id=
+[    ]  399,730  t='Filters all entries in your library' d='' id=
+[C   ]  540,893  t='' d='' id=
+[    ]  314,872  t='Incognito mode' d='' id=
+[    ]  338,930  t='Pauses reading history' d='' id=
+[C   ]  540,1075 t='' d='' id=
+[    ]  324,1075 t='Download queue' d='' id=
+[C   ]  540,1233 t='' d='' id=
+[    ]  269,1233 t='Categories' d='' id=
+[C   ]  540,1391 t='' d='' id=
+[    ]  256,1391 t='Statistics' d='' id=
+[C   ]  540,1549 t='' d='' id=
+[    ]  262,1549 t='69- Anime' d='' id=
+[C   ]  540,1707 t='' d='' id=
+[    ]  395,1707 t='69- Novels (EPUB / TXT)' d='' id=
+[C   ]  540,1865 t='' d='' id=
+[    ]  362,1865 t='Library update errors' d='' id=
+[C   ]  540,2023 t='' d='' id=
+[    ]  328,2023 t='Data and storage' d='' id=
+[C   ]  540,2114 t='' d='' id=
+[C   ]  108,2232 t='' d='' id=
+[    ]  108,2274 t='Library' d='' id=
+[C   ]  324,2232 t='' d='' id=
+[    ]  324,2274 t='Updates' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[C   ]  756,2232 t='' d='' id=
+[    ]  756,2274 t='Browse' d='' id=
+[    ]  971,2274 t='More' d='' id=
