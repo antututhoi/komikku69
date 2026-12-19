@@ -9,3 +9,7 @@ sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
 host cd /tmp && curl -sSL -o k75.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; ls -la k75.apk; adb install -r k75.apk 2>&1 | tail -1
 sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
 sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
+=== t4
+host cd /tmp && (gh api repos/antututhoi/komikku69/releases/assets/904055823 -H "Accept: application/octet-stream" > k75.apk 2>&1 || curl -sSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/octet-stream" -o k75.apk https://api.github.com/repos/antututhoi/komikku69/releases/assets/904055823); ls -la k75.apk; adb install -r k75.apk 2>&1 | tail -1
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh dumpsys package app.komikku.mod69 | grep -m1 versionCode
