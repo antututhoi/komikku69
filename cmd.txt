@@ -45,3 +45,10 @@ sleep 2
 tapt ^Add the LNReader repo$
 sleep 15
 shot e1
+=== t6
+tapt ^Search…$
+text Royal
+sleep 2
+key BACK
+sleep 1
+shot e2
