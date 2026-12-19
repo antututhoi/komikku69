@@ -132,3 +132,6 @@ sleep 12
 shot i1
 tapt ^Sources$
 sleep 2
+=== t15
+sh logcat -d -b crash | tail -40
+sh logcat -d | grep -i -E "jsplugin|Failed to install" | tail -10
