@@ -65,3 +65,12 @@ shot e4
 sh logcat -d -t 2000 | grep -i -E "JsPlugin|JsSource|rebuildSources|quickjs" | tail -25
 === t9
 sh logcat -d | grep -i -E "jsplugin|JsSource|Royal|FATAL|AndroidRuntime" | tail -30
+=== t10
+sh logcat -c
+tapt ^Extensions$
+sleep 2
+tapt ^Uninstall$
+sleep 4
+tapt ^Install$
+sleep 10
+sh logcat -d | grep -v -E "^--------- beginning" | grep -i -E "JsPlugin|JsSource|Exception|Error|quickjs|komikku" | head -40
