@@ -154,3 +154,17 @@ shot s1
 tapt ^Royal Road$
 sleep 20
 shot s2
+=== t19
+tapt ^Extensions$
+sleep 3
+tapt ^Search…$
+text Royal
+key BACK
+sleep 2
+tapt ^Install$
+sleep 12
+tapt ^Sources$
+sleep 2
+tapt ^Royal Road$
+sleep 25
+shot s3
