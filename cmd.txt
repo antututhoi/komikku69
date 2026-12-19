@@ -193,3 +193,8 @@ down
 down
 sleep 2
 shot d2
+=== t24
+swipe 540 2000 540 600 400
+sleep 2
+swipe 540 2000 540 600 400
+sleep 2
