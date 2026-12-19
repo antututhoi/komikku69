@@ -139,3 +139,18 @@ sh logcat -d | grep -i -E "jsplugin|Failed to install" | tail -10
 sh logcat -d -b crash | grep -v "Suppressed\|DiagnosticCoroutine" | grep -A12 "FATAL EXCEPTION: DefaultDispatcher" | head -60
 === t17
 sh logcat -d -b crash | grep -E "FATAL|Exception:|Caused by|at eu\.kanade|at app\.|at tachiyomi|at mihon|at exh" | grep -v "Suppressed\|Diagnostic" | head -40
+=== t18
+host cd /tmp && curl -sSL -o k77.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k77.apk 2>&1 | tail -1
+sh logcat -c; logcat -b crash -c
+launch app.komikku.mod69
+sleep 8
+tapt ^OK$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Sources$
+sleep 3
+shot s1
+tapt ^Royal Road$
+sleep 20
+shot s2
