@@ -202,3 +202,24 @@ sleep 2
 tapt ^Chapter 70$
 sleep 20
 shot r1
+=== t26
+tap 1006 2263
+sleep 12
+key BACK
+sleep 2
+key BACK
+sleep 1
+key BACK
+sleep 1
+key BACK
+sleep 2
+tapt ^Library$
+sleep 3
+shot l1
+tap 142 212
+sleep 1
+tapt ^Manga$
+sleep 2
+tapt ^Browse$
+sleep 3
+shot m1
