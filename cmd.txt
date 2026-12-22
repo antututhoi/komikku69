@@ -248,3 +248,28 @@ tapt Export list of downloaded
 sleep 6
 sh cat "/sdcard/downloads/69 downloads list.csv"
 sh dumpsys notification --noredact | grep -i -A2 "Listing downloads" | head
+=== v9
+up
+sleep 1
+tapt Export list of downloaded
+sleep 6
+shot s
+sh cat "/sdcard/downloads/69 downloads list.csv"
+sh dumpsys notification --noredact | grep -i -A2 "Listing downloads" | head
+back
+sleep 1
+back
+sleep 1
+tapt ^Browse$
+sleep 2
+tap 142 212
+sleep 2
+tapt ^Novels$
+sleep 2
+tapt ^Extensions$
+sleep 3
+tapt ^Search…$
+text novel
+key BACK
+sleep 2
+shot e
