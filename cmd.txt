@@ -418,3 +418,10 @@ host cd /tmp && python3 -c "import zipfile,xml.dom.minidom as m; z=zipfile.ZipFi
 host sudo snap install epubcheck >/dev/null 2>&1; sudo apt-get install -y epubcheck 2>&1 | tail -1; epubcheck /tmp/b.epub 2>&1 | tail -8
 host curl -sL -m 15 https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json -o /tmp/i.json; ls -la /tmp/i.json; python3 -c "import json; [print(e['pkg'],e['apk'],e['version']) for e in json.load(open('/tmp/i.json')) if any(k in e['pkg'] for k in ('mangahere','mangafox','manhuagui','mangago'))]"
 host for u in https://www.mangahere.cc https://fanfox.net https://www.manhuagui.com https://www.mangago.me; do curl -sL -m 12 -o /dev/null -w "$u %{http_code}\n" -A "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36" $u; done
+=== x5
+host curl -sL -m 15 https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json -o /tmp/i.json; ls -la /tmp/i.json; python3 -c "import json; d=json.load(open('/tmp/i.json')); print(len(d)); [print(e['name'],e['pkg'],e['apk'],e['version']) for e in d if any(k in e['pkg'] for k in ('mangahere','mangafox','manhuagui','mangago'))]"
+back
+sleep 1
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json" app.komikku.mod69
+sleep 6
+shot r
