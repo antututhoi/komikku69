@@ -284,8 +284,19 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         if (s.side) {
             // side view: water and floor behind, (drop shadow), fish, then the surface and what floats on it
             inWorld(c) { tank.drawBack(it) }
-            if (s.shadowOn && s.shadowDark > 0f && s.sideShadow == 0) {
-                pond.shadowVec(s.shadowDist * pond.density, sv)
+            val drop = s.shadowOn && s.shadowDark > 0f && s.sideShadow == 0
+            if (drop) pond.shadowVec(s.shadowDist * pond.density, sv)
+            if (s.minimal) {
+                // flat look: the floor things' shadow stays behind them, so they keep one clean color
+                if (drop && pond.decorList().isNotEmpty()) shadowPass(c, hw, 1) {
+                    it.translate(sv[0], sv[1])
+                    it.saveLayer(null, blackLayer)
+                    tank.drawFloorCasters(it)
+                    it.restore()
+                }
+                inWorld(c) { tank.drawFloorThings(it) }
+            }
+            if (drop) {
                 shadowPass(c, hw, 0) {
                     it.translate(sv[0], sv[1])
                     it.saveLayer(null, blackLayer)

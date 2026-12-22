@@ -555,7 +555,14 @@ class Tank(private val pond: Pond) {
         if (po < 0.99f) c.saveLayerAlpha(pond.left - pond.slack, pond.top - pond.slack, pond.right + pond.slack, pond.bottom + pond.slack, (po * 255).toInt())
         for (pl in pond.plantList()) stem(c, pl)
         if (po < 0.99f) c.restore()
-        // floor things, stacked, with moving light on them (one see-through piece)
+        if (!st.minimal) drawFloorThings(c)
+        drawBottom(c)
+    }
+
+    /** floor things, stacked, with moving light on them (one see-through piece) */
+    fun drawFloorThings(c: Canvas) {
+        val st = pond.settings
+        val top = surface
         val list = pond.decorList()
         val n = min(list.size, dx.size)
         if (n > 0) {
@@ -567,6 +574,13 @@ class Tank(private val pond: Pond) {
             if (light) { pond.light(c, pond.left - pond.slack, top, pond.right + pond.slack, pond.bottom + pond.slack, st.caustics * 9); c.restore() }
             if (fo < 0.99f) c.restore()
         }
+    }
+
+    /** fish shadows on the bottom, bubbles and food */
+    private fun drawBottom(c: Canvas) {
+        val st = pond.settings
+        val top = surface
+        val d = pond.density
         // soft shadows on the tank bottom under each fish (when chosen)
         if (st.shadowOn && st.sideShadow == 1 && st.shadowDark > 0f) {
             p.color = Color.BLACK
@@ -626,11 +640,15 @@ class Tank(private val pond: Pond) {
 
     /** what casts the drop shadow: floor things, fish and the floating plants */
     fun drawCasters(c: Canvas) {
+        if (!pond.settings.minimal) drawFloorCasters(c)
+        drawFish(c)
+        for (pl in pond.plantList()) floatPart(c, pl)
+    }
+
+    fun drawFloorCasters(c: Canvas) {
         val list = pond.decorList()
         val n = min(list.size, dx.size)
         for (i in 0 until n) list[i].drawAt(c, pond, dx[i], dy[i])
-        drawFish(c)
-        for (pl in pond.plantList()) floatPart(c, pl)
     }
 
     /** the surface line with its waves (in front of the fish) */
