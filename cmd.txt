@@ -1,0 +1,40 @@
+=== d1
+host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
+sh appops set com.gor69.aquarium SYSTEM_ALERT_WINDOW allow
+sh am start -n com.gor69.aquarium/.MainActivity
+sleep 3
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='true' /><int name='tab2' value='1' /><boolean name='dayCycle' value='false' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 5
+host adb exec-out screencap -p > /tmp/ctlout/out/d1_fish.png; ls -la /tmp/ctlout/out/d1_fish.png
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d1_fish2.png; ls -la /tmp/ctlout/out/d1_fish2.png
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d1_fish3.png; ls -la /tmp/ctlout/out/d1_fish3.png
+key HOME
+sleep 6
+host adb exec-out screencap -p > /tmp/ctlout/out/d1_home.png; ls -la /tmp/ctlout/out/d1_home.png
+sh dumpsys window windows | grep -c 69-Aquarium
+sh logcat -d -b crash | tail -8
