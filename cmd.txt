@@ -303,3 +303,5 @@ text wuxia
 key BACK
 sleep 2
 shot e
+=== w3
+host for u in https://wuxia.click/ https://www.wuxiaspot.com https://www.wuxiabox.com https://www.wuxiafox.com https://www.wuxiav.com https://wuxiaworld.site https://novelfull.com https://allnovelfull.com https://www.readwn.com https://novelhall.com https://www.fanmtl.com https://freewebnovel.com https://lightnovelpub.me https://readnovelfull.com; do curl -sL -m 12 -o /dev/null -w "$u %{http_code} %{size_download}\n" -A "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36" $u; done
