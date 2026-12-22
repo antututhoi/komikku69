@@ -38,3 +38,35 @@ sleep 6
 host adb exec-out screencap -p > /tmp/ctlout/out/d1_home.png; ls -la /tmp/ctlout/out/d1_home.png
 sh dumpsys window windows | grep -c 69-Aquarium
 sh logcat -d -b crash | tail -8
+=== d2
+sh am start -n com.gor69.aquarium/.MainActivity
+sleep 3
+tap 808 2248
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/d2_paused.png; ls -la /tmp/ctlout/out/d2_paused.png
+key HOME
+sleep 3
+host adb exec-out screencap -p > /tmp/ctlout/out/d2_home.png; ls -la /tmp/ctlout/out/d2_home.png
+sh am start -n com.gor69.aquarium/.MainActivity
+sleep 2
+tap 808 2248
+sleep 1
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='true' /><int name='tab2' value='4' /><boolean name='dayCycle' value='false' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 4
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d2_set1.png; ls -la /tmp/ctlout/out/d2_set1.png
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+swipe 540 2000 540 1300 250
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d2_set2.png; ls -la /tmp/ctlout/out/d2_set2.png
