@@ -470,7 +470,7 @@ class Pond(private val ctx: Context) {
         repeat(60) {
             for (i in hardPlants.indices) for (j in i + 1 until hardPlants.size) {
                 val a = hardPlants[i]; val b = hardPlants[j]
-                if (a.type != b.type) continue
+                if (a.type != b.type && (a.type == PlantType.LOTUS || b.type == PlantType.LOTUS)) continue
                 val need = fullRadius(a) + fullRadius(b) + density
                 var dx = b.ax - a.ax; var dy = b.ay - a.ay
                 var d = hypot(dx, dy)
@@ -885,7 +885,7 @@ class Pond(private val ctx: Context) {
             val a = plants[i]
             for (j in i + 1 until n) {
                 val b = plants[j]
-                val hard = a.type == b.type && a.type.hard
+                val hard = a.type.hard && b.type.hard && (a.type == b.type || (a.type != PlantType.LOTUS && b.type != PlantType.LOTUS))
                 val f = when {
                     hard -> 1f
                     a.type.layer == 3 && b.type.layer == 3 -> 0.75f

@@ -709,14 +709,16 @@ class Fish(
             val d = max(0.001f, hypot(vx, vy))
             vx /= d; vy /= d
             val ang = atan2(pdx * vy - pdy * vx, pdx * vx + pdy * vy)
-            if (abs(ang) > maxBend) {
-                val a = if (ang > 0) maxBend else -maxBend
+            // steep = less room to curl sideways (a wide body would fold over itself)
+            val most = if (flat) maxBend else maxBend * max(0.25f, cos(pit[i]) * cos(pit[i]))
+            if (abs(ang) > most) {
+                val a = if (ang > 0) most else -most
                 val ca = cos(a); val sa = sin(a)
                 vx = pdx * ca - pdy * sa
                 vy = pdx * sa + pdy * ca
             }
             // a joint that points up or down looks shorter from above
-            val seg = if (flat) segLen else segLen * cos(pit[i])
+            val seg = if (flat) segLen else segLen * max(0.52f, cos(pit[i]))
             sx[i] = sx[i - 1] + vx * seg
             sy[i] = sy[i - 1] + vy * seg
             pdx = vx; pdy = vy
@@ -1250,15 +1252,14 @@ class Fish(
         }
         val slope = (hz[0] - hz[n]) / length
         if (flat || abs(slope) < 0.08f) return
-        // three soft steps toward the lower end
+        // many faint steps toward the lower end = a smooth fade
         val tailLow = slope > 0f
-        val k = min(1f, abs(slope) * 1.6f) * 0.17f * am
-        for (step in 0..2) {
-            val m = (n * (0.35f + 0.2f * step)).toInt().coerceIn(1, n - 1)
+        val k = min(1f, abs(slope) * 1.6f) * 0.42f * am / (n - 2)
+        for (m in 1 until n - 1) {
             part(if (tailLow) m else 0, if (tailLow) n else n - m)
             fill(c, line, p, water, k)
         }
-        if (tailLow && species.tail != Tail.NONE) fill(c, tail, p, water, k * 2.4f)
+        if (tailLow && species.tail != Tail.NONE) fill(c, tail, p, water, k * (n - 2))
     }
 
     /** the outline of a piece of the body, joints a..b, into [line] */

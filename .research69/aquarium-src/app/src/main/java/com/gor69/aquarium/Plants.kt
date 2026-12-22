@@ -35,7 +35,7 @@ enum class PlantType(
     REEDS("Reeds", 1f, 0.9f, 4, false),
     PETALS("Petals", 1f, 0.18f, 2, true),
     // v11 (new ones go at the end, so the plants people already have stay the same)
-    HYACINTH("Water hyacinth", 1.3f, 0.85f, 3, true, tall = true),
+    HYACINTH("Water hyacinth", 1.3f, 0.85f, 3, true, hard = true, tall = true),
     POPPY("Water poppy", 1.3f, 0.95f, 1, false, tall = true, pad = true),
     HEART("Floating heart", 1.3f, 0.9f, 1, false, tall = true, pad = true),
     CATTAIL("Cattail", 1f, 0.9f, 4, false),

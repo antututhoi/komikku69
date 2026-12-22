@@ -533,12 +533,20 @@ class Tank(private val pond: Pond) {
             for (k in 0 until 6) {
                 val x0 = pond.left + pond.width * (((k * 0.19f + time * 0.008f * (if (k % 2 == 0) 1f else -0.7f)) % 1f + 1f) % 1f)
                 val w = pond.width * (0.05f + 0.03f * sin(time * 0.3f + k))
-                p.alpha = (st.rays * (2.6f + 2f * sin(time * 0.5f + k * 1.7f))).toInt().coerceIn(0, 46)
-                path.rewind()
-                path.moveTo(x0, top); path.lineTo(x0 + w, top)
-                path.lineTo(x0 + w * 2.2f + pond.height * 0.15f, pond.bottom); path.lineTo(x0 + pond.height * 0.15f, pond.bottom)
-                path.close()
-                c.drawPath(path, p)
+                // fades near both sides, so a beam never pops in or out; four layers make soft edges
+                val ends = min(1f, 4f * min(x0 - pond.left, pond.right - x0) / pond.width)
+                val a = st.rays * (0.95f + 0.75f * sin(time * 0.5f + k * 1.7f)) * ends
+                if (a < 0.8f) continue
+                p.alpha = a.toInt().coerceIn(1, 14)
+                val mid = x0 + w / 2f
+                for (q in 0..3) {
+                    val b = w * (1f - 0.22f * q) / 2f
+                    path.rewind()
+                    path.moveTo(mid - b, top); path.lineTo(mid + b, top)
+                    path.lineTo(mid + b * 3.2f + pond.height * 0.15f, pond.bottom); path.lineTo(mid - b * 3.2f + pond.height * 0.15f, pond.bottom)
+                    path.close()
+                    c.drawPath(path, p)
+                }
             }
             p.alpha = 255
         }
@@ -765,8 +773,8 @@ class Tank(private val pond: Pond) {
                     c.restore()
                 }
                 val rr = Random(pl.seed)
-                for (i in 0 until 16) {
-                    val q = i / 15f
+                for (i in 0 until 34) {
+                    val q = i / 33f
                     p.color = Palettes.mix(0xFFA88BE8.toInt(), 0xFFD6C4FA.toInt(), rr.nextFloat())
                     c.drawCircle(x + (rr.nextFloat() - 0.5f) * r * 0.42f * (1.1f - q * 0.7f), top + bob - r * (0.75f + 0.75f * q), r * 0.09f, p)
                 }
@@ -1402,7 +1410,7 @@ object SideArt {
         if (!toward) {
             // the tail, edge on, behind the body
             fill(p, lk.tail, a * 0.75f)
-            val tl = L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.7f
+            val tl = (L * sp.tailLen.coerceAtLeast(0.15f) * sh.tailK * (0.5f + sp.tailSpread) * 0.7f).coerceAtMost(H * 0.95f)
             r.set(-w * 0.18f + sin(sf.phase) * w * 0.5f, -tl, w * 0.18f + sin(sf.phase) * w * 0.5f, tl); c.drawOval(r, p)
         }
         // side fins sticking out

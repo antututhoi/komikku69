@@ -50,6 +50,8 @@ class Lab {
     }
     @Test fun jumpKoi() = jumpSheet("koi_kohaku")
     @Test fun jumpGold() = jumpSheet("gold_fantail")
+    @Test fun jumpBetta() = jumpSheet("betta")
+    @Test fun jumpButterfly() = jumpSheet("koi_butterfly")
     @Test fun breathe() {
         val v = view(one("koi_sanke").copy(koiJump = false)); val f = v.pond.fish[0]
         repeat(100) { v.step(0.05f) }
