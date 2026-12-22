@@ -313,3 +313,12 @@ sleep 2
 tapt ^Wuxiabox$
 sleep 20
 shot a
+=== w5
+tapt ^Godly Choice System$
+sleep 15
+tap 540 508
+sleep 4
+shot entry
+tapt ^Chapters \(
+sleep 3
+shot panel
