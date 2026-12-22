@@ -63,3 +63,13 @@ sleep 4
 sh input keyevent HOME
 sleep 5
 host adb shell dumpsys gfxinfo com.gor69.aquarium reset > /dev/null; sleep 15; adb shell dumpsys gfxinfo com.gor69.aquarium | grep -E "Total frames|50th percentile|90th percentile"; adb shell top -b -n 1 -d 3 | grep aquarium
+=== L6
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='true' /><int name='style' value='1' /><int name='count' value='12' /><boolean name='dbgJump' value='true' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 4
+host adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE 'text="[A-Z][a-z]+"[^>]*bounds="[^"]*"' | sed -E 's/ .*bounds/ b/' | head -20
+sh input keyevent HOME
+sleep 12
+host adb exec-out screencap -p > /tmp/ctlout/out/L6_home.png; ls -la /tmp/ctlout/out/L6_home.png
+host adb logcat -d -b crash | grep -c "08:[3-5]"; adb shell pidof com.gor69.aquarium
