@@ -83,3 +83,27 @@ host adb exec-out screencap -p > /tmp/ctlout/out/L7_set2200.png; ls -la /tmp/ctl
 sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='1' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
 sleep 14
 host adb exec-out screencap -p > /tmp/ctlout/out/L7_plants.png; ls -la /tmp/ctlout/out/L7_plants.png
+=== L8
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='3' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 12
+sh input swipe 540 2000 540 1250 400
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/L8_w1.png; ls -la /tmp/ctlout/out/L8_w1.png
+sh input swipe 540 2000 540 1250 400
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/L8_w2.png; ls -la /tmp/ctlout/out/L8_w2.png
+sh input swipe 540 2000 540 1250 400
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/L8_w3.png; ls -la /tmp/ctlout/out/L8_w3.png
+sh input swipe 540 2000 540 1250 400
+sleep 2
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='0' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 12
+sh input swipe 540 2000 540 1250 400
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/L8_x1.png; ls -la /tmp/ctlout/out/L8_x1.png
+sh input swipe 540 2000 540 1250 400
+sleep 2
+host adb exec-out screencap -p > /tmp/ctlout/out/L8_x2.png; ls -la /tmp/ctlout/out/L8_x2.png
+sh input swipe 540 2000 540 1250 400
+sleep 2
