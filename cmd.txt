@@ -1,3 +1,8 @@
 === u1
 host apt-get install -y ffmpeg >/dev/null 2>&1; which ffmpeg
 sh dumpsys package app.komikku.mod69 | grep versionName
+=== u2
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow; pm grant app.komikku.mod69 android.permission.POST_NOTIFICATIONS
+launch app.komikku.mod69
+sleep 9
+shot a
