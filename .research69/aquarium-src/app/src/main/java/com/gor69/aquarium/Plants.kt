@@ -209,7 +209,7 @@ class Plant(
         }
         when (type) {
             PlantType.LILY -> lily(c, p, s, r, rr, shadow, ow, d, pond.art, ::oCol)
-            PlantType.LOTUS -> lotusLeaf(c, p, s, r, rr, shadow, ow, d, pond.art, ::oCol)
+            PlantType.LOTUS -> {} // only the flower (Gor: lotus without the leaves)
             PlantType.DUCKWEED -> {
                 val count = (12 + 40 * (r / (pond.plantBase * type.scale))).toInt().coerceAtMost(60)
                 for (i in 0 until count) {

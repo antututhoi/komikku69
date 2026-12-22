@@ -175,6 +175,10 @@ data class AquaSettings(
     val notifFood: Boolean = false,
     /** pause while an app is full screen (videos, games) */
     val pauseFullscreen: Boolean = true,
+    /** 2.5D: deeper fish smaller, fish lean into turns, layers shift a little with tilt */
+    val depth25: Boolean = true,
+    /** sunlight glints sliding on the water surface */
+    val glints: Boolean = true,
     // ---- v9: how the fish move
     val motPersonality: Boolean = true,
     val motStyle: Boolean = true,
@@ -239,6 +243,11 @@ data class AquaSettings(
         fun load(c: Context): AquaSettings {
             val p = prefs(c)
             if (!p.contains("popSeed")) p.edit().putLong("popSeed", Random.nextLong()).apply()
+            return from(p)
+        }
+
+        /** settings from any preferences file (presets are read this way too) */
+        fun from(p: SharedPreferences): AquaSettings {
             val sp = (p.getString("species2", null)?.split(',') ?: DEFAULT_SPECIES)
                 .mapNotNull { Fishes.byId(it.trim()) }
             val pt = (p.getString("plantTypes", null)?.split(',')?.mapNotNull { n -> PlantType.entries.firstOrNull { it.name == n.trim() } }
@@ -355,6 +364,8 @@ data class AquaSettings(
                 pauseFullscreen = p.getBoolean("pauseFullscreen", true),
                 jumpTest = p.getBoolean("dbgJump", false),
                 motPersonality = p.getBoolean("motPersonality", true),
+                depth25 = p.getBoolean("depth25", true),
+                glints = p.getBoolean("glints", true),
                 motStyle = p.getBoolean("motStyle", true),
                 motCurves = p.getBoolean("motCurves", true),
                 motIdle = p.getBoolean("motIdle", true),

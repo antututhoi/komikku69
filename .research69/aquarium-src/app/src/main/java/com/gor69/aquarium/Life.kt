@@ -464,6 +464,7 @@ class Life(private val pond: Pond) {
     // ------------------------------------------------------------ step + draw
 
     fun update(dt: Float) {
+        if (st.glints && !side) updateGlints(dt)
         updateSeason(dt)
         updateJump(dt)
         updateRare(dt)
@@ -478,8 +479,47 @@ class Life(private val pond: Pond) {
         if (pond.night > 0.3f && season() != 4) updateFireflies(dt)
     }
 
+    // ------------------------------------------------------------ surface glints (2.5D water)
+
+    private val GN = 7
+    private val gx = FloatArray(GN); private val gy = FloatArray(GN); private val gAge = FloatArray(GN); private val gLife = FloatArray(GN)
+    private val gAng = FloatArray(GN); private val gLen = FloatArray(GN)
+    private var glintInit = false
+
+    private fun updateGlints(dt: Float) {
+        for (i in 0 until GN) {
+            gAge[i] += dt
+            if (!glintInit || gAge[i] > gLife[i]) {
+                val pt = pond.randomPoint(rnd, d * 10f)
+                gx[i] = pt[0]; gy[i] = pt[1]
+                gAge[i] = if (glintInit) 0f else rnd.nextFloat() * 5f
+                gLife[i] = 4f + rnd.nextFloat() * 5f
+                gAng[i] = -25f + rnd.nextFloat() * 50f
+                gLen[i] = d * (14f + rnd.nextFloat() * 22f)
+            }
+            // slide slowly with the light
+            gx[i] += d * 3f * dt; gy[i] += d * 1.2f * dt
+        }
+        glintInit = true
+    }
+
+    private fun drawGlints(c: Canvas, p: Paint) {
+        val k = (1f - 0.8f * pond.night)
+        for (i in 0 until GN) {
+            val u = gAge[i] / gLife[i]
+            val a = sin(u * PI.toFloat()) * k
+            if (a <= 0.02f) continue
+            c.save(); c.translate(gx[i], gy[i]); c.rotate(gAng[i])
+            p.color = Color.WHITE
+            p.alpha = (34 * a).toInt(); rect.set(-gLen[i], -d * 2.4f, gLen[i], d * 2.4f); c.drawOval(rect, p)
+            p.alpha = (60 * a).toInt(); rect.set(-gLen[i] * 0.55f, -d * 0.9f, gLen[i] * 0.55f, d * 0.9f); c.drawOval(rect, p)
+            c.restore()
+        }
+    }
+
     /** above the water: season things, the frog, jumping fish, flyers, fireflies */
     fun drawAir(c: Canvas, p: Paint, s: Paint, drawJumper: (Canvas, Fish) -> Unit) {
+        if (st.glints && !side && !pond.art) drawGlints(c, p)
         drawSeason(c, p, s)
         drawFrog(c, p, s)
         jumper?.let { if (!side) drawJumper(c, it) }

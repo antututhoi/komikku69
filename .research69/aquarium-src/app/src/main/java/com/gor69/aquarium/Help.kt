@@ -3,6 +3,9 @@ package com.gor69.aquarium
 /** What each setting does: shown when you hold a setting's icon. */
 object Help {
     private val all = mapOf(
+        "2.5D depth" to "Deep fish look a little smaller than fish near the surface, fish lean into their turns, and the floor shifts a little when you tilt the phone (with Tilt on).",
+        "Sunlight glints on the water" to "Soft light streaks slide slowly over the water surface, above the fish. Fainter at night.",
+        "App color now" to "The color the app uses now. Tap it to pick your own (this switches App color to Custom).",
         "Personality per fish" to "Every fish gets its own character: busy or lazy, bold or shy, curious, social or a loner, a wanderer or a straight swimmer. Two fish of the same type move differently.",
         "Each type swims its own way" to "Koi glide with slow strong strokes and lazy S-curves. Fancy goldfish waddle, hover and back up. Neon, danio and guppy dart and zigzag. Betta, angelfish and molly drift slowly. Puffer and clownfish paddle and turn on the spot. Cory and pleco hop along the bottom and rest long.",
         "Curved paths & banking turns" to "Fish swim in gentle curves instead of straight lines. Fast fish turn in a wide arc and keep turning the same way; slow fish can turn on the spot.",

@@ -56,6 +56,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         override fun onReceive(c: Context, i: Intent) {
             // safety: the screen going off always ends touch mode
             if (i.action == Intent.ACTION_SCREEN_OFF) setTouchMode(false)
+            // a new screen: forget the old "an app is full screen" (it is checked again right away)
+            if (i.action == Intent.ACTION_SCREEN_ON) fullscreen = false
             applyRunState()
         }
     }
@@ -75,7 +77,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private val watchdog = object : Runnable {
         override fun run() {
             val v = view ?: return
-            if (shouldDraw() && !ambient()) {
+            if (shouldDraw() && !ambient() && !inFullscreenApp()) {
                 if (!v.isRunning || v.visibility != View.VISIBLE) {
                     applyRunState()
                 } else if (SystemClock.uptimeMillis() - v.lastFrameUptime > 1500) {
@@ -127,9 +129,15 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private fun shouldDraw(): Boolean {
         val amb = ambient()
         return (screenOn() || amb) && !(settings.pauseInSaver && pm.isPowerSaveMode) &&
-            !(!amb && settings.pauseFullscreen && fullscreen) &&
+            !paused() &&
             !(settings.hideInApp && AquaSettings.prefs(ctx).getBoolean("appOpen", false))
     }
+
+    /** paused by you (app or notification): the fish stop and hide, nothing is closed */
+    private fun paused() = AquaSettings.prefs(ctx).getBoolean("paused", false)
+
+    /** hidden only because an app is full screen: the layer stays (empty) so it can see the app leave */
+    private fun inFullscreenApp(): Boolean = !ambient() && settings.pauseFullscreen && fullscreen
 
     /** a new fish view with its listeners */
     private fun newView(): AquariumView {
@@ -245,7 +253,9 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     }
 
     /** touches pass through a normal overlay only when it is at most 80% visible (Android 12+) */
-    private fun layerAlpha() = if (normal) settings.opacity.coerceAtMost(AquaSettings.NORMAL_MAX_OPACITY) else settings.opacity
+    // Android lets touches pass through other apps' layers only up to 80% visible; stay a hair under
+    // it so rounding can never make the fish block your taps
+    private fun layerAlpha() = if (normal) settings.opacity.coerceAtMost(AquaSettings.NORMAL_MAX_OPACITY - 0.01f) else settings.opacity
 
     // ---------------------------------------------------------------- show / hide
 
@@ -326,7 +336,14 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val v = view ?: return
         v.setAmbient(ambient(), settings.aodDim / 100f)
         tilt.set(settings.tilt && shouldDraw() && !ambient())
-        if (shouldDraw()) {
+        if (shouldDraw() && inFullscreenApp()) {
+            // keep the (empty) layer visible: a hidden layer would never hear that the video ended
+            if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
+            v.stop()
+            v.blank = true
+            v.invalidate()
+        } else if (shouldDraw()) {
+            v.blank = false
             if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
             if (!v.isRunning) v.start()
             v.invalidate()

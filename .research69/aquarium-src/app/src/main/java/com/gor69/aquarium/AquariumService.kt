@@ -39,7 +39,7 @@ class AquariumService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
 
     /** stop when the user presses Stop or switches to full visibility */
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
-        if (key == "touchMode") Notif.post(this)
+        if (key == "touchMode" || key == "paused") Notif.post(this)
         if (key == "running" || key == "fullMode") {
             val s = AquaSettings.load(this)
             if (!s.running || s.fullMode) stopSelf()

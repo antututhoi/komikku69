@@ -212,7 +212,11 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
 
     // ---------------------------------------------------------------- drawing
 
+    /** paused in a full-screen app: draw nothing */
+    var blank = false
+
     override fun onDraw(canvas: Canvas) {
+        if (blank) return
         if (pond.fish.isEmpty()) return
         val s = pond.settings
         if (s.side) { tank.prepare(); SideArt.pond_night = pond.night } else pond.prepare()
@@ -295,7 +299,11 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             inWorld(c) { pond.life.drawAir(it, fill, stroke) { _, _ -> } }
             return
         }
-        inWorld(c) { pond.drawFloor(it) }
+        inWorld(c) {
+            // 2.5D: the deep floor shifts a little the other way when you tilt the phone
+            if (s.depth25 && s.tilt) it.translate(-pond.tiltX * pond.density * 7f, -pond.tiltY * pond.density * 7f)
+            pond.drawFloor(it)
+        }
         val shadows = s.shadowOn && s.shadowDark > 0f
         if (shadows) {
             shadowPass(c, hw, 0) { pond.drawFishShadows(it, shadowPaint); if (!s.plantShade) pond.drawPlantShadows(it, shadowPaint) }

@@ -133,6 +133,112 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private lateinit var tank: FrameLayout
     private lateinit var tankBox: FrameLayout
     private lateinit var eye: ImageView
+    private lateinit var pauseBtn: ImageView
+    private lateinit var presetBox: LinearLayout
+
+    // ---------------------------------------------------------------- presets (10 slots)
+
+    /** things that are not settings: never saved in a preset */
+    private val notSaved = setOf("running", "paused", "appOpen", "tab2", "foodPing", "touchMode", "plantBorn", "dbgJump", "scrollY")
+
+    private fun snapshot(): String {
+        val o = org.json.JSONObject()
+        for ((k, v) in prefs.all) {
+            if (k in notSaved || k.startsWith("preset")) continue
+            val e = org.json.JSONObject()
+            when (v) {
+                is Boolean -> e.put("b", v)
+                is Int -> e.put("i", v)
+                is Long -> e.put("l", v)
+                is Float -> e.put("f", v.toDouble())
+                is String -> e.put("s", v)
+                is Set<*> -> e.put("ss", org.json.JSONArray(v.map { it.toString() }))
+                else -> continue
+            }
+            o.put(k, e)
+        }
+        return o.toString()
+    }
+
+    private fun restore(json: String) {
+        val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return
+        val ed = prefs.edit()
+        // settings the preset doesn't have go back to their defaults
+        for (k in prefs.all.keys) if (k !in notSaved && !k.startsWith("preset") && !o.has(k)) ed.remove(k)
+        for (k in o.keys()) {
+            val e = o.getJSONObject(k)
+            when {
+                e.has("b") -> ed.putBoolean(k, e.getBoolean("b"))
+                e.has("i") -> ed.putInt(k, e.getInt("i"))
+                e.has("l") -> ed.putLong(k, e.getLong("l"))
+                e.has("f") -> ed.putFloat(k, e.getDouble("f").toFloat())
+                e.has("s") -> ed.putString(k, e.getString("s"))
+                e.has("ss") -> { val a = e.getJSONArray("ss"); ed.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
+            }
+        }
+        ed.apply()
+    }
+
+    /** one line about a preset: how many fish of which groups, plants, view, layout */
+    private fun presetSummary(json: String): String {
+        // read it through the normal loader on a scratch copy
+        val tmp = getSharedPreferences("preset_peek", MODE_PRIVATE)
+        tmp.edit().clear().apply()
+        val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return ""
+        val ed = tmp.edit()
+        for (k in o.keys()) { val e = o.getJSONObject(k)
+            when { e.has("b") -> ed.putBoolean(k, e.getBoolean("b")); e.has("i") -> ed.putInt(k, e.getInt("i")); e.has("l") -> ed.putLong(k, e.getLong("l"))
+                e.has("f") -> ed.putFloat(k, e.getDouble("f").toFloat()); e.has("s") -> ed.putString(k, e.getString("s"))
+                e.has("ss") -> { val a = e.getJSONArray("ss"); ed.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) } } }
+        ed.commit()
+        val st = AquaSettings.from(tmp)
+        val groups = st.species.map { it.group }.distinct().take(3).joinToString(", ").ifEmpty { "no fish types" }
+        val view = if (st.viewMode == 1) "Side view" else "Top view"
+        val lay = if (st.edgeRing) "Edges" else if (st.fullArea) "Full screen" else "Area"
+        return "${st.count} fish · $groups · ${st.plantCount} plants · $view · $lay"
+    }
+
+    private fun paintPresets() {
+        if (!::presetBox.isInitialized) return
+        presetBox.removeAllViews()
+        for (i in 1..10) {
+            val data = prefs.getString("preset_$i", null)
+            val name = prefs.getString("presetName_$i", null) ?: "Slot $i"
+            if (i > 1) presetBox.addView(divider())
+            val title = text(name, 15f, if (data != null) ui.text else ui.sub, bold = data != null)
+            val sub = text(if (data != null) presetSummary(data) else "Empty", 12f, ui.sub)
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(title); addView(sub)
+                setOnLongClickListener {
+                    val input = android.widget.EditText(this@MainActivity).apply { setText(name); setSingleLine() }
+                    dialog().setTitle("Name of slot $i").setView(input)
+                        .setPositiveButton("Save") { _, _ -> prefs.edit().putString("presetName_$i", input.text.toString().trim().ifEmpty { "Slot $i" }).apply(); paintPresets() }
+                        .setNegativeButton("Cancel", null).show()
+                    true
+                }
+            }
+            val rowV = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(14), px(10), px(10), px(10))
+                addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(smallButton("Save") {
+                    prefs.edit().putString("preset_$i", snapshot()).apply()
+                    Toast.makeText(this@MainActivity, "Saved in $name", Toast.LENGTH_SHORT).show()
+                    paintPresets()
+                })
+                if (data != null) {
+                    addView(smallButton("Load") { restore(data); Toast.makeText(this@MainActivity, "Loaded $name", Toast.LENGTH_SHORT).show(); recreate() })
+                    addView(smallButton("✕") {
+                        dialog().setTitle("Empty $name?").setPositiveButton("Empty it") { _, _ -> prefs.edit().remove("preset_$i").remove("presetName_$i").apply(); paintPresets() }
+                            .setNegativeButton("Cancel", null).show()
+                    })
+                }
+            }
+            presetBox.addView(rowV)
+        }
+    }
     private lateinit var shizukuText: TextView
     private lateinit var swimText: TextView
     private lateinit var notifText: TextView
@@ -269,7 +375,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         fishTab.addView(section("How they move"))
         fishTab.addView(card(
-            toggle(R.drawable.ic_fish, "Personality per fish", s.motPersonality, battery = 0) { put("motPersonality", it) },
+            toggle(R.drawable.ic_mood, "Personality per fish", s.motPersonality, battery = 0) { put("motPersonality", it) },
             divider(),
             toggle(R.drawable.ic_fishline, "Each type swims its own way", s.motStyle, battery = 0) { put("motStyle", it) },
             divider(),
@@ -352,11 +458,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             number(R.drawable.ic_ripple, "Bubbles", s.bubbles, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("bubbles", it) },
         ))
-        floorTab.addView(section("Deep look on the fish"))
-        floorTab.addView(card(
+        fishTab.addView(section("Deep look on the fish"))
+        fishTab.addView(card(
             toggle(R.drawable.ic_fishline, "Deep water look on the fish", s.fishFx, battery = 2) { put("fishFx", it) },
             divider(),
-            toggle(R.drawable.ic_link, "Same as the floor (lighter)", s.fishLink, battery = 0) { put("fishLink", it); recreate() },
+            toggle(R.drawable.ic_link, "Same as the floor (lighter)", s.fishLink, battery = 0) { on ->
+                // unlinking starts the fish's own values from the floor's, so nothing jumps
+                if (!on) prefs.edit().putInt("fishTint", s.floorTint).putInt("fishBlur", s.floorBlur).putInt("fishLight", s.caustics).putInt("fishWater", s.waterColor).apply()
+                put("fishLink", on); recreate()
+            },
             *(if (s.fishLink) emptyArray() else arrayOf(
                 divider(),
                 row(R.drawable.ic_palette, "Water color on the fish", swatchButton("fishWater", 0xFF1E5A64.toInt(), "Water color on the fish")),
@@ -368,7 +478,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 number(R.drawable.ic_theme, "Light patterns", s.fishLight, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("fishLight", it) },
             )),
         ))
-        floorTab.addView(note(if (s.fishLink) "Linked: the fish get a lighter copy of the floor's look (they swim near the surface). Turn the link off to set the fish on their own."
+        fishTab.addView(note(if (s.fishLink) "Linked: the fish get a lighter copy of the floor's look (they swim near the surface). Turn the link off to set the fish on their own."
             else "The fish have their own deep water look now."))
 
         // ================= WATER
@@ -400,12 +510,16 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         waterTab.addView(section("Life around the pond"))
         val seasons = listOf("Auto (from the date)", "Spring: sakura petals", "Summer: more dragonflies", "Autumn: falling leaves", "Winter: snow", "Off")
         waterTab.addView(card(
+            toggle(R.drawable.ic_area, "2.5D depth", s.depth25, battery = 0) { put("depth25", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Sunlight glints on the water", s.glints, battery = 1) { put("glints", it) },
+            divider(),
             toggle(R.drawable.ic_theme, "Day and night colors", s.dayCycle, battery = 1) { put("dayCycle", it) },
             divider(),
             number(R.drawable.ic_leaf, "Season", s.season, 0, 5, 1, { seasons[it] }, battery = 1) { put("season", it) },
             number(R.drawable.ic_leaf, "Petals, leaves, snow", s.seasonAmount, 1, 10, 1, { "$it" }, battery = 1) { put("seasonAmount", it) },
             divider(),
-            toggle(R.drawable.ic_fish, "Visitors (dragonflies, butterflies, frog, fireflies)", s.visitors, battery = 1) { put("visitors", it) },
+            toggle(R.drawable.ic_butterfly, "Visitors (dragonflies, butterflies, frog, fireflies)", s.visitors, battery = 1) { put("visitors", it) },
             divider(),
             toggle(R.drawable.ic_fishline, "Koi jump out of the water", s.koiJump, battery = 0) { put("koiJump", it) },
             divider(),
@@ -508,9 +622,15 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
             "\n\nPixel filter: the normal picture made blocky. Pixel art: hard pixels with outlines and flat colors."))
 
+        setTab.addView(section("Presets"))
+        presetBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        setTab.addView(card(presetBox))
+        paintPresets()
+        setTab.addView(note("Save: keeps every setting in that slot. Load: puts them all back. Hold a name to rename it."))
+
         setTab.addView(section("Wallpaper & screen saver"))
         setTab.addView(card(
-            row(R.drawable.ic_fish, "Set as live wallpaper", smallButton("Set") {
+            row(R.drawable.ic_wallpaper, "Set as live wallpaper", smallButton("Set") {
                 val i = Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
                     .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(this, AquaWallpaper::class.java))
                 runCatching { startActivity(i) }.onFailure { runCatching { startActivity(Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } }
@@ -556,6 +676,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 if (it == 2) editColor("App color", prefs.getInt("accentColor", ui.accent)) { c -> prefs.edit().putInt("accentColor", c).apply(); recreate() }
                 else recreate()
             },
+            row(R.drawable.ic_palette, "App color now", Swatch(this, ui.accent, ui.line).apply {
+                layoutParams = LinearLayout.LayoutParams(px(38), px(38))
+                setOnClickListener {
+                    editColor("App color", ui.accent) { c -> prefs.edit().putInt("accentColor", c).putInt("accentMode", 2).apply(); recreate() }
+                }
+            }),
             divider(),
             row(R.drawable.ic_palette, "Preview background", swatchButton("previewBg", 0xFF0B1A22.toInt(), "Preview background") { c -> tank.background = round(c, 14f) }),
             divider(),
@@ -583,6 +709,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             }
         }
         paintEye()
+        pauseBtn = ImageView(this).apply {
+            imageTintList = ColorStateList.valueOf(ui.text)
+            background = round(ui.chip, 26f)
+            setPadding(px(14), px(14), px(14), px(14))
+            setOnClickListener { put("paused", !prefs.getBoolean("paused", false)); refresh() }
+        }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ui.bg)
@@ -599,6 +731,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                     addView(startText)
                     setOnClickListener { toggle() }
                 }, LinearLayout.LayoutParams(0, px(52), 1f))
+                addView(pauseBtn, LinearLayout.LayoutParams(px(52), px(52)).apply { marginStart = px(10) })
                 addView(eye, LinearLayout.LayoutParams(px(52), px(52)).apply { marginStart = px(10) })
             })
         }
@@ -1168,7 +1301,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         val s = AquaSettings.load(this)
         preview.settings = s
         preview.alpha = s.opacity
-        if (key == "running" || key == "fullMode") refresh()
+        if (key == "running" || key == "fullMode" || key == "paused" || key == "touchMode") refresh()
         paintSwim()
     }
 
@@ -1183,9 +1316,16 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             else -> "Start aquarium"
         }
         startIcon.setImageResource(if (on) R.drawable.ic_stop else R.drawable.ic_play)
+        val paused = prefs.getBoolean("paused", false)
+        if (::pauseBtn.isInitialized) {
+            pauseBtn.visibility = if (on) View.VISIBLE else View.GONE
+            pauseBtn.setImageResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
+            pauseBtn.contentDescription = if (paused) "Resume the fish" else "Pause the fish"
+        }
         startIcon.imageTintList = ColorStateList.valueOf(ui.onAccent)
         permText.text = when {
             on && !can && st.fullMode -> "Waiting for 69-Aquarium to be turned on in Accessibility"
+            on && paused -> "Paused · tap ▶ to bring the fish back"
             on && st.touchMode -> "Touch mode on · hold 2 s on the water to leave"
             on -> "Swimming over your apps · touches go through"
             !can && st.fullMode -> "Needs 69-Aquarium turned on in Accessibility"
@@ -1196,6 +1336,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
     private fun toggle() {
         val st = AquaSettings.load(this)
+        put("paused", false)
         if (st.running) {
             put("running", false)
             startService(Intent(this, AquariumService::class.java).setAction(AquariumService.ACTION_STOP))

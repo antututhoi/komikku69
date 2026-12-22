@@ -314,6 +314,10 @@ object Critters {
         val rad = L * f.species.width * (1f + 0.14f * sin(f.phase))
         val bx = f.x
         val by = f.y
+        // the tentacles hang below the bell and trail behind it while it drifts (the bell itself doesn't turn)
+        val drift = (f.speed / max(1f, L * 0.4f)).coerceIn(0f, 1f)
+        val trX = -cos(f.heading) * rad * 0.7f * drift
+        val trY = -sin(f.heading) * rad * 0.7f * drift
         when (f.species.variant) {
             1 -> { // moon jelly
                 line(s, lk.fin, am, max(d * 0.6f, L * 0.01f))
@@ -329,8 +333,8 @@ object Critters {
                     var px = bx + cos(a) * rad; var py = by + sin(a) * rad
                     for (j in 1..6) {
                         val w = sin(f.phase * 0.7f - j * 0.8f + k) * rad * 0.25f
-                        val nx = px + cos(a) * rad * 0.35f - sin(a) * w * 0.3f
-                        val ny = py + sin(a) * rad * 0.35f + cos(a) * w * 0.3f
+                        val nx = px + cos(a) * rad * 0.22f - sin(a) * w * 0.3f + trX * 0.3f
+                        val ny = py + sin(a) * rad * 0.22f + cos(a) * w * 0.3f + trY * 0.3f
                         c.drawLine(px, py, nx, ny, s); px = nx; py = ny
                     }
                 }
@@ -343,7 +347,7 @@ object Critters {
                 for (k in 0 until 40) {
                     val a = k * PI.toFloat() / 20f
                     val len = rad * (1.6f + 0.6f * sin(k * 1.7f)) + sin(f.phase * 0.6f + k) * rad * 0.2f
-                    c.drawLine(bx + cos(a) * rad * 0.5f, by + sin(a) * rad * 0.5f, bx + cos(a + 0.15f * sin(f.phase + k)) * len, by + sin(a + 0.15f * sin(f.phase + k)) * len, s)
+                    c.drawLine(bx + cos(a) * rad * 0.5f, by + sin(a) * rad * 0.5f, bx + cos(a + 0.15f * sin(f.phase + k)) * len + trX * 1.4f, by + sin(a + 0.15f * sin(f.phase + k)) * len + trY * 1.4f, s)
                 }
                 fill(c, p, lk.body, am) {
                     for (k in 0 until 8) { val a = k * PI.toFloat() / 4f; c.drawCircle(bx + cos(a) * rad * 0.55f, by + sin(a) * rad * 0.55f, rad * 0.5f, p) }

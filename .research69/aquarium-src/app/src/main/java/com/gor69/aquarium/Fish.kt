@@ -76,6 +76,8 @@ class Fish(
     private var turnSide = 0f
     private var circleA = 0f
     private var circleOff = 0f
+    /** leaning into a turn (2.5D) */
+    private var roll = 0f
     private var gulped = false
     /** going up to a ripple at (tx, ty) to breathe */
     private var toRipple = false
@@ -230,9 +232,20 @@ class Fish(
         // favorite spot: shy fish go home more often
         val homeBias = if (s.motPersonality) 0.18f + 0.3f * (1f - pers.bold) else 0.3f
         if (s.motHome && rnd.nextFloat() < homeBias) { homeTarget(p); return }
-        val pt = p.target(rnd, x, y, length * 0.8f)
-        tx = pt[0]
-        ty = pt[1]
+        // look at a few places and mostly pick one ahead and not too close: fewer sudden U-turns,
+        // most of all in the narrow edge layout
+        var bx = x; var by = y; var best = Float.MAX_VALUE
+        for (k in 0 until 3) {
+            val pt = p.target(rnd, x, y, length * 0.8f)
+            val ddx = pt[0] - x; val ddy = pt[1] - y
+            val dist = hypot(ddx, ddy)
+            var turn = abs(atan2(ddy, ddx) - heading)
+            if (turn > PIf) turn = TAU - turn
+            val score = turn + (if (dist < length * 2.5f) 1.5f else 0f) + rnd.nextFloat() * 0.8f
+            if (score < best) { best = score; bx = pt[0]; by = pt[1] }
+        }
+        tx = bx
+        ty = by
     }
 
     /** somewhere near its favorite spot (a plant it likes, or a place in the pond) */
@@ -475,14 +488,15 @@ class Fish(
             dy += (ty - y) / d
         }
         val wanderW = (if (mode == CHASE || mode == EAT || mode == FOLLOW) 0.1f else 0.35f) *
-            (if (st.motPersonality) pers.wander else 1f)
+            (if (st.motPersonality) pers.wander else 1f) * (if (species.kind == Kind.JELLY) 0.2f else 1f)
         dx += cos(wanderAng) * wanderW
         dy += sin(wanderAng) * wanderW
         // natural curves: the route bends in slow S-curves instead of a straight line to the goal
-        if (st.motCurves && mode != EAT && mode != CHASE && mode != FLEE && mode != INSPECT) {
+        if (st.motCurves && mode != EAT && mode != CHASE && mode != FLEE && mode != INSPECT && species.kind != Kind.JELLY) {
             val ph = if (st.motPersonality) pers.curvePhase else 0f
             val sp = if (st.motPersonality) pers.curveSpeed else 1f
-            val bend = g.curve * sin(time * g.curveFreq * sp + ph) * (if (st.motPersonality) pers.wander else 1f)
+            val bend = g.curve * sin(time * g.curveFreq * sp + ph) * (if (st.motPersonality) pers.wander else 1f) *
+                (if (p.isRing) 0.4f else 1f) // narrow edges: gentler curves
             val ca = cos(bend); val sa = sin(bend)
             val ndx = dx * ca - dy * sa
             dy = dx * sa + dy * ca
@@ -542,8 +556,10 @@ class Fish(
                 if (turnSide != 0f && diff * turnSide < 0f) diff += turnSide * TAU
                 rate *= 1.3f - 0.55f * fast
             }
+            // a jellyfish just drifts: it hardly turns at all (its tentacles trail behind on their own)
+            if (species.kind == Kind.JELLY) rate = min(rate, 0.3f)
             val want = (diff * 2.2f).coerceIn(-rate, rate)
-            angVel += (want - angVel) * min(1f, 3.5f * dt)
+            angVel += (want - angVel) * min(1f, (if (species.kind == Kind.JELLY) 1f else 3.5f) * dt)
         } else {
             angVel *= 1f - min(1f, 2f * dt)
         }
@@ -559,6 +575,9 @@ class Fish(
         }
         heading += angVel * dt
         speed *= 1f - min(0.3f, abs(angVel) * dt * 0.4f)
+        // 2.5D: the fish leans (rolls) into its turns
+        val rollGoal = if (st.depth25 && species.kind == Kind.FISH) (angVel * 0.35f).coerceIn(-0.5f, 0.5f) else 0f
+        roll += (rollGoal - roll) * min(1f, 4f * dt)
 
         // ---- move: head first, body follows (joints bend only so far) ----
         if (st.motIdle && g.backs && backT <= 0f && speed < length * 0.15f && mode != REST && rnd.nextFloat() < dt * 0.15f) {
@@ -668,11 +687,14 @@ class Fish(
             if (species.kind == Kind.RAY) h *= 1f + 0.1f * sin(phase * 1.3f - t * 7f)
             if (species.special == Special.PUFF) h *= 1f + (puffW - 1f) * (1f - abs(t - 0.4f) * 1.6f).coerceIn(0f, 1f)
             if (species.kind == Kind.FISH && species.special != Special.PUFF && t < 0.25f) h *= 1f + 0.03f * sin(breath)
+            // leaning over: seen a bit from the side, so it looks narrower
+            h *= 1f - 0.22f * abs(roll)
             half[i] = h
         }
         if (species.kind == Kind.JELLY) return
-        outline(body, 1f)
-        outline(ridge, 0.34f)
+        outline(body, 1f, 0f)
+        // the back (ridge) moves toward the inside of the turn when the fish leans
+        outline(ridge, 0.34f, roll * 0.55f)
         buildTail()
         val fp = species.widePos * 0.65f
         if (species.pectoral > 0f) {
@@ -686,15 +708,15 @@ class Fish(
         if (species.dorsal > 0f) buildDorsal()
     }
 
-    private fun outline(p: Path, scale: Float) {
+    private fun outline(p: Path, scale: Float, shift: Float) {
         p.rewind()
         val nose = if (species.kind == Kind.SERPENT) 0.3f else 0.42f
         val hx = cx[0] + (cx[0] - cx[1]) * nose
         val hy = cy[0] + (cy[0] - cy[1]) * nose
-        fun lx(i: Int) = cx[i] + nx[i] * half[i] * scale
-        fun ly(i: Int) = cy[i] + ny[i] * half[i] * scale
-        fun rx(i: Int) = cx[i] - nx[i] * half[i] * scale
-        fun ry(i: Int) = cy[i] - ny[i] * half[i] * scale
+        fun lx(i: Int) = cx[i] + nx[i] * half[i] * (scale + shift)
+        fun ly(i: Int) = cy[i] + ny[i] * half[i] * (scale + shift)
+        fun rx(i: Int) = cx[i] - nx[i] * half[i] * (scale - shift)
+        fun ry(i: Int) = cy[i] - ny[i] * half[i] * (scale - shift)
         p.moveTo(hx, hy)
         p.quadTo(lx(0), ly(0), (lx(0) + lx(1)) / 2, (ly(0) + ly(1)) / 2)
         for (i in 1 until n) p.quadTo(lx(i), ly(i), (lx(i) + lx(i + 1)) / 2, (ly(i) + ly(i + 1)) / 2)

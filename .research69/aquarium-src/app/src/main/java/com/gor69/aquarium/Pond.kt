@@ -978,7 +978,8 @@ class Pond(private val ctx: Context) {
             shadowVec(d * (0.4f + 0.8f * f.z + 3.5f * lift), sv)
             c.save()
             c.translate(sv[0], sv[1])
-            if (lift > 0f) c.scale(1f + 0.3f * lift, 1f + 0.3f * lift, f.x, f.y)
+            val k = depthScale(f) * (1f + 0.3f * lift)
+            if (k != 1f) c.scale(k, k, f.x, f.y)
             f.drawShadow(c, p)
             c.restore()
         }
@@ -1001,8 +1002,15 @@ class Pond(private val ctx: Context) {
         c.restore()
     }
 
+    /** 2.5D: a deep fish looks a little smaller than one near the surface */
+    fun depthScale(f: Fish) = if (settings.depth25 && f.species.kind == Kind.FISH) 0.86f + 0.16f * f.z else 1f
+
     fun drawFish(c: Canvas, fill: Paint, stroke: Paint) {
-        for (f in order) if (f.jumpT < 0f) f.draw(c, fill, stroke, this)
+        for (f in order) if (f.jumpT < 0f) {
+            val k = depthScale(f)
+            if (k != 1f) { c.save(); c.scale(k, k, f.x, f.y); f.draw(c, fill, stroke, this); c.restore() }
+            else f.draw(c, fill, stroke, this)
+        }
     }
 
     private val cam = android.graphics.Camera()

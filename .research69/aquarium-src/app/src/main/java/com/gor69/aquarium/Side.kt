@@ -672,8 +672,6 @@ class Tank(private val pond: Pond) {
             PlantType.LOTUS -> {
                 s.color = Palettes.mix(green(pl), Color.BLACK, 0.2f); s.alpha = 230
                 s.strokeWidth = max(1.2f, d * 1.8f * k)
-                path.rewind(); path.moveTo(x, g); path.quadTo(x + sway, (top + g) / 2f, x + sway * 0.5f, top - r * 0.6f)
-                c.drawPath(path, s)
                 path.rewind(); path.moveTo(x + r * 0.15f, g); path.quadTo(x + r * 0.4f + sway, (top + g) / 2f, x + r * 0.45f + sway, top - r * 1.15f)
                 c.drawPath(path, s)
             }
@@ -726,16 +724,7 @@ class Tank(private val pond: Pond) {
                 outline(c, gcol)
             }
             PlantType.LOTUS -> {
-                val lx = x + sin(time * 0.6f + pl.seed % 9) * r * 0.075f
-                val ly = top - r * 0.6f
-                // a cupped leaf held above the water
-                p.color = Palettes.mix(gcol, 0xFF6FA88A.toInt(), 0.45f)
-                path.rewind()
-                path.moveTo(lx - r, ly - r * 0.12f)
-                path.quadTo(lx, ly + r * 0.32f, lx + r, ly - r * 0.12f)
-                path.quadTo(lx, ly + r * 0.05f, lx - r, ly - r * 0.12f)
-                c.drawPath(path, p)
-                outline(c, p.color)
+                // only the flower on its stem (no leaf)
                 // the flower on its own stem
                 val fx = x + r * 0.45f + sin(time * 0.6f + pl.seed % 9) * r * 0.15f
                 val fy = top - r * 1.15f
