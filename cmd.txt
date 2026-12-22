@@ -1,3 +1,5 @@
 === L1
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
+=== L2
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
