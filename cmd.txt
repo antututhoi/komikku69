@@ -49,3 +49,6 @@ sleep 15
 tapt ^Add to library$
 sleep 3
 shot b
+=== u4
+host curl -s -o /dev/null -w "baca %{http_code}\n" -A "Mozilla/5.0" https://bacalightnovel.co/; for u in https://novelfire.net https://www.wuxiaworld.com https://www.scribblehub.com https://novelbin.com https://archiveofourown.org https://boxnovel.com https://ranobes.top https://www.lightnovelworld.org https://syosetu.com https://ncode.syosetu.com https://kakuyomu.jp https://www.freewebnovel.com https://www.gutenberg.org https://api.mangadex.org/manga https://mangakatana.com https://comix.to; do curl -s -m 12 -o /dev/null -w "$u %{http_code}\n" -A "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile" $u; done
+sh logcat -d | grep -i -E "JsSource|JsPlugin|HTTP error|Cloudflare" | tail -12
