@@ -425,3 +425,31 @@ sleep 1
 sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json" app.komikku.mod69
 sleep 6
 shot r
+=== y1
+host cd /tmp && curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk 2>&1 | tail -1
+sh logcat -b crash -c
+launch app.komikku.mod69
+sleep 9
+tapt ^OK$
+sleep 2
+tapt ^Godly Choice System$
+sleep 6
+tapt ^Chapters \(
+sleep 3
+tapt ^Chapter 4360$
+sleep 6
+tap 881 213
+sleep 2
+tapt Find in this chapter
+sleep 1
+text Xiao
+sleep 2
+shot find
+back
+sleep 1
+tap 881 213
+sleep 2
+back
+sleep 3
+shot panel
+sh logcat -d -b crash | head -5
