@@ -436,9 +436,10 @@ class Life(private val pond: Pond) {
                 val at = splashAt
                 at[0] = 0.02f; at[1] = Fish.JUMP_LAG / q; at[2] = 1f / q; at[3] = 0.98f
                 while (splashed < 4 && j.jumpT >= at[splashed] && before <= 1f) {
-                    val i = j.waterline()
-                    val wx = if (i > 0) j.lineX(i) else j.x
-                    val wy = if (i > 0) j.lineY(i) else j.y
+                    // the end of the fish that goes through the water now
+                    val i = if (splashed % 2 == 0) 0 else j.lastJoint
+                    val wx = j.lineX(i)
+                    val wy = j.lineY(i)
                     pond.splash(wx, wy, j.length, j.heading, floatArrayOf(0.55f, 0.35f, 1f, 0.6f)[splashed])
                     splashed++
                 }

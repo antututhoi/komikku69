@@ -372,6 +372,8 @@ class Fish(
         }
     }
 
+    val lastJoint get() = n
+
     /** the joint where a jumping body goes through the water surface (-1 = all of it is out, or in) */
     fun waterline(): Int {
         if (jumpT < 0f) return -1
@@ -718,7 +720,7 @@ class Fish(
                 vy = pdx * sa + pdy * ca
             }
             // a joint that points up or down looks shorter from above
-            val seg = if (flat) segLen else segLen * max(0.52f, cos(pit[i]))
+            val seg = if (flat) segLen else segLen * max(0.6f, cos(pit[i]))
             sx[i] = sx[i - 1] + vx * seg
             sy[i] = sy[i - 1] + vy * seg
             pdx = vx; pdy = vy
