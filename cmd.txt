@@ -52,3 +52,19 @@ shot b
 === u4
 host curl -s -o /dev/null -w "baca %{http_code}\n" -A "Mozilla/5.0" https://bacalightnovel.co/; for u in https://novelfire.net https://www.wuxiaworld.com https://www.scribblehub.com https://novelbin.com https://archiveofourown.org https://boxnovel.com https://ranobes.top https://www.lightnovelworld.org https://syosetu.com https://ncode.syosetu.com https://kakuyomu.jp https://www.freewebnovel.com https://www.gutenberg.org https://api.mangadex.org/manga https://mangakatana.com https://comix.to; do curl -s -m 12 -o /dev/null -w "$u %{http_code}\n" -A "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile" $u; done
 sh logcat -d | grep -i -E "JsSource|JsPlugin|HTTP error|Cloudflare" | tail -12
+=== u5
+host cd /tmp && curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; ls -la k.apk; adb install -r k.apk 2>&1 | tail -1
+sh logcat -c
+launch app.komikku.mod69
+sleep 9
+tapt ^OK$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 3
+tapt ^Search…$
+text akuyomu
+key BACK
+sleep 2
+shot a
