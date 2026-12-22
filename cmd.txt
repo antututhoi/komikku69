@@ -68,3 +68,14 @@ text akuyomu
 key BACK
 sleep 2
 shot a
+=== u6
+tapt ^Install$
+sleep 12
+tapt ^Sources$
+sleep 2
+tapt ^kakuyomu$
+sleep 25
+shot a
+tap 200 700
+sleep 15
+shot b
