@@ -360,6 +360,9 @@ class Plant(
         c.restore()
     }
 
+    /** minimal look while a picture is made */
+    private var flatPic = false
+
     private fun record(pond: Pond, shadow: Boolean, bloom: Float, part: Int, flat: Int = Color.BLACK): Picture {
         val pad = radius * 1.6f
         val pic = Picture()
@@ -375,6 +378,7 @@ class Plant(
         val rr = Random(seed)
         val st = pond.settings
         val plain = pond.art || st.minimal
+        flatPic = st.minimal
         var ow = st.plantOutline * pond.density
         if (pond.art) ow = max(ow, pond.artPx)
         val oc = st.plantOutlineColor
@@ -633,7 +637,7 @@ class Plant(
                         c.translate(0f, -out)
                         val col = Palettes.mix(0xFFA88BE8.toInt(), 0xFFD6C4FA.toInt(), k / 2.5f)
                         ring(6, r * 0.14f, r * 0.055f, col, 0f)
-                        if (!shadow) { p.color = 0xFF6A4FC4.toInt(); c.drawCircle(0f, -r * 0.06f, r * 0.035f, p); p.color = 0xFFF7D33C.toInt(); c.drawCircle(0f, -r * 0.06f, r * 0.018f, p) }
+                        if (!shadow && !flatPic) { p.color = 0xFF6A4FC4.toInt(); c.drawCircle(0f, -r * 0.06f, r * 0.035f, p); p.color = 0xFFF7D33C.toInt(); c.drawCircle(0f, -r * 0.06f, r * 0.018f, p) }
                         c.restore()
                     }
                 }
@@ -693,7 +697,7 @@ class Plant(
                 c.drawPath(petal, p)
                 if (!shadow) {
                     p.color = Palettes.mix(col, 0xFFB0306A.toInt(), 0.35f)
-                    c.drawCircle(0f, -len * 0.86f, wid * 0.22f, p)
+                    if (!flatPic) c.drawCircle(0f, -len * 0.86f, wid * 0.22f, p)
                     if (ow > 0f) { s.color = oCol(Palettes.mix(col, Color.BLACK, 0.55f)); s.strokeWidth = ow * 0.8f; c.drawPath(petal, s) }
                 }
                 c.restore()
@@ -703,7 +707,7 @@ class Plant(
             p.color = 0xFFF2C94C.toInt()
             c.drawCircle(0f, 0f, size * 0.18f, p)
             p.color = 0xFFC9962C.toInt()
-            for (i in 0..5) {
+            if (!flatPic) for (i in 0..5) {
                 val a = i * 1.047f
                 c.drawCircle(cos(a) * size * 0.09f, sin(a) * size * 0.09f, size * 0.025f, p)
             }
@@ -777,7 +781,7 @@ class Decor(
         if (radius < 1f) return
         val st = pond.settings
         val blur = if (pond.art) 0 else st.floorBlur
-        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|$blur|${st.floorTint}|${st.waterColor}|${pond.side}"
+        val key = "${(radius * 2).toInt()}|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|$blur|${st.floorTint}|${st.waterColor}|${pond.side}|${st.style}"
         if (key != picKey) {
             picKey = key
             picture = record(pond)
@@ -848,6 +852,8 @@ class Decor(
         val s = Paint(if (aa) Paint.ANTI_ALIAS_FLAG else 0).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         val rr = Random(seed)
         val st = pond.settings
+        // minimal look: one flat color per thing
+        val flat = st.minimal
         var ow = st.plantOutline * pond.density
         if (pond.art) ow = max(ow, pond.artPx)
         fun outline(path: Path, base: Int) {
@@ -862,19 +868,19 @@ class Decor(
                 val base = ROCKS[rr.nextInt(ROCKS.size)]
                 val path = blobPath(rr, r, 9, 0.3f)
                 p.color = Palettes.mix(base, Color.BLACK, 0.3f)
-                c.save(); c.translate(r * 0.06f, r * 0.08f); c.drawPath(path, p); c.restore()
+                if (!flat) { c.save(); c.translate(r * 0.06f, r * 0.08f); c.drawPath(path, p); c.restore() }
                 p.color = base
                 c.drawPath(path, p)
                 p.color = Palettes.mix(base, Color.WHITE, 0.22f)
-                c.save(); c.translate(-r * 0.15f, -r * 0.15f); c.scale(0.6f, 0.6f); c.drawPath(path, p); c.restore()
+                if (!flat) { c.save(); c.translate(-r * 0.15f, -r * 0.15f); c.scale(0.6f, 0.6f); c.drawPath(path, p); c.restore() }
                 if (type == DecorType.MOSS) {
                     c.save()
                     c.clipPath(path)
                     repeat(4 + rr.nextInt(3)) {
-                        p.color = Palettes.mix(0xFF4F8A2E.toInt(), 0xFF8DBA4A.toInt(), rr.nextFloat())
+                        p.color = Palettes.mix(0xFF4F8A2E.toInt(), 0xFF8DBA4A.toInt(), rr.nextFloat().let { if (flat) 0.4f else it })
                         c.drawCircle((rr.nextFloat() - 0.5f) * r * 1.4f, (rr.nextFloat() - 0.5f) * r * 1.2f - r * 0.2f, r * (0.25f + rr.nextFloat() * 0.25f), p)
                     }
-                    if (!pond.art) {
+                    if (!pond.art && !flat) {
                         p.color = 0xFFB6D77A.toInt()
                         repeat(10) { c.drawCircle((rr.nextFloat() - 0.5f) * r * 1.4f, (rr.nextFloat() - 0.6f) * r * 1.2f, max(d * 0.8f, r * 0.04f), p) }
                     }
@@ -890,7 +896,7 @@ class Decor(
                 val rect = RectF(px - pr, py - pr * 0.75f, px + pr, py + pr * 0.75f)
                 p.color = col
                 c.drawOval(rect, p)
-                if (!pond.art) { p.color = 0x40FFFFFF; c.drawCircle(px - pr * 0.3f, py - pr * 0.25f, pr * 0.35f, p) }
+                if (!pond.art && !flat) { p.color = 0x40FFFFFF; c.drawCircle(px - pr * 0.3f, py - pr * 0.25f, pr * 0.35f, p) }
                 if (ow > 0f) { s.color = if (st.plantOutlineColor != 0) st.plantOutlineColor else Palettes.mix(col, Color.BLACK, 0.55f); s.strokeWidth = ow; c.drawOval(rect, s) }
             }
             DecorType.CORAL -> if (pond.side) {
@@ -902,7 +908,7 @@ class Decor(
                     val y1 = y0 + sin(a) * len
                     s.strokeWidth = w
                     c.drawLine(x0, y0, x1, y1, s)
-                    if (depth <= 0) { p.color = Palettes.mix(col, Color.WHITE, 0.3f); c.drawCircle(x1, y1, w * 0.6f, p); return }
+                    if (depth <= 0) { p.color = if (flat) col else Palettes.mix(col, Color.WHITE, 0.3f); c.drawCircle(x1, y1, w * 0.6f, p); return }
                     branch(x1, y1, a - 0.4f + rr.nextFloat() * 0.15f, len * 0.75f, w * 0.75f, depth - 1)
                     branch(x1, y1, a + 0.3f + rr.nextFloat() * 0.15f, len * 0.75f, w * 0.75f, depth - 1)
                 }
@@ -916,13 +922,13 @@ class Decor(
                     val y1 = y0 + sin(a) * len
                     s.strokeWidth = w
                     c.drawLine(x0, y0, x1, y1, s)
-                    if (depth <= 0) { p.color = Palettes.mix(col, Color.WHITE, 0.3f); c.drawCircle(x1, y1, w * 0.6f, p); return }
+                    if (depth <= 0) { p.color = if (flat) col else Palettes.mix(col, Color.WHITE, 0.3f); c.drawCircle(x1, y1, w * 0.6f, p); return }
                     branch(x1, y1, a - 0.5f + rr.nextFloat() * 0.2f, len * 0.72f, w * 0.75f, depth - 1)
                     branch(x1, y1, a + 0.3f + rr.nextFloat() * 0.2f, len * 0.72f, w * 0.75f, depth - 1)
                 }
                 val arms = 4 + rr.nextInt(3)
                 for (i in 0 until arms) branch(0f, 0f, i * TAUF / arms + rr.nextFloat() * 0.4f, r * 0.42f, max(d * 1.5f, r * 0.14f), 2)
-                p.color = Palettes.mix(col, Color.BLACK, 0.2f)
+                p.color = if (flat) col else Palettes.mix(col, Color.BLACK, 0.2f)
                 c.drawCircle(0f, 0f, r * 0.14f, p)
             }
             DecorType.SHELL -> {
@@ -937,7 +943,7 @@ class Decor(
                 c.drawPath(path, p)
                 s.color = Palettes.mix(col, Color.BLACK, 0.25f)
                 s.strokeWidth = max(d * 0.8f, r * 0.05f)
-                for (i in 0..6) {
+                if (!flat) for (i in 0..6) {
                     val a = Math.toRadians(200.0 + i * 23.0)
                     c.drawLine(0f, r * 0.55f, cos(a).toFloat() * r * 0.92f, sin(a).toFloat() * r * 0.82f + r * 0.05f, s)
                 }
@@ -957,7 +963,7 @@ class Decor(
                 c.drawPath(path, p)
                 s.color = col; s.strokeWidth = r * 0.12f
                 c.drawPath(path, s)
-                if (!pond.art) {
+                if (!pond.art && !flat) {
                     p.color = Palettes.mix(col, Color.WHITE, 0.45f)
                     for (i in 0 until 5) {
                         val a = i * TAUF / 5 - PI.toFloat() / 2f
@@ -987,17 +993,17 @@ class Decor(
                     val len = r * (0.75f + rr.nextFloat() * 0.25f)
                     val bend = (rr.nextFloat() - 0.5f) * 0.5f
                     c.drawLine(0f, 0f, cos(a + bend) * len, sin(a + bend) * len, s)
-                    p.color = Palettes.mix(col, Color.WHITE, 0.45f)
+                    p.color = if (flat) col else Palettes.mix(col, Color.WHITE, 0.45f)
                     c.drawCircle(cos(a + bend) * len, sin(a + bend) * len, s.strokeWidth * 0.55f, p)
                 }
                 p.color = Palettes.mix(col, Color.BLACK, 0.25f)
                 c.drawCircle(0f, 0f, r * 0.3f, p)
                 p.color = Palettes.mix(col, Color.BLACK, 0.5f)
-                c.drawCircle(0f, 0f, r * 0.1f, p)
+                if (!flat) c.drawCircle(0f, 0f, r * 0.1f, p)
             }
             DecorType.URCHIN -> {
                 val col = if (rr.nextBoolean()) 0xFF3B2A4A.toInt() else 0xFF2A2F3A.toInt()
-                s.color = Palettes.mix(col, Color.WHITE, 0.1f)
+                s.color = if (flat) col else Palettes.mix(col, Color.WHITE, 0.1f)
                 s.strokeWidth = max(d * 0.8f, r * 0.05f)
                 for (i in 0 until 36) {
                     val a = i * TAUF / 36
@@ -1006,7 +1012,7 @@ class Decor(
                 }
                 p.color = col
                 c.drawCircle(0f, 0f, r * 0.5f, p)
-                if (!pond.art) { p.color = 0x30FFFFFF; c.drawCircle(-r * 0.15f, -r * 0.15f, r * 0.2f, p) }
+                if (!pond.art && !flat) { p.color = 0x30FFFFFF; c.drawCircle(-r * 0.15f, -r * 0.15f, r * 0.2f, p) }
             }
         }
         pic.endRecording()

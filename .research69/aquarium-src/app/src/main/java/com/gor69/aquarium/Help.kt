@@ -3,7 +3,7 @@ package com.gor69.aquarium
 /** What each setting does: shown when you hold a setting's icon. */
 object Help {
     private val all = mapOf(
-        "Look" to "2.5D detailed = round bodies with light and shade, thick leaves with raised rims, shine and fine lines. 2D minimal = clean flat colors only. Both keep the same 3D movement: fish still come up head first and big, and dive tail first.",
+        "Look" to "2.5D detailed = round bodies with light and shade, thick leaves with raised rims, shine and fine lines. 2D minimal = clean flat colors on everything: fish, sea life, plants, floor things and visitors. Both keep the same 3D movement: fish still come up head first and big, and dive tail first.",
         "3D movement" to "Everything has height. A fish that swims up points its head at you (big head, small tail), one that dives shows a bigger tail, and it is flat again when it swims level. Deep fish are smaller and darker. Pads tilt and bob on the waves, flowers and cattails stand up and lean away from the middle of the screen.",
         "3D strength" to "How strong the perspective is: 1 = almost flat, 10 = very strong (big heads, small tails).",
         "Sunbeams in the water" to "Soft beams of sunlight slide slowly through the water. They come from the light's side (the opposite of the shadow direction) and fade at night. In the side view they shine down from the surface.",

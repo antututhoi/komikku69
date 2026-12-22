@@ -18,6 +18,8 @@ import kotlin.math.sin
 object Critters {
     private val path = Path()
     private val r = RectF()
+    /** minimal look: flat colors, no shine, spots or fine lines */
+    var plain = false
     private const val DEG = (180.0 / PI).toFloat()
 
     private fun fill(c: Canvas, p: Paint, col: Int, a: Float, block: () -> Unit) {
@@ -37,6 +39,7 @@ object Critters {
         val L = f.length
         val lk = f.look
         val d = pond.density
+        plain = pond.settings.minimal
         when (f.species.kind) {
             Kind.CRAB -> {
                 c.save()
@@ -69,7 +72,7 @@ object Critters {
                     }
                 }
                 fill(c, p, col, am) { c.drawOval(-L * 0.1f, -L * 0.17f, L * 0.32f, L * 0.17f, p) }
-                fill(c, p, lk.mark, am * 0.6f) { c.drawCircle(L * 0.16f, -L * 0.04f, L * 0.06f, p); c.drawCircle(L * 0.05f, L * 0.07f, L * 0.04f, p) }
+                if (!plain) fill(c, p, lk.mark, am * 0.6f) { c.drawCircle(L * 0.16f, -L * 0.04f, L * 0.06f, p); c.drawCircle(L * 0.05f, L * 0.07f, L * 0.04f, p) }
                 fill(c, p, 0xFF141414.toInt(), am) { c.drawCircle(L * 0.02f, -L * 0.13f, L * 0.025f, p); c.drawCircle(L * 0.02f, L * 0.13f, L * 0.025f, p) }
                 if (ow > 0f) { line(s, oc, am, ow); c.drawOval(-L * 0.1f, -L * 0.17f, L * 0.32f, L * 0.17f, s) }
                 c.restore()
@@ -88,8 +91,9 @@ object Critters {
                 }
                 fill(c, p, lk.body, am) { c.drawOval(-L * 0.3f, -L * 0.22f, L * 0.3f, L * 0.22f, p) }
                 line(s, lk.mark, am, max(d * 0.8f, L * 0.015f))
-                c.drawOval(-L * 0.16f, -L * 0.1f, L * 0.16f, L * 0.1f, s)
-                for (k in 0 until 6) {
+                if (plain) fill(c, p, lk.mark, am) { c.drawOval(-L * 0.17f, -L * 0.115f, L * 0.17f, L * 0.115f, p) }
+                else c.drawOval(-L * 0.16f, -L * 0.1f, L * 0.16f, L * 0.1f, s)
+                if (!plain) for (k in 0 until 6) {
                     val a = k * PI.toFloat() / 3f
                     c.drawLine(cos(a) * L * 0.17f, sin(a) * L * 0.105f, cos(a) * L * 0.28f, sin(a) * L * 0.2f, s)
                 }
@@ -126,7 +130,7 @@ object Critters {
                     c.drawCircle(f.pointX(0.72f, 0.9f), f.pointY(0.72f, 0.9f), L * 0.025f, p)
                     c.drawCircle(f.pointX(0.72f, -0.9f), f.pointY(0.72f, -0.9f), L * 0.025f, p)
                 }
-                fill(c, p, lk.mark, am * 0.5f) { for (k in 1..4) c.drawCircle(f.pointX(k * 0.12f, 0.2f), f.pointY(k * 0.12f, 0.2f), L * 0.02f, p) }
+                if (!plain) fill(c, p, lk.mark, am * 0.5f) { for (k in 1..4) c.drawCircle(f.pointX(k * 0.12f, 0.2f), f.pointY(k * 0.12f, 0.2f), L * 0.02f, p) }
             }
             Kind.SEAHORSE -> {
                 c.save(); c.translate(f.x, f.y); c.rotate(f.heading * DEG)
@@ -143,7 +147,7 @@ object Critters {
                         t += 0.1f; k++
                     }
                 }
-                fill(c, p, lk.mark, am) {
+                if (!plain) fill(c, p, lk.mark, am) {
                     var t = 0.25f
                     while (t < 0.92f) { for (side in floatArrayOf(-0.7f, 0f, 0.7f)) c.drawCircle(f.pointX(t, side), f.pointY(t, side), f.halfAt(t) * 0.1f, p); t += 0.1f }
                 }
@@ -169,6 +173,7 @@ object Critters {
 
     private fun shell(c: Canvas, p: Paint, s: Paint, x: Float, y: Float, rad: Float, lk: FishLook, am: Float, d: Float) {
         fill(c, p, lk.mark, am) { c.drawCircle(x, y, rad, p) }
+        if (plain) { fill(c, p, lk.mark2, am) { c.drawCircle(x, y, rad * 0.45f, p) }; return }
         line(s, lk.mark2, am, max(d * 0.8f, rad * 0.09f))
         path.rewind()
         var a = 0f
@@ -212,7 +217,7 @@ object Critters {
             shell(c, p, s, 0f, L * 0.16f, L * 0.3f, lk, am, d)
         } else {
             fill(c, p, lk.body, am) { c.drawOval(-L * bw / 2f, -L * bh / 2f, L * bw / 2f, L * bh / 2f, p) }
-            fill(c, p, lk.mark, am * 0.45f) { c.drawOval(-L * bw * 0.3f, -L * bh * 0.28f, L * bw * 0.3f, L * bh * 0.12f, p) }
+            if (!plain) fill(c, p, lk.mark, am * 0.45f) { c.drawOval(-L * bw * 0.3f, -L * bh * 0.28f, L * bw * 0.3f, L * bh * 0.12f, p) }
             if (ow > 0f) { line(s, oc, am, ow); c.drawOval(-L * bw / 2f, -L * bh / 2f, L * bw / 2f, L * bh / 2f, s) }
         }
         // claws in front, opening and closing
@@ -247,7 +252,7 @@ object Critters {
         fill(c, p, lk.fin, am) {
             for (side in floatArrayOf(-1f, 0f, 1f)) c.drawCircle(f.pointX(0.95f, side * 1.6f), f.pointY(0.95f, side * 1.6f), L * 0.05f, p)
         }
-        if (!lobster) fill(c, p, lk.mark, am * 0.5f) { for (k in 1..6) c.drawCircle(f.pointX(k * 0.12f, 0.3f), f.pointY(k * 0.12f, 0.3f), L * 0.015f, p) }
+        if (!lobster && !plain) fill(c, p, lk.mark, am * 0.5f) { for (k in 1..6) c.drawCircle(f.pointX(k * 0.12f, 0.3f), f.pointY(k * 0.12f, 0.3f), L * 0.015f, p) }
         // long antennae waving in front
         val hx = f.pointX(0f, 0f); val hy = f.pointY(0f, 0f)
         val fx = hx - f.pointX(0.1f, 0f); val fy = hy - f.pointY(0.1f, 0f)
@@ -301,7 +306,7 @@ object Critters {
             c.drawOval(-L * (0.18f + fl), -L * 0.08f, -L * 0.12f, L * 0.08f, p)
         }
         line(s, lk.mark, am, max(d * 0.7f, L * 0.015f))
-        for (k in 0..5) c.drawLine(-L * 0.12f + k * L * 0.01f, -L * 0.2f + k * L * 0.08f, L * 0.06f, -L * 0.18f + k * L * 0.08f, s)
+        if (!plain) for (k in 0..5) c.drawLine(-L * 0.12f + k * L * 0.01f, -L * 0.2f + k * L * 0.08f, L * 0.06f, -L * 0.18f + k * L * 0.08f, s)
         fill(c, p, 0xFF141414.toInt(), am) { c.drawCircle(L * 0.06f, -L * 0.4f, L * 0.025f, p) }
         if (ow > 0f) { line(s, oc, am, ow); c.drawPath(path, s) }
     }
@@ -311,6 +316,7 @@ object Critters {
         val lk = f.look
         val L = f.length
         val d = pond.density
+        plain = pond.settings.minimal
         val rad = L * f.species.width * (1f + 0.14f * sin(f.phase))
         val bx = f.x
         val by = f.y
@@ -321,7 +327,7 @@ object Critters {
         when (f.species.variant) {
             1 -> { // moon jelly
                 line(s, lk.fin, am, max(d * 0.6f, L * 0.01f))
-                for (k in 0 until 24) { val a = k * PI.toFloat() / 12f; c.drawLine(bx + cos(a) * rad, by + sin(a) * rad, bx + cos(a) * rad * (1.1f + 0.05f * sin(f.phase + k)), by + sin(a) * rad * (1.1f + 0.05f * sin(f.phase + k)), s) }
+                if (!plain) for (k in 0 until 24) { val a = k * PI.toFloat() / 12f; c.drawLine(bx + cos(a) * rad, by + sin(a) * rad, bx + cos(a) * rad * (1.1f + 0.05f * sin(f.phase + k)), by + sin(a) * rad * (1.1f + 0.05f * sin(f.phase + k)), s) }
                 fill(c, p, lk.body, am) { c.drawCircle(bx, by, rad, p) }
                 line(s, lk.mark, am, max(d, rad * 0.08f))
                 for (k in 0 until 4) { val a = k * PI.toFloat() / 2f + f.time * 0.05f; c.drawCircle(bx + cos(a) * rad * 0.3f, by + sin(a) * rad * 0.3f, rad * 0.18f, s) }
@@ -340,7 +346,7 @@ object Critters {
                 }
                 fill(c, p, lk.body, am) { r.set(bx - rad, by - rad, bx + rad, by + rad); c.drawRoundRect(r, rad * 0.35f, rad * 0.35f, p) }
                 line(s, lk.mark, am, max(d * 0.7f, rad * 0.05f))
-                c.drawRoundRect(r, rad * 0.35f, rad * 0.35f, s)
+                if (!plain) c.drawRoundRect(r, rad * 0.35f, rad * 0.35f, s)
             }
             else -> { // lion's mane
                 line(s, lk.fin, am, max(d * 0.5f, L * 0.008f))

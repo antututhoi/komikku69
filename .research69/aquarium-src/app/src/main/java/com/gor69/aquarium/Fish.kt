@@ -1127,7 +1127,7 @@ class Fish(
             c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
         }
         p.color = Color.WHITE
-        if (crystal || species.pattern == Pattern.OGON) {
+        if (!plain && (crystal || species.pattern == Pattern.OGON)) {
             val t = 0.15f + ((time * 0.25f) % 1f) * 0.7f
             p.alpha = (70 * am).toInt()
             c.drawCircle(pointX(t, 0.2f), pointY(t, 0.2f), halfAt(t) * 0.35f, p)
@@ -1309,7 +1309,7 @@ class Fish(
                 s.color = lk.mark; s.alpha = (220 * am).toInt(); s.strokeWidth = halfAt(0.35f) * 0.28f
                 for (side in STRIPE_SIDES) { spine(0.12f, 0.95f, side); c.drawPath(line, s) }
             }
-            Pattern.OGON -> {
+            Pattern.OGON -> if (!pond.settings.minimal) {
                 s.color = lk.mark; s.alpha = (110 * am).toInt(); s.strokeWidth = halfAt(0.3f) * 0.6f
                 spine(0.05f, 0.9f, 0f); c.drawPath(line, s)
             }
@@ -1317,9 +1317,9 @@ class Fish(
                 s.color = lk.mark2; s.alpha = (230 * am).toInt(); s.strokeWidth = halfAt(0.4f) * 0.5f
                 spine(0.15f, 0.85f, 1f); c.drawPath(line, s)
                 spine(0.15f, 0.85f, -1f); c.drawPath(line, s)
-                scales(c, s, lk.mark, 150, am, dens)
+                if (!pond.settings.minimal) scales(c, s, lk.mark, 150, am, dens)
             }
-            Pattern.SCALES -> scales(c, s, lk.mark, 90, am, dens)
+            Pattern.SCALES -> if (!pond.settings.minimal) scales(c, s, lk.mark, 90, am, dens)
             else -> {}
         }
         for (k in 0 until blobs) {
@@ -1393,7 +1393,7 @@ class Fish(
         c.drawCircle(bx, by, r * 0.45f, p)
         s.color = Color.WHITE
         s.alpha = (90 * am).toInt()
-        c.drawCircle(bx, by, r * 0.8f, s)
+        if (!pond.settings.minimal) c.drawCircle(bx, by, r * 0.8f, s)
         if (pond.settings.fishOutline > 0f || pond.art) {
             s.color = if (pond.settings.fishOutlineColor != 0) pond.settings.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.5f)
             s.alpha = (200 * am).toInt()

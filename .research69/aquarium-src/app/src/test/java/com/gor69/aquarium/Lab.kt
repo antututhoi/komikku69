@@ -94,4 +94,34 @@ class Lab {
         for (i in 0 until 24) { repeat(8) { v.step(0.05f) }; l.add(shot(v, W / 2f, H / 2f, 270, 600, 0.25f)) }
         sheet(l, 12, "sideturn")
     }
+    @Test fun flatAll() {
+        val sea = listOf("crab_red","crab_hermit","crab_spider","shrimp","lobster","octopus","turtle","squid","seahorse","slug","snail","jelly","jelly_moon","jelly_box","jelly_lion","koi_ogon")
+        val l = ArrayList<Bitmap>(); val lab = ArrayList<String>()
+        for (side in 0..1) for (st in 0..1) for (id in sea) {
+            val v = view(one(id).copy(viewMode = side, style = st, rays = 0, glints = false, sizeMin = 2.4f, sizeMax = 2.4f, bubbles = 0))
+            repeat(40) { v.step(0.05f) }
+            val f = v.pond.fish[0]
+            val x = if (side == 1) v.labX() else f.x; val y = if (side == 1) v.labY() else f.y
+            l.add(shot(v, x, y, 240, 240, 0.8f)); lab.add(id)
+        }
+        sheet(l, 16, "flat_sea", lab)
+        val m = ArrayList<Bitmap>(); val ml = ArrayList<String>()
+        for (side in 0..1) for (st in 0..1) for (dt in DecorType.entries) {
+            val v = view(base().copy(count = 1, viewMode = side, style = st, plantCount = 0, decorCount = 3, decorTypes = listOf(dt), decorSize = 1.6f, floorBlur = 0, floorTint = 0, rays = 0, glints = false))
+            repeat(10) { v.step(0.05f) }
+            m.add(shot(v, W / 2f, if (side == 1) H * 0.8f else H / 2f, 360, if (side == 1) 720 else 720, 0.33f)); ml.add(dt.name)
+        }
+        sheet(m, 8, "flat_floor", ml)
+        val w = ArrayList<Bitmap>(); val wl = ArrayList<String>()
+        for (st in 0..1) for (pt in PlantType.entries) {
+            val v = view(base().copy(count = 1, viewMode = 1, style = st, plantCount = 3, plantTypes = listOf(pt), plantSize = 1.8f, decorCount = 0, growth = 0, rays = 0))
+            repeat(10) { v.step(0.05f) }
+            w.add(shot(v, W / 2f, H * 0.13f, 300, 240, 0.28f)); wl.add(pt.name)
+        }
+        sheet(w, 13, "flat_sideplants", wl)
+    }
 }
+
+private fun AquariumView.sf(): SideFish { val f = Tank::class.java.getDeclaredField("fish"); f.isAccessible = true; return (f.get(tank) as List<*>)[0] as SideFish }
+fun AquariumView.labX() = sf().x
+fun AquariumView.labY() = sf().y

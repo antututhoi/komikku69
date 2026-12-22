@@ -517,11 +517,11 @@ class Tank(private val pond: Pond) {
         val d = pond.density
         if (st.tankTint > 0) {
             // the water itself, a little darker at the bottom
-            if (rayShader == null || rayKey != top + pond.bottom + st.waterColor + st.tankTint) {
-                rayKey = top + pond.bottom + st.waterColor + st.tankTint
+            if (rayShader == null || rayKey != top + pond.bottom + st.waterColor + st.tankTint + st.style * 0.5f) {
+                rayKey = top + pond.bottom + st.waterColor + st.tankTint + st.style * 0.5f
                 val a = st.tankTint * 7
                 rayShader = LinearGradient(0f, top, 0f, pond.bottom,
-                    (st.waterColor and 0x00FFFFFF) or ((a * 0.6f).toInt() shl 24), (st.waterColor and 0x00FFFFFF) or (a shl 24), Shader.TileMode.CLAMP)
+                    (st.waterColor and 0x00FFFFFF) or ((a * (if (st.minimal) 0.8f else 0.6f)).toInt() shl 24), (st.waterColor and 0x00FFFFFF) or ((if (st.minimal) (a * 0.8f).toInt() else a) shl 24), Shader.TileMode.CLAMP)
             }
             p.shader = rayShader
             c.drawRect(pond.left, top, pond.right, pond.bottom, p)
@@ -711,7 +711,7 @@ class Tank(private val pond: Pond) {
                         s.color = 0xFF5A3A20.toInt(); s.strokeWidth = r * 0.15f
                         c.drawLine(bx + bend * 0.92f, g - h * 0.96f + r * 0.28f, bx + bend * 0.97f, g - h * 0.985f + r * 0.1f, s)
                         s.color = 0xFF8E6238.toInt(); s.strokeWidth = r * 0.05f
-                        c.drawLine(bx + bend * 0.92f - r * 0.03f, g - h * 0.96f + r * 0.26f, bx + bend * 0.97f - r * 0.03f, g - h * 0.985f + r * 0.12f, s)
+                        if (!pond.settings.minimal) c.drawLine(bx + bend * 0.92f - r * 0.03f, g - h * 0.96f + r * 0.26f, bx + bend * 0.97f - r * 0.03f, g - h * 0.985f + r * 0.12f, s)
                     }
                 }
             }
@@ -742,12 +742,14 @@ class Tank(private val pond: Pond) {
         p.alpha = 255
         when (pl.type) {
             PlantType.LILY, PlantType.BUDS -> {
+                val flat = pond.settings.minimal
                 p.color = Palettes.mix(gcol, Color.BLACK, 0.3f)
-                rect.set(x - r, top - r * 0.08f + bob, x + r, top + r * 0.12f + bob); c.drawOval(rect, p)
+                rect.set(x - r, top - r * 0.08f + bob, x + r, top + r * 0.12f + bob); if (!flat) c.drawOval(rect, p)
                 p.color = gcol
                 rect.set(x - r, top - r * 0.13f + bob, x + r, top + r * 0.05f + bob); c.drawOval(rect, p)
                 p.color = Palettes.mix(gcol, Color.WHITE, 0.2f)
-                rect.set(x - r * 0.6f, top - r * 0.12f + bob, x + r * 0.5f, top - r * 0.04f + bob); c.drawOval(rect, p)
+                rect.set(x - r * 0.6f, top - r * 0.12f + bob, x + r * 0.5f, top - r * 0.04f + bob); if (!flat) c.drawOval(rect, p)
+                rect.set(x - r, top - r * 0.13f + bob, x + r, top + r * 0.05f + bob)
                 outline(c, gcol)
                 if (pl.type == PlantType.BUDS) {
                     // a pink bud on a short stem, more open around noon
@@ -756,7 +758,7 @@ class Tank(private val pond: Pond) {
                     s.color = 0xFF6E8F45.toInt(); s.alpha = 255; s.strokeWidth = max(1f, r * 0.05f); c.drawLine(x + r * 0.3f, top + bob, bx, by, s)
                     val col = Plant.FLOWERS[(pl.seed ushr 3 and 0x7fffffff) % Plant.FLOWERS.size]
                     for (i in -2..2) {
-                        p.color = if (abs(i) == 2) 0xFF5E8E3A.toInt() else if (i == 0) Palettes.mix(col, Color.WHITE, 0.4f) else col
+                        p.color = if (abs(i) == 2) 0xFF5E8E3A.toInt() else if (i == 0 && !flat) Palettes.mix(col, Color.WHITE, 0.4f) else col
                         c.save(); c.rotate(i * (7f + 24f * open), bx, by)
                         rect.set(bx - r * 0.1f, by - r * (if (abs(i) == 2) 0.3f else 0.42f), bx + r * 0.1f, by + r * 0.02f); c.drawOval(rect, p)
                         c.restore()
@@ -768,14 +770,14 @@ class Tank(private val pond: Pond) {
                     p.color = 0xFFA9CF6E.toInt()
                     c.save(); c.rotate(i * 22f, x, top + bob)
                     rect.set(x - r * 0.09f, top - r * 0.42f + bob, x + r * 0.09f, top + r * 0.05f + bob); c.drawOval(rect, p)
-                    p.color = Palettes.mix(0xFF4F9A3A.toInt(), 0xFF2F7A34.toInt(), (i + 3) / 6f)
+                    p.color = Palettes.mix(0xFF4F9A3A.toInt(), 0xFF2F7A34.toInt(), if (pond.settings.minimal) 0.5f else (i + 3) / 6f)
                     rect.set(x - r * 0.18f, top - r * 0.78f + bob, x + r * 0.18f, top - r * 0.35f + bob); c.drawOval(rect, p)
                     c.restore()
                 }
                 val rr = Random(pl.seed)
                 for (i in 0 until 34) {
                     val q = i / 33f
-                    p.color = Palettes.mix(0xFFA88BE8.toInt(), 0xFFD6C4FA.toInt(), rr.nextFloat())
+                    p.color = Palettes.mix(0xFFA88BE8.toInt(), 0xFFD6C4FA.toInt(), if (pond.settings.minimal) 0.3f else rr.nextFloat())
                     c.drawCircle(x + (rr.nextFloat() - 0.5f) * r * 0.42f * (1.1f - q * 0.7f), top + bob - r * (0.75f + 0.75f * q), r * 0.09f, p)
                 }
             }
@@ -822,7 +824,7 @@ class Tank(private val pond: Pond) {
             }
             PlantType.LETTUCE -> {
                 for (i in -3..3) {
-                    p.color = Palettes.mix(0xFFB5D98A.toInt(), 0xFF8CBF5A.toInt(), (i + 3) / 6f)
+                    p.color = Palettes.mix(0xFFB5D98A.toInt(), 0xFF8CBF5A.toInt(), if (pond.settings.minimal) (if (i % 2 == 0) 0.4f else 0.6f) else (i + 3) / 6f)
                     c.save(); c.rotate(i * 18f, x, top + bob)
                     rect.set(x - r * 0.12f, top - r * 0.5f + bob, x + r * 0.12f, top + bob); c.drawOval(rect, p)
                     c.restore()
@@ -897,6 +899,7 @@ object SideArt {
         val st = pond.settings
         val ph = sf.phase
         plain = st.minimal
+        Critters.plain = plain
         val ow = if (pond.art) max(st.fishOutline * d, pond.artPx) else st.fishOutline * d
         val oc = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.65f)
         if (sp.kind == Kind.FISH) { fish(c, p, s, path, r, f, sf, L, lk, d, am, ow, oc, st); return }
@@ -968,7 +971,7 @@ object SideArt {
                 }
                 fill(p, lk.body, am)
                 r.set(-L * 0.25f, -L * 0.3f, L * 0.18f, L * 0.1f); c.drawOval(r, p)
-                fill(p, lk.mark, am * 0.5f); c.drawCircle(-L * 0.05f, -L * 0.15f, L * 0.05f, p)
+                if (!plain) { fill(p, lk.mark, am * 0.5f); c.drawCircle(-L * 0.05f, -L * 0.15f, L * 0.05f, p) }
                 fill(p, 0xFF141414.toInt(), am); c.drawCircle(L * 0.1f, -L * 0.02f, max(d, L * 0.025f), p)
             }
             Kind.TURTLE -> {
@@ -981,7 +984,7 @@ object SideArt {
                 path.rewind(); path.moveTo(-L * 0.32f, L * 0.03f); path.cubicTo(-L * 0.25f, -L * 0.28f, L * 0.25f, -L * 0.28f, L * 0.32f, L * 0.03f); path.close()
                 c.drawPath(path, p)
                 line(s, lk.mark, am, max(d * 0.8f, L * 0.012f))
-                for (k in -2..2) c.drawLine(k * L * 0.1f, -L * 0.2f + abs(k) * L * 0.03f, k * L * 0.12f, L * 0.02f, s)
+                if (!plain) for (k in -2..2) c.drawLine(k * L * 0.1f, -L * 0.2f + abs(k) * L * 0.03f, k * L * 0.12f, L * 0.02f, s)
                 fill(p, lk.mark2, am); r.set(-L * 0.3f, L * 0.01f, L * 0.3f, L * 0.07f); c.drawOval(r, p)
                 fill(p, 0xFF141414.toInt(), am); c.drawCircle(L * 0.41f, -L * 0.04f, max(d, L * 0.014f), p)
             }
@@ -1010,6 +1013,7 @@ object SideArt {
                 r.set(-L * 0.45f, -L * 0.06f, L * 0.5f, L * 0.05f); c.drawOval(r, p)
                 line(s, lk.body, am, max(d, L * 0.025f)); c.drawLine(L * 0.42f, -L * 0.03f, L * 0.52f, -L * 0.18f, s)
                 fill(p, lk.mark, am); c.drawCircle(-L * 0.05f, -L * 0.2f, L * 0.22f, p)
+                if (plain) { fill(p, lk.mark2, am); c.drawCircle(-L * 0.05f, -L * 0.2f, L * 0.1f, p); return }
                 line(s, lk.mark2, am, max(d * 0.8f, L * 0.02f))
                 path.rewind(); var a = 0f; var rr = L * 0.19f
                 path.moveTo(-L * 0.05f + rr, -L * 0.2f)
@@ -1033,15 +1037,16 @@ object SideArt {
         if (v == 2) {
             fill(p, lk.body, am); r.set(-L * 0.05f, -L * 0.08f, L * 0.28f, L * 0.08f); c.drawOval(r, p)
             fill(p, lk.mark, am); c.drawCircle(-L * 0.12f, -L * 0.12f, L * 0.22f, p)
+            if (plain) { fill(p, lk.mark2, am); c.drawCircle(-L * 0.12f, -L * 0.12f, L * 0.1f, p) }
             line(s, lk.mark2, am, max(d * 0.8f, L * 0.02f))
             path.rewind(); var a = 0f; var rr = L * 0.19f
             path.moveTo(-L * 0.12f + rr, -L * 0.12f)
             while (rr > L * 0.02f) { a += 0.3f; rr *= 0.955f; path.lineTo(-L * 0.12f + cos(a) * rr, -L * 0.12f + sin(a) * rr) }
-            c.drawPath(path, s)
+            if (!plain) c.drawPath(path, s)
         } else {
             fill(p, lk.body, am)
             r.set(-L * 0.3f, -L * 0.14f, L * 0.3f, L * 0.06f); c.drawOval(r, p)
-            fill(p, lk.mark, am * 0.4f); r.set(-L * 0.2f, -L * 0.12f, L * 0.2f, -L * 0.04f); c.drawOval(r, p)
+            if (!plain) { fill(p, lk.mark, am * 0.4f); r.set(-L * 0.2f, -L * 0.12f, L * 0.2f, -L * 0.04f); c.drawOval(r, p) }
             if (ow > 0f) { line(s, oc, am, ow); r.set(-L * 0.3f, -L * 0.14f, L * 0.3f, L * 0.06f); c.drawOval(r, s) }
         }
         // a claw held up, snapping
@@ -1465,7 +1470,7 @@ object SideArt {
             Pattern.NEON -> {
                 fill(p, lk.mark2, a); c.drawRect(pedX, H * 0.04f, nose - L * 0.3f, H, p)
                 fill(p, lk.mark, a); c.drawRect(pedX + L * 0.08f, -H * 0.14f, nose - L * 0.12f, -H * 0.02f, p)
-                fill(p, Color.WHITE, a * 0.35f); c.drawRect(pedX + L * 0.08f, -H * 0.12f, nose - L * 0.12f, -H * 0.09f, p)
+                if (!plain) fill(p, Color.WHITE, a * 0.35f); if (!plain) c.drawRect(pedX + L * 0.08f, -H * 0.12f, nose - L * 0.12f, -H * 0.09f, p)
             }
             Pattern.STRIPES -> { line(s, lk.mark, a, H * 0.07f); for (k in -1..1) c.drawLine(pedX, k * H * 0.2f, nose - L * 0.08f, k * H * 0.2f, s) }
             Pattern.ASAGI -> { fill(p, lk.mark2, a * 0.8f); c.drawRect(-L, H * 0.05f, L, H, p) }
@@ -1475,7 +1480,7 @@ object SideArt {
                 if (lk.mark != 0) { fill(p, lk.mark, a); repeat(3) { r.set(0f, 0f, L * (0.14f + rr.nextFloat() * 0.14f), H * (0.35f + rr.nextFloat() * 0.3f)); r.offset(pedX + rr.nextFloat() * (nose - pedX - r.width()), -H * 0.6f + rr.nextFloat() * H * 0.3f); c.drawOval(r, p) } }
                 if (lk.mark2 != 0 && sp.pattern != Pattern.KOHAKU) { fill(p, lk.mark2, a); repeat(4) { c.drawCircle(pedX + rr.nextFloat() * (nose - pedX), (rr.nextFloat() - 0.65f) * H, H * 0.09f, p) } }
             }
-            Pattern.OGON -> { fill(p, Color.WHITE, a * 0.3f); r.set(pedX + L * 0.1f, -H * 0.42f, nose - L * 0.1f, -H * 0.18f); c.drawOval(r, p) }
+            Pattern.OGON -> if (!plain) { fill(p, Color.WHITE, a * 0.3f); r.set(pedX + L * 0.1f, -H * 0.42f, nose - L * 0.1f, -H * 0.18f); c.drawOval(r, p) }
             else -> {}
         }
     }
