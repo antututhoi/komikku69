@@ -107,3 +107,5 @@ sleep 2
 host adb exec-out screencap -p > /tmp/ctlout/out/L8_x2.png; ls -la /tmp/ctlout/out/L8_x2.png
 sh input swipe 540 2000 540 1250 400
 sleep 2
+=== Q1
+quit
