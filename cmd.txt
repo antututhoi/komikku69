@@ -378,3 +378,13 @@ shot dl
 sleep 25
 shot done
 sh dumpsys notification --noredact | grep -E "android.title|bigText" | grep -i -A1 novel
+=== x2
+sh svc wifi disable; svc data disable
+sleep 4
+tapt ^Chapter 4360$
+sleep 6
+shot off
+tap 760 212
+sleep 2
+shot ui
+sh uiautomator dump /sdcard/u.xml >/dev/null; grep -o 'text="[^"]\+"[^>]*bounds="[^"]*"' /sdcard/u.xml | sed 's/resource-id.*bounds/bounds/' | tail -20
