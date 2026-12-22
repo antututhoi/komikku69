@@ -70,3 +70,52 @@ swipe 540 2000 540 1300 250
 swipe 540 2000 540 1300 250
 sleep 1
 host adb exec-out screencap -p > /tmp/ctlout/out/d2_set2.png; ls -la /tmp/ctlout/out/d2_set2.png
+=== d3
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+swipe 540 2100 540 1100 150
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d3_a.png; ls -la /tmp/ctlout/out/d3_a.png
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d3_b.png; ls -la /tmp/ctlout/out/d3_b.png
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+swipe 540 1100 540 1700 300
+sleep 1
+host adb exec-out screencap -p > /tmp/ctlout/out/d3_c.png; ls -la /tmp/ctlout/out/d3_c.png
