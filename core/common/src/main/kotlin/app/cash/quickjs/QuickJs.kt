@@ -9,18 +9,19 @@ import com.dokar.quickjs.QuickJs as DokarQuickJs
 // app.cash.quickjs.QuickJs, so this keeps that API on top of it. From Tsundoku (Apache-2.0).
 class QuickJs private constructor(private val delegate: DokarQuickJs) : Closeable {
 
-    fun evaluate(script: String): Any? = runBlocking(Dispatchers.Default) {
-        legacy(delegate.evaluate<Any?>(script))
-    }
+    fun evaluate(script: String): Any? = js { delegate.evaluate<Any?>(script) }
 
-    fun evaluate(script: String, fileName: String): Any? = runBlocking(Dispatchers.Default) {
-        legacy(delegate.evaluate<Any?>(script, fileName))
-    }
+    fun evaluate(script: String, fileName: String): Any? = js { delegate.evaluate<Any?>(script, fileName) }
 
     fun compile(sourceCode: String, fileName: String): ByteArray = delegate.compile(sourceCode, fileName)
 
-    fun execute(bytecode: ByteArray): Any? = runBlocking(Dispatchers.Default) {
-        legacy(delegate.evaluate<Any?>(bytecode))
+    fun execute(bytecode: ByteArray): Any? = js { delegate.evaluate<Any?>(bytecode) }
+
+    /** Runs [block] and gives results and errors the way the old engine did. */
+    private fun js(block: suspend () -> Any?): Any? = try {
+        legacy(runBlocking(Dispatchers.Default) { block() })
+    } catch (e: com.dokar.quickjs.QuickJsException) {
+        throw QuickJsException(e.message, e)
     }
 
     /**
@@ -41,4 +42,7 @@ class QuickJs private constructor(private val delegate: DokarQuickJs) : Closeabl
         fun create(): QuickJs = QuickJs(DokarQuickJs.create(Dispatchers.Default))
     }
 }
+
+/** The old engine's error type, which extensions may catch. */
+class QuickJsException(message: String?, cause: Throwable? = null) : RuntimeException(message, cause)
 // KMK <--
