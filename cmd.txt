@@ -149,3 +149,25 @@ up
 up
 sleep 1
 shot a
+=== v3
+swipe 540 900 540 1500 600
+sleep 1
+tapt Pull-up panel on entry
+sleep 1
+tapt Entry page look
+sleep 2
+shot a
+tapt ^Kaisoku style$
+sleep 2
+back
+sleep 1
+back
+sleep 1
+tapt ^Library$
+sleep 3
+tapt ^Test Manga Story$
+sleep 5
+shot b
+tap 750 480
+sleep 5
+shot c
