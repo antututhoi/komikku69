@@ -91,3 +91,23 @@ sleep 1
 sh ls -d /sdcard/*/local /sdcard/*/*/local /sdcard/*/downloads /sdcard/local 2>/dev/null
 sh find /sdcard -maxdepth 2 -name downloads -o -maxdepth 2 -name local -o -maxdepth 2 -name autobackup | head
 host for i in 1 2 3; do for p in 1 2 3 4 5; do mkdir -p /tmp/loc/Test_Manga/Chapter_$i; ffmpeg -loglevel error -y -f lavfi -i "color=c=0x${i}0${p}080:s=800x1200,drawtext=text='C$i P$p':fontsize=160:fontcolor=white:x=(w-tw)/2:y=(h-th)/2" -frames:v 1 /tmp/loc/Test_Manga/Chapter_$i/00$p.jpg; done; done; cp /tmp/loc/Test_Manga/Chapter_1/001.jpg /tmp/loc/Test_Manga/cover.jpg; find /tmp/loc | wc -l
+=== u8
+host for i in 1 2 3; do for p in 1 2 3 4 5; do mkdir -p "/tmp/loc/Test Manga Story/Chapter $i"; ffmpeg -loglevel error -y -f lavfi -i "testsrc=s=800x1200:r=1:d=20" -ss $((i*3+p)) -frames:v 1 "/tmp/loc/Test Manga Story/Chapter $i/00$p.jpg"; done; done; cp "/tmp/loc/Test Manga Story/Chapter 1/001.jpg" "/tmp/loc/Test Manga Story/cover.jpg"; rm -rf /tmp/loc/Test_Manga; cd /tmp/loc; adb push "Test Manga Story" /sdcard/local/ | tail -1
+sh mkdir -p "/sdcard/downloads/Local source (OTHER)/Unknown Title/Chapter 1" "/sdcard/downloads/Reading/Test Manga Story/Chapter 1" "/sdcard/downloads/Reading/Nobody Knows/Chapter 2"; ls /sdcard/local /sdcard/downloads
+tap 142 212
+sleep 2
+shot k
+tapt ^Manga$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt (?i)^sources$
+sleep 1
+tapt ^Local source$
+sleep 6
+shot l
+tapt ^Test Manga Story$
+sleep 6
+tapt ^Add to library$
+sleep 3
+shot m
