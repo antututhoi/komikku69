@@ -239,3 +239,12 @@ tapt Export list of downloaded
 sleep 6
 shot d
 sh cat "/sdcard/downloads/69 downloads list.csv"; ls /sdcard/downloads
+=== v8
+up
+up
+sleep 1
+shot s
+tapt Export list of downloaded
+sleep 6
+sh cat "/sdcard/downloads/69 downloads list.csv"
+sh dumpsys notification --noredact | grep -i -A2 "Listing downloads" | head
