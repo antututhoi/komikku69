@@ -273,3 +273,21 @@ text novel
 key BACK
 sleep 2
 shot e
+=== w1
+tap 142 212
+sleep 2
+shot m
+tapt ^Novels$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 3
+tapt ^Search…$
+text novel
+key BACK
+sleep 2
+shot e
+swipe 540 1900 540 700 500
+sleep 1
+sh uiautomator dump /sdcard/u.xml >/dev/null; grep -o 'text="[^"]*"' /sdcard/u.xml | head -60 | tr '\n' ' '
