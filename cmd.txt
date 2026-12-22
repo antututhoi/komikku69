@@ -6,3 +6,46 @@ sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zha
 launch app.komikku.mod69
 sleep 9
 shot a
+=== u3
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 3
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 1
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
+tap 142 212
+sleep 2
+tapt ^Novels$
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 2
+tapt ^Add the LNReader repo$
+sleep 15
+tapt ^Search…$
+text Baca Light
+key BACK
+sleep 2
+tapt ^Install$
+sleep 12
+tapt ^Sources$
+sleep 2
+tapt ^Baca Light Novel$
+sleep 25
+shot a
+tapt ^2000 Years of Magic History in My Head$
+sleep 15
+tapt ^Add to library$
+sleep 3
+shot b
