@@ -876,7 +876,11 @@ object SideArt {
      * A soft see-through fin: drawn faint, then two smaller copies toward its base, so it is strong
      * where it grows from the body and fades toward its edge (no gradients: cheap and safe on every GPU).
      */
+    /** minimal look: flat colors, no shading or fine lines */
+    private var plain = false
+
     private fun soft(c: Canvas, p: Paint, path: Path, col: Int, a: Float, bx: Float, by: Float) {
+        if (plain) { fill(p, col, a * 0.75f); c.drawPath(path, p); return }
         fill(p, col, a * 0.34f); c.drawPath(path, p)
         c.save(); c.scale(0.7f, 0.7f, bx, by); fill(p, col, a * 0.3f); c.drawPath(path, p); c.restore()
         c.save(); c.scale(0.42f, 0.42f, bx, by); fill(p, col, a * 0.32f); c.drawPath(path, p); c.restore()
@@ -892,6 +896,7 @@ object SideArt {
         val d = pond.density
         val st = pond.settings
         val ph = sf.phase
+        plain = st.minimal
         val ow = if (pond.art) max(st.fishOutline * d, pond.artPx) else st.fishOutline * d
         val oc = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.65f)
         if (sp.kind == Kind.FISH) { fish(c, p, s, path, r, f, sf, L, lk, d, am, ow, oc, st); return }
@@ -1246,7 +1251,7 @@ object SideArt {
             // fin rays, fading out
             line(s, Palettes.mix(lk.tail, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
             val rays = if (fancy) 9 else 7
-            for (k in 0 until rays) {
+            if (!plain) for (k in 0 until rays) {
                 val q = k / (rays - 1f) * 2f - 1f
                 val endY = q * spread * 0.92f + lag * spread * 0.08f * -q
                 c.drawLine(pedX, q * pedH * 0.8f, pedX - tl * (if (sp.tail == Tail.FORK) 0.92f - (1f - abs(q)) * 0.4f else 0.88f), endY, s)
@@ -1276,7 +1281,7 @@ object SideArt {
             path.close()
             soft(c, p, path, lk.fin, a, (tx[i0] + tx[i1]) / 2f, (ys[i0] + ys[i1]) / 2f)
             line(s, Palettes.mix(lk.fin, Color.BLACK, 0.3f), a * 0.22f, max(0.5f, d * 0.4f))
-            for (k in 0..5) {
+            if (!plain) for (k in 0..5) {
                 val q = k / 5f
                 val rx = tx[i0] + (tx[i1] - tx[i0]) * q
                 val rY = ys[i0] + (ys[i1] - ys[i0]) * q
@@ -1313,6 +1318,7 @@ object SideArt {
         path.close()
         fill(p, bodyCol, a * (if (sp.special == Special.CRYSTAL) 0.5f else 1f))
         c.drawPath(path, p)
+        if (!plain) {
         // dark back, pale belly (light from above): the body shape squeezed toward its back and its belly,
         // drawn faint on top, so the shading follows the body's own curves with no hard lines
         val topY = -H / 2f
@@ -1323,10 +1329,11 @@ object SideArt {
         fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.55f), a * 0.2f)
         c.save(); c.scale(0.96f, 0.5f, nose * 0.3f, botY); c.drawPath(path, p); c.restore()
         c.save(); c.scale(0.9f, 0.26f, nose * 0.3f, botY); c.drawPath(path, p); c.restore()
+        }
         c.save()
         c.clipPath(path)
         pattern(c, p, s, r, f, sh, L, H, lk, nose, pedX, d, a)
-        if (sh.scales) {
+        if (sh.scales && !plain) {
             // scales, with a shimmer moving along the body
             line(s, Color.WHITE, a * 0.12f, max(0.5f, d * 0.4f))
             val step = max(H * 0.14f, d * 2f)
@@ -1341,15 +1348,17 @@ object SideArt {
             fill(p, Color.WHITE, a * 0.14f)
             c.drawRect(band - L * 0.06f, -H, band + L * 0.06f, H, p)
         }
+        if (!plain) {
         // shine on the upper side
         fill(p, Color.WHITE, a * 0.16f)
         r.set(nose - L * 0.55f, -H * 0.34f, nose - L * 0.12f, -H * 0.16f); c.drawOval(r, p)
         // side line
         line(s, Palettes.mix(bodyCol, Color.BLACK, 0.4f), a * 0.18f, max(0.5f, d * 0.5f))
         c.drawLine(nose - L * 0.22f, -H * 0.06f, pedX, 0f, s)
+        }
         c.restore()
         if (ow > 0f) { line(s, oc, a, ow); c.drawPath(path, s) }
-        else { line(s, Palettes.mix(bodyCol, Color.BLACK, 0.55f), a * 0.3f, max(0.6f, d * 0.55f)); c.drawPath(path, s) }
+        else if (!plain) { line(s, Palettes.mix(bodyCol, Color.BLACK, 0.55f), a * 0.3f, max(0.6f, d * 0.55f)); c.drawPath(path, s) }
 
         // ---- side fin (pectoral), a soft drop that fans
         val iC = (0.22f * n).toInt()
@@ -1366,7 +1375,7 @@ object SideArt {
         // ---- head: gill cover, mouth, whiskers, eye
         line(s, Palettes.mix(bodyCol, Color.BLACK, 0.5f), a * 0.35f, max(0.6f, d * 0.6f))
         val gx = nose - L * 0.2f
-        c.drawArc(gx - L * 0.06f, -H * 0.3f, gx + L * 0.04f, H * 0.3f, -70f, 140f, false, s)
+        if (!plain) c.drawArc(gx - L * 0.06f, -H * 0.3f, gx + L * 0.04f, H * 0.3f, -70f, 140f, false, s)
         if (st.mouth) {
             line(s, 0xFF2A1A1A.toInt(), a * 0.8f, max(0.6f, d * 0.7f))
             val open = 0.5f + 0.5f * sin(f.time * 3f)
@@ -1391,8 +1400,8 @@ object SideArt {
             c.drawCircle(ex, ey, er * 1.3f, p)
             fill(p, 0xFF0E1012.toInt(), a)
             c.drawCircle(ex + er * 0.1f, ey, er * 0.85f, p)
-            fill(p, Color.WHITE, a * 0.85f)
-            c.drawCircle(ex - er * 0.15f, ey - er * 0.35f, er * 0.32f, p)
+            if (!plain) { fill(p, Color.WHITE, a * 0.85f)
+            c.drawCircle(ex - er * 0.15f, ey - er * 0.35f, er * 0.32f, p) }
         }
         if (puff) {
             line(s, Palettes.mix(lk.body, Color.BLACK, 0.4f), a * 0.8f, max(0.8f, d * 0.8f))
@@ -1425,10 +1434,12 @@ object SideArt {
         // body, round
         fill(p, bodyCol, a)
         r.set(-w / 2f, -H / 2f, w / 2f, H / 2f * sh.belly); c.drawOval(r, p)
+        if (!plain) {
         fill(p, Palettes.mix(bodyCol, Color.WHITE, 0.5f), a * 0.45f)
         r.set(-w * 0.35f, H * 0.05f, w * 0.35f, H / 2f * sh.belly * 0.95f); c.drawOval(r, p)
         fill(p, Palettes.mix(bodyCol, Color.BLACK, 0.4f), a * 0.3f)
         r.set(-w * 0.4f, -H / 2f, w * 0.4f, -H * 0.2f); c.drawOval(r, p)
+        }
         if (toward) {
             // eyes on both sides and the mouth in the middle
             if (st.eyes) {

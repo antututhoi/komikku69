@@ -1057,6 +1057,8 @@ class Fish(
         val lk = look
         val bodyCol = bodyColor()
         val art = pond.art
+        // minimal look: flat colors only, no light, shade, shine or fine lines
+        val plain = st.minimal
         val outlineW = if (art) max(st.fishOutline * dens, pond.artPx) else st.fishOutline * dens
         val outlineCol = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(bodyCol, Color.BLACK, 0.65f)
 
@@ -1082,7 +1084,7 @@ class Fish(
             if (species.pectoral > 0f) { c.drawPath(finL, s); c.drawPath(finR, s) }
             if (species.pelvic > 0f) { c.drawPath(pelL, s); c.drawPath(pelR, s) }
         }
-        if (!art && species.tail != Tail.WHIP && species.tail != Tail.NONE) {
+        if (!art && !plain && species.tail != Tail.WHIP && species.tail != Tail.NONE) {
             s.color = Palettes.mix(lk.tail, Color.BLACK, 0.3f)
             s.alpha = (60 * am).toInt()
             s.strokeWidth = max(0.6f, dens * 0.6f)
@@ -1106,7 +1108,7 @@ class Fish(
         }
 
         // round body: the side toward the light is lighter, the other side darker
-        val round = st.depth25 && !art && species.kind != Kind.RAY
+        val round = st.depth25 && !art && !plain && species.kind != Kind.RAY
         if (round) {
             val li = ((nx[n / 3] * upX + ny[n / 3] * upY)).coerceIn(-1f, 1f) * 0.5f
             s.color = Palettes.mix(bodyCol, Color.BLACK, 0.7f); s.alpha = (46 * am).toInt(); s.strokeWidth = halfAt(0.35f) * 0.75f
@@ -1118,10 +1120,13 @@ class Fish(
             c.restore()
         }
         // shading: darker back, soft shine
-        fill(c, ridge, p, Palettes.mix(bodyCol, Color.BLACK, 0.4f), (if (round) 0.2f else 0.32f) * am)
+        if (!plain) {
+            fill(c, ridge, p, Palettes.mix(bodyCol, Color.BLACK, 0.4f), (if (round) 0.2f else 0.32f) * am)
+            p.color = Color.WHITE
+            p.alpha = ((if (art) 60 else 30) * am).toInt()
+            c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
+        }
         p.color = Color.WHITE
-        p.alpha = ((if (art) 60 else 30) * am).toInt()
-        c.drawCircle(pointX(0.22f, 0.3f), pointY(0.22f, 0.3f), halfAt(0.22f) * 0.4f, p)
         if (crystal || species.pattern == Pattern.OGON) {
             val t = 0.15f + ((time * 0.25f) % 1f) * 0.7f
             p.alpha = (70 * am).toInt()
@@ -1152,7 +1157,7 @@ class Fish(
             s.alpha = (80 * am).toInt()
             s.strokeWidth = max(0.6f, dens * 0.7f)
             val gt = 0.16f + 0.01f * sin(breath)
-            for (side in SIDES) {
+            if (!plain) for (side in SIDES) {
                 c.drawLine(pointX(gt, side * 0.95f), pointY(gt, side * 0.95f), pointX(gt + 0.03f, side * 0.45f), pointY(gt + 0.03f, side * 0.45f), s)
             }
             p.color = 0xFF2A1A1A.toInt()
@@ -1193,6 +1198,7 @@ class Fish(
                 p.color = 0xFF121416.toInt()
                 p.alpha = (255 * am).toInt()
                 c.drawCircle(ex0, ey0, er, p)
+                if (plain) continue
                 p.color = Color.WHITE
                 p.alpha = (200 * am).toInt()
                 c.drawCircle(ex0 - er * 0.3f, ey0 - er * 0.3f, er * 0.35f, p)
@@ -1253,7 +1259,7 @@ class Fish(
             if (species.pectoral > 0f) { fill(c, finL, p, water, a); fill(c, finR, p, water, a) }
         }
         val slope = (hz[0] - hz[n]) / length
-        if (flat || abs(slope) < 0.08f) return
+        if (flat || pond.settings.minimal || abs(slope) < 0.08f) return
         // many faint steps toward the lower end = a smooth fade
         val tailLow = slope > 0f
         val k = min(1f, abs(slope) * 1.6f) * 0.42f * am / (n - 2)

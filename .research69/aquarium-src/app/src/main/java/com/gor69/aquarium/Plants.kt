@@ -207,12 +207,12 @@ class Plant(
             PlantType.BUDS -> (budOpen(pond.hour) * 20).toInt()
             else -> 0
         }
-        val key = "${(radius * 2).toInt()}|$bl|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|${st.depth25}"
+        val key = "${(radius * 2).toInt()}|$bl|${st.plantOutline}|${st.plantOutlineColor}|${pond.pixel}|${pond.art}|${st.depth25}|${st.style}"
         if (key != picKey) {
             picKey = key
             picture = record(pond, false, bl / 20f, 0)
             shadowPic = record(pond, true, bl / 20f, 0)
-            edgePic = if (type.pad && st.depth25) record(pond, true, bl / 20f, 0, Palettes.mix(green, Color.BLACK, 0.55f)) else null
+            edgePic = if (type.pad && st.depth25 && !st.minimal) record(pond, true, bl / 20f, 0, Palettes.mix(green, Color.BLACK, 0.55f)) else null
             if (type.tall) {
                 for (k in 0..2) upPic[k] = record(pond, false, bl / 20f, k + 1)
                 upShadow = record(pond, true, bl / 20f, 4)
@@ -331,7 +331,7 @@ class Plant(
                 s.strokeWidth = hw
                 s.color = if (shadow) Color.BLACK else 0xFF5A3A20.toInt()
                 c.drawLine(tx - ux * hl * 0.6f, ty - uy * hl * 0.6f, tx + ux * hl * 0.3f, ty + uy * hl * 0.3f, s)
-                if (!shadow) {
+                if (!shadow && !st.minimal) {
                     pond.shadowVec(1f, off)
                     val sl = max(0.001f, hypot(off[0], off[1]))
                     val hx = -off[0] / sl * hw * 0.2f; val hy = -off[1] / sl * hw * 0.2f
@@ -352,7 +352,7 @@ class Plant(
                     val ow = max(st.plantOutline * d, if (pond.art) pond.artPx else 0f)
                     s.color = if (ow > 0f) (if (st.plantOutlineColor != 0) st.plantOutlineColor else Palettes.mix(col, Color.BLACK, 0.5f)) else Palettes.mix(col, Color.WHITE, 0.3f)
                     s.strokeWidth = if (ow > 0f) ow else max(0.7f, d * 0.5f)
-                    if (ow > 0f) c.drawPath(blade, s) else { blade.rewind(); blade.moveTo(0f, 0f); blade.quadTo(mx, my, tx * 0.92f, ty * 0.92f); c.drawPath(blade, s) }
+                    if (ow > 0f) c.drawPath(blade, s) else if (!st.minimal) { blade.rewind(); blade.moveTo(0f, 0f); blade.quadTo(mx, my, tx * 0.92f, ty * 0.92f); c.drawPath(blade, s) }
                 }
             }
         }
@@ -374,6 +374,7 @@ class Plant(
         val r = radius
         val rr = Random(seed)
         val st = pond.settings
+        val plain = pond.art || st.minimal
         var ow = st.plantOutline * pond.density
         if (pond.art) ow = max(ow, pond.artPx)
         val oc = st.plantOutlineColor
@@ -386,7 +387,7 @@ class Plant(
             return pic
         }
         when (type) {
-            PlantType.LILY -> lily(c, p, s, r, rr, shadow, ow, d, pond.art, ::oCol)
+            PlantType.LILY -> lily(c, p, s, r, rr, shadow, ow, d, plain, st.minimal, ::oCol)
             PlantType.LOTUS -> {} // only the flower (Gor: lotus without the leaves)
             PlantType.DUCKWEED -> {
                 val count = (12 + 40 * (r / (pond.plantBase * type.scale))).toInt().coerceAtMost(60)
@@ -398,7 +399,7 @@ class Plant(
                     val py = sin(a) * dist
                     if (!shadow) p.color = Palettes.mix(0xFF8FD14F.toInt(), 0xFF5DAA2E.toInt(), rr.nextFloat())
                     c.drawOval(RectF(px - lr, py - lr * 0.8f, px + lr, py + lr * 0.8f), p)
-                    if (!shadow && !pond.art) {
+                    if (!shadow && !plain) {
                         p.color = 0x55FFFFFF
                         c.drawCircle(px - lr * 0.3f, py - lr * 0.3f, lr * 0.3f, p)
                     }
@@ -418,7 +419,7 @@ class Plant(
                     if (!shadow) p.color = Palettes.mix(0xFFB5D98A.toInt(), 0xFF8CBF5A.toInt(), rr.nextFloat())
                     c.drawPath(path, p)
                     if (!shadow) {
-                        if (!pond.art) {
+                        if (!plain) {
                             s.color = 0x55FFFFFF; s.strokeWidth = max(0.6f, d * 0.6f)
                             for (k in 1..3) c.drawLine(r * 0.1f, 0f, r * 0.85f, (k - 2) * r * 0.18f, s)
                         }
@@ -446,7 +447,7 @@ class Plant(
                 }
             }
             PlantType.REEDS, PlantType.CATTAIL -> {} // drawn live, blade by blade
-            PlantType.BUDS -> lily(c, p, s, r, rr, shadow, ow, d, pond.art, ::oCol)
+            PlantType.BUDS -> lily(c, p, s, r, rr, shadow, ow, d, plain, st.minimal, ::oCol)
             PlantType.HYACINTH -> {
                 // a rosette of round shiny leaves on fat stalks
                 val n = 8 + rr.nextInt(3)
@@ -456,7 +457,7 @@ class Plant(
                     val out = r * (if (i % 2 == 0) 0.7f else 0.5f)
                     if (!shadow) p.color = 0xFFA9CF6E.toInt()
                     c.drawOval(RectF(r * 0.06f, -r * 0.09f, out, r * 0.09f), p)
-                    leafAt(c, p, s, out, r * 0.27f, Palettes.mix(0xFF4F9A3A.toInt(), 0xFF2F7A34.toInt(), rr.nextFloat()), shadow, ow, pond.art, oCol(0xFF1F4A1E.toInt()))
+                    leafAt(c, p, s, out, r * 0.27f, Palettes.mix(0xFF4F9A3A.toInt(), 0xFF2F7A34.toInt(), rr.nextFloat()), shadow, ow, plain, oCol(0xFF1F4A1E.toInt()))
                     c.restore()
                 }
             }
@@ -467,7 +468,7 @@ class Plant(
                     c.rotate(i * 360f / n + rr.nextFloat() * 25f)
                     val out = r * (0.35f + rr.nextFloat() * 0.35f)
                     if (!shadow) { s.color = 0xFF7A8F3A.toInt(); s.strokeWidth = max(1f, d * 0.8f); c.drawLine(0f, 0f, out, 0f, s) }
-                    leafAt(c, p, s, out, r * (0.2f + rr.nextFloat() * 0.06f), Palettes.mix(0xFF5FA63C.toInt(), 0xFF3F8A34.toInt(), rr.nextFloat()), shadow, ow, pond.art, oCol(0xFF24521A.toInt()))
+                    leafAt(c, p, s, out, r * (0.2f + rr.nextFloat() * 0.06f), Palettes.mix(0xFF5FA63C.toInt(), 0xFF3F8A34.toInt(), rr.nextFloat()), shadow, ow, plain, oCol(0xFF24521A.toInt()))
                     c.restore()
                 }
             }
@@ -489,7 +490,7 @@ class Plant(
                     if (!shadow) p.color = col
                     c.drawPath(heart, p)
                     if (!shadow) {
-                        if (!pond.art) {
+                        if (!plain) {
                             s.color = Palettes.mix(col, Color.WHITE, 0.35f); s.strokeWidth = max(0.7f, d * 0.5f)
                             c.drawLine(-h * 0.4f, 0f, h * 0.8f, 0f, s)
                             c.drawLine(-h * 0.2f, 0f, h * 0.25f, -h * 0.6f, s); c.drawLine(-h * 0.2f, 0f, h * 0.25f, h * 0.6f, s)
@@ -509,7 +510,7 @@ class Plant(
                     val n = 6
                     for (i in 0 until n) {
                         c.save(); c.rotate(i * 60f + rr.nextFloat() * 16f)
-                        leafAt(c, p, s, r * 0.24f, r * (0.12f + rr.nextFloat() * 0.03f), Palettes.mix(0xFF79B84A.toInt(), 0xFF4E9440.toInt(), rr.nextFloat()), shadow, ow * 0.8f, pond.art, oCol(0xFF2A5A20.toInt()))
+                        leafAt(c, p, s, r * 0.24f, r * (0.12f + rr.nextFloat() * 0.03f), Palettes.mix(0xFF79B84A.toInt(), 0xFF4E9440.toInt(), rr.nextFloat()), shadow, ow * 0.8f, plain, oCol(0xFF2A5A20.toInt()))
                         c.restore()
                     }
                     c.restore()
@@ -522,7 +523,7 @@ class Plant(
                 path.cubicTo(-r * 0.7f, r * 0.8f, -r * 0.9f, -r * 0.6f, 0f, -r)
                 if (!shadow) p.color = 0xFFF7C6D4.toInt()
                 c.drawPath(path, p)
-                if (!shadow && !pond.art) { p.color = 0x66FFFFFF; c.drawCircle(-r * 0.2f, -r * 0.2f, r * 0.3f, p) }
+                if (!shadow && !plain) { p.color = 0x66FFFFFF; c.drawCircle(-r * 0.2f, -r * 0.2f, r * 0.3f, p) }
                 if (ow > 0f && !shadow) { s.color = oCol(0xFFC27A90.toInt()); s.strokeWidth = ow; c.drawPath(path, s) }
             }
         }
@@ -531,7 +532,7 @@ class Plant(
     }
 
     /** water lily pad: round leaf with a notch, flat on the water */
-    private fun lily(c: Canvas, p: Paint, s: Paint, r: Float, rr: Random, shadow: Boolean, ow: Float, d: Float, art: Boolean, oCol: (Int) -> Int) {
+    private fun lily(c: Canvas, p: Paint, s: Paint, r: Float, rr: Random, shadow: Boolean, ow: Float, d: Float, art: Boolean, flatLook: Boolean, oCol: (Int) -> Int) {
         val notch = 34f
         val start = rr.nextFloat() * 360f
         val path = Path()
@@ -541,6 +542,10 @@ class Plant(
         if (!shadow) p.color = green
         c.drawPath(path, p)
         if (shadow) return
+        if (flatLook) {
+            if (ow > 0f) { s.color = oCol(Palettes.mix(green, Color.BLACK, 0.6f)); s.strokeWidth = ow; c.drawPath(path, s) }
+            return
+        }
         // a shallow bowl: lighter toward the middle, a raised rim that curls up
         p.color = Palettes.mix(green, Color.WHITE, 0.06f)
         c.drawCircle(0f, 0f, r * 0.72f, p)

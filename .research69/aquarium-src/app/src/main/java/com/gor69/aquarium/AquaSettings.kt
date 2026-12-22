@@ -179,6 +179,8 @@ data class AquaSettings(
     val depth25: Boolean = true,
     /** how strong the 3D look is, 1..10 */
     val persp: Int = 6,
+    /** how things are drawn: 0 = detailed (light, shade, shine), 1 = minimal flat colors. They move in 3D both ways. */
+    val style: Int = 0,
     /** sunbeams going down through the water, 0..10 */
     val rays: Int = 3,
     /** sunlight glints sliding on the water surface */
@@ -202,6 +204,7 @@ data class AquaSettings(
             else -> Palettes.colors(palette)
         }
 
+    val minimal get() = style == 1
     val side get() = viewMode == 1
     /** the edge frame (top view only: the side view uses the whole screen instead) */
     val frame get() = edgeRing && viewMode == 0
@@ -370,6 +373,7 @@ data class AquaSettings(
                 motPersonality = p.getBoolean("motPersonality", true),
                 depth25 = p.getBoolean("depth25", true),
                 persp = p.getInt("persp", 6).coerceIn(1, 10),
+                style = p.getInt("style", 0).coerceIn(0, 1),
                 rays = p.getInt("rays", 3).coerceIn(0, 10),
                 glints = p.getBoolean("glints", true),
                 motStyle = p.getBoolean("motStyle", true),

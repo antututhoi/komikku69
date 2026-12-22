@@ -510,7 +510,9 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         waterTab.addView(section("Life around the pond"))
         val seasons = listOf("Auto (from the date)", "Spring: sakura petals", "Summer: more dragonflies", "Autumn: falling leaves", "Winter: snow", "Off")
         waterTab.addView(card(
-            toggle(R.drawable.ic_area, "3D look", s.depth25, battery = 1) { put("depth25", it) },
+            segmented(R.drawable.ic_palette, "Look", listOf("2.5D detailed", "2D minimal"), s.style, battery = 0) { put("style", it) },
+            divider(),
+            toggle(R.drawable.ic_area, "3D movement", s.depth25, battery = 1) { put("depth25", it) },
             number(R.drawable.ic_area, "3D strength", s.persp, 1, 10, 1, { "$it" }, battery = 0) { put("persp", it) },
             divider(),
             number(R.drawable.ic_theme, "Sunbeams in the water", s.rays, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("rays", it) },

@@ -75,6 +75,15 @@ class Lab {
         for (k in 0..2) { val v = view(base().copy(rays = listOf(0, 3, 8)[k], plantTypes = PlantType.entries.toList(), plantCount = 14)); repeat(300) { v.step(0.05f) }; l.add(shot(v, W / 2f, H / 2f, W * 3 / 5, H * 3 / 5, 0.6f)) }
         sheet(l, 3, "pond")
     }
+    @Test fun minimal() {
+        val l = ArrayList<Bitmap>()
+        for (k in 0..3) { val v = view(base().copy(style = k % 2, viewMode = k / 2, rays = 0, glints = false, plantTypes = PlantType.entries.toList(), plantCount = 14)); repeat(300) { v.step(0.05f) }; l.add(shot(v, W / 2f, H / 2f, W * 3 / 5, H * 3 / 5, 0.6f)) }
+        sheet(l, 4, "minimal")
+        val m = ArrayList<Bitmap>(); val v = view(one("koi_sanke").copy(jumpTest = true, style = 1, rays = 0, glints = false)); val f = v.pond.fish[0]
+        var t = 0; while (f.runUp <= 0f && t < 6000) { v.step(0.05f); t++ }
+        for (i in 0 until 32) { v.step(0.1f); m.add(shot(v, f.x, f.y, 360, 360, 0.8f)) }
+        sheet(m, 8, "jump_minimal")
+    }
     @Test fun side() {
         val l = ArrayList<Bitmap>()
         for (k in 0..2) { val v = view(base().copy(viewMode = 1, rays = 3 + 2 * k, plantTypes = if (k == 0) PlantType.entries.toList() else PlantType.entries.takeLast(6), plantCount = 14)); repeat(300 + k * 47) { v.step(0.05f) }; l.add(shot(v, W / 2f, H / 2f, W * 3 / 5, H * 3 / 5, 0.6f)) }
