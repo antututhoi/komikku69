@@ -191,3 +191,12 @@ shot r
 back
 sleep 3
 shot p2
+=== v5
+tapt ^Chapters \(3\)$
+sleep 3
+tapt ^Chapter 2$
+sleep 7
+shot r
+back
+sleep 4
+shot p2
