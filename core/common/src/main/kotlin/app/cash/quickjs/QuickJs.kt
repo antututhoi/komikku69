@@ -10,17 +10,28 @@ import com.dokar.quickjs.QuickJs as DokarQuickJs
 class QuickJs private constructor(private val delegate: DokarQuickJs) : Closeable {
 
     fun evaluate(script: String): Any? = runBlocking(Dispatchers.Default) {
-        delegate.evaluate<Any?>(script)
+        legacy(delegate.evaluate<Any?>(script))
     }
 
     fun evaluate(script: String, fileName: String): Any? = runBlocking(Dispatchers.Default) {
-        delegate.evaluate<Any?>(script, fileName)
+        legacy(delegate.evaluate<Any?>(script, fileName))
     }
 
     fun compile(sourceCode: String, fileName: String): ByteArray = delegate.compile(sourceCode, fileName)
 
     fun execute(bytecode: ByteArray): Any? = runBlocking(Dispatchers.Default) {
-        delegate.evaluate<Any?>(bytecode)
+        legacy(delegate.evaluate<Any?>(bytecode))
+    }
+
+    /**
+     * The old engine gave whole numbers as Int and arrays as Object[], this one gives Long and List.
+     * Extensions cast to the old types, so results are turned back into them.
+     */
+    private fun legacy(value: Any?): Any? = when (value) {
+        is Long -> if (value in Int.MIN_VALUE..Int.MAX_VALUE) value.toInt() else value.toDouble()
+        is List<*> -> Array(value.size) { legacy(value[it]) }
+        is Unit -> null
+        else -> value
     }
 
     override fun close() = delegate.close()

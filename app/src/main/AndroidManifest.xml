@@ -194,7 +194,8 @@
         <!-- KMK: 69 mod CMP-OT-2, novel chapter reader -->
         <activity
             android:name=".ui.mod69.novel.Mod69NovelChapterActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- KMK: 69 mod CMP-OT-4, built-in anime player -->
         <activity
             android:name=".ui.mod69.anime.Mod69PlayerActivity"
