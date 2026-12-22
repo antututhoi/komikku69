@@ -111,3 +111,16 @@ sleep 6
 tapt ^Add to library$
 sleep 3
 shot m
+=== u9
+host sudo apt-get update >/dev/null 2>&1; sudo apt-get install -y ffmpeg 2>&1 | tail -1; which ffmpeg
+host rm -rf /tmp/loc; for i in 1 2 3; do mkdir -p "/tmp/loc/Test Manga Story/Chapter $i"; for p in 1 2 3 4 5; do ffmpeg -loglevel error -y -f lavfi -i "testsrc=s=800x1200:r=1:d=20" -ss $((i*3+p-2)) -frames:v 1 "/tmp/loc/Test Manga Story/Chapter $i/00$p.jpg" </dev/null; done; done; cp "/tmp/loc/Test Manga Story/Chapter 1/001.jpg" "/tmp/loc/Test Manga Story/cover.jpg"; cd /tmp/loc; adb push "Test Manga Story" /sdcard/local/ 2>&1 | tail -1
+back
+sleep 2
+tapt ^Local source$
+sleep 6
+tapt ^Test Manga Story$
+sleep 6
+shot k
+tapt ^Add to library$
+sleep 3
+shot m
