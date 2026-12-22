@@ -1486,8 +1486,6 @@ private fun LazyListScope.sharedChapterItems(
         .get<LibraryPreferences>()
         .mod69ChapterThumbs()
         .get()
-    val mod69Items = eu.kanade.presentation.manga.components.Mod69ChapterSearch.filter(chapters)
-        .filterIsInstance<ChapterList.Item>()
     // KMK <--
     items(
         // KMK --> 69 mod D5
