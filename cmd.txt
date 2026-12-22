@@ -388,3 +388,23 @@ tap 760 212
 sleep 2
 shot ui
 sh uiautomator dump /sdcard/u.xml >/dev/null; grep -o 'text="[^"]\+"[^>]*bounds="[^"]*"' /sdcard/u.xml | sed 's/resource-id.*bounds/bounds/' | tail -20
+=== x3
+tap 755 213
+sleep 1
+tap 881 213
+sleep 2
+tapt Find in this chapter
+sleep 1
+text Xiao
+sleep 2
+shot find
+back
+sleep 1
+tap 881 213
+sleep 1
+tap 629 213
+sleep 3
+shot list
+tapt ^Save EPUB
+sleep 4
+shot pick
