@@ -322,3 +322,35 @@ shot entry
 tapt ^Chapters \(
 sleep 3
 shot panel
+=== w6
+tapt ^(▶ )?Chapter \d+
+sleep 12
+shot read
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+tapt ^Library$
+sleep 3
+shot nlib
+tapt ^Updates$
+sleep 3
+shot nupd
+tapt ^History$
+sleep 3
+shot nhis
+tap 142 212
+sleep 2
+tapt ^Manga$
+sleep 3
+shot mhis
+tapt ^Updates$
+sleep 3
+shot mupd
+tapt ^Library$
+sleep 3
+shot mlib
