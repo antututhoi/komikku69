@@ -200,3 +200,20 @@ shot r
 back
 sleep 4
 shot p2
+=== v6
+back
+sleep 2
+shot closed
+back
+sleep 2
+tapt ^More$
+sleep 3
+tapt ^Settings$
+sleep 3
+tapt ^Downloads$
+sleep 3
+tapt Export list of downloaded
+sleep 6
+shot d
+sh cat "/sdcard/downloads/69 downloads list.csv"; ls /sdcard/downloads
+sh dumpsys notification --noredact | grep -A3 "Listing downloads" | head -12
