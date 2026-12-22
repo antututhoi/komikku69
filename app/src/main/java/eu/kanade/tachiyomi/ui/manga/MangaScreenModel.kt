@@ -374,6 +374,9 @@ class MangaScreenModel(
                 }
                 .combine(downloadCache.changes) { state, _ -> state }
                 .combine(downloadManager.queueState) { state, _ -> state }
+                // KMK --> 69 mod CMP-OT-2: novel chapters have their own downloads
+                .combine(eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.changes) { state, _ -> state }
+                // KMK <--
                 // SY <--
                 .flowWithLifecycle(lifecycle)
                 .collectLatest { (manga, chapters /* SY --> */, flatMetadata, mergedData /* SY <-- */) ->
@@ -916,6 +919,9 @@ class MangaScreenModel(
      */
     private fun hasDownloads(): Boolean {
         val manga = successState?.manga ?: return false
+        // KMK -->
+        if (mod69IsNovel(manga)) return eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.count(context, manga.id) > 0
+        // KMK <--
         return downloadManager.getDownloadCount(manga) > 0
     }
 
@@ -924,6 +930,12 @@ class MangaScreenModel(
      */
     private fun deleteDownloads() {
         val state = successState ?: return
+        // KMK -->
+        if (mod69IsNovel(state.manga)) {
+            eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.deleteAll(context, state.manga.id)
+            return
+        }
+        // KMK <--
         // SY -->
         if (state.source is MergedSource) {
             val mergedManga = state.mergedData?.manga?.map { it.value to sourceManager.getOrStub(it.value.source) }
@@ -1080,6 +1092,20 @@ class MangaScreenModel(
         // SY -->
         val isExhManga = manga.isEhBasedManga()
         // SY <--
+        // KMK --> 69 mod CMP-OT-2
+        if (mod69IsNovel(manga)) {
+            return map { chapter ->
+                ChapterList.Item(
+                    chapter = chapter,
+                    downloadState = eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.state(context, chapter),
+                    downloadProgress = 0,
+                    selected = chapter.id in selectedChapterIds,
+                    sourceName = null,
+                    showScanlator = true,
+                )
+            }
+        }
+        // KMK <--
         return map { chapter ->
             val activeDownload = if (isLocal) {
                 null
@@ -1283,6 +1309,10 @@ class MangaScreenModel(
             .map { it.chapter }
     }
 
+    // KMK --> 69 mod CMP-OT-2
+    private fun mod69IsNovel(manga: Manga) = eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.isNovel(manga.source)
+    // KMK <--
+
     private fun startDownload(
         chapters: List<Chapter>,
         startNow: Boolean,
@@ -1292,6 +1322,12 @@ class MangaScreenModel(
         screenModelScope.launchNonCancellable {
             if (startNow) {
                 val chapterId = chapters.singleOrNull()?.id ?: return@launchNonCancellable
+                // KMK -->
+                if (mod69IsNovel(successState.manga)) {
+                    eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.download(successState.manga, chapters, first = true)
+                    return@launchNonCancellable
+                }
+                // KMK <--
                 downloadManager.startDownloadNow(chapterId)
             } else {
                 downloadChapters(chapters)
@@ -1373,6 +1409,12 @@ class MangaScreenModel(
     }
 
     private fun cancelDownload(chapterId: Long) {
+        // KMK -->
+        if (successState?.manga?.let(::mod69IsNovel) == true) {
+            eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.cancel(listOf(chapterId))
+            return
+        }
+        // KMK <--
         val activeDownload = downloadManager.getQueuedDownloadOrNull(chapterId) ?: return
         downloadManager.cancelQueuedDownloads(listOf(activeDownload))
         updateDownloadState(activeDownload.apply { status = Download.State.NOT_DOWNLOADED })
@@ -1465,6 +1507,14 @@ class MangaScreenModel(
     private fun downloadChapters(chapters: List<Chapter>) {
         // SY -->
         val state = successState ?: return
+        // KMK -->
+        if (mod69IsNovel(state.manga)) {
+            // oldest first, the order they are read in
+            eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.download(state.manga, chapters.sortedByDescending { it.sourceOrder })
+            toggleAllSelection(false)
+            return
+        }
+        // KMK <--
         if (state.source is MergedSource) {
             chapters.groupBy { it.mangaId }.forEach { map ->
                 val manga = state.mergedData?.manga?.get(map.key) ?: return@forEach
@@ -1522,7 +1572,9 @@ class MangaScreenModel(
             try {
                 successState?.let { state ->
                     // KMK -->
-                    if (state.source.id == MERGED_SOURCE_ID) {
+                    if (mod69IsNovel(state.manga)) {
+                        eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.delete(context, state.manga.id, chapters.map { it.id })
+                    } else if (state.source.id == MERGED_SOURCE_ID) {
                         chapters.groupBy { it.mangaId }.forEach { map ->
                             val manga = state.mergedData?.manga?.get(map.key) ?: return@forEach
                             val source = state.mergedData.sources.find { it.id != MERGED_SOURCE_ID && manga.source == it.id } ?: return@forEach

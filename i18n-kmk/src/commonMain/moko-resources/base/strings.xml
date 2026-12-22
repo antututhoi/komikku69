@@ -848,6 +848,10 @@
     <string name="mod69_novels_chapter_error">Couldn\'t load this chapter: %1$s</string>
     <string name="mod69_novels_retry">Try again</string>
     <string name="mod69_novels_open_web">Open in WebView</string>
+    <string name="mod69_novels_find">Find in this chapter</string>
+    <string name="mod69_novels_download_from_here">Download from here</string>
+    <string name="mod69_novels_save_epub">Save EPUB (%1$d)</string>
+    <string name="mod69_novels_epub_saved">EPUB saved with %1$d chapters</string>
     <string name="mod69_novels_next_chapter">Next: %1$s</string>
     <string name="mod69_novels_online">Online</string>
     <string name="mod69_novels_online_empty">No online novels in your library yet. Find some in Browse → Sources</string>

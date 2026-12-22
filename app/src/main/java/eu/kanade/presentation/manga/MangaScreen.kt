@@ -1819,7 +1819,7 @@ private fun Mod69EntryPanelSheet(
                                     title,
                                     maxLines = 1,
                                     softWrap = false,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelMedium,
                                 )
                             },
                         )

@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,6 +29,7 @@ import androidx.compose.material.icons.automirrored.outlined.NavigateNext
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,12 +37,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +56,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,7 +66,6 @@ import androidx.core.content.edit
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.jsplugin.source.JsSource
-import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import kotlinx.coroutines.flow.debounce
@@ -79,7 +87,6 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import java.io.File
 import java.util.Date
 
 // KMK -->
@@ -120,25 +127,6 @@ class Mod69NovelChapterActivity : BaseActivity() {
     }
 }
 
-/** Downloaded chapters: plain files in the app's storage, one per chapter. */
-object Mod69NovelDownloads {
-    fun file(context: Context, mangaId: Long, chapterId: Long) =
-        File(context.filesDir, "mod69_novel_chapters/$mangaId/$chapterId.html")
-
-    fun isDownloaded(context: Context, mangaId: Long, chapterId: Long) = file(context, mangaId, chapterId).exists()
-
-    fun save(context: Context, mangaId: Long, chapterId: Long, html: String) {
-        val f = file(context, mangaId, chapterId)
-        f.parentFile?.mkdirs()
-        f.writeText(html)
-    }
-
-    fun delete(context: Context, mangaId: Long, chapterId: Long) = file(context, mangaId, chapterId).delete()
-
-    suspend fun fetch(source: JsSource, chapter: Chapter): String =
-        source.fetchPageText(Page(0, chapter.url))
-}
-
 /** Turns a chapter's HTML into paragraphs. */
 internal fun mod69Paragraphs(html: String): List<String> {
     val doc = Jsoup.parse(html)
@@ -150,6 +138,31 @@ internal fun mod69Paragraphs(html: String): List<String> {
     // no paragraph tags: split the plain text on empty lines / line breaks
     doc.select("br").forEach { it.after("\n") }
     return doc.body().wholeText().split(Regex("\\n\\s*\\n|\\n")).map { it.trim() }.filter { it.isNotBlank() }
+}
+
+/** Marks every place where [query] is in [text]. */
+private fun mod69Highlight(text: String, query: String) = buildAnnotatedString {
+    append(text)
+    if (query.isEmpty()) return@buildAnnotatedString
+    var at = text.indexOf(query, ignoreCase = true)
+    while (at >= 0) {
+        addStyle(SpanStyle(background = Color(0xFFFFD54F), color = Color.Black), at, at + query.length)
+        at = text.indexOf(query, at + query.length, ignoreCase = true)
+    }
+}
+
+/** Saves the downloaded chapters (in reading order) as one EPUB. Returns how many. */
+private fun mod69ExportEpub(context: Context, uri: android.net.Uri, manga: Manga, chapters: List<Chapter>): Int {
+    val saved = chapters.filter { Mod69NovelDownloads.isDownloaded(context, manga.id, it.id) }
+    val language = (Injekt.get<SourceManager>().get(manga.source) as? JsSource)?.lang?.takeIf { it.length in 2..5 } ?: "en"
+    context.contentResolver.openOutputStream(uri, "wt")!!.use { out ->
+        Mod69EpubWriter(out.buffered(), manga.title, manga.author, language).use { book ->
+            saved.forEach { c ->
+                book.chapter(c.name, mod69Paragraphs(Mod69NovelDownloads.file(context, manga.id, c.id).readText()))
+            }
+        }
+    }
+    return saved.size
 }
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -171,6 +184,32 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
     var showSettings by remember { mutableStateOf(false) }
     var showChapters by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
+    // find in this chapter: null = closed
+    var find by remember { mutableStateOf<String?>(null) }
+    val found = remember(find, paragraphs) {
+        val q = find?.trim().orEmpty()
+        if (q.isEmpty()) emptyList() else paragraphs.orEmpty().indices.filter { paragraphs!![it].contains(q, ignoreCase = true) }
+    }
+    var foundAt by remember { mutableIntStateOf(0) }
+    val downloads by Mod69NovelDownloads.changes.collectAsState()
+    val epubPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/epub+zip"),
+    ) { uri ->
+        val m = manga
+        if (uri != null && m != null) {
+            scope.launch {
+                val result = runCatching { withIOContext { mod69ExportEpub(context, uri, m, chapters) } }
+                Toast.makeText(
+                    context,
+                    result.fold(
+                        { context.stringResource(KMR.strings.mod69_novels_epub_saved, it) },
+                        { it.message ?: it.toString() },
+                    ),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
     val listState = rememberLazyListState()
     val opened = remember { System.currentTimeMillis() }
 
@@ -303,13 +342,48 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                             speakFrom(listState.firstVisibleItemIndex)
                         }
                     }) { Icon(if (speaking) Icons.Outlined.Stop else Icons.Outlined.RecordVoiceOver, contentDescription = null) }
+                    IconButton(onClick = { find = if (find == null) "" else null }) {
+                        Icon(Icons.Outlined.Search, contentDescription = null)
+                    }
                     IconButton(onClick = { showSettings = true }) { Icon(Icons.Outlined.FormatSize, contentDescription = null) }
                 },
                 scrollBehavior = scrollBehavior,
             )
         },
         bottomBar = {
-            if (chapters.isNotEmpty()) {
+            if (find != null) {
+                LaunchedEffect(found) {
+                    foundAt = found.indexOfFirst { it >= listState.firstVisibleItemIndex }.coerceAtLeast(0)
+                    found.getOrNull(foundAt)?.let { listState.scrollToItem(it) }
+                }
+                fun jump(step: Int) {
+                    if (found.isEmpty()) return
+                    foundAt = (foundAt + step).mod(found.size)
+                    scope.launch { listState.scrollToItem(found[foundAt]) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).imePadding().padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = find.orEmpty(),
+                        onValueChange = { find = it },
+                        singleLine = true,
+                        label = { Text(stringResource(KMR.strings.mod69_novels_find)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        if (found.isEmpty()) "0" else "${foundAt + 1} / ${found.size}",
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                    IconButton(onClick = { jump(-1) }, enabled = found.isNotEmpty()) {
+                        Icon(Icons.AutoMirrored.Outlined.NavigateBefore, contentDescription = null)
+                    }
+                    IconButton(onClick = { jump(1) }, enabled = found.isNotEmpty()) {
+                        Icon(Icons.AutoMirrored.Outlined.NavigateNext, contentDescription = null)
+                    }
+                }
+            } else if (chapters.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -359,7 +433,7 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                 ) {
                     itemsIndexed(list) { i, text ->
                         Text(
-                            text = text,
+                            text = mod69Highlight(text, find?.trim().orEmpty()),
                             color = fg,
                             fontSize = fontSize.sp,
                             lineHeight = (fontSize * lineHeight).sp,
@@ -407,6 +481,25 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                 }
             },
             confirmButton = { TextButton(onClick = { showChapters = false }) { Text("OK") } },
+            dismissButton = {
+                val saved = remember(downloads, chapters) {
+                    chapters.count { Mod69NovelDownloads.isDownloaded(context, mangaId, it.id) }
+                }
+                Row {
+                    if (saved < chapters.size) {
+                        TextButton(onClick = {
+                            manga?.let { m -> Mod69NovelDownloads.download(m, chapters.drop(index.coerceAtLeast(0))) }
+                        }) { Text(stringResource(KMR.strings.mod69_novels_download_from_here)) }
+                    }
+                    if (saved > 0) {
+                        TextButton(onClick = {
+                            showChapters = false
+                            val name = manga?.title.orEmpty().replace(Regex("""[\\/:*?"<>|]"""), " ").trim().take(100)
+                            epubPicker.launch("$name.epub")
+                        }) { Text(stringResource(KMR.strings.mod69_novels_save_epub, saved)) }
+                    }
+                }
+            },
         )
     }
 
