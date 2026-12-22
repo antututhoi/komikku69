@@ -73,3 +73,13 @@ sh input keyevent HOME
 sleep 12
 host adb exec-out screencap -p > /tmp/ctlout/out/L6_home.png; ls -la /tmp/ctlout/out/L6_home.png
 host adb logcat -d -b crash | grep -c "08:[3-5]"; adb shell pidof com.gor69.aquarium
+=== L7
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='2' /><int name='scrollY' value='900' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 14
+host adb exec-out screencap -p > /tmp/ctlout/out/L7_set900.png; ls -la /tmp/ctlout/out/L7_set900.png
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='2' /><int name='scrollY' value='2200' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 14
+host adb exec-out screencap -p > /tmp/ctlout/out/L7_set2200.png; ls -la /tmp/ctlout/out/L7_set2200.png
+sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='false' /><int name='tab2' value='1' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
+sleep 14
+host adb exec-out screencap -p > /tmp/ctlout/out/L7_plants.png; ls -la /tmp/ctlout/out/L7_plants.png
