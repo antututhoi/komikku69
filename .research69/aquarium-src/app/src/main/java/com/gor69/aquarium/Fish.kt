@@ -381,8 +381,8 @@ class Fish(
         return -1
     }
     fun headOut() = hz[0] >= 0f
-    fun lineX(i: Int) = (cx[i] + cx[i - 1]) / 2f
-    fun lineY(i: Int) = (cy[i] + cy[i - 1]) / 2f
+    fun lineX(i: Int) = (cx[i] + cx[max(0, i - 1)]) / 2f
+    fun lineY(i: Int) = (cy[i] + cy[max(0, i - 1)]) / 2f
     fun lineAngle(i: Int) = atan2(cy[i - 1] - cy[i], cx[i - 1] - cx[i])
     fun midHeight() = hz[n / 2]
 
