@@ -203,7 +203,6 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.mod69EntryLook(),
                     entries = persistentMapOf(
                         "default" to stringResource(KMR.strings.mod69_entry_look_default),
-                        "j2k" to stringResource(KMR.strings.mod69_entry_look_j2k),
                         "kaisoku" to stringResource(KMR.strings.mod69_entry_look_kaisoku),
                     ),
                     title = stringResource(KMR.strings.mod69_entry_look),

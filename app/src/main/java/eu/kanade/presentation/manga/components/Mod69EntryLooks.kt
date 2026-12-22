@@ -33,6 +33,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +75,7 @@ import eu.kanade.presentation.reader.Mod69PageBookmarks
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.util.system.copyToClipboard
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
@@ -79,6 +83,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.clickableNoIndication
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Locale
@@ -111,15 +116,52 @@ fun Mod69EntryBackdrop(manga: Manga, modifier: Modifier = Modifier) {
     )
 }
 
-/** VIS-6: small heading like J2K's "About this manga". */
+/** Title that works like the normal entry page: tap = global search, hold = menu. */
 @Composable
-fun Mod69SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-    )
+private fun Mod69SearchableTitle(
+    title: String,
+    style: TextStyle,
+    maxLines: Int,
+    doSearch: (query: String, global: Boolean) -> Unit,
+    librarySearch: (query: String) -> Unit,
+) {
+    val context = LocalContext.current
+    var showMenu by remember { mutableStateOf(false) }
+    Box {
+        Text(
+            text = title.ifBlank { stringResource(MR.strings.unknown_title) },
+            style = style,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clickableNoIndication(
+                onLongClick = { if (title.isNotBlank()) showMenu = true },
+                onClick = { if (title.isNotBlank()) doSearch(title, true) },
+            ),
+        )
+        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(KMR.strings.action_library_search)) },
+                onClick = {
+                    showMenu = false
+                    librarySearch(title)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(MR.strings.action_global_search)) },
+                onClick = {
+                    showMenu = false
+                    doSearch(title, true)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(MR.strings.action_copy_to_clipboard)) },
+                onClick = {
+                    showMenu = false
+                    context.copyToClipboard(title, title)
+                },
+            )
+        }
+    }
 }
 
 /** VIS-6: one wide "Start reading Ch. N" / "Continue reading Ch. N" button. */
@@ -193,6 +235,8 @@ fun Mod69KaisokuHeader(
     onLibraryLongClick: (() -> Unit)?,
     onSourceClick: () -> Unit,
     onAuthorClick: (String) -> Unit,
+    doSearch: (query: String, global: Boolean) -> Unit,
+    librarySearch: (query: String) -> Unit,
 ) {
     val categories by remember(manga.id, manga.favorite) {
         if (!manga.favorite) {
@@ -242,20 +286,22 @@ fun Mod69KaisokuHeader(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
-                    text = manga.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                Mod69SearchableTitle(
+                    title = manga.title,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
+                    doSearch = doSearch,
+                    librarySearch = librarySearch,
                 )
                 if (manga.ogTitle.isNotBlank() && !manga.ogTitle.equals(manga.title, ignoreCase = true)) {
-                    Text(
-                        text = manga.ogTitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Mod69SearchableTitle(
+                        title = manga.ogTitle,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        doSearch = doSearch,
+                        librarySearch = librarySearch,
                     )
                 }
                 Spacer(Modifier.height(4.dp))

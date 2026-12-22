@@ -72,7 +72,7 @@ class UiPreferences(
     /** Custom themes saved with a name, as a JSON list. */
     fun mod69SavedThemes() = preferenceStore.getString("mod69_saved_themes", "[]")
 
-    /** VIS-6 / VIS-10: look of the entry page: "default", "j2k" or "kaisoku". */
+    /** VIS-6 / VIS-10: look of the entry page: "default" or "kaisoku" (the old "j2k" counts as default). */
     fun mod69EntryLook() = preferenceStore.getString("mod69_entry_look", "default")
 
     /** VIS-7: chapters, pages and bookmarks in a panel you pull up from the bottom of the entry page. */

@@ -198,6 +198,15 @@ object SettingsDownloadScreen : SearchableSettings {
                 },
             ),
             Preference.PreferenceItem.TextPreference(
+                title = stringResource(KMR.strings.mod69_export_download_list),
+                subtitle = stringResource(KMR.strings.mod69_export_download_list_summary),
+                onClick = {
+                    mod69Scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { eu.kanade.tachiyomi.data.download.Mod69DownloadFolders.exportList(mod69Context) }
+                    }
+                },
+            ),
+            Preference.PreferenceItem.TextPreference(
                 title = stringResource(KMR.strings.mod69_move_to_category_folders),
                 subtitle = stringResource(KMR.strings.mod69_move_to_category_folders_summary),
                 onClick = {

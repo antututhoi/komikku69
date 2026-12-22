@@ -725,6 +725,92 @@ object Mod69DownloadFolders {
         return moved
     }
 
+    /**
+     * Lists every entry folder in the download location next to where it belongs. Only reads, moves nothing.
+     * Also covers what "Fix download folders" can't place: folders of entries that aren't in the library,
+     * same titles in two sources, and library entries whose folder name doesn't match.
+     */
+    suspend fun exportList(context: Context) {
+        val provider = Injekt.get<DownloadProvider>()
+        val sources = Injekt.get<tachiyomi.domain.source.service.SourceManager>()
+        val root = Injekt.get<StorageManager>().getDownloadsDirectory() ?: return
+        val p = eu.kanade.tachiyomi.data.notification.Mod69Progress
+        val id = p.ID_MOVE
+        val title = "Listing downloads"
+        p.start(context, id, title)
+        val counts = sortedMapOf<String, Int>()
+        val rows = mutableListOf(listOf("Status", "Folder now", "Entry folder", "Should be in", "Library title", "Source", "Categories", "Chapters"))
+        var problem: String? = null
+        try {
+            val favorites = Injekt.get<GetFavorites>().await()
+            val byName = HashMap<String, MutableSet<Manga>>()
+            favorites.forEach { manga ->
+                provider.getMangaDirNames(manga.ogTitle).map { simple(it) }.filter { it.isNotEmpty() }
+                    .forEach { byName.getOrPut(it) { linkedSetOf() } += manga }
+            }
+            val sourceDirOf = favorites.map { it.source }.distinct()
+                .mapNotNull { sid -> sources.get(sid)?.let { sid to provider.getSourceDirName(it).lowercase() } }
+                .toMap()
+            val sourceDirNames = sourceDirOf.values.toSet()
+            val tops = root.listFiles().orEmpty().filter { it.isDirectory }
+            for ((i, top) in tops.withIndex()) {
+                if (p.isStopped(id)) {
+                    problem = "Stopped, so the list is not complete"
+                    break
+                }
+                val topName = top.name ?: continue
+                p.update(context, id, title, topName, i + 1, tops.size)
+                val topKey = topName.lowercase()
+                for (dir in top.listFiles().orEmpty()) {
+                    if (!dir.isDirectory) continue
+                    val name = dir.name ?: continue
+                    val all = byName[simple(name)].orEmpty()
+                    val matches = if (topKey in sourceDirNames) all.filter { sourceDirOf[it.source] == topKey } else all.toList()
+                    val chapters = dir.listFiles().orEmpty().count { it.isDirectory || it.name?.endsWith(".cbz") == true }
+                    val manga = matches.singleOrNull()
+                    val target = manga?.let { m -> categoriesOf(m).firstOrNull()?.let { folderName(it) } ?: DEFAULT_FOLDER }
+                    val status = when {
+                        matches.isEmpty() -> "Not in library"
+                        manga == null -> "Same title in several sources"
+                        topKey == target?.lowercase() -> "OK"
+                        isExcluded(topName) -> "In staging folder"
+                        topKey in sourceDirNames -> "In source folder"
+                        else -> "WRONG FOLDER"
+                    }
+                    counts[status] = (counts[status] ?: 0) + 1
+                    rows += listOf(
+                        status,
+                        topName,
+                        name,
+                        target.orEmpty(),
+                        matches.joinToString(" / ") { it.title },
+                        matches.joinToString(" / ") { sources.get(it.source)?.name ?: it.source.toString() },
+                        manga?.let { categoriesOf(it).joinToString(", ") }.orEmpty(),
+                        chapters.toString(),
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            problem = "Stopped by an error: $e"
+            logcat(LogPriority.ERROR, e) { "69: listing downloads failed" }
+        }
+        val saved = runCatching {
+            root.findFile(LIST_NAME)?.delete()
+            val csv = rows.joinToString("\r\n") { row -> row.joinToString(",") { "\"" + it.replace("\"", "\"\"") + "\"" } }
+            // the mark at the start makes Excel read accents and Japanese correctly
+            root.createFile(LIST_NAME)!!.openOutputStream().use { it.write(("\uFEFF" + csv).toByteArray()) }
+        }.isSuccess
+        p.finish(
+            context,
+            id,
+            "Listing downloads done",
+            listOfNotNull(problem) + counts.map { "${it.key}: ${it.value}" } +
+                if (saved) "Saved as $LIST_NAME in the download folder" else "Couldn't save the list",
+        )
+    }
+
+    private const val LIST_NAME = "69 downloads list.csv"
+
     private const val SORT_REPORT_NAME = "69 sort by backup report.txt"
 
     private const val REPORT_NAME = "69 fix download folders report.txt"

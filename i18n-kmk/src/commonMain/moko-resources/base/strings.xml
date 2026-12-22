@@ -751,13 +751,13 @@
     <!-- 69 mod batch 5 -->
     <string name="mod69_entry_look">69- Entry page look</string>
     <string name="mod69_entry_look_default">Komikku (as now)</string>
-    <string name="mod69_entry_look_j2k">J2K style</string>
     <string name="mod69_entry_look_kaisoku">Kaisoku style</string>
     <string name="mod69_entry_panel">69- Pull-up panel on entry pages</string>
     <string name="mod69_entry_panel_summary">Chapters, Pages and Bookmarks in a panel you pull up from the bottom, like Kaisoku</string>
     <string name="mod69_start_reading">Start reading %1$s</string>
     <string name="mod69_continue_reading">Continue reading %1$s</string>
-    <string name="mod69_about_entry">About this series</string>
+    <string name="mod69_export_download_list">69- Export list of downloaded entries</string>
+    <string name="mod69_export_download_list_summary">Writes a table (69 downloads list.csv, in the download folder) of every downloaded entry: which folder it is in, which category folder it belongs in, and whether that is right. Moves nothing</string>
     <string name="mod69_favorite_this">Favorite this</string>
     <string name="mod69_info_source">Source</string>
     <string name="mod69_info_language">Translation</string>

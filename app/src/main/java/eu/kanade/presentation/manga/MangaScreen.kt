@@ -52,6 +52,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -460,9 +461,12 @@ private fun MangaScreenSmallImpl(
     val fabPosition by uiPreferences.readButtonPosition.collectAsState()
     val readButtonPosition = uiPreferences.readButtonPosition
     // 69 mod VIS-6 / VIS-10 / VIS-7: entry page looks and the pull-up panel
-    val mod69Look by uiPreferences.mod69EntryLook().collectAsState()
+    val mod69LookPref by uiPreferences.mod69EntryLook().collectAsState()
+    // the J2K style was removed: anyone who had it gets the normal look
+    val mod69Look = if (mod69LookPref == "kaisoku") "kaisoku" else "default"
     val mod69Panel by uiPreferences.mod69EntryPanel().collectAsState()
-    var mod69PanelOpen by remember { mutableStateOf(false) }
+    // saved, so the panel is still open after coming back from the reader
+    var mod69PanelOpen by rememberSaveable { mutableStateOf(false) }
     // KMK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -676,6 +680,8 @@ private fun MangaScreenSmallImpl(
                                 onLibraryLongClick = onEditCategoryClicked,
                                 onSourceClick = onSourceClick,
                                 onAuthorClick = { onSearch(it, true) },
+                                doSearch = onSearch,
+                                librarySearch = librarySearch,
                             )
                             return@item
                         }
@@ -733,13 +739,6 @@ private fun MangaScreenSmallImpl(
                             eu.kanade.presentation.manga.components.Mod69StartReadingButton(
                                 chapters = remember(chapters) { chapters.map { it.chapter } },
                                 onClick = onContinueReading,
-                            )
-                        }
-                    }
-                    if (mod69Look == "j2k") {
-                        item(key = "mod69-about") {
-                            eu.kanade.presentation.manga.components.Mod69SectionTitle(
-                                stringResource(KMR.strings.mod69_about_entry),
                             )
                         }
                     }
@@ -898,9 +897,6 @@ private fun MangaScreenSmallImpl(
                         onDownloadChapter = onDownloadChapter,
                         onChapterSelected = onChapterSelected,
                         onChapterSwipe = onChapterSwipe,
-                        // KMK --> 69 mod VIS-6: chapters in a rounded card
-                        mod69Card = mod69Look == "j2k",
-                        // KMK <--
                     )
                 }
             }
@@ -1441,8 +1437,7 @@ private fun LazyListScope.sharedChapterItems(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
-    // KMK --> 69 mod VIS-6 / VIS-7
-    mod69Card: Boolean = false,
+    // KMK --> 69 mod VIS-7
     mod69CurrentId: Long? = null,
     // KMK <--
 ) {
@@ -1493,8 +1488,6 @@ private fun LazyListScope.sharedChapterItems(
         .get()
     val mod69Items = eu.kanade.presentation.manga.components.Mod69ChapterSearch.filter(chapters)
         .filterIsInstance<ChapterList.Item>()
-    val mod69FirstId = mod69Items.firstOrNull()?.id
-    val mod69LastId = mod69Items.lastOrNull()?.id
     // KMK <--
     items(
         // KMK --> 69 mod D5
@@ -1520,16 +1513,6 @@ private fun LazyListScope.sharedChapterItems(
                 // KMK --> 69 mod P14: first-page picture of downloaded chapters
                 androidx.compose.foundation.layout.Row(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    modifier = if (mod69Card) {
-                        val top = if (item.id == mod69FirstId) 16.dp else 0.dp
-                        val bottom = if (item.id == mod69LastId) 16.dp else 0.dp
-                        Modifier
-                            .padding(horizontal = 12.dp)
-                            .clip(RoundedCornerShape(top, top, bottom, bottom))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    } else {
-                        Modifier
-                    },
                 ) {
                     if (mod69ChapterThumbs && item.downloadState == Download.State.DOWNLOADED) {
                         eu.kanade.presentation.manga.components.Mod69ChapterThumb(
@@ -1788,7 +1771,7 @@ private fun Mod69EntryPanelSheet(
 ) {
     val context = LocalContext.current
     val items = remember(chapters) { chapters.filterIsInstance<ChapterList.Item>() }
-    var tab by remember { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableStateOf(0) }
     val current = remember(items) {
         items.filter { !it.chapter.read }.maxByOrNull { it.chapter.sourceOrder }
             ?: items.minByOrNull { it.chapter.sourceOrder }
@@ -1806,7 +1789,7 @@ private fun Mod69EntryPanelSheet(
         out
     }
     fun openPage(chapterId: Long, page: Int) {
-        onDismiss()
+        // the panel stays open behind the reader, so Back returns to it
         context.startActivity(
             eu.kanade.tachiyomi.ui.reader.ReaderActivity.newIntent(context, state.manga.id, chapterId, page),
         )
@@ -1848,10 +1831,7 @@ private fun Mod69EntryPanelSheet(
                     Icon(Icons.Outlined.FilterList, contentDescription = null)
                 }
                 androidx.compose.material3.FilledTonalIconButton(
-                    onClick = {
-                        onDismiss()
-                        onContinueReading()
-                    },
+                    onClick = onContinueReading,
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 }
@@ -1880,10 +1860,7 @@ private fun Mod69EntryPanelSheet(
                             chapterSwipeStartAction = chapterSwipeStartAction,
                             chapterSwipeEndAction = chapterSwipeEndAction,
                             alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                            onChapterClicked = {
-                                onDismiss()
-                                onChapterClicked(it)
-                            },
+                            onChapterClicked = onChapterClicked,
                             onDownloadChapter = onDownloadChapter,
                             onChapterSelected = { item, selected, range ->
                                 onDismiss()
