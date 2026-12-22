@@ -140,3 +140,12 @@ up
 up
 sleep 1
 shot a
+=== v2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+up
+up
+sleep 1
+shot a
