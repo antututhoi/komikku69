@@ -177,6 +177,10 @@ data class AquaSettings(
     val pauseFullscreen: Boolean = true,
     /** 2.5D: deeper fish smaller, fish lean into turns, layers shift a little with tilt */
     val depth25: Boolean = true,
+    /** how strong the 3D look is, 1..10 */
+    val persp: Int = 6,
+    /** sunbeams going down through the water, 0..10 */
+    val rays: Int = 3,
     /** sunlight glints sliding on the water surface */
     val glints: Boolean = true,
     // ---- v9: how the fish move
@@ -213,7 +217,7 @@ data class AquaSettings(
 
         val DEFAULT_CUSTOM = listOf(0xFF7FD8E6.toInt(), 0xFFFFB37A.toInt(), 0xFFF2F2F2.toInt())
         val DEFAULT_SPECIES = listOf("koi_kohaku", "koi_sanke", "koi_showa", "koi_tancho", "koi_ogon", "koi_butterfly", "gold_common", "gold_fantail", "betta", "neon", "guppy", "clown", "cory")
-        val DEFAULT_PLANTS = listOf(PlantType.LILY, PlantType.LOTUS, PlantType.DUCKWEED, PlantType.REEDS)
+        val DEFAULT_PLANTS = listOf(PlantType.LILY, PlantType.LOTUS, PlantType.DUCKWEED, PlantType.REEDS, PlantType.HYACINTH, PlantType.CATTAIL)
         val DEFAULT_DECOR = listOf(DecorType.ROCK, DecorType.MOSS, DecorType.PEBBLES, DecorType.SHELL)
 
         fun encode(c: List<Int>) = c.joinToString(",") { Integer.toHexString(it) }
@@ -365,6 +369,8 @@ data class AquaSettings(
                 jumpTest = p.getBoolean("dbgJump", false),
                 motPersonality = p.getBoolean("motPersonality", true),
                 depth25 = p.getBoolean("depth25", true),
+                persp = p.getInt("persp", 6).coerceIn(1, 10),
+                rays = p.getInt("rays", 3).coerceIn(0, 10),
                 glints = p.getBoolean("glints", true),
                 motStyle = p.getBoolean("motStyle", true),
                 motCurves = p.getBoolean("motCurves", true),

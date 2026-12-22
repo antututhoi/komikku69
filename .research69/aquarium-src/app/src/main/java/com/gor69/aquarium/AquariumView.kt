@@ -309,6 +309,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             shadowPass(c, hw, 0) { pond.drawFishShadows(it, shadowPaint); if (!s.plantShade) pond.drawPlantShadows(it, shadowPaint) }
         }
         fishPass(c, hw) { pond.drawFish(it, fill, stroke) }
+        if (s.rays > 0) inWorld(c) { pond.life.drawRays(it, fill) }
         if (shadows && s.plantShade) shadowPass(c, hw, 1) { pond.drawPlantShadows(it, shadowPaint) }
         inWorld(c) { pond.drawTop(it, fill, stroke) }
         solid(c, s.plantOpacity) { inWorld(it) { w -> pond.drawPlants(w) } }

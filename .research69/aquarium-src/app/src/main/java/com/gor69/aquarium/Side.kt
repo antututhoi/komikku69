@@ -527,13 +527,13 @@ class Tank(private val pond: Pond) {
             c.drawRect(pond.left, top, pond.right, pond.bottom, p)
             p.shader = null
         }
-        if (st.caustics > 0 && !pond.art) {
+        if (st.rays > 0 && !pond.art) {
             // soft light rays coming down from the surface
             p.color = Color.WHITE
             for (k in 0 until 6) {
-                val x0 = pond.left + pond.width * ((k * 0.19f + time * 0.008f * (if (k % 2 == 0) 1f else -0.7f)) % 1f + 1f) % 1f
+                val x0 = pond.left + pond.width * (((k * 0.19f + time * 0.008f * (if (k % 2 == 0) 1f else -0.7f)) % 1f + 1f) % 1f)
                 val w = pond.width * (0.05f + 0.03f * sin(time * 0.3f + k))
-                p.alpha = (st.caustics * (2.2f + 1.8f * sin(time * 0.5f + k * 1.7f))).toInt().coerceIn(0, 40)
+                p.alpha = (st.rays * (2.6f + 2f * sin(time * 0.5f + k * 1.7f))).toInt().coerceIn(0, 46)
                 path.rewind()
                 path.moveTo(x0, top); path.lineTo(x0 + w, top)
                 path.lineTo(x0 + w * 2.2f + pond.height * 0.15f, pond.bottom); path.lineTo(x0 + pond.height * 0.15f, pond.bottom)
@@ -663,7 +663,7 @@ class Tank(private val pond: Pond) {
         val sway = sin(time * 0.6f + pl.seed % 9) * r * 0.15f
         val d = pond.density
         when (pl.type) {
-            PlantType.LILY, PlantType.CLOVER -> {
+            PlantType.LILY, PlantType.CLOVER, PlantType.BUDS, PlantType.POPPY, PlantType.HEART -> {
                 s.color = Palettes.mix(green(pl), Color.BLACK, 0.25f); s.alpha = 200
                 s.strokeWidth = max(1f, d * 1.2f * k)
                 path.rewind(); path.moveTo(x + sway, top); path.quadTo(x - sway * 2f, (top + g) / 2f, x + r * 0.2f, g)
@@ -688,7 +688,26 @@ class Tank(private val pond: Pond) {
                     c.drawPath(path, s)
                 }
             }
-            PlantType.LETTUCE, PlantType.DUCKWEED -> {
+            PlantType.CATTAIL -> {
+                val rr = Random(pl.seed)
+                for (i in 0 until 9) {
+                    val stalk = i >= 5
+                    val bx = x + (rr.nextFloat() - 0.5f) * r * 0.9f
+                    val h = (g - top) + r * (if (stalk) 1.5f + rr.nextFloat() * 0.7f else 0.8f + rr.nextFloat() * 0.8f)
+                    val bend = (rr.nextFloat() - 0.5f) * r * (if (stalk) 0.3f else 0.9f) + sin(time * 0.7f + i) * r * 0.08f
+                    s.color = if (stalk) 0xFF6F8F45.toInt() else Palettes.mix(0xFF45722A.toInt(), 0xFF93BA5E.toInt(), rr.nextFloat()); s.alpha = 240
+                    s.strokeWidth = max(1.2f, if (stalk) d * 1.4f * k else r * 0.07f)
+                    path.rewind(); path.moveTo(bx, g); path.quadTo(bx + bend * 0.2f, g - h * 0.5f, bx + bend, g - h)
+                    c.drawPath(path, s)
+                    if (stalk) {
+                        s.color = 0xFF5A3A20.toInt(); s.strokeWidth = r * 0.15f
+                        c.drawLine(bx + bend * 0.92f, g - h * 0.96f + r * 0.28f, bx + bend * 0.97f, g - h * 0.985f + r * 0.1f, s)
+                        s.color = 0xFF8E6238.toInt(); s.strokeWidth = r * 0.05f
+                        c.drawLine(bx + bend * 0.92f - r * 0.03f, g - h * 0.96f + r * 0.26f, bx + bend * 0.97f - r * 0.03f, g - h * 0.985f + r * 0.12f, s)
+                    }
+                }
+            }
+            PlantType.LETTUCE, PlantType.DUCKWEED, PlantType.HYACINTH, PlantType.FROGBIT -> {
                 // roots hanging in the water
                 s.color = 0xFFCFC6A8.toInt(); s.alpha = 120
                 s.strokeWidth = max(0.8f, d * 0.6f)
@@ -714,7 +733,7 @@ class Tank(private val pond: Pond) {
         val bob = sin(time * 0.8f + pl.seed % 7) * d * 0.8f
         p.alpha = 255
         when (pl.type) {
-            PlantType.LILY -> {
+            PlantType.LILY, PlantType.BUDS -> {
                 p.color = Palettes.mix(gcol, Color.BLACK, 0.3f)
                 rect.set(x - r, top - r * 0.08f + bob, x + r, top + r * 0.12f + bob); c.drawOval(rect, p)
                 p.color = gcol
@@ -722,6 +741,54 @@ class Tank(private val pond: Pond) {
                 p.color = Palettes.mix(gcol, Color.WHITE, 0.2f)
                 rect.set(x - r * 0.6f, top - r * 0.12f + bob, x + r * 0.5f, top - r * 0.04f + bob); c.drawOval(rect, p)
                 outline(c, gcol)
+                if (pl.type == PlantType.BUDS) {
+                    // a pink bud on a short stem, more open around noon
+                    val open = pl.openNow(pond.hour)
+                    val bx = x + r * 0.35f; val by = top + bob - r * 0.45f
+                    s.color = 0xFF6E8F45.toInt(); s.alpha = 255; s.strokeWidth = max(1f, r * 0.05f); c.drawLine(x + r * 0.3f, top + bob, bx, by, s)
+                    val col = Plant.FLOWERS[(pl.seed ushr 3 and 0x7fffffff) % Plant.FLOWERS.size]
+                    for (i in -2..2) {
+                        p.color = if (abs(i) == 2) 0xFF5E8E3A.toInt() else if (i == 0) Palettes.mix(col, Color.WHITE, 0.4f) else col
+                        c.save(); c.rotate(i * (7f + 24f * open), bx, by)
+                        rect.set(bx - r * 0.1f, by - r * (if (abs(i) == 2) 0.3f else 0.42f), bx + r * 0.1f, by + r * 0.02f); c.drawOval(rect, p)
+                        c.restore()
+                    }
+                }
+            }
+            PlantType.HYACINTH -> {
+                for (i in -3..3) {
+                    p.color = 0xFFA9CF6E.toInt()
+                    c.save(); c.rotate(i * 22f, x, top + bob)
+                    rect.set(x - r * 0.09f, top - r * 0.42f + bob, x + r * 0.09f, top + r * 0.05f + bob); c.drawOval(rect, p)
+                    p.color = Palettes.mix(0xFF4F9A3A.toInt(), 0xFF2F7A34.toInt(), (i + 3) / 6f)
+                    rect.set(x - r * 0.18f, top - r * 0.78f + bob, x + r * 0.18f, top - r * 0.35f + bob); c.drawOval(rect, p)
+                    c.restore()
+                }
+                val rr = Random(pl.seed)
+                for (i in 0 until 16) {
+                    val q = i / 15f
+                    p.color = Palettes.mix(0xFFA88BE8.toInt(), 0xFFD6C4FA.toInt(), rr.nextFloat())
+                    c.drawCircle(x + (rr.nextFloat() - 0.5f) * r * 0.42f * (1.1f - q * 0.7f), top + bob - r * (0.75f + 0.75f * q), r * 0.09f, p)
+                }
+            }
+            PlantType.POPPY, PlantType.HEART, PlantType.FROGBIT -> {
+                val rr = Random(pl.seed)
+                val n = if (pl.type == PlantType.POPPY) 5 else 7
+                val lw = r * (if (pl.type == PlantType.POPPY) 0.26f else 0.19f)
+                for (i in 0 until n) {
+                    p.color = Palettes.mix(0xFF5FA63C.toInt(), 0xFF3F8A34.toInt(), rr.nextFloat())
+                    val px = x + ((i + 0.5f) / n - 0.5f) * r * 1.9f
+                    rect.set(px - lw, top - r * 0.07f + bob, px + lw, top + r * 0.04f + bob); c.drawOval(rect, p)
+                }
+                val fcol = if (pl.type == PlantType.POPPY) 0xFFF7D23E.toInt() else Color.WHITE
+                for (q in 0 until (if (pl.type == PlantType.HEART) 3 else 1)) {
+                    val fx = x + (rr.nextFloat() - 0.5f) * r * 1.3f
+                    val fy = top + bob - r * 0.26f
+                    s.color = 0xFF6E8F45.toInt(); s.alpha = 255; s.strokeWidth = max(1f, r * 0.03f); c.drawLine(fx, top + bob, fx, fy, s)
+                    p.color = fcol
+                    for (i in -1..1) { c.save(); c.rotate(i * 48f, fx, fy); rect.set(fx - r * 0.07f, fy - r * 0.2f, fx + r * 0.07f, fy); c.drawOval(rect, p); c.restore() }
+                    p.color = 0xFFE0A52A.toInt(); c.drawCircle(fx, fy - r * 0.03f, r * 0.045f, p)
+                }
             }
             PlantType.LOTUS -> {
                 // only the flower on its stem (no leaf)
@@ -761,6 +828,7 @@ class Tank(private val pond: Pond) {
                 p.color = 0xFFF7C6D4.toInt()
                 rect.set(x - r, top - r * 0.25f + bob, x + r, top + r * 0.1f + bob); c.drawOval(rect, p)
             }
+            PlantType.CATTAIL -> {}
             PlantType.REEDS -> if (ground(x) - top < pl.radius * 3.5f) {
                 // seed heads above the water (only when the reeds reach the surface)
                 p.color = 0xFF7A5A3A.toInt()
@@ -786,6 +854,10 @@ class Tank(private val pond: Pond) {
 
 /** side-on drawings of every kind of fish and sea life, nose pointing right (+x), centered */
 object SideArt {
+    private val qa = FloatArray(8)
+    private val qb = FloatArray(8)
+    private val qm = android.graphics.Matrix()
+
     /** how far back the fish is: its colors fade toward the water color */
     var fog = 0f
     var water = 0xFF1E5A64.toInt()
@@ -1077,7 +1149,20 @@ object SideArt {
         if (sideA <= 0.01f) return
         val a = am * sideA
         c.save()
-        c.scale(dirS * max(side, 0.12f), 1f)
+        if (st.depth25) {
+            // real perspective while it turns: the end that is closer to the glass is bigger
+            val dist = L * (3.3f - 0.21f * st.persp)
+            val q = L * 0.8f
+            for (i in 0..3) {
+                val qx = if (i == 1 || i == 2) q else -q
+                val qy = if (i >= 2) q else -q
+                val k = dist / (dist + qx * sin(sf.yaw))
+                qa[i * 2] = qx; qa[i * 2 + 1] = qy
+                qb[i * 2] = qx * max(side, 0.12f) * k * dirS; qb[i * 2 + 1] = qy * k
+            }
+            qm.setPolyToPoly(qa, 0, qb, 0, 4)
+            c.concat(qm)
+        } else c.scale(dirS * max(side, 0.12f), 1f)
 
         // ---- body outline: nose (t = 0) to tail base (t = 1); the back half swings a little
         val nose = L * 0.42f

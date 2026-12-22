@@ -270,6 +270,44 @@ class ThingIcon(private val thing: Any, var color: Int, var mark: Int) : Drawabl
                 for (k in 0 until 7) { val a = (k / 7f) * 2f * PI.toFloat() + 0.3f; c.drawLine(cx, cy, cx + cos(a) * s * 0.4f, cy + sin(a) * s * 0.4f, p) }
                 fill(); c.drawCircle(cx, cy, s * 0.08f, p)
             }
+            PlantType.HYACINTH -> {
+                fill()
+                for (k in 0 until 5) { c.save(); c.rotate(-90f + k * 45f, cx, s * 0.8f); c.drawOval(RectF(cx - s * 0.08f, s * 0.42f, cx + s * 0.08f, s * 0.8f), p); c.restore() }
+                for ((dx, dy) in listOf(0f to 0.14f, -0.08f to 0.22f, 0.08f to 0.22f, 0f to 0.3f, -0.1f to 0.34f, 0.1f to 0.34f)) c.drawCircle(cx + s * dx, s * dy, s * 0.065f, p)
+            }
+            PlantType.POPPY -> {
+                fill()
+                for (i in 0 until 3) { c.save(); c.rotate(i * 120f, cx, cy); c.drawOval(RectF(cx - s * 0.19f, cy - s * 0.42f, cx + s * 0.19f, cy - s * 0.02f), p); c.restore() }
+                fill(mark); c.drawCircle(cx, cy, s * 0.1f, p)
+            }
+            PlantType.HEART -> {
+                fill()
+                path.reset(); path.moveTo(cx, s * 0.84f)
+                path.cubicTo(s * 0.02f, s * 0.5f, s * 0.2f, s * 0.1f, cx, s * 0.34f)
+                path.cubicTo(s * 0.8f, s * 0.1f, s * 0.98f, s * 0.5f, cx, s * 0.84f)
+                c.drawPath(path, p)
+                line(s * 0.025f, mark); c.drawLine(cx, s * 0.42f, cx, s * 0.72f, p)
+            }
+            PlantType.CATTAIL -> {
+                line(s * 0.05f)
+                c.drawLine(s * 0.38f, s * 0.9f, s * 0.36f, s * 0.12f, p); c.drawLine(s * 0.62f, s * 0.9f, s * 0.66f, s * 0.26f, p); c.drawLine(cx, s * 0.9f, s * 0.86f, s * 0.5f, p)
+                line(s * 0.13f)
+                c.drawLine(s * 0.365f, s * 0.24f, s * 0.37f, s * 0.42f, p); c.drawLine(s * 0.65f, s * 0.38f, s * 0.64f, s * 0.54f, p)
+            }
+            PlantType.FROGBIT -> {
+                fill()
+                for ((dx, dy, rr) in listOf(Triple(0.32f, 0.34f, 0.17f), Triple(0.66f, 0.3f, 0.14f), Triple(0.72f, 0.62f, 0.17f), Triple(0.38f, 0.7f, 0.15f))) c.drawCircle(s * dx, s * dy, s * rr, p)
+                line(s * 0.03f); c.drawLine(s * 0.32f, s * 0.34f, s * 0.72f, s * 0.62f, p); c.drawLine(s * 0.66f, s * 0.3f, s * 0.38f, s * 0.7f, p)
+            }
+            PlantType.BUDS -> {
+                fill()
+                path.reset(); path.moveTo(cx, s * 0.1f)
+                path.cubicTo(s * 0.78f, s * 0.36f, s * 0.68f, s * 0.68f, cx, s * 0.7f)
+                path.cubicTo(s * 0.32f, s * 0.68f, s * 0.22f, s * 0.36f, cx, s * 0.1f)
+                c.drawPath(path, p)
+                line(s * 0.05f); c.drawLine(cx, s * 0.7f, cx, s * 0.92f, p)
+                line(s * 0.03f, mark); c.drawLine(cx, s * 0.24f, cx, s * 0.62f, p)
+            }
             PlantType.PETALS -> {
                 fill()
                 for ((dx, dy, rot) in listOf(Triple(0.38f, 0.42f, 20f), Triple(0.64f, 0.6f, -40f))) {

@@ -248,7 +248,7 @@ class Life(private val pond: Pond) {
     private val fx = FloatArray(FF); private val fy = FloatArray(FF); private val fph = FloatArray(FF); private val fvx = FloatArray(FF); private val fvy = FloatArray(FF)
     private var fireflyInit = false
 
-    private fun pads(): List<Plant> = pond.plantList().filter { (it.type == PlantType.LILY || it.type == PlantType.LOTUS) && it.radius > d * 9f }
+    private fun pads(): List<Plant> = pond.plantList().filter { (it.type == PlantType.LILY || it.type == PlantType.BUDS) && it.radius > d * 9f }
 
     private fun airTop() = pond.top + d * 14f
     private fun airBottom(): Float = (tank?.surface ?: pond.top) - d * 10f
@@ -413,20 +413,39 @@ class Life(private val pond: Pond) {
 
     private var jumpWait = 40f + rnd.nextFloat() * 60f
     private var jumper: Fish? = null
+    private var splashed = 0
+    private val splashAt = FloatArray(4)
     private var rareWait = 600f + rnd.nextFloat() * 1200f
     private var rareLeft = 0f
 
     private fun updateJump(dt: Float) {
         val j = jumper
         if (j != null) {
-            j.jumpT += dt / 1.3f
+            if (j.jumpT < 0f) {
+                // the run-up: swims up fast with the head up, then breaks through the surface
+                if (!side && j.runUp > 0f && j.z < 0.88f) return
+                j.runUp = 0f
+                j.jumpT = 0f
+                splashed = 0
+            }
+            val before = j.jumpT
+            j.jumpT += dt / (if (side) 1.3f else 1.75f)
+            if (!side) {
+                // four moments at the surface: head out, tail out, head in, tail in
+                val q = 1f + Fish.JUMP_LAG
+                val at = splashAt
+                at[0] = 0.02f; at[1] = Fish.JUMP_LAG / q; at[2] = 1f / q; at[3] = 0.98f
+                while (splashed < 4 && j.jumpT >= at[splashed] && before <= 1f) {
+                    val i = j.waterline()
+                    val wx = if (i > 0) j.lineX(i) else j.x
+                    val wy = if (i > 0) j.lineY(i) else j.y
+                    pond.splash(wx, wy, j.length, j.heading, floatArrayOf(0.55f, 0.35f, 1f, 0.6f)[splashed])
+                    splashed++
+                }
+            }
             if (j.jumpT >= 1f) {
                 j.jumpT = -1f
                 jumper = null
-                if (!side) {
-                    pond.ripple(j.x, j.y, j.length * 1.1f, attract = false)
-                    repeat(8) { pond.particle(j.x, j.y, 0xDDFFFFFF.toInt(), Pond.SPARK, d * 1.8f) }
-                }
             }
             return
         }
@@ -434,12 +453,13 @@ class Life(private val pond: Pond) {
         jumpWait -= if (st.jumpTest) dt * 20f else dt
         if (jumpWait > 0f) return
         jumpWait = if (st.jumpTest) 2f else 45f + rnd.nextFloat() * 90f
-        val can = pond.fish.filter { it.species.kind == Kind.FISH && it.species.group != "Bottom" && !it.visitor }
-        if (can.isEmpty()) return
+        // it needs free water ahead for the jump
+        val can = pond.fish.filter { it.species.kind == Kind.FISH && it.species.group != "Bottom" && !it.visitor &&
+            (side || pond.inside(it.x + cos(it.heading) * it.length * 3.2f, it.y + sin(it.heading) * it.length * 3.2f)) }
+        if (can.isEmpty()) { jumpWait = 1.5f; return }
         val f = can[rnd.nextInt(can.size)]
-        f.jumpT = 0f
+        if (side) f.jumpT = 0f else f.runUp = 1.3f
         jumper = f
-        if (!side) pond.ripple(f.x, f.y, f.length * 0.6f, attract = false)
     }
 
     private fun updateRare(dt: Float) {
@@ -485,6 +505,48 @@ class Life(private val pond: Pond) {
     private val gx = FloatArray(GN); private val gy = FloatArray(GN); private val gAge = FloatArray(GN); private val gLife = FloatArray(GN)
     private val gAng = FloatArray(GN); private val gLen = FloatArray(GN)
     private var glintInit = false
+
+    /**
+     * Sunbeams going down through the water: wide soft bands that come from the light's side, get
+     * wider on their way down, slide slowly and glow up and down. (Several see-through layers on top
+     * of each other make the soft edge.)
+     */
+    fun drawRays(c: Canvas, p: Paint) {
+        val n = st.rays
+        if (n <= 0 || pond.art || pond.width <= 2f) return
+        val day = 1f - 0.85f * pond.night
+        val w = pond.width; val h = pond.height
+        val diag = hypot(w, h)
+        pond.shadowVec(1f, sv2)
+        val ang = atan2(sv2[1], sv2[0]) * DEG
+        c.save()
+        c.clipRect(pond.left - pond.slack, pond.top - pond.slack, pond.right + pond.slack, pond.bottom + pond.slack)
+        c.translate((pond.left + pond.right) / 2f, (pond.top + pond.bottom) / 2f)
+        c.rotate(ang)
+        p.color = Color.WHITE
+        for (i in 0 until 5) {
+            val sp = if (i % 2 == 0) 1f else -0.7f
+            val q = (((i * 0.23f + pond.time * 0.006f * sp) % 1f) + 1f) % 1f
+            val y = (q - 0.5f) * diag * 1.1f
+            val fade = sin(q * PI.toFloat())
+            val pulse = 0.55f + 0.45f * sin(pond.time * (0.35f + 0.07f * i) + i * 1.9f)
+            val a = n * 1.05f * fade * pulse * day
+            if (a < 0.7f) continue
+            val wid = diag * (0.022f + 0.012f * ((i * 7) % 3))
+            for (k in 0..3) {
+                val b = wid * (1f - 0.22f * k)
+                p.alpha = a.toInt().coerceIn(1, 14)
+                path.rewind()
+                path.moveTo(-diag * 0.6f, y - b * 0.4f)
+                path.lineTo(-diag * 0.6f, y + b * 0.4f)
+                path.lineTo(diag * 0.6f, y * 1.35f + b * 2.2f)
+                path.lineTo(diag * 0.6f, y * 1.35f - b * 2.2f)
+                path.close()
+                c.drawPath(path, p)
+            }
+        }
+        c.restore()
+    }
 
     private fun updateGlints(dt: Float) {
         for (i in 0 until GN) {

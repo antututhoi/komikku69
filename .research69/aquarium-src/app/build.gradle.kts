@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "3g"; it.outputs.upToDateWhen { false } } } }
     namespace = "com.gor69.aquarium"
     compileSdk = 35
 
@@ -49,6 +50,8 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
     // exact touches over other apps (optional, only used when Shizuku is running)
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")

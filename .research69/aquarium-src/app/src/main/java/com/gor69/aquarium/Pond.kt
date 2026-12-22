@@ -450,9 +450,9 @@ class Pond(private val ctx: Context) {
         drawPlants.addAll(plants)
         drawPlants.sortBy { it.type.layer }
         lotus.clear()
-        lotus.addAll(plants.filter { it.type == PlantType.LOTUS })
+        lotus.addAll(plants.filter { it.type.tall })
         hardPlants.clear()
-        hardPlants.addAll(plants.filter { it.type == PlantType.LOTUS || it.type == PlantType.LILY })
+        hardPlants.addAll(plants.filter { it.type.hard })
         placePlants()
     }
 
@@ -702,6 +702,56 @@ class Pond(private val ctx: Context) {
         ptVy[i] = (rnd.nextFloat() - 0.5f) * density * 10f - (if (type == EMBER) density * 12f else 0f)
     }
 
+    /** a body goes through the surface: rings and drops flying off in small arcs */
+    fun splash(x: Float, y: Float, len: Float, dir: Float, power: Float) {
+        ripple(x, y, len * (0.45f + 0.75f * power), attract = false)
+        if (power > 0.5f) ripple(x, y, len * 0.45f * power, attract = false)
+        repeat((5 + 11 * power).toInt()) {
+            val i = ptNext
+            particle(x, y, 0xFFE8F6FF.toInt(), DROP, density * (1.3f + rnd.nextFloat() * 1.9f))
+            val a = dir + (rnd.nextFloat() - 0.5f) * 4.4f
+            val v = len * (0.35f + rnd.nextFloat() * 0.75f) * (0.5f + 0.5f * power)
+            ptVx[i] = cos(a) * v; ptVy[i] = sin(a) * v
+            ptLife[i] = 0.45f + rnd.nextFloat() * 0.4f
+        }
+    }
+
+    /**
+     * How the ripples move the water at (x, y): out[0], out[1] = slope (which way it tilts),
+     * returns the height (about -1..1). Floating things bob and tilt with it.
+     */
+    fun wave(x: Float, y: Float, reach: Float, out: FloatArray): Float {
+        var h = 0f
+        out[0] = 0f; out[1] = 0f
+        val life = rippleLife
+        for (i in rpOn.indices) if (rpOn[i]) {
+            val t = rpAge[i] / life
+            // the push goes on further than the ring you see
+            val r = rpMax[i] * (0.15f + 1.6f * sqrt(t))
+            val dx = x - rpX[i]; val dy = y - rpY[i]
+            val dist = hypot(dx, dy)
+            val w = rpMax[i] * 0.45f + reach * 0.6f
+            val q = (dist - r) / w
+            if (q > 1.6f || q < -1.6f) continue
+            val k = kotlin.math.exp(-q * q * 2f) * (1f - t) * min(1.4f, rpMax[i] / (density * 34f))
+            h += k
+            val s = -q * k
+            if (dist > 1f) { out[0] += dx / dist * s; out[1] += dy / dist * s }
+        }
+        return h
+    }
+
+    /**
+     * The camera looks straight down at the middle of the pond: things that stand up out of the
+     * water lean away from the middle, more near the edges. out = shift in px for something [h] px high.
+     */
+    fun lean(x: Float, y: Float, h: Float, out: FloatArray) {
+        if (!settings.depth25) { out[0] = 0f; out[1] = 0f; return }
+        val k = h / (max(width, height) * (1.55f - 0.09f * settings.persp))
+        out[0] = (x - (left + right) / 2f) * k
+        out[1] = (y - (top + bottom) / 2f) * k
+    }
+
     private val fdX = FloatArray(30); private val fdY = FloatArray(30); private val fdAge = FloatArray(30); private val fdOn = BooleanArray(30)
 
     fun dropFood(x: Float, y: Float) {
@@ -835,7 +885,7 @@ class Pond(private val ctx: Context) {
             val a = plants[i]
             for (j in i + 1 until n) {
                 val b = plants[j]
-                val hard = a.type == b.type && (a.type == PlantType.LOTUS || a.type == PlantType.LILY)
+                val hard = a.type == b.type && a.type.hard
                 val f = when {
                     hard -> 1f
                     a.type.layer == 3 && b.type.layer == 3 -> 0.75f
@@ -974,11 +1024,11 @@ class Pond(private val ctx: Context) {
     fun drawFishShadows(c: Canvas, p: Paint) {
         val d = settings.shadowDist * density
         for (f in order) {
-            val lift = if (f.jumpT >= 0f) sin(f.jumpT * PI.toFloat()) else 0f
-            shadowVec(d * (0.4f + 0.8f * f.z + 3.5f * lift), sv)
+            val lift = if (f.jumpT >= 0f) max(0f, f.midHeight() / f.length) else 0f
+            shadowVec(d * (0.4f + 0.8f * f.z + 4f * lift), sv)
             c.save()
             c.translate(sv[0], sv[1])
-            val k = depthScale(f) * (1f + 0.3f * lift)
+            val k = depthScale(f)
             if (k != 1f) c.scale(k, k, f.x, f.y)
             f.drawShadow(c, p)
             c.restore()
@@ -995,54 +1045,46 @@ class Pond(private val ctx: Context) {
             pl.draw(c, this, true)
             c.restore()
         }
-        shadowVec(d * 2.1f, sv)
-        c.save()
-        c.translate(sv[0], sv[1])
-        for (pl in lotus) pl.draw(c, this, true, 1)
-        c.restore()
+        for (pl in lotus) {
+            shadowVec(d * (if (pl.type == PlantType.LOTUS || pl.type == PlantType.HYACINTH) 2.1f else 1.5f), sv)
+            c.save()
+            c.translate(sv[0], sv[1])
+            pl.draw(c, this, true, 1)
+            c.restore()
+        }
     }
 
     /** 2.5D: a deep fish looks a little smaller than one near the surface */
-    fun depthScale(f: Fish) = if (settings.depth25 && f.species.kind == Kind.FISH) 0.86f + 0.16f * f.z else 1f
+    fun depthScale(f: Fish) = if (settings.depth25 && f.species.kind == Kind.FISH) 0.8f + 0.22f * f.z else 1f
 
     fun drawFish(c: Canvas, fill: Paint, stroke: Paint) {
         for (f in order) if (f.jumpT < 0f) {
             val k = depthScale(f)
             if (k != 1f) { c.save(); c.scale(k, k, f.x, f.y); f.draw(c, fill, stroke, this); c.restore() }
             else f.draw(c, fill, stroke, this)
-        }
+        } else drawJumper(c, f, fill, stroke, true)
     }
 
-    private val cam = android.graphics.Camera()
-    private val camM = android.graphics.Matrix()
-
     /**
-     * A fish jumping out of the water, seen from above in 2.5D: the head comes up first (the fish
-     * tilts nose up toward you, so the head looks bigger and the tail shorter), it flattens at the
-     * top of the jump, then the head tips down and dives in first; the tail follows.
+     * A fish jumping out of the water: the part above the surface is drawn over the plants, the part
+     * still under it ([under] = true) with the other fish. The head comes out first and dives in first.
      */
-    fun drawJumper(c: Canvas, f: Fish, fill: Paint, stroke: Paint) {
-        val u = f.jumpT.coerceIn(0f, 1f)
-        val lift = sin(u * PI.toFloat())
-        // nose up (+) at the start, level at the top, nose down (-) at the end
-        val pitch = 62f * cos(u * PI.toFloat())
-        val k = 1f + 0.32f * lift
-        val deg = f.heading * 57.29578f
-        cam.save()
-        cam.setLocation(0f, 0f, -14f)
-        cam.rotateY(-pitch)
-        cam.getMatrix(camM)
-        cam.restore()
-        // turn around the middle of the body (x, y is the head)
-        val mx = f.x - cos(f.heading) * f.length * 0.45f
-        val my = f.y - sin(f.heading) * f.length * 0.45f
+    fun drawJumper(c: Canvas, f: Fish, fill: Paint, stroke: Paint, under: Boolean = false) {
+        val i = f.waterline()
+        if (i < 0 && f.headOut() == under) return
+        val k = depthScale(f)
         c.save()
-        c.translate(mx, my)
-        c.scale(k, k)
-        c.rotate(deg)
-        c.concat(camM)
-        c.rotate(-deg)
-        c.translate(-mx, -my)
+        c.scale(k, k, f.x, f.y)
+        if (i >= 0) {
+            val far = f.length * 4f
+            val deg = f.lineAngle(i) * 57.29578f
+            c.translate(f.lineX(i), f.lineY(i))
+            c.rotate(deg)
+            // the head side of the waterline, or the tail side
+            if (f.headOut() != under) c.clipRect(0f, -far, far, far) else c.clipRect(-far, -far, 0f, far)
+            c.rotate(-deg)
+            c.translate(-f.lineX(i), -f.lineY(i))
+        }
         f.draw(c, fill, stroke, this)
         c.restore()
     }
@@ -1059,6 +1101,12 @@ class Pond(private val ctx: Context) {
                 stroke.color = ptCol[i]; stroke.alpha = fill.alpha; stroke.strokeWidth = max(1f, density * 0.8f)
                 c.drawLine(ptX[i] - r, ptY[i], ptX[i] + r, ptY[i], stroke)
                 c.drawLine(ptX[i], ptY[i] - r, ptX[i], ptY[i] + r, stroke)
+            } else if (ptType[i] == DROP) {
+                // a drop flies up toward you and falls back: bigger in the middle of its way
+                val q = ptAge[i] / ptLife[i]
+                val up = 4f * q * (1f - q)
+                fill.alpha = 210
+                c.drawCircle(ptX[i], ptY[i] - up * density * 9f, r * (0.45f + 0.7f * up), fill)
             } else {
                 c.drawCircle(ptX[i], ptY[i], r * 0.6f, fill)
             }
@@ -1093,5 +1141,6 @@ class Pond(private val ctx: Context) {
     companion object {
         const val SPARK = 0
         const val EMBER = 1
+        const val DROP = 2
     }
 }
