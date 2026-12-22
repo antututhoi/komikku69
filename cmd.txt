@@ -408,3 +408,13 @@ shot list
 tapt ^Save EPUB
 sleep 4
 shot pick
+=== x4
+tap 927 2274
+sleep 5
+shot saved
+sh svc wifi enable; svc data enable
+host cd /tmp && F=$(adb shell find /sdcard/Download -name "Godly*.epub" | tr -d '\r'); adb pull "$F" b.epub 2>&1 | tail -1; python3 - <<'PY'
+host cd /tmp && python3 -c "import zipfile,xml.dom.minidom as m; z=zipfile.ZipFile('b.epub'); i=z.infolist(); print(i[0].filename,i[0].compress_type,[x.filename for x in i]); [m.parseString(z.read(x)) for x in i if x.filename!='mimetype']; print('xml ok'); print(z.read('OEBPS/c1.xhtml')[:300]); print(z.read('OEBPS/content.opf')[:500])"
+host sudo snap install epubcheck >/dev/null 2>&1; sudo apt-get install -y epubcheck 2>&1 | tail -1; epubcheck /tmp/b.epub 2>&1 | tail -8
+host curl -sL -m 15 https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json -o /tmp/i.json; ls -la /tmp/i.json; python3 -c "import json; [print(e['pkg'],e['apk'],e['version']) for e in json.load(open('/tmp/i.json')) if any(k in e['pkg'] for k in ('mangahere','mangafox','manhuagui','mangago'))]"
+host for u in https://www.mangahere.cc https://fanfox.net https://www.manhuagui.com https://www.mangago.me; do curl -sL -m 12 -o /dev/null -w "$u %{http_code}\n" -A "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36" $u; done
