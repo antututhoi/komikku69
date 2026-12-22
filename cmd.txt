@@ -119,3 +119,5 @@ swipe 540 1100 540 1700 300
 swipe 540 1100 540 1700 300
 sleep 1
 host adb exec-out screencap -p > /tmp/ctlout/out/d3_c.png; ls -la /tmp/ctlout/out/d3_c.png
+=== dq
+quit
