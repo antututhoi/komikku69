@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -442,6 +443,19 @@ open class ReaderActivity : BaseActivity() {
                 AppBars(state = state)
 
                 // KMK --> 69 mod P2
+                // the zone names over the page show for a moment only while the panel is open, never under the editor
+                val mod69PanelOpen = state.dialog is ReaderViewModel.Dialog.Settings
+                val mod69Zones by readerPreferences.navigationModePager.collectAsState()
+                val mod69ZonesStrip by readerPreferences.navigationModeWebtoon.collectAsState()
+                LaunchedEffect(mod69PanelOpen, state.viewer, mod69Zones, mod69ZonesStrip, mod69EditorOpen) {
+                    if (mod69EditorOpen) {
+                        delay(50)
+                        binding.navigationOverlay.visibility = View.GONE
+                    } else if (mod69PanelOpen) {
+                        delay(1800)
+                        binding.navigationOverlay.visibility = View.GONE
+                    }
+                }
                 if (mod69EditorOpen) {
                     androidx.activity.compose.BackHandler { mod69CloseEditor() }
                     eu.kanade.presentation.reader.Mod69TouchEditorOverlay(

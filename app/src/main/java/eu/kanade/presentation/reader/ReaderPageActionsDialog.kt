@@ -2,6 +2,7 @@ package eu.kanade.presentation.reader
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -184,8 +185,10 @@ fun ReaderPageActionsDialog(
             }
             // KMK --> 69 mod R17: bookmark this page, see the page bookmarks of this entry
             if (mod69MangaId > 0) {
-                Row(
+                // four in a line at most, so the names stay readable
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                    maxItemsInEachRow = 4,
                 ) {
                     ActionButton(
                         modifier = Modifier.weight(1f),
@@ -248,12 +251,8 @@ fun ReaderPageActionsDialog(
                             onDismissRequest()
                         },
                     )
-                }
-                // S5: hide this page for good / bring hidden pages back
-                if (onMod69HidePage != null) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                    ) {
+                    // S5: hide this page for good / bring hidden pages back
+                    if (onMod69HidePage != null) {
                         ActionButton(
                             modifier = Modifier.weight(1f),
                             title = stringResource(KMR.strings.mod69_hide_page),
