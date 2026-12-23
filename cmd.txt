@@ -26,3 +26,22 @@ tapt ^Get started$
 sleep 4
 host ls -d /tmp/l; adb shell ls /sdcard | head -40; adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
 shot c
+=== s3
+sh rm -rf /sdcard/local; mkdir -p /sdcard/local; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+host adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1; adb shell ls "/sdcard/local/Test\ Manga\ Story"
+tap 979 2252
+sleep 4
+shot a
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 4
+shot b
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+tapt ^Browse$
+sleep 3
+shot c
