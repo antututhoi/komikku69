@@ -2,3 +2,45 @@
 host sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; for c in 1 2 3; do mkdir -p "/tmp/l/Test Manga Story/Chapter $c"; for i in 001 002 003 004 005 006 007 008; do ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=1000x1500:rate=1" -vf "drawtext=text='C$c P$i':fontsize=160:x=200:y=600:box=1:boxcolor=white" -frames:v 1 "/tmp/l/Test Manga Story/Chapter $c/$i.jpg"; done; done; ls /tmp/l
 sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow; mkdir -p /sdcard/local
 host adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
+=== a2
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk | tail -1
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 12
+tapt ^OK$
+sleep 1
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 5
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 4
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb" app.komikku.mod69
+sleep 5
+tapt ^Cancel$
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 4
+shot a
+tapt ^Trust$
+sleep 2
+tapt ^Trust$
+sleep 3
+tapt ^Sources$
+sleep 3
+shot b
+tap 1006 212
+sleep 2
+shot c
+sh logcat -d -b crash | grep -A4 "Process: app.kom" | head
