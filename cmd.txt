@@ -387,3 +387,31 @@ shot a
 tapt Pull-up panel on
 sleep 3
 shot b
+=== v6
+back
+sleep 2
+tapt ^Search
+sleep 2
+text Pull-up
+sleep 3
+tapt anel on entry
+sleep 3
+shot a
+tapt anel on entry
+sleep 1
+tapt Entry page look
+sleep 2
+tapt Kaisoku style
+sleep 2
+shot b
+back
+sleep 2
+tapt ^Search
+sleep 2
+text own window
+sleep 3
+tapt in its own window
+sleep 3
+tapt in its own window
+sleep 1
+shot c
