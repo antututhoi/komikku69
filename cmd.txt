@@ -274,3 +274,34 @@ shot a
 tapt ^Download
 sleep 2
 shot b
+=== v1
+tapt ^Next 25
+sleep 1
+back
+sleep 2
+tap 673 1431
+sleep 6
+tapt ^Download
+sleep 1
+tapt ^Next 25
+sleep 1
+back
+sleep 2
+tap 147 1431
+sleep 6
+tapt ^Download
+sleep 1
+tapt ^Next 25
+sleep 1
+back
+sleep 1
+back
+sleep 1
+tapt ^More$
+sleep 2
+tapt ^Download queue$
+sleep 3
+shot a
+tap 400 340
+sleep 2
+shot b
