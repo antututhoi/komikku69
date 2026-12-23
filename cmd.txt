@@ -59,3 +59,27 @@ shot b
 tap 540 1200
 sleep 2
 shot c
+=== s5
+tap 889 2274
+sleep 3
+shot a
+tap 540 1500
+swipe 540 2100 540 1300 400
+sleep 2
+shot b
+tapt ^Reading mode$
+sleep 2
+shot c
+tapt ^General$
+sleep 2
+shot d
+swipe 900 1180 200 1180 300
+sleep 1
+tapt ^All settings$
+sleep 3
+shot e
+swipe 900 1180 100 1180 300
+sleep 1
+tapt ookmarks
+sleep 3
+shot f
