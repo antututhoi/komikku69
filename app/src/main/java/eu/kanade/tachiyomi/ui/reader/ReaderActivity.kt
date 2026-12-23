@@ -70,6 +70,7 @@ import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.reader.ChapterListDialog
 import eu.kanade.presentation.reader.DisplayRefreshHost
+import eu.kanade.presentation.reader.Mod69PageBookmarks
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
@@ -1457,9 +1458,9 @@ open class ReaderActivity : BaseActivity() {
         fun bookmarkPage(onlyAdd: Boolean) {
             val chapterId = page?.chapter?.chapter?.id ?: return
             val mangaId = viewModel.manga?.id ?: return
-            val marks = eu.kanade.presentation.reader.Mod69PageBookmarks
+            val marks = Mod69PageBookmarks
             if (onlyAdd && marks.isBookmarked(mangaId, chapterId, page.index)) return
-            val added = marks.toggle(marks.Item(mangaId, chapterId, page.index, page.chapter.chapter.name))
+            val added = marks.toggle(Mod69PageBookmarks.Item(mangaId, chapterId, page.index, page.chapter.chapter.name))
             toast(if (added) KMR.strings.mod69_page_bookmark_added else KMR.strings.mod69_page_bookmark_removed)
         }
 
