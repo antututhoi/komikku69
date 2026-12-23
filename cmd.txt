@@ -83,3 +83,32 @@ sleep 1
 tapt ookmarks
 sleep 3
 shot f
+=== s6
+tap 494 1997
+sleep 2
+tap 540 1204
+sleep 1
+text zoom
+sleep 2
+shot a
+back
+sleep 1
+back
+sleep 1
+back
+sleep 2
+shot b
+tap 540 1200
+sleep 2
+tap 889 2274
+sleep 3
+tapt ^Paged .left to right
+sleep 3
+swipe 540 2100 540 1100 400
+sleep 2
+tapt ^Change touch zones$
+sleep 3
+shot c
+tap 200 1200
+sleep 3
+shot d
