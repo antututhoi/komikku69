@@ -267,3 +267,10 @@ shot a
 tapt MangaDex
 sleep 8
 shot b
+=== t9
+tap 936 1407
+sleep 7
+shot a
+tapt ^Download
+sleep 2
+shot b
