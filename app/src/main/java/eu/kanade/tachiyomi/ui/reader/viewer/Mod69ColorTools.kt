@@ -8,6 +8,7 @@ import android.view.View
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -30,8 +31,8 @@ object Mod69ColorTools {
     val oneSided = setOf("warm", "sepia")
 
     fun changes(preferences: ReaderPreferences): Flow<Unit> = combine(
-        all.map { preferences.mod69Color(it).changes() } +
-            preferences.mod69ColorOn().changes() + preferences.mod69ColorKeep().changes(),
+        all.map { preferences.mod69Color(it).changes().map { } } +
+            preferences.mod69ColorOn().changes().map { } + preferences.mod69ColorKeep().changes().map { },
     ) { }
 
     /** The simple tools as one matrix, or null when nothing is changed. */

@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
 import kotlinx.collections.immutable.ImmutableSet
 import tachiyomi.presentation.core.components.material.padding
+import uy.kohesive.injekt.api.get
 
 private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
 private val readerBarsFadeAnimationSpec = tween<Float>(150)
@@ -293,7 +294,7 @@ fun ReaderAppBars(
                 val mod69Activity = androidx.activity.compose.LocalActivity.current as? eu.kanade.tachiyomi.ui.reader.ReaderActivity
                 if (mod69Activity != null) {
                     eu.kanade.presentation.reader.Mod69BarFunctionsRow(
-                        preferences = androidx.compose.runtime.remember { uy.kohesive.injekt.Injekt.get() },
+                        preferences = androidx.compose.runtime.remember { uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>() },
                         onFunction = mod69Activity::mod69RunFunction,
                         modifier = Modifier.fillMaxWidth().background(backgroundColor),
                     )

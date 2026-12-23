@@ -291,7 +291,7 @@ class PagerConfig(
             1 -> Color.BLACK
             2 -> 0x202125
             // KMK -->
-            4 -> readerPreferences.mod69Background().get()
+            4 -> uy.kohesive.injekt.Injekt.get<ReaderPreferences>().mod69Background().get()
             // KMK <--
             else -> Color.WHITE
         }

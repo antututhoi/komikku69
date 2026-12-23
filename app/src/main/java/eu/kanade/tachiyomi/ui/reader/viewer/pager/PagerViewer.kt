@@ -41,6 +41,12 @@ abstract class PagerViewer(
     // KMK <--
 ) : Viewer {
 
+    // KMK -->
+    private val mod69Prefs by lazy {
+        uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>()
+    }
+    // KMK <--
+
     val downloadManager: DownloadManager by injectLazy()
 
     val scope = MainScope()
@@ -265,10 +271,6 @@ abstract class PagerViewer(
     /** P5: draws this page again after it was turned or mirrored. */
     fun mod69ReloadPage(page: ReaderPage) {
         getPageHolder(page)?.mod69Reload()
-    }
-
-    private val mod69Prefs by lazy {
-        uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>()
     }
 
     /** P3 / P7: finger gestures and the speed of the animation; read again when they change. */
