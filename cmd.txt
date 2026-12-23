@@ -234,3 +234,23 @@ shot a
 === t6
 tapt ^Cancel$
 host curl -s "https://api.github.com/repos/yuzono/manga-repo/contents/?ref=repo" | grep '"name"' | head -30; curl -s "https://api.github.com/repos/yuzono/manga-repo/branches" | grep '"name"'; curl -s "https://api.github.com/repos/Kareadita/tach-extension/contents/?ref=repo" | grep '"name"' | head; for f in index.pb index.json; do curl -s -o /tmp/x -w "$f %{http_code} %{size_download}\n" https://raw.githubusercontent.com/yuzono/manga-repo/repo/$f; done; strings /tmp/x | head -c 600
+=== t7
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb" app.komikku.mod69
+sleep 4
+tapt ^Add$
+sleep 8
+shot a
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt ^Extensions$
+sleep 6
+shot b
+tap 754 212
+sleep 2
+text MangaDex
+sleep 4
+shot c
