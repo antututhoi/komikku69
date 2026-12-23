@@ -16,3 +16,8 @@ sleep 3
 tap 979 2252
 sleep 4
 shot a
+=== a3
+host identify "/tmp/l/Test Manga Story/Chapter 1/01.jpg" 2>&1 | cut -c1-150; ls "/tmp/l/Test Manga Story/Chapter 1" | wc -l
+sh ls /sdcard/local/*/*
+sh dumpsys package app.komikku.mod69 | grep versionName
+shot a
