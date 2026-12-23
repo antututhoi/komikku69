@@ -369,3 +369,38 @@ sleep 2
 shot c
 sh dumpsys package app.komikku.mod69 | grep -A12 "enabledComponents" | head -14
 sh sm set-virtual-disk true; sleep 4; sm list-disks; D=$(sm list-disks | head -1); sm partition $D public; sleep 6; ls /storage; sm list-volumes
+=== b8
+sh mkdir -p "/storage/7704-14F6/local/SD Card Manga/Chapter 1"; cp "/sdcard/local/Test Manga Story/Chapter 1/001.jpg" "/storage/7704-14F6/local/SD Card Manga/Chapter 1/"; ls -R /storage/7704-14F6/local
+swipe 540 1900 540 600 200
+sleep 2
+shot a
+back
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 9
+shot b
+swipe 900 900 200 900 250
+sleep 2
+swipe 900 900 200 900 250
+sleep 2
+shot c
+hold 971 2245
+sleep 3
+shot d
+tapt ^Search
+sleep 1
+text SD card
+sleep 3
+tapt SD card
+sleep 3
+tapt SD card
+sleep 2
+shot e
+back
+sleep 1
+back
+sleep 1
+back
+sleep 1
+tapt ^Browse$
+sleep 2
+shot f
