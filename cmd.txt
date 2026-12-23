@@ -231,3 +231,6 @@ sleep 1
 sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json" app.komikku.mod69
 sleep 4
 shot a
+=== t6
+tapt ^Cancel$
+host curl -s "https://api.github.com/repos/yuzono/manga-repo/contents/?ref=repo" | grep '"name"' | head -30; curl -s "https://api.github.com/repos/yuzono/manga-repo/branches" | grep '"name"'; curl -s "https://api.github.com/repos/Kareadita/tach-extension/contents/?ref=repo" | grep '"name"' | head; for f in index.pb index.json; do curl -s -o /tmp/x -w "$f %{http_code} %{size_download}\n" https://raw.githubusercontent.com/yuzono/manga-repo/repo/$f; done; strings /tmp/x | head -c 600
