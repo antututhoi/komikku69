@@ -347,3 +347,23 @@ shot b
 tapt ^Pause$
 sleep 2
 shot a
+=== v4
+tap 893 2221
+sleep 2
+shot a
+tap 50 640
+sleep 2
+shot b
+sh input motionevent DOWN 400 550; sleep 1; input motionevent MOVE 400 500; input motionevent MOVE 400 440; sleep 0.3; input motionevent MOVE 400 380; sleep 0.5; input motionevent MOVE 400 350; sleep 0.5; input motionevent UP 400 350
+sleep 2
+shot c
+sh am force-stop app.komikku.mod69
+launch app.komikku.mod69
+sleep 8
+tapt ^More$
+sleep 2
+tapt ^Download queue$
+sleep 3
+tap 880 212
+sleep 2
+shot d
