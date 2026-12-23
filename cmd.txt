@@ -118,3 +118,61 @@ sleep 2
 tapt ^Display$
 sleep 2
 shot disp
+=== wa4
+sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+host bash /tmp/setp.sh pref_app_theme=s:DEFAULT pref_theme_mode_key=s:DARK
+sleep 12
+tap 971 2240
+sleep 3
+shot more
+swipe 540 2000 540 600 600
+sleep 1
+shot more2
+tapt ^About$
+sleep 3
+shot about
+back
+sleep 2
+tapt ^Settings$
+sleep 3
+shot main
+swipe 540 2000 540 900 600
+sleep 1
+shot main2
+swipe 540 900 540 2200 300
+sleep 1
+tapt ^Downloads$
+sleep 3
+shot d0
+swipe 540 2100 540 500 900
+sleep 1
+shot d1
+swipe 540 2100 540 500 900
+sleep 1
+shot d2
+swipe 540 2100 540 500 900
+sleep 1
+shot d3
+back
+sleep 2
+tapt ^Browse$
+sleep 3
+shot Browse0
+swipe 540 2100 540 500 900
+sleep 1
+shot Browse1
+swipe 540 2100 540 500 900
+sleep 1
+shot Browse2
+back
+sleep 2
+tapt ^Tracking$
+sleep 3
+shot Tracking0
+swipe 540 2100 540 500 900
+sleep 1
+shot Tracking1
+swipe 540 2100 540 500 900
+sleep 1
+shot Tracking2
