@@ -112,7 +112,9 @@ internal fun PreferenceItem(
                 val value by item.preference.collectAsState()
                 // KMK --> 69 mod: pictures or short buttons instead of a list in a window
                 val picture = Mod69Picture.of(item.preference.key())
-                val isShort = LocalMod69Expressive.current && item.entries.size in 2..9 && item.entries.values.all { it.length <= 7 }
+                val longest = item.entries.values.maxOfOrNull { it.length } ?: 0
+                val isShort = LocalMod69Expressive.current &&
+                    (item.entries.size in 2..9 && longest <= 7 || item.entries.size in 2..6 && longest <= 16)
                 if (picture != null || isShort) {
                     val pick: (Any?) -> Unit = { newValue ->
                         scope.launch { if (item.internalOnValueChanged(newValue!!)) item.internalSet(newValue) }

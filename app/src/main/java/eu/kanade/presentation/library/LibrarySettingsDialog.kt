@@ -14,10 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +34,8 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
+import eu.kanade.presentation.more.settings.widget.Mod69Picture
+import eu.kanade.presentation.more.settings.widget.Mod69PictureOptions
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsScreenModel
@@ -55,7 +57,7 @@ import tachiyomi.presentation.core.components.BaseSortItem
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.IconItem
-import tachiyomi.presentation.core.components.SettingsChipRow
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.components.SortItem
@@ -93,41 +95,45 @@ fun LibrarySettingsDialog(
             // KMK <--
         ),
     ) { page ->
-        Column(
-            modifier = Modifier
-                .padding(vertical = TabbedDialogPaddings.Vertical)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            when (page) {
-                0 -> FilterPage(
-                    screenModel = screenModel,
+        // KMK -->
+        CompositionLocalProvider(LocalMod69Expressive provides true) {
+            // KMK <--
+            Column(
+                modifier = Modifier
+                    .padding(vertical = TabbedDialogPaddings.Vertical)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                when (page) {
+                    0 -> FilterPage(
+                        screenModel = screenModel,
+                        // KMK -->
+                        categories = categories,
+                        // KMK <--
+                    )
+                    1 -> SortPage(
+                        category = category,
+                        screenModel = screenModel,
+                    )
+                    2 -> DisplayPage(
+                        screenModel = screenModel,
+                    )
+                    // SY -->
+                    3 -> GroupPage(
+                        screenModel = screenModel,
+                        hasCategories = hasCategories,
+                    )
+                    // SY <--
                     // KMK -->
-                    categories = categories,
+                    4 -> eu.kanade.presentation.library.components.Mod69TagsPage(
+                        libraryPreferences = screenModel.libraryPreferences,
+                        getTagCounts = mod69TagCounts,
+                    )
+                    5 -> eu.kanade.presentation.library.components.Mod69SourcesPage(
+                        libraryPreferences = screenModel.libraryPreferences,
+                        getSourceCounts = mod69SourceCounts,
+                    )
                     // KMK <--
-                )
-                1 -> SortPage(
-                    category = category,
-                    screenModel = screenModel,
-                )
-                2 -> DisplayPage(
-                    screenModel = screenModel,
-                )
-                // SY -->
-                3 -> GroupPage(
-                    screenModel = screenModel,
-                    hasCategories = hasCategories,
-                )
-                // SY <--
-                // KMK -->
-                4 -> eu.kanade.presentation.library.components.Mod69TagsPage(
-                    libraryPreferences = screenModel.libraryPreferences,
-                    getTagCounts = mod69TagCounts,
-                )
-                5 -> eu.kanade.presentation.library.components.Mod69SourcesPage(
-                    libraryPreferences = screenModel.libraryPreferences,
-                    getSourceCounts = mod69SourceCounts,
-                )
-                // KMK <--
+                }
             }
         }
     }
@@ -342,15 +348,23 @@ private fun ColumnScope.DisplayPage(
     screenModel: LibrarySettingsScreenModel,
 ) {
     val displayMode by screenModel.libraryPreferences.displayMode.collectAsState()
-    SettingsChipRow(MR.strings.action_display_mode) {
-        displayModes.map { (titleRes, mode) ->
-            FilterChip(
-                selected = displayMode == mode,
-                onClick = { screenModel.setDisplayMode(mode) },
-                label = { Text(stringResource(titleRes)) },
-            )
-        }
+    // KMK -->
+    HeadingItem(MR.strings.action_display_mode)
+    Mod69Picture.of("pref_display_mode_library")?.let { picture ->
+        Mod69PictureOptions(
+            options = displayModes.map { (titleRes, mode) -> mode to stringResource(titleRes) },
+            selected = displayMode,
+            picture = picture,
+            onPick = screenModel::setDisplayMode,
+            isLow = true,
+            modifier = Modifier.padding(
+                start = SettingsItemsPaddings.Horizontal,
+                end = SettingsItemsPaddings.Horizontal,
+                bottom = SettingsItemsPaddings.Vertical,
+            ),
+        )
     }
+    // KMK <--
 
     if (displayMode != LibraryDisplayMode.List) {
         val configuration = LocalConfiguration.current

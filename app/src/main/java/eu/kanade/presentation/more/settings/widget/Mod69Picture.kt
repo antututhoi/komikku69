@@ -1,5 +1,9 @@
 package eu.kanade.presentation.more.settings.widget
 
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,7 +19,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import com.materialkolor.PaletteStyle
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -65,7 +74,9 @@ class Mod69Picture(
                 "reader_navigation_mode_pager", "reader_navigation_mode_webtoon" -> zones(preferences, key.endsWith("webtoon"))
                 "reader_tapping_inverted", "reader_tapping_inverted_webtoon" -> invertedZones(preferences, key.endsWith("webtoon"))
                 "mod69_background", "pref_reader_theme_key" -> background(preferences)
-                else -> remember(key) { fixed[key] }
+                "pref_custom_theme_style_key", "pref_theme_cover_based_style_key" -> palette()
+                "mod69_app_font" -> font()
+                else -> remember(key) { fixed[key] ?: mod69LibraryPictures[key] }
             }
         }
 
@@ -93,6 +104,58 @@ class Mod69Picture(
                     val invert = value as? ReaderPreferences.TappingInvertMode ?: ReaderPreferences.TappingInvertMode.NONE
                     zones(navigation(mode, isStrip).apply { invertMode = invert }.getRegions(), c)
                 }
+            }
+        }
+
+        /** The colours a style really gives. */
+        @Composable
+        private fun palette(): Mod69Picture {
+            val ui = remember { Injekt.get<UiPreferences>() }
+            val seed by ui.colorTheme.collectAsState()
+            val isDark = isSystemInDarkTheme()
+            return remember(seed, isDark) {
+                val made = mutableMapOf<PaletteStyle, ColorScheme>()
+                Mod69Picture { value, c, _ ->
+                    val style = value as? PaletteStyle ?: return@Mod69Picture
+                    val scheme = made.getOrPut(style) {
+                        CustomColorScheme.generateColorSchemeFromSeed(seed = Color(seed), style = style, dark = isDark)
+                    }
+                    val d = size.width
+                    val at = Offset(0f, (size.height - d) / 2)
+                    val box = Size(d, d)
+                    drawArc(scheme.primary, 180f, 180f, true, at, box)
+                    drawArc(scheme.secondary, 90f, 90f, true, at, box)
+                    drawArc(scheme.tertiary, 0f, 90f, true, at, box)
+                    val line = 2.dp.toPx()
+                    drawLine(c.frame, Offset(0f, size.height / 2), Offset(d, size.height / 2), line)
+                    drawLine(c.frame, Offset(d / 2, size.height / 2), Offset(d / 2, at.y + d), line)
+                    drawCircle(scheme.primaryContainer, d * 0.17f, Offset(d / 2, size.height / 2))
+                }
+            }
+        }
+
+        @Composable
+        private fun font(): Mod69Picture = remember {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+            Mod69Picture { value, c, _ ->
+                paint.typeface = when (value) {
+                    "serif" -> Typeface.SERIF
+                    "mono" -> Typeface.MONOSPACE
+                    "default" -> Typeface.DEFAULT
+                    else -> Typeface.create(
+                        when (value) {
+                            "condensed" -> "sans-serif-condensed"
+                            "light" -> "sans-serif-light"
+                            "medium" -> "sans-serif-medium"
+                            else -> value.toString()
+                        },
+                        Typeface.NORMAL,
+                    )
+                }
+                paint.color = c.ink.toArgb()
+                paint.textSize = size.width * 0.62f
+                val middle = size.height / 2 - (paint.ascent() + paint.descent()) / 2
+                drawContext.canvas.nativeCanvas.drawText("Aa", size.width / 2, middle, paint)
             }
         }
 

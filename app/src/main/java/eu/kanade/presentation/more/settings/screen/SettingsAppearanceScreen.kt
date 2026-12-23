@@ -46,6 +46,10 @@ object SettingsAppearanceScreen : SearchableSettings {
     @Composable
     override fun getTitleRes() = MR.strings.pref_category_appearance
 
+    // KMK -->
+    override val mod69Expressive get() = true
+    // KMK <--
+
     @Composable
     override fun getPreferences(): List<Preference> {
         val uiPreferences = remember { Injekt.get<UiPreferences>() }
@@ -487,19 +491,6 @@ object SettingsAppearanceScreen : SearchableSettings {
             "incognito" to stringResource(KMR.strings.mod69_tab_incognito),
             "settings" to stringResource(KMR.strings.mod69_tab_settings),
         )
-        val holdItems = listOf(
-            "library" to MR.strings.label_library,
-            "updates" to MR.strings.label_recent_updates,
-            "history" to MR.strings.label_recent_manga,
-            "browse" to MR.strings.browse,
-            "more" to MR.strings.label_more,
-        ).map { (tab, name) ->
-            Preference.PreferenceItem.ListPreference(
-                preference = uiPreferences.mod69TabHold(tab),
-                entries = holdActions,
-                title = "69- " + stringResource(KMR.strings.mod69_tab_hold_for, stringResource(name)),
-            )
-        }
         // KMK <--
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
@@ -517,7 +508,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
                 // KMK -->
-                *holdItems.toTypedArray(),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(KMR.strings.mod69_tab_hold_title),
+                ) {
+                    eu.kanade.presentation.more.settings.widget.Mod69TabHoldPreference(uiPreferences, holdActions)
+                },
                 // KMK <--
             ),
         )

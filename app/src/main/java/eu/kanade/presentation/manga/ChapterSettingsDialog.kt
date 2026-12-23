@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.components.RadioItem
 import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TriStateItem
@@ -92,37 +94,41 @@ fun ChapterSettingsDialog(
             )
         },
     ) { page ->
-        Column(
-            modifier = Modifier
-                .padding(vertical = TabbedDialogPaddings.Vertical)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            when (page) {
-                0 -> {
-                    FilterPage(
-                        downloadFilter = manga?.downloadedFilter ?: TriState.DISABLED,
-                        onDownloadFilterChanged = onDownloadFilterChanged
-                            .takeUnless { downloadedOnly },
-                        unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
-                        onUnreadFilterChanged = onUnreadFilterChanged,
-                        bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
-                        onBookmarkedFilterChanged = onBookmarkedFilterChanged,
-                        scanlatorFilterActive = scanlatorFilterActive,
-                        onScanlatorFilterClicked = onScanlatorFilterClicked,
-                    )
-                }
-                1 -> {
-                    SortPage(
-                        sortingMode = manga?.sorting ?: 0,
-                        sortDescending = manga?.sortDescending() ?: false,
-                        onItemSelected = onSortModeChanged,
-                    )
-                }
-                2 -> {
-                    DisplayPage(
-                        displayMode = manga?.displayMode ?: 0,
-                        onItemSelected = onDisplayModeChanged,
-                    )
+        // KMK -->
+        CompositionLocalProvider(LocalMod69Expressive provides true) {
+            // KMK <--
+            Column(
+                modifier = Modifier
+                    .padding(vertical = TabbedDialogPaddings.Vertical)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                when (page) {
+                    0 -> {
+                        FilterPage(
+                            downloadFilter = manga?.downloadedFilter ?: TriState.DISABLED,
+                            onDownloadFilterChanged = onDownloadFilterChanged
+                                .takeUnless { downloadedOnly },
+                            unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
+                            onUnreadFilterChanged = onUnreadFilterChanged,
+                            bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
+                            onBookmarkedFilterChanged = onBookmarkedFilterChanged,
+                            scanlatorFilterActive = scanlatorFilterActive,
+                            onScanlatorFilterClicked = onScanlatorFilterClicked,
+                        )
+                    }
+                    1 -> {
+                        SortPage(
+                            sortingMode = manga?.sorting ?: 0,
+                            sortDescending = manga?.sortDescending() ?: false,
+                            onItemSelected = onSortModeChanged,
+                        )
+                    }
+                    2 -> {
+                        DisplayPage(
+                            displayMode = manga?.displayMode ?: 0,
+                            onItemSelected = onDisplayModeChanged,
+                        )
+                    }
                 }
             }
         }

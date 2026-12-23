@@ -770,6 +770,14 @@
     <string name="mod69_setup_keepgoing">Keep going</string>
     <string name="mod69_text_places">Text on the page</string>
     <string name="mod69_text_places_summary">Tap a place to choose what it shows</string>
+    <string name="mod69_tab_hold_title">69- Hold a tab at the bottom</string>
+    <string name="mod69_tab_hold_summary">Tap one to choose what holding it does</string>
+    <string name="mod69_badge_places">69- Badges on covers</string>
+    <string name="mod69_badge_places_summary">Choose the corner of each badge, or hide it</string>
+    <string name="mod69_badge_name_downloads">Downloads</string>
+    <string name="mod69_badge_name_unread">Unread</string>
+    <string name="mod69_badge_name_language">Language</string>
+    <string name="mod69_badge_name_source">Source</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>
@@ -791,10 +799,10 @@
     <string name="mod69_sort_ignore_articles">69- Sort ignoring \'a / an / the\'</string>
     <string name="mod69_sort_ignore_articles_summary">Alphabetical sort skips these words at the start of titles</string>
     <string name="mod69_badge_number">Unread number (normal)</string>
-    <string name="mod69_badge_dot">A small dot when there is something unread</string>
-    <string name="mod69_badge_progress">Chapters read / total (12/30)</string>
-    <string name="mod69_badge_percent">Percent read (40%)</string>
-    <string name="mod69_badge_bar">Progress bar under the cover</string>
+    <string name="mod69_badge_dot">Small dot</string>
+    <string name="mod69_badge_progress">Read / total</string>
+    <string name="mod69_badge_percent">Percent read</string>
+    <string name="mod69_badge_bar">Bar under the cover</string>
     <string name="mod69_badge_style">69- Badge on covers</string>
     <string name="mod69_badge_style_summary">What the unread badge shows. It still needs \'Unread badges\' switched on in the library display settings</string>
     <string name="mod69_title_lines">69- Title lines under covers</string>
@@ -876,7 +884,7 @@
     <string name="mod69_all_pages">All pages</string>
     <string name="mod69_all_pages_empty">The pages are not loaded yet</string>
     <string name="mod69_chapter_grid">69- Chapters as a grid of numbers (tiles per row)</string>
-    <string name="mod69_chapter_grid_off">Off (normal list)</string>
+    <string name="mod69_chapter_grid_off">Off (list)</string>
     <string name="mod69_search_tips">Search tips</string>
     <string name="mod69_search_tips_text">You can mix these with normal words in the library search:\n\nchapters&gt;50, unread&gt;=10, read&lt;5, bookmarks&gt;0, downloaded&gt;0\nchapters:10-50 (between)\nadded&gt;2025-01-01, updated&lt;2025-06-01, lastread&gt;2025-03-01\ntag:romance  (has the tag)\n-tag:horror  (does not have it)\nanytag:romance,comedy  (has any of them)\nnotags  (no tags at all)\nsource:mangadex  (source name)\n\nExample: tag:romance unread&gt;0 chapters&gt;20</string>
     <string name="mod69_find_duplicates">Find duplicates</string>
@@ -967,8 +975,8 @@
     <string name="mod69_staggered_summary">In grid views, tall and wide covers keep their real shape and are packed together. Reopen the library after changing</string>
     <string name="mod69_frosted">69- Frosted glass bars</string>
     <string name="mod69_frosted_off">Off</string>
-    <string name="mod69_frosted_light">Light (bars slightly see-through, content blurred behind)</string>
-    <string name="mod69_frosted_strong">Strong (more see-through, more blur)</string>
+    <string name="mod69_frosted_light">Light</string>
+    <string name="mod69_frosted_strong">Strong</string>
     <string name="mod69_import_other">69- Import from another app</string>
     <string name="mod69_import_other_summary">Kotatsu (and apps like it) backup .zip, Venera backup, or a .txt list with one title per line. Each title is searched on your sources and added to the library with its category. Komikku backups already open in Mihon</string>
     <string name="mod69_import_started">Importing… see the notification</string>
