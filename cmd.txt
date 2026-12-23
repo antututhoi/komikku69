@@ -279,3 +279,25 @@ sleep 2
 swipe 540 2000 540 800 300
 sleep 1
 shot c
+=== b4
+tapt ^Grid$
+sleep 1
+swipe 540 2000 540 900 300
+sleep 1
+tapt ^Quick filters on top$
+tapt ^Continue button$
+sleep 1
+shot a
+back
+sleep 2
+shot b
+tapt ^New chapters$
+sleep 1
+shot c
+tapt ^More$
+sleep 2
+tapt ^Statistics$
+sleep 5
+shot d
+sh am force-stop app.komikku.mod69; su 0 ls /data/data/app.komikku.mod69/databases; which sqlite3
+sh su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db "update chapters set date_fetch=(strftime('%s','now')*1000+60000), read=0; select count(*) from updatesView; select _id,title,favorite,date_added from mangas;"
