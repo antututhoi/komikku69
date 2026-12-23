@@ -344,3 +344,28 @@ sleep 3
 tapt Soft look
 sleep 1
 shot d
+=== b7
+tapt Tap a title to read
+sleep 1
+tap 757 1135
+sleep 4
+shot z
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 3
+back
+sleep 2
+shot a
+back
+sleep 2
+tapt ^Library$
+sleep 3
+shot b
+swipe 900 900 200 900 250
+sleep 2
+swipe 900 900 200 900 250
+sleep 2
+swipe 900 900 200 900 250
+sleep 2
+shot c
+sh dumpsys package app.komikku.mod69 | grep -A12 "enabledComponents" | head -14
+sh sm set-virtual-disk true; sleep 4; sm list-disks; D=$(sm list-disks | head -1); sm partition $D public; sleep 6; ls /storage; sm list-volumes
