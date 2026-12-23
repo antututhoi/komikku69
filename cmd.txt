@@ -189,3 +189,28 @@ shot magoff
 host cd /tmp; for i in sl mg; do convert $i.png -resize 50% $i.jpg; done; adb push sl.jpg mg.jpg /sdcard/ | tail -1
 sh ls /sdcard
 sh am start -a android.intent.action.MAIN -c android.intent.category.HOME
+=== pv10
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 3
+shot now
+host nohup adb shell input swipe 800 2340 300 2340 4000 >/dev/null 2>&1 &
+sleep 3
+shot slide
+sleep 4
+shot aft
+tap 540 1200
+sleep 2
+tapt ^Magnifier$
+sleep 2
+host nohup adb shell input swipe 300 1700 700 1700 5000 >/dev/null 2>&1 &
+sleep 2
+shot mag
+sleep 5
+tap 300 1200
+sleep 2
+tap 540 1200
+sleep 2
+tapt ^Reader presets$
+sleep 2
+shot pre
