@@ -56,10 +56,6 @@ object SettingsLibraryScreen : SearchableSettings {
     @ReadOnlyComposable
     override fun getTitleRes() = MR.strings.pref_category_library
 
-    // KMK -->
-    override val mod69Expressive get() = true
-    // KMK <--
-
     @Composable
     override fun getPreferences(): List<Preference> {
         val getCategories = remember { Injekt.get<GetCategories>() }

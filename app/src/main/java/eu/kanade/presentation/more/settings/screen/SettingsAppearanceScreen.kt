@@ -46,10 +46,6 @@ object SettingsAppearanceScreen : SearchableSettings {
     @Composable
     override fun getTitleRes() = MR.strings.pref_category_appearance
 
-    // KMK -->
-    override val mod69Expressive get() = true
-    // KMK <--
-
     @Composable
     override fun getPreferences(): List<Preference> {
         val uiPreferences = remember { Injekt.get<UiPreferences>() }

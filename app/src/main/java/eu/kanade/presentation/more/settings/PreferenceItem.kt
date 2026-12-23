@@ -114,7 +114,12 @@ internal fun PreferenceItem(
                 val picture = Mod69Picture.of(item.preference.key())
                 val longest = item.entries.values.maxOfOrNull { it.length } ?: 0
                 val isShort = LocalMod69Expressive.current &&
-                    ((item.entries.size in 2..9 && longest <= 7) || (item.entries.size in 2..6 && longest <= 16))
+                    when (item.entries.size) {
+                        in 2..4 -> longest <= 45
+                        in 5..6 -> longest <= 18
+                        in 7..9 -> longest <= 7
+                        else -> false
+                    }
                 if (picture != null || isShort) {
                     val pick: (Any?) -> Unit = { newValue ->
                         scope.launch { if (item.internalOnValueChanged(newValue!!)) item.internalSet(newValue) }
@@ -147,7 +152,13 @@ internal fun PreferenceItem(
                 ListPreferenceWidget(
                     value = value,
                     title = item.title,
-                    subtitle = item.internalSubtitleProvider(value, item.entries),
+                    // KMK --> an explanation used to hide what is chosen
+                    subtitle = item.internalSubtitleProvider(value, item.entries).let { text ->
+                        val chosen = item.entries.entries.firstOrNull { it.key == value }?.value
+                        val isOnlyNote = item.subtitle != null && "%s" !in item.subtitle.orEmpty() && text == item.subtitle
+                        if (LocalMod69Expressive.current && isOnlyNote && chosen != null) "$chosen\n$text" else text
+                    },
+                    // KMK <--
                     icon = item.icon,
                     entries = item.entries,
                     onValueChange = { newValue ->

@@ -177,12 +177,13 @@ object SettingsMainScreen : Screen() {
                             }
                             // KMK <--
                             // KMK --> 69 mod VIS-8
-                            if (isSoftLook && !twoPane) {
+                            if (!twoPane) {
                                 eu.kanade.presentation.more.settings.widget.Mod69SoftSettingsRow(
                                     index = index,
                                     title = stringResource(item.titleRes),
                                     subtitle = item.formatSubtitle(),
                                     icon = item.icon,
+                                    isColourful = isSoftLook,
                                     isFirst = index == 0 || item.titleRes in mod69Headings,
                                     isLast = index == items.lastIndex || items[index + 1].titleRes in mod69Headings,
                                     onClick = { navigator.navigate(item.screen, twoPane) },

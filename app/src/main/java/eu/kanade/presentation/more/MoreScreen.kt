@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.mod69CardRow
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -89,6 +90,10 @@ fun MoreScreen(
     val delegateSourcePreferences = remember { Injekt.get<DelegateSourcePreferences>() }
     // SY <--
 
+    // KMK -->
+    val hasBatchAdd = exhPreferences.isHentaiEnabled.get() || delegateSourcePreferences.delegateSources.get()
+    // KMK <--
+
     Scaffold { contentPadding ->
         ScrollbarLazyColumn(
             // KMK: use contentPadding as preferable padding for ScrollbarLazyColumn when not using stickyHeader
@@ -99,6 +104,7 @@ fun MoreScreen(
             }
             item {
                 SwitchPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
                     title = stringResource(MR.strings.label_downloaded_only),
                     subtitle = stringResource(MR.strings.downloaded_only_summary),
                     icon = Icons.Outlined.CloudOff,
@@ -108,6 +114,7 @@ fun MoreScreen(
             }
             item {
                 SwitchPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
                     title = stringResource(MR.strings.pref_incognito_mode),
                     subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
                     // KMK -->
@@ -121,12 +128,13 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
+            item { Spacer(Modifier.height(16.dp)) }
 
             // SY -->
             if (!showNavUpdates) {
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
                         title = stringResource(MR.strings.label_recent_updates),
                         icon = Icons.Outlined.NewReleases,
                         onPreferenceClick = onClickUpdates,
@@ -136,6 +144,7 @@ fun MoreScreen(
             if (!showNavHistory) {
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.mod69CardRow(true, isFirst = showNavUpdates, isLast = false),
                         title = stringResource(MR.strings.label_recent_manga),
                         icon = Icons.Outlined.History,
                         onPreferenceClick = onClickHistory,
@@ -147,6 +156,7 @@ fun MoreScreen(
             item {
                 val downloadQueueState = downloadQueueStateProvider()
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = showNavUpdates && showNavHistory, isLast = false),
                     title = stringResource(MR.strings.label_download_queue),
                     subtitle = when (downloadQueueState) {
                         DownloadQueueState.Stopped -> null
@@ -175,6 +185,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(MR.strings.categories),
                     icon = Icons.AutoMirrored.Outlined.Label,
                     onPreferenceClick = onClickCategories,
@@ -182,6 +193,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(MR.strings.label_stats),
                     icon = Icons.Outlined.QueryStats,
                     onPreferenceClick = onClickStats,
@@ -191,6 +203,7 @@ fun MoreScreen(
             item {
                 val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(KMR.strings.mod69_anime),
                     icon = Icons.Outlined.Movie,
                     onPreferenceClick = {
@@ -203,6 +216,7 @@ fun MoreScreen(
             item {
                 val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(KMR.strings.mod69_novels),
                     icon = Icons.AutoMirrored.Outlined.MenuBook,
                     onPreferenceClick = {
@@ -214,6 +228,7 @@ fun MoreScreen(
             // KMK -->
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(KMR.strings.option_label_library_update_errors),
                     icon = Icons.Outlined.NewReleases,
                     onPreferenceClick = onClickLibraryUpdateErrors,
@@ -222,6 +237,7 @@ fun MoreScreen(
             // KMK <--
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = !hasBatchAdd),
                     title = stringResource(MR.strings.label_data_storage),
                     icon = Icons.Outlined.Storage,
                     onPreferenceClick = onClickDataAndStorage,
@@ -229,10 +245,11 @@ fun MoreScreen(
             }
             // SY -->
             // KMK -->
-            if (exhPreferences.isHentaiEnabled.get() || delegateSourcePreferences.delegateSources.get()) {
+            if (hasBatchAdd) {
                 // KMK <--
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
                         title = stringResource(SYMR.strings.eh_batch_add),
                         icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
                         onPreferenceClick = onClickBatchAdd,
@@ -241,10 +258,11 @@ fun MoreScreen(
             }
             // SY <--
 
-            item { HorizontalDivider() }
+            item { Spacer(Modifier.height(16.dp)) }
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
                     title = stringResource(MR.strings.label_settings),
                     icon = Icons.Outlined.Settings,
                     onPreferenceClick = onClickSettings,
@@ -252,6 +270,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
                     title = stringResource(MR.strings.pref_category_about),
                     icon = Icons.Outlined.Info,
                     onPreferenceClick = onClickAbout,
@@ -259,11 +278,15 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
                     title = stringResource(MR.strings.label_help),
                     icon = Icons.AutoMirrored.Outlined.HelpOutline,
                     onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
                 )
             }
+            // KMK -->
+            item { Spacer(Modifier.height(16.dp)) }
+            // KMK <--
             // KMK -->
             item {
                 Sponsor()

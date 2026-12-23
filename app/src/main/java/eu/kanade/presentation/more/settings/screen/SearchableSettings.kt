@@ -41,7 +41,7 @@ interface SearchableSettings : Screen {
 
     // KMK -->
     /** 69 mod: the newer look with rounded groups, short buttons and thick sliders. */
-    val mod69Expressive: Boolean get() = false
+    val mod69Expressive: Boolean get() = true
     // KMK <--
 
     // SY -->

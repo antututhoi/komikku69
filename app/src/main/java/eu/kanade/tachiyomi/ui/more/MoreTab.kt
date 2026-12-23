@@ -4,6 +4,7 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -71,31 +73,35 @@ data object MoreTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = rememberScreenModel { MoreScreenModel() }
         val downloadQueueState by screenModel.downloadQueueState.collectAsState()
-        MoreScreen(
-            downloadQueueStateProvider = { downloadQueueState },
-            downloadedOnly = screenModel.downloadedOnly,
-            onDownloadedOnlyChange = { screenModel.downloadedOnly = it },
-            incognitoMode = screenModel.incognitoMode,
-            onIncognitoModeChange = { screenModel.incognitoMode = it },
-            // SY -->
-            showNavUpdates = screenModel.showNavUpdates,
-            showNavHistory = screenModel.showNavHistory,
-            // SY <--
-            onClickDownloadQueue = { navigator.push(DownloadQueueScreen) },
-            onClickCategories = { navigator.push(CategoryScreen()) },
-            onClickStats = { navigator.push(StatsScreen()) },
-            onClickDataAndStorage = { navigator.push(SettingsScreen(SettingsScreen.Destination.DataAndStorage)) },
-            onClickSettings = { navigator.push(SettingsScreen()) },
-            onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
-            // SY -->
-            onClickBatchAdd = { navigator.push(BatchAddScreen()) },
-            onClickUpdates = { navigator.push(UpdatesTab) },
-            onClickHistory = { navigator.push(HistoryTab) },
-            // SY <--
-            // KMK -->
-            onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorScreen()) },
+        // KMK -->
+        CompositionLocalProvider(LocalMod69Expressive provides true) {
             // KMK <--
-        )
+            MoreScreen(
+                downloadQueueStateProvider = { downloadQueueState },
+                downloadedOnly = screenModel.downloadedOnly,
+                onDownloadedOnlyChange = { screenModel.downloadedOnly = it },
+                incognitoMode = screenModel.incognitoMode,
+                onIncognitoModeChange = { screenModel.incognitoMode = it },
+                // SY -->
+                showNavUpdates = screenModel.showNavUpdates,
+                showNavHistory = screenModel.showNavHistory,
+                // SY <--
+                onClickDownloadQueue = { navigator.push(DownloadQueueScreen) },
+                onClickCategories = { navigator.push(CategoryScreen()) },
+                onClickStats = { navigator.push(StatsScreen()) },
+                onClickDataAndStorage = { navigator.push(SettingsScreen(SettingsScreen.Destination.DataAndStorage)) },
+                onClickSettings = { navigator.push(SettingsScreen()) },
+                onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
+                // SY -->
+                onClickBatchAdd = { navigator.push(BatchAddScreen()) },
+                onClickUpdates = { navigator.push(UpdatesTab) },
+                onClickHistory = { navigator.push(HistoryTab) },
+                // SY <--
+                // KMK -->
+                onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorScreen()) },
+                // KMK <--
+            )
+        }
 
         // AM (DISCORD) -->
         LaunchedEffect(Unit) {

@@ -74,8 +74,11 @@ fun Mod69SoftSettingsRow(
     icon: ImageVector,
     isFirst: Boolean,
     isLast: Boolean,
+    isColourful: Boolean,
     onClick: () -> Unit,
 ) {
+    val circle = if (isColourful) Color(iconColors[index % iconColors.size]) else MaterialTheme.colorScheme.primaryContainer
+    val tint = if (isColourful) Color.White else MaterialTheme.colorScheme.onPrimaryContainer
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -86,8 +89,8 @@ fun Mod69SoftSettingsRow(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(40.dp).background(Color(iconColors[index % iconColors.size]), CircleShape),
-        ) { Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+            modifier = Modifier.size(40.dp).background(circle, CircleShape),
+        ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) }
         Column(modifier = Modifier.padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(
