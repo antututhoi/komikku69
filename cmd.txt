@@ -225,3 +225,57 @@ shot c
 tapt ^OK$
 sleep 6
 shot d
+=== b3
+tapt ^Got it$
+sleep 1
+tap 100 1200
+sleep 1
+tap 100 1200
+sleep 1
+tap 100 1200
+sleep 2
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+hold 540 2245
+sleep 5
+shot z
+back
+sleep 2
+tapt ^Browse$
+sleep 2
+swipe 540 1700 540 900 300
+tapt ^Local source$
+sleep 3
+tapt ^Test Manga Story$
+sleep 4
+tapt ^Chapter 1$
+sleep 5
+tap 100 1200
+sleep 1
+back
+sleep 2
+tapt ^Chapter 2$
+sleep 4
+tap 100 1200
+sleep 2
+back
+sleep 1
+back
+sleep 1
+back
+sleep 2
+tapt ^History$
+sleep 3
+shot a
+tapt One row per title
+sleep 2
+shot b
+tapt ^Filter$
+sleep 2
+swipe 540 2000 540 800 300
+sleep 1
+shot c
