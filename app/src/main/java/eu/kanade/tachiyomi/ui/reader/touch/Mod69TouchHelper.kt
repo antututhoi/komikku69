@@ -5,6 +5,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
@@ -170,11 +171,16 @@ class Mod69TouchHelper(private val activity: ReaderActivity, private val prefere
         cancelSent = false
         activity.lifecycleScope.launch {
             val forward = function == Mod69ReaderFunction.NEXT || function == Mod69ReaderFunction.RIGHT
+            var last = SystemClock.uptimeMillis()
             while (isHolding && isDown) {
                 when (viewer) {
                     is WebtoonViewer -> {
-                        viewer.mod69ScrollALittle(((if (forward) 7 else -7) * density).roundToInt())
-                        delay(16)
+                        // by time, so the speed is the same on slow and fast phones
+                        val now = SystemClock.uptimeMillis()
+                        val step = (450 * density * (now - last).coerceAtMost(100) / 1000f).roundToInt()
+                        last = now
+                        viewer.mod69ScrollALittle(if (forward) step else -step)
+                        delay(8)
                     }
                     is PagerViewer -> {
                         activity.mod69RunFunction(function)

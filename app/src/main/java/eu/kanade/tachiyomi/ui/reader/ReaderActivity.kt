@@ -1197,6 +1197,9 @@ open class ReaderActivity : BaseActivity() {
      */
     private fun setMenuVisibility(visible: Boolean) {
         viewModel.showMenus(visible)
+        // KMK -->
+        mod69StatusBarColour(visible)
+        // KMK <--
         if (visible) {
             windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
         } else if (readerPreferences.fullscreen.get()) {
@@ -1446,6 +1449,24 @@ open class ReaderActivity : BaseActivity() {
         else -> WindowInsetsCompat.Type.systemBars()
     }
 
+    private val mod69UsualLightBar by lazy { windowInsetsController.isAppearanceLightStatusBars }
+
+    /** With a visible status bar over the page, its icons must stand out from the reader background. */
+    private fun mod69StatusBarColour(menuVisible: Boolean) {
+        val usual = mod69UsualLightBar
+        val overPage = !menuVisible && readerPreferences.fullscreen.get() && readerPreferences.mod69FullKind().get() == "nav"
+        windowInsetsController.isAppearanceLightStatusBars = if (overPage) {
+            when (readerPreferences.readerTheme.get()) {
+                0 -> true
+                3 -> !isNightMode()
+                4 -> androidx.core.graphics.ColorUtils.calculateLuminance(readerPreferences.mod69Background().get()) > 0.4
+                else -> false
+            }
+        } else {
+            usual
+        }
+    }
+
     /** One step of the automatic page turning. False = just turn to the next page. */
     private fun mod69SlideJump(): Boolean {
         val state = viewModel.state.value
@@ -1529,6 +1550,7 @@ open class ReaderActivity : BaseActivity() {
                 updateViewerInset(p.fullscreen.get(), p.drawUnderCutout.get())
                 windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
                 if (p.fullscreen.get() && !viewModel.state.value.menuVisible) windowInsetsController.hide(mod69HiddenBars())
+                mod69StatusBarColour(viewModel.state.value.menuVisible)
             }
             .launchIn(lifecycleScope)
         combine(p.mod69Gesture().changes(), p.mod69SwipeDistance().changes()) { _, _ -> }

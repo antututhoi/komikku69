@@ -325,7 +325,9 @@ abstract class PagerViewer(
                     }
                 }
                 currentPage is ChapterTransition.Prev && page is ReaderPage ->
-                    false
+                    // KMK --> 69 mod P5: when taps walk over the page, it has to start at its first corner
+                    mod69Walks
+                // KMK <--
                 else -> true
             }
             currentPage = page
