@@ -220,3 +220,5 @@ shot c
 host curl -sIL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json | grep -iE "HTTP|length"; curl -sL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json | head -c 600
 === t3
 host for u in yuzono/manga-repo/repo yuzono/tachiyomi-extensions/repo keiyoushi/extensions/main Kareadita/tach-extension/repo komikku-app/extensions/repo cuong-tran/komikku-extensions/repo Suwayomi/tachiyomi-extension/repo ThePBone/tachiyomi-extensions-revived/repo; do echo "$u $(curl -s -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/$u/index.min.json) $(curl -s -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/$u/repo.json)"; done
+=== t4
+host cd /tmp; curl -s https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json -o idx.json; python3 -c "import json;d=json.load(open('/tmp/idx.json'));print(len(d));[print(e['name'],e['apk'],e['lang'],e['version'],e.get('nsfw')) for e in d if e.get('nsfw')==0 and e['lang'] in('en','all')]" | head -70
