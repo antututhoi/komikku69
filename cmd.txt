@@ -64,3 +64,5 @@ host nohup adb shell input swipe 1000 1700 1001 1701 2000 >/dev/null 2>&1 &
 sleep 5
 shot s1
 sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
+=== zz12
+quit
