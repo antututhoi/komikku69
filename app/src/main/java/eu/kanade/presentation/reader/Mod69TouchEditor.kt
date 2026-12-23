@@ -1,6 +1,7 @@
 package eu.kanade.presentation.reader
 
 import android.graphics.RectF
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +44,8 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.Mod69Picture
+import eu.kanade.presentation.more.settings.widget.mod69PictureColours
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
 import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchFunctions
@@ -244,27 +247,20 @@ private fun zoneTextAlignment(layout: Mod69TouchLayout, zone: Int, mirror: Boole
 
 @Composable
 private fun Mod69LayoutPicture(layout: Mod69TouchLayout, selected: Boolean, onClick: () -> Unit) {
-    val line = MaterialTheme.colorScheme.onSurface
-    val fill = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+    val picture = Mod69Picture.of("reader_navigation_mode_pager")
+    val colours = mod69PictureColours()
+    val shape = RoundedCornerShape(if (selected) 18.dp else 10.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick).padding(4.dp),
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(4.dp),
     ) {
-        BoxWithConstraints(
+        Canvas(
             modifier = Modifier
-                .size(width = 34.dp, height = 52.dp)
-                .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else line),
-        ) {
-            layout.zones.reversed().forEach { rect ->
-                Box(
-                    modifier = Modifier
-                        .offset(x = maxWidth * rect.left, y = maxHeight * rect.top)
-                        .size(width = maxWidth * rect.width(), height = maxHeight * rect.height())
-                        .background(fill)
-                        .border(0.5.dp, line.copy(alpha = 0.6f)),
-                )
-            }
-        }
+                .size(width = 58.dp, height = 78.dp)
+                .background(colours.frame, shape)
+                .border(2.dp, if (selected) colours.strong else Color.Transparent, shape)
+                .padding(9.dp),
+        ) { picture?.draw?.invoke(this, layout.mode, colours, 0f) }
         Text(
             stringResource(layout.titleRes).removePrefix("69- "),
             style = MaterialTheme.typography.labelSmall,

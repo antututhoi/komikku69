@@ -92,6 +92,19 @@ fun <T> Mod69PictureOptions(
 }
 
 @Composable
+internal fun mod69PictureColours(): Mod69Picture.Colours {
+    val scheme = MaterialTheme.colorScheme
+    val frame = scheme.surfaceContainerHighest
+    return Mod69Picture.Colours(
+        frame = frame,
+        line = scheme.onSurfaceVariant,
+        page = scheme.primary.copy(alpha = 0.38f).compositeOver(frame),
+        strong = scheme.primary,
+        ink = scheme.onSurface,
+    )
+}
+
+@Composable
 private fun <T> PictureOption(
     value: T,
     label: String,
@@ -114,14 +127,7 @@ private fun <T> PictureOption(
     val line by animateColorAsState(if (isSelected) scheme.primary else Color.Transparent, label = "line")
     val scope = rememberCoroutineScope()
     val progress = remember { Animatable(REST) }
-    val frame = scheme.surfaceContainerHighest
-    val colours = Mod69Picture.Colours(
-        frame = frame,
-        line = scheme.onSurfaceVariant,
-        page = scheme.primary.copy(alpha = 0.38f).compositeOver(frame),
-        strong = scheme.primary,
-        ink = scheme.onSurface,
-    )
+    val colours = mod69PictureColours()
     // the bounce must never make a corner smaller than nothing
     val shape = RoundedCornerShape(corner.coerceAtLeast(0.dp))
 
@@ -151,7 +157,7 @@ private fun <T> PictureOption(
                 .fillMaxWidth()
                 .aspectRatio(if (isLow) 1f else 0.78f)
                 .clip(shape)
-                .background(frame)
+                .background(colours.frame)
                 .border(2.dp, line, shape)
                 .padding(10.dp),
         ) {

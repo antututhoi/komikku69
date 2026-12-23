@@ -21,12 +21,13 @@ internal fun <T> Mod69PictureRow(
     selected: T,
     onPick: (T) -> Unit,
 ) {
+    val picture = Mod69Picture.of(key) ?: return
     Column {
         HeadingItem(title)
         Mod69PictureOptions(
             options = options.map { it.first to stringResource(it.second) },
             selected = selected,
-            picture = Mod69Picture.of(key) ?: return@Column,
+            picture = picture,
             onPick = onPick,
             isLow = true,
             modifier = Modifier.padding(

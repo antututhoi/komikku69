@@ -565,15 +565,15 @@ class Mod69Picture(
             val r = inner()
             page(r, c)
             fun at(x: Float, y: Float) = Offset(r.left + r.width * x, r.top + r.height * y)
-            fun line(vararg points: Offset) {
+            fun line(points: List<Offset>) {
                 for (i in 0 until points.size - 2) drawLine(c.ink, points[i], points[i + 1], 2.dp.toPx(), StrokeCap.Round)
                 arrow(points[points.size - 2], points.last(), c.ink)
             }
             when (kind) {
-                "rows" -> line(at(0.2f, 0.25f), at(0.8f, 0.25f), at(0.2f, 0.75f), at(0.8f, 0.75f))
-                "cols" -> line(at(0.25f, 0.18f), at(0.25f, 0.82f), at(0.75f, 0.18f), at(0.75f, 0.82f))
-                "down" -> line(at(0.5f, 0.15f), at(0.5f, 0.85f))
-                else -> line(at(0.2f, 0.5f), at(0.8f, 0.5f))
+                "rows" -> line(listOf(at(0.2f, 0.25f), at(0.8f, 0.25f), at(0.2f, 0.75f), at(0.8f, 0.75f)))
+                "cols" -> line(listOf(at(0.25f, 0.18f), at(0.25f, 0.82f), at(0.75f, 0.18f), at(0.75f, 0.82f)))
+                "down" -> line(listOf(at(0.5f, 0.15f), at(0.5f, 0.85f)))
+                else -> line(listOf(at(0.2f, 0.5f), at(0.8f, 0.5f)))
             }
         }
 
