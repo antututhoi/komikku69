@@ -217,3 +217,28 @@ swipe 540 2100 540 700 900
 sleep 1
 shot e5
 sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
+=== vz7
+swipe 540 2100 540 700 900
+sleep 1
+shot f1
+swipe 540 2100 540 900 900
+swipe 540 2100 540 700 900
+swipe 540 2100 540 700 900
+sleep 1
+shot f2
+swipe 540 2100 540 1200 900
+sleep 1
+shot f3
+swipe 540 2100 540 1200 900
+sleep 1
+shot f4
+swipe 540 2100 540 1200 900
+sleep 1
+shot f5
+swipe 540 2100 540 900 900
+sleep 1
+shot f6
+swipe 540 900 540 2100 300
+swipe 540 900 540 2100 300
+sleep 1
+shot f7
