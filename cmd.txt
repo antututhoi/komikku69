@@ -462,3 +462,27 @@ sleep 3
 shot d
 === v9
 sh dumpsys activity activities | grep -E "Hist|taskDesc|mTaskDescription|label=" | head -20
+=== w1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 3
+tap 885 2253
+sleep 7
+tapt ^Got it$
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 3
+tap 885 2253
+sleep 7
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 3
+tap 885 2253
+sleep 7
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 3
+tap 885 2253
+sleep 7
+sh dumpsys activity activities | grep -E "taskDescription: label|Hist  #"
+sh logcat -d -b crash | grep -A3 "Process: app.komikku" | head
+key KEYCODE_APP_SWITCH
+sleep 3
+shot a
