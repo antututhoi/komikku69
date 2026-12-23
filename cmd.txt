@@ -201,3 +201,18 @@ tap 540 1200
 sleep 2
 shot g
 sh logcat -d -b crash | tail -5
+=== t1
+sh logcat -d -b crash | grep -E "Process|Exception|FATAL|Error" | head
+tap 889 2274
+sleep 2
+tapt ^Long strip$
+sleep 3
+back
+sleep 2
+shot a
+tap 950 900
+sleep 2
+shot b
+hold 540 1200
+sleep 2
+shot c
