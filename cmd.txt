@@ -367,3 +367,23 @@ sleep 3
 tap 880 212
 sleep 2
 shot d
+=== v5
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk | tail -1
+launch app.komikku.mod69
+sleep 9
+tapt ^OK$
+sleep 1
+tapt ^More$
+sleep 2
+swipe 540 1900 540 500 300
+sleep 1
+tapt ^Settings$
+sleep 3
+tapt (?i)search
+sleep 2
+text Pull-up
+sleep 3
+shot a
+tapt Pull-up panel on
+sleep 3
+shot b
