@@ -133,3 +133,40 @@ shot a
 tap 200 1200
 sleep 3
 shot b
+=== s8
+tapt ^Cancel$
+sleep 1
+tapt ^11 zones$
+sleep 1
+tapt ^Long press$
+sleep 1
+tap 540 900
+sleep 2
+tapt ^Search$
+text Invert
+sleep 2
+shot a
+tapt ^Invert colou?rs$
+sleep 2
+shot b
+tapt ^Done$
+sleep 2
+tap 950 900
+sleep 1
+tap 950 900
+sleep 2
+shot c
+hold 540 900
+sleep 2
+shot d
+tap 540 150
+sleep 2
+shot e
+back
+sleep 1
+tap 540 520
+sleep 2
+shot f
+tap 540 1700
+sleep 3
+shot g
