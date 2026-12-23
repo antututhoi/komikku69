@@ -222,3 +222,12 @@ host curl -sIL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index
 host for u in yuzono/manga-repo/repo yuzono/tachiyomi-extensions/repo keiyoushi/extensions/main Kareadita/tach-extension/repo komikku-app/extensions/repo cuong-tran/komikku-extensions/repo Suwayomi/tachiyomi-extension/repo ThePBone/tachiyomi-extensions-revived/repo; do echo "$u $(curl -s -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/$u/index.min.json) $(curl -s -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/$u/repo.json)"; done
 === t4
 host cd /tmp; curl -s https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json -o idx.json; python3 -c "import json;d=json.load(open('/tmp/idx.json'));print(len(d));[print(e['name'],e['apk'],e['lang'],e['version'],e.get('nsfw')) for e in d if e.get('nsfw')==0 and e['lang'] in('en','all')]" | head -70
+=== t5
+host cd /tmp; curl -s https://raw.githubusercontent.com/yuzono/manga-repo/repo/repo.json | head -c 900; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk | tail -1
+launch app.komikku.mod69
+sleep 9
+tapt ^OK$
+sleep 1
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://raw.githubusercontent.com/yuzono/manga-repo/repo/index.min.json" app.komikku.mod69
+sleep 4
+shot a
