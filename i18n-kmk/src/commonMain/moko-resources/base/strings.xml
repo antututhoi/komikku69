@@ -536,7 +536,7 @@
     <string name="mod69_external_local">69- Local source: also look on SD card and USB</string>
     <string name="mod69_external_local_summary">Looks for a \"local\" folder on the card: in its main folder, or inside a folder named 69-Komikku, Komikku or Mihon. Needs access to all files</string>
     <string name="mod69_app_icon">69- App icon</string>
-    <string name="mod69_app_icon_note">The home screen can take a moment to change, and an icon you placed there may have to be added again</string>
+    <string name="mod69_app_icon_note">The app closes once when you change it: just open it again. An icon you placed on the home screen may have to be added again</string>
     <string name="mod69_icon_default">Normal</string>
     <string name="mod69_icon_dark">Black</string>
     <string name="mod69_icon_ink">Ink</string>
