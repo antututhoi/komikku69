@@ -110,6 +110,9 @@ object Mod69DownloadFolders {
      * Earlier downloads in the source folder are moved there by the caller.
      */
     fun folderForNewDownload(source: Source, title: String): String? {
+        // a move that is going on is finished first
+        moveLock.lock()
+        moveLock.unlock()
         if (isDecided(source.id, title)) return folderOf(source.id, title)
         if (!enabled()) return null
         val folder = runCatching {
@@ -162,12 +165,22 @@ object Mod69DownloadFolders {
                 DocumentsContract.moveDocument(context.contentResolver, uri, parent.uri, newParent.uri)
             }.getOrNull()?.let { return UniFile.fromUri(context, it) }
         }
-        // copy, then delete
-        return copy(dir, newParent)?.also { dir.delete() }
+        // copy, then delete; under another name first, so a copy that was cut off is never taken for the real thing
+        val tempName = name + MOVING_SUFFIX
+        newParent.findFile(tempName)?.delete()
+        val copied = runCatching { copy(dir, newParent, tempName) }.getOrNull()
+        if (copied == null || !copied.renameTo(name)) {
+            newParent.findFile(tempName)?.delete()
+            return null
+        }
+        dir.delete()
+        return newParent.findFile(name)
     }
 
-    private fun copy(src: UniFile, newParent: UniFile): UniFile? {
-        val name = src.name ?: return null
+    private const val MOVING_SUFFIX = ".moving"
+
+    private fun copy(src: UniFile, newParent: UniFile, newName: String? = null): UniFile? {
+        val name = newName ?: src.name ?: return null
         return if (src.isDirectory) {
             val d = newParent.createDirectory(name) ?: return null
             src.listFiles().orEmpty().forEach { copy(it, d) ?: return null }
@@ -191,16 +204,26 @@ object Mod69DownloadFolders {
     private fun moveEntryResult(context: Context, manga: Manga, source: Source, folder: String?): Int {
         val provider = Injekt.get<DownloadProvider>()
         val downloads = Injekt.get<StorageManager>().getDownloadsDirectory() ?: return MOVE_FAILED
-        val current = provider.findMangaDir(manga.ogTitle, source)
-        remember(manga.source, manga.ogTitle, folder)
-        if (current == null) return MOVE_NOTHING
-        val targetParent = if (folder == null) {
-            downloads.createDirectory(provider.getSourceDirName(source))
-        } else {
-            downloads.createDirectory(folder)
-        } ?: return MOVE_FAILED
-        if (current.parentFile?.uri == targetParent.uri) return MOVE_NOTHING
-        return if (move(context, current, targetParent) != null) MOVE_DONE else MOVE_FAILED
+        moveLock.lock()
+        try {
+            val current = provider.findMangaDir(manga.ogTitle, source)
+            if (current == null) {
+                remember(manga.source, manga.ogTitle, folder)
+                return MOVE_NOTHING
+            }
+            val targetParent = if (folder == null) {
+                downloads.createDirectory(provider.getSourceDirName(source))
+            } else {
+                downloads.createDirectory(folder)
+            } ?: return MOVE_FAILED
+            val isThere = current.parentFile?.uri == targetParent.uri
+            if (!isThere && move(context, current, targetParent) == null) return MOVE_FAILED
+            // only now: until it worked, the app keeps looking in the old folder
+            remember(manga.source, manga.ogTitle, folder)
+            return if (isThere) MOVE_NOTHING else MOVE_DONE
+        } finally {
+            moveLock.unlock()
+        }
     }
 
     /** Moves every library entry's downloads into its (first) category folder. Returns how many moved. */
@@ -367,10 +390,14 @@ object Mod69DownloadFolders {
                 .collect { cats -> runCatching { onCategories(context, cats) } }
         }
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            Injekt.get<tachiyomi.domain.manga.interactor.GetLibraryManga>().subscribe()
-                .debounce(3_000)
-                .collect { list -> runCatching { onLibrary(context, list) } }
+            kotlinx.coroutines.flow.combine(
+                Injekt.get<tachiyomi.domain.manga.interactor.GetLibraryManga>().subscribe(),
+                Injekt.get<GetCategories>().subscribe(),
+            ) { list, cats -> list to cats }
+                .debounce(1_000)
+                .collect { (list, cats) -> runCatching { onLibrary(list, cats) } }
         }
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { moveWaiting(context) }
     }
 
     private fun onCategories(context: Context, cats: List<tachiyomi.domain.category.model.Category>) {
@@ -408,32 +435,130 @@ object Mod69DownloadFolders {
         if (changed) Injekt.get<DownloadCache>().invalidateCache()
     }
 
-    private suspend fun onLibrary(context: Context, list: List<tachiyomi.domain.library.model.LibraryManga>) {
+    // ---------------- waiting list for moves ----------------
+    // An entry is moved once its category was left alone for a while, never while it is downloading, and it stays on
+    // this list (kept when the app closes) until the move really worked.
+
+    private const val SETTLE_MS = 15_000L
+    private const val CHECK_MS = 5_000L
+
+    private data class Waiting(val target: String, val notBefore: Long, val tries: Int)
+
+    private val waitingPrefs by lazy {
+        Injekt.get<Application>().getSharedPreferences("mod69_folder_moves", Context.MODE_PRIVATE)
+    }
+    private val waiting = java.util.concurrent.ConcurrentHashMap<Long, Waiting>()
+
+    /** Held while an entry is moved, so a new download can't start in the old folder meanwhile. */
+    private val moveLock = java.util.concurrent.locks.ReentrantLock()
+
+    private fun wait(mangaId: Long, item: Waiting) {
+        waiting[mangaId] = item
+        waitingPrefs.edit().putString(mangaId.toString(), "${item.tries}|${item.target}").apply()
+    }
+
+    private fun stopWaiting(mangaId: Long) {
+        if (waiting.remove(mangaId) != null) waitingPrefs.edit().remove(mangaId.toString()).apply()
+    }
+
+    private fun onLibrary(
+        list: List<tachiyomi.domain.library.model.LibraryManga>,
+        cats: List<tachiyomi.domain.category.model.Category>,
+    ) {
         if (!enabled() || repairing) return
-        val catNames = Injekt.get<GetCategories>().await()
-            .filter { !it.isSystemCategory }
-            .associate { it.id to (it.order to folderName(it.name)) }
-        val sources = Injekt.get<tachiyomi.domain.source.service.SourceManager>()
-        var changed = false
+        val catNames = cats.filter { !it.isSystemCategory }.associate { it.id to (it.order to folderName(it.name)) }
         for (item in list) {
             val manga = item.manga
             if (!isDecided(manga.source, manga.ogTitle)) continue
             val current = folderOf(manga.source, manga.ogTitle) ?: continue // kept in the source folder by choice
             val folders = item.categories.mapNotNull { catNames[it] }.sortedBy { it.first }.map { it.second }
-            if (current in folders) continue
             // category changed: follow it to its (first) category, or the Default folder
             val target = folders.firstOrNull() ?: DEFAULT_FOLDER
-            if (target == current) continue
-            val source = sources.get(manga.source) ?: continue
-            // never move the same entry twice within 10 minutes (stops back-and-forth moving)
-            val k = key(manga.source, manga.ogTitle)
-            val now = System.currentTimeMillis()
-            if ((recentMoves[k] ?: 0L) > now - 10 * 60_000L) continue
-            recentMoves[k] = now
-            // only a real move needs the downloads list re-read (otherwise every start re-checked all downloads)
-            if (moveEntryResult(context, manga, source, target) == MOVE_DONE) changed = true
+            when {
+                current in folders || target == current -> stopWaiting(manga.id)
+                // changed again: the waiting time starts over
+                waiting[manga.id]?.target != target ->
+                    wait(manga.id, Waiting(target, System.currentTimeMillis() + SETTLE_MS, 0))
+            }
         }
-        if (changed) Injekt.get<DownloadCache>().invalidateCache()
+    }
+
+    private suspend fun moveWaiting(context: Context) {
+        waitingPrefs.all.forEach { (key, value) ->
+            val id = key.toLongOrNull() ?: return@forEach
+            val text = value as? String ?: return@forEach
+            waiting[id] = Waiting(
+                target = text.substringAfter('|'),
+                notBefore = System.currentTimeMillis() + SETTLE_MS,
+                tries = text.substringBefore('|').toIntOrNull() ?: 0,
+            )
+        }
+        while (true) {
+            kotlinx.coroutines.delay(CHECK_MS)
+            if (waiting.isEmpty() || !enabled() || repairing) continue
+            var changed = false
+            for ((id, item) in waiting.toMap()) {
+                if (item.notBefore > System.currentTimeMillis() || waiting[id] != item) continue
+                try {
+                    if (moveOne(context, id, item)) changed = true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e) { "69: moving entry $id to ${item.target} failed" }
+                    tryLater(id, item)
+                }
+            }
+            if (changed) Injekt.get<DownloadCache>().invalidateCache()
+        }
+    }
+
+    /** Waits longer after each failure, half an hour at most. */
+    private fun tryLater(id: Long, item: Waiting) {
+        val tries = item.tries + 1
+        val minutes = (1L shl (tries - 1).coerceAtMost(5)).coerceAtMost(30)
+        wait(id, item.copy(tries = tries, notBefore = System.currentTimeMillis() + minutes * 60_000))
+    }
+
+    private fun isDownloading(mangaId: Long): Boolean {
+        val downloads = Injekt.get<DownloadManager>()
+        val paused = downloads.mod69Paused.value
+        return downloads.queueState.value.any {
+            it.manga.id == mangaId &&
+                (
+                    it.status == eu.kanade.tachiyomi.data.download.model.Download.State.DOWNLOADING ||
+                        (
+                            downloads.isRunning && it.chapter.id !in paused &&
+                                it.status == eu.kanade.tachiyomi.data.download.model.Download.State.QUEUE
+                            )
+                    )
+        }
+    }
+
+    /** Moves one entry of the waiting list. True when a folder was really moved. */
+    private suspend fun moveOne(context: Context, id: Long, item: Waiting): Boolean {
+        if (isDownloading(id)) return false // stays on the list until its downloads are done
+        val manga = Injekt.get<tachiyomi.domain.manga.interactor.GetManga>().await(id)
+        if (manga == null || !manga.favorite) {
+            stopWaiting(id)
+            return false
+        }
+        val current = folderOf(manga.source, manga.ogTitle)
+        // asked again right before the move, the list may be older than the last change
+        val folders = categoriesOf(manga).map { folderName(it) }
+        val target = folders.firstOrNull() ?: DEFAULT_FOLDER
+        if (current == null || current in folders || current == target) {
+            stopWaiting(id)
+            return false
+        }
+        // not loaded yet: an extension can be missing for a while
+        val source = Injekt.get<tachiyomi.domain.source.service.SourceManager>().get(manga.source)
+        if (source == null) {
+            tryLater(id, item)
+            return false
+        }
+        val result = moveEntryResult(context, manga, source, target)
+        if (result == MOVE_FAILED) tryLater(id, item) else stopWaiting(id)
+        return result == MOVE_DONE
     }
 
     /**
@@ -821,7 +946,5 @@ object Mod69DownloadFolders {
     @Volatile
     private var repairing = false
 
-    /** When onLibrary last moved each entry (key -> time), so it can never move one back and forth. */
-    private val recentMoves = java.util.concurrent.ConcurrentHashMap<String, Long>()
 }
 // KMK <--
