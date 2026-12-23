@@ -157,3 +157,34 @@ sleep 1
 tapt ^One setting
 sleep 1
 shot p5
+=== vz5
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+host bash /tmp/setp.sh mod69_info_bar=b:true pref_theme_mode_key=s:DARK mod69_floating_menu_button=b:true mod69_hold_scroll=b:true
+sleep 6
+tapt ^More$
+sleep 2
+swipe 540 2000 540 600 600
+sleep 1
+tapt ^Settings$
+sleep 3
+tapt ^Reader$
+sleep 3
+shot top
+swipe 540 2000 540 1200 700
+sleep 1
+shot top2
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do adb shell input swipe 540 2100 540 500 500; sleep 0.6; done
+sleep 1
+shot e1
+swipe 540 2100 540 700 900
+sleep 1
+shot e2
+swipe 540 2100 540 700 900
+sleep 1
+shot e3
+swipe 540 2100 540 700 900
+sleep 1
+shot e4
+swipe 540 2100 540 700 900
+sleep 1
+shot e5
