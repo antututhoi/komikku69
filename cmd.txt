@@ -248,3 +248,5 @@ sleep 1
 tapt ^Display$
 sleep 2
 shot disp
+=== zz
+quit
