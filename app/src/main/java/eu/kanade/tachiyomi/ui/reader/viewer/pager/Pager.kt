@@ -28,6 +28,13 @@ open class Pager(
      */
     var longTapListener: ((MotionEvent) -> Boolean)? = null
 
+    // KMK --> 69 mod P2
+    /** Gives the action chosen for a double tap at this place, or null to let the page zoom as usual. */
+    var mod69DoubleTapFunction: ((MotionEvent) -> (() -> Unit)?)? = null
+
+    private val mod69DoubleTap = Mod69DoubleTapCatcher(context) { mod69DoubleTapFunction?.invoke(it) }
+    // KMK <--
+
     // SY -->
     var isRestoring = false
 
@@ -71,6 +78,12 @@ open class Pager(
      * Dispatches a touch event.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // KMK --> 69 mod P2: the page must not see the second tap, it would zoom
+        if (isGestureDetectorEnabled && mod69DoubleTap.onTouch(ev)) {
+            gestureDetector.onTouchEvent(ev)
+            return true
+        }
+        // KMK <--
         val handled = super.dispatchTouchEvent(ev)
         if (isGestureDetectorEnabled) {
             gestureDetector.onTouchEvent(ev)

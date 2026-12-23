@@ -57,7 +57,8 @@ internal class HttpPageLoader(
      */
     private val queue = PriorityBlockingQueue<PriorityPage>()
 
-    private val preloadSize = /* SY --> */ readerPreferences.preloadSize.get() // SY <--
+    // KMK: read each time, so a change inside the reader counts at once
+    private val preloadSize get() = /* SY --> */ readerPreferences.preloadSize.get() // SY <--
         // KMK --> 69 mod: low memory mode preloads at most 3 pages
         .let { if (readerPreferences.mod69LowMemory().get()) it.coerceAtMost(3) else it }
     // KMK <--

@@ -1,9 +1,15 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
+import android.graphics.PointF
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchGesture
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.Mod69ZonesNavigation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import tachiyomi.core.common.preference.Preference
 
@@ -72,6 +78,23 @@ abstract class ViewerConfig(readerPreferences: ReaderPreferences, private val sc
     protected abstract fun defaultNavigation(): ViewerNavigation
 
     abstract fun updateNavigation(navigationMode: Int)
+
+    // KMK --> 69 mod P2: changes made in the touch zone editor count at once
+    protected fun mod69WatchTouchZones(readerPreferences: ReaderPreferences) {
+        merge(
+            readerPreferences.mod69TouchFunctions().changes().drop(1),
+            readerPreferences.mod69TapGrid().changes().drop(1),
+            readerPreferences.mod69TouchMirror().changes().drop(1),
+            readerPreferences.mod69TouchKeepRotation().changes().drop(1),
+        )
+            .onEach { updateNavigation(navigationMode) }
+            .launchIn(scope)
+    }
+
+    /** The function the user chose for a long press or double tap at [pos], null = the normal behaviour. */
+    fun mod69FunctionAt(pos: PointF, gesture: Mod69TouchGesture): Mod69ReaderFunction? =
+        (navigator as? Mod69ZonesNavigation)?.functionAt(pos, gesture)
+    // KMK <--
 
     fun <T> Preference<T>.register(
         valueAssignment: (T) -> Unit,

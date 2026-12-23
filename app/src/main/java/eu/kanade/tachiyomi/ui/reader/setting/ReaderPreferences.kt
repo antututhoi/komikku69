@@ -292,8 +292,17 @@ class ReaderPreferences(
     /** R1: page turn animation for page-by-page reading: none, fade, stack, cube, zoom, flip. */
     fun mod69PageTransition() = preferenceStore.getString("mod69_page_transition", "none")
 
-    /** R16: the user's own tap zones (3 x 3 letters, see Mod69CustomNavigation). */
+    /** R16: the first version of the user's own 3 x 3 grid (letters), still the start value of [mod69TouchFunctions]. */
     fun mod69TapGrid() = preferenceStore.getString("mod69_tap_grid", "PPPPMNNNN")
+
+    /** P2: what each touch zone does, see Mod69TouchFunctions. */
+    fun mod69TouchFunctions() = preferenceStore.getString("mod69_touch_functions", "")
+
+    /** P2: left and right zones change places when reading right to left. */
+    fun mod69TouchMirror() = preferenceStore.getBoolean("mod69_touch_mirror", true)
+
+    /** P2: zones stay on the same spot of the glass when the phone turns. */
+    fun mod69TouchKeepRotation() = preferenceStore.getBoolean("mod69_touch_keep_rotation", false)
 
     /** R15: how solid the reader's top and bottom bars are, in percent. 0 = normal. */
     fun mod69BarOpacity() = preferenceStore.getInt("mod69_bar_opacity", 0)
@@ -408,6 +417,12 @@ class ReaderPreferences(
             MR.strings.disabled_nav,
             // KMK -->
             KMR.strings.mod69_custom_nav,
+            // P2: numbers 7 to 11, see Mod69TouchLayout
+            KMR.strings.mod69_zones_1,
+            KMR.strings.mod69_zones_2,
+            KMR.strings.mod69_zones_3,
+            KMR.strings.mod69_zones_4,
+            KMR.strings.mod69_zones_5,
             // KMK <--
         )
 

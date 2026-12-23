@@ -4,6 +4,7 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchLayout
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
@@ -11,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.navigation.DisabledNavigation
 import eu.kanade.tachiyomi.ui.reader.viewer.navigation.EdgeNavigation
 import eu.kanade.tachiyomi.ui.reader.viewer.navigation.KindlishNavigation
 import eu.kanade.tachiyomi.ui.reader.viewer.navigation.LNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.Mod69ZonesNavigation
 import eu.kanade.tachiyomi.ui.reader.viewer.navigation.RightAndLeftNavigation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
@@ -133,6 +135,7 @@ class PagerConfig(
             .drop(1)
             .onEach { updateNavigation(navigationMode) }
             .launchIn(scope)
+        mod69WatchTouchZones(readerPreferences)
         // KMK <--
 
         readerPreferences.dualPageSplitPaged
@@ -261,9 +264,11 @@ class PagerConfig(
             4 -> RightAndLeftNavigation()
             5 -> DisabledNavigation()
             // KMK -->
-            6 -> eu.kanade.tachiyomi.ui.reader.viewer.navigation.Mod69CustomNavigation()
+            else ->
+                Mod69TouchLayout.of(navigationMode)
+                    ?.let { Mod69ZonesNavigation(it, rightToLeft = viewer is R2LPagerViewer) }
+                    ?: defaultNavigation()
             // KMK <--
-            else -> defaultNavigation()
         }
         navigationModeChangedListener?.invoke()
     }

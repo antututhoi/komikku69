@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -58,8 +60,9 @@ fun ReaderBottomBar(
     val iconColor = MaterialTheme.colorScheme.primary
     // KMK <--
     // KMK --> 69 mod P4: buttons in the user's own order
-    val order = remember {
-        val saved = Injekt.get<ReaderPreferences>().mod69BottomButtonOrder().get()
+    val savedOrder by remember { Injekt.get<ReaderPreferences>().mod69BottomButtonOrder() }.collectAsState()
+    val order = remember(savedOrder) {
+        val saved = savedOrder
             .split(",").filter { it.isNotBlank() }
         (saved + ReaderBottomButton.entries.map { it.value }).distinct()
     }

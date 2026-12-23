@@ -1,5 +1,6 @@
 package eu.kanade.presentation.reader.settings
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -7,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
@@ -26,7 +28,12 @@ import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
 
 @Composable
-internal fun ReadingModePage(screenModel: ReaderSettingsScreenModel) {
+internal fun ReadingModePage(
+    screenModel: ReaderSettingsScreenModel,
+    // KMK -->
+    onMod69EditZones: () -> Unit,
+    // KMK <--
+) {
     HeadingItem(MR.strings.pref_category_for_this_series)
     val manga by screenModel.mangaFlow.collectAsState()
 
@@ -51,6 +58,13 @@ internal fun ReadingModePage(screenModel: ReaderSettingsScreenModel) {
             )
         }
     }
+
+    // KMK --> 69 mod P2
+    androidx.compose.material3.TextButton(
+        onClick = onMod69EditZones,
+        modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp),
+    ) { Text(stringResource(KMR.strings.mod69_fn_touch)) }
+    // KMK <--
 
     val viewer by screenModel.viewerFlow.collectAsState()
     if (viewer is WebtoonViewer) {

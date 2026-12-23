@@ -57,6 +57,10 @@ class WebtoonRecyclerView @JvmOverloads constructor(
     var tapListener: ((MotionEvent) -> Unit)? = null
     var longTapListener: ((MotionEvent) -> Boolean)? = null
 
+    // KMK --> 69 mod P2: returns true when a function was chosen for the double tap
+    var mod69DoubleTapListener: ((MotionEvent) -> Boolean)? = null
+    // KMK <--
+
     private var isManuallyScrolling = false
     private var tapDuringManualScroll = false
 
@@ -266,6 +270,9 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         }
 
         fun onDoubleTapConfirmed(ev: MotionEvent) {
+            // KMK -->
+            if (mod69DoubleTapListener?.invoke(ev) == true) return
+            // KMK <--
             if (!isZooming && doubleTapZoom) {
                 if (scaleX != DEFAULT_RATE) {
                     zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)

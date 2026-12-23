@@ -314,15 +314,20 @@ object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_page_turn),
                 ),
                 Preference.PreferenceItem.CustomPreference(
-                    title = stringResource(KMR.strings.mod69_tap_grid),
+                    title = stringResource(KMR.strings.mod69_touch_zones),
                 ) {
-                    eu.kanade.presentation.more.settings.widget.Mod69TapGridWidget(
-                        title = stringResource(KMR.strings.mod69_tap_grid),
-                        subtitle = stringResource(KMR.strings.mod69_tap_grid_summary),
-                        preference = readerPreferences.mod69TapGrid(),
-                        resetText = stringResource(KMR.strings.mod69_tap_grid_reset),
-                    )
+                    eu.kanade.presentation.reader.Mod69TouchEditorPreference(readerPreferences)
                 },
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.mod69TouchMirror(),
+                    title = stringResource(KMR.strings.mod69_touch_mirror),
+                    subtitle = stringResource(KMR.strings.mod69_touch_mirror_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.mod69TouchKeepRotation(),
+                    title = stringResource(KMR.strings.mod69_touch_keep),
+                    subtitle = stringResource(KMR.strings.mod69_touch_keep_summary),
+                ),
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.mod69BarOpacity(),
                     entries = persistentMapOf(

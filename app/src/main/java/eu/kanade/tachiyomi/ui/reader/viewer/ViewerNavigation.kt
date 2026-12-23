@@ -17,6 +17,11 @@ abstract class ViewerNavigation {
         data object NEXT : NavigationRegion(MR.strings.nav_zone_next, Color.argb(0xCC, 0x84, 0xE2, 0x96))
         data object LEFT : NavigationRegion(MR.strings.nav_zone_left, Color.argb(0xCC, 0x7D, 0x11, 0x28))
         data object RIGHT : NavigationRegion(MR.strings.nav_zone_right, Color.argb(0xCC, 0xA6, 0xCF, 0xD5))
+
+        // KMK --> 69 mod P2: any other function
+        data class FUNCTION(val function: eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction) :
+            NavigationRegion(function.titleRes, function.group.color.toInt())
+        // KMK <--
     }
 
     data class Region(

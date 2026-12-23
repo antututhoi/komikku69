@@ -15,8 +15,10 @@ import androidx.compose.ui.window.DialogWindowProvider
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -25,17 +27,30 @@ fun ReaderSettingsDialog(
     onShowMenus: () -> Unit,
     onHideMenus: () -> Unit,
     screenModel: ReaderSettingsScreenModel,
+    // KMK --> 69 mod P1
+    onMod69Function: (Mod69ReaderFunction) -> Unit,
+    onMod69OpenPage: (chapterId: Long, pageIndex: Int) -> Unit,
+    onMod69OpenEntry: (mangaId: Long, chapterId: Long) -> Unit,
+    // KMK <--
 ) {
     val tabTitles = persistentListOf(
+        // KMK -->
+        stringResource(KMR.strings.mod69_panel_quick),
+        // KMK <--
         stringResource(MR.strings.pref_category_reading_mode),
         stringResource(MR.strings.pref_category_general),
         stringResource(MR.strings.custom_filter),
+        // KMK -->
+        stringResource(KMR.strings.mod69_panel_all),
+        stringResource(KMR.strings.mod69_panel_places),
+        // KMK <--
     )
     val pagerState = rememberPagerState { tabTitles.size }
 
     BoxWithConstraints {
         TabbedDialog(
-            modifier = Modifier.heightIn(max = maxHeight * 0.75f),
+            // KMK: lower than before, so the page stays visible above it
+            modifier = Modifier.heightIn(max = maxHeight * 0.6f),
             onDismissRequest = {
                 onDismissRequest()
                 onShowMenus()
@@ -45,15 +60,16 @@ fun ReaderSettingsDialog(
         ) { page ->
             val window = (LocalView.current.parent as? DialogWindowProvider)?.window
 
-            LaunchedEffect(pagerState.currentPage) {
-                if (pagerState.currentPage == 2) {
-                    window?.setDimAmount(0f)
-                    onHideMenus()
-                } else {
-                    window?.setDimAmount(0.5f)
-                    onShowMenus()
-                }
+            // KMK --> 69 mod P1: every tab changes the page live, so it is never darkened or covered by the bars
+            LaunchedEffect(Unit) {
+                window?.setDimAmount(0f)
+                onHideMenus()
             }
+            if (page == 4) {
+                Mod69AllSettingsPage()
+                return@TabbedDialog
+            }
+            // KMK <--
 
             Column(
                 modifier = Modifier
@@ -61,9 +77,13 @@ fun ReaderSettingsDialog(
                     .verticalScroll(rememberScrollState()),
             ) {
                 when (page) {
-                    0 -> ReadingModePage(screenModel)
-                    1 -> GeneralPage(screenModel)
-                    2 -> ColorFilterPage(screenModel)
+                    // KMK -->
+                    0 -> Mod69QuickPage(screenModel, onMod69Function)
+                    1 -> ReadingModePage(screenModel, onMod69EditZones = { onMod69Function(Mod69ReaderFunction.TOUCH_EDITOR) })
+                    2 -> GeneralPage(screenModel)
+                    3 -> ColorFilterPage(screenModel)
+                    5 -> Mod69PlacesPage(screenModel, onMod69OpenPage, onMod69OpenEntry)
+                    // KMK <--
                 }
             }
         }

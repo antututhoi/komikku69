@@ -101,6 +101,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
@@ -284,6 +285,9 @@ open class ReaderActivity : BaseActivity() {
         // EXH -->
         enableExhAutoScroll()
         // EXH <--
+        // KMK -->
+        mod69WatchViewerSettings()
+        // KMK <--
 
         // Finish when incognito mode is disabled
         preferences.incognitoMode.changes()
@@ -430,6 +434,32 @@ open class ReaderActivity : BaseActivity() {
                 ContentOverlay(state = state)
 
                 AppBars(state = state)
+
+                // KMK --> 69 mod P2
+                if (mod69EditorOpen) {
+                    androidx.activity.compose.BackHandler { mod69CloseEditor() }
+                    eu.kanade.presentation.reader.Mod69TouchEditorOverlay(
+                        preferences = readerPreferences,
+                        navigationMode = if (state.viewer is WebtoonViewer) {
+                            readerPreferences.navigationModeWebtoon
+                        } else {
+                            readerPreferences.navigationModePager
+                        },
+                        rightToLeft = state.viewer is eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer,
+                        onDone = ::mod69CloseEditor,
+                    )
+                }
+                if (mod69GotoOpen) {
+                    eu.kanade.presentation.reader.Mod69GotoPageDialog(
+                        pages = state.totalPages,
+                        onPick = {
+                            mod69GotoOpen = false
+                            moveToPageIndex(it - 1)
+                        },
+                        onDismissRequest = { mod69GotoOpen = false },
+                    )
+                }
+                // KMK <--
             }
 
             // KMK -->
@@ -472,6 +502,20 @@ open class ReaderActivity : BaseActivity() {
                         onShowMenus = { setMenuVisibility(true) },
                         onHideMenus = { setMenuVisibility(false) },
                         screenModel = settingsScreenModel,
+                        // KMK --> 69 mod P1
+                        onMod69Function = {
+                            onDismissRequest()
+                            mod69RunFunction(it)
+                        },
+                        onMod69OpenPage = { chapterId, pageIndex ->
+                            onDismissRequest()
+                            mod69OpenPage(chapterId, pageIndex)
+                        },
+                        onMod69OpenEntry = { mangaId, chapterId ->
+                            startActivity(newIntent(this@ReaderActivity, mangaId, chapterId))
+                            finish()
+                        },
+                        // KMK <--
                     )
                 }
 
@@ -562,18 +606,7 @@ open class ReaderActivity : BaseActivity() {
                                 }
                             }
                         },
-                        onMod69Jump = { chapterId, pageIndex ->
-                            if (chapterId == state.currentChapter?.chapter?.id) {
-                                moveToPageIndex(pageIndex)
-                            } else {
-                                viewModel.getChapters().firstOrNull { it.chapter.id == chapterId }?.let {
-                                    viewModel.loadNewChapterFromDialog(it.chapter)
-                                    toast(
-                                        stringResource(KMR.strings.mod69_go_to_page, pageIndex + 1),
-                                    )
-                                }
-                            }
-                        },
+                        onMod69Jump = ::mod69OpenPage,
                         // KMK <--
                     )
                 }
@@ -1300,8 +1333,264 @@ open class ReaderActivity : BaseActivity() {
         val viewer = viewModel.state.value.viewer ?: return
         val currentChapter = viewModel.state.value.currentChapter ?: return
         val page = currentChapter.pages?.getOrNull(index) ?: return
+        // KMK --> 69 mod P2: remember where a jump started, for "Go back to where I was"
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - mod69LastJumpAt > 2000) {
+            mod69ReturnTo = currentChapter.chapter.id to viewModel.state.value.currentPage - 1
+        }
+        mod69LastJumpAt = now
+        // KMK <--
         viewer.moveToPage(page)
     }
+
+    // KMK --> 69 mod P1 / P2
+    private var mod69ReturnTo: Pair<Long?, Int>? = null
+    private var mod69LastJumpAt = 0L
+    private var mod69EditorOpen by mutableStateOf(false)
+    private var mod69GotoOpen by mutableStateOf(false)
+
+    private fun mod69CloseEditor() {
+        mod69EditorOpen = false
+        binding.navigationOverlay.visibility = View.GONE
+    }
+
+    private fun mod69OpenPage(chapterId: Long, pageIndex: Int) {
+        if (chapterId == viewModel.state.value.currentChapter?.chapter?.id) {
+            moveToPageIndex(pageIndex)
+        } else {
+            viewModel.getChapters().firstOrNull { it.chapter.id == chapterId }?.let {
+                viewModel.loadNewChapterFromDialog(it.chapter)
+                toast(stringResource(KMR.strings.mod69_go_to_page, pageIndex + 1))
+            }
+        }
+    }
+
+    /** These settings are only read when the reader pages are built, so build them again when one changes. */
+    private fun mod69WatchViewerSettings() {
+        val p = readerPreferences
+        kotlinx.coroutines.flow.merge(
+            p.mod69PageTransition().changes().drop(1),
+            p.mod69SidewaysStrip().changes().drop(1),
+            p.mod69PageFilter().changes().drop(1),
+            p.mod69MaxZoom().changes().drop(1),
+            p.mod69ProgressivePages().changes().drop(1),
+            p.mod69LowMemory().changes().drop(1),
+            p.longStripGapSmartScale.changes().drop(1),
+            p.readerHideThreshold.changes().drop(1),
+        )
+            .onEach {
+                val chapters = viewModel.state.value.viewerChapters ?: return@onEach
+                chapters.currChapter.requestedPage = (viewModel.state.value.currentPage - 1).coerceAtLeast(0)
+                updateViewer()
+                setChapters(chapters)
+            }
+            .launchIn(lifecycleScope)
+        p.mod69CutoutAvoidSideways().changes().drop(1)
+            .onEach { updateViewerInset(p.fullscreen.get(), p.drawUnderCutout.get()) }
+            .launchIn(lifecycleScope)
+    }
+
+    private fun mod69Say(name: dev.icerock.moko.resources.StringResource, on: Boolean) {
+        menuToggleToast?.cancel()
+        val state = stringResource(if (on) MR.strings.on else MR.strings.off)
+        menuToggleToast = toast("${stringResource(name)}: $state")
+    }
+
+    /** 69 mod P2: runs what the user chose for a touch zone (or a tile in the reader panel). */
+    fun mod69RunFunction(function: Mod69ReaderFunction) {
+        val state = viewModel.state.value
+        val viewer = state.viewer ?: return
+        val pager = viewer as? PagerViewer
+        val strip = viewer as? WebtoonViewer
+        val page = exhCurrentpage()
+        val pages = state.currentChapter?.pages.orEmpty()
+        val name = function.titleRes
+
+        fun jump(steps: Int) {
+            if (pages.isEmpty()) return
+            val target = (state.currentPage - 1 + steps).coerceIn(0, pages.lastIndex)
+            moveToPageIndex(Mod69HiddenPages.nearestShown(pages, target))
+        }
+        fun mode(mode: ReadingMode) {
+            viewModel.setMangaReadingMode(mode)
+            menuToggleToast?.cancel()
+            menuToggleToast = toast(mode.stringRes)
+        }
+        fun scale(value: Int) {
+            if (pager == null) {
+                toast(KMR.strings.mod69_only_paged)
+            } else {
+                readerPreferences.imageScaleType.set(value)
+                menuToggleToast?.cancel()
+                menuToggleToast = toast(name)
+            }
+        }
+        fun layout(value: Int) {
+            if (pager == null) {
+                toast(KMR.strings.mod69_only_paged)
+            } else {
+                readerPreferences.pageLayout.set(value)
+                menuToggleToast?.cancel()
+                menuToggleToast = toast(name)
+            }
+        }
+        fun zoom(factor: Float) {
+            pager?.mod69ZoomBy(factor)
+            strip?.mod69ZoomBy(factor)
+        }
+        fun brightness(step: Int) {
+            val start = if (readerPreferences.customBrightness.get()) readerPreferences.customBrightnessValue.get() else 40
+            readerPreferences.customBrightnessValue.set((start + step).coerceIn(-75, 100))
+            readerPreferences.customBrightness.set(true)
+        }
+        fun switch(preference: tachiyomi.core.common.preference.Preference<Boolean>) {
+            preference.set(!preference.get())
+            mod69Say(name, preference.get())
+        }
+        // the save / share / cover code works on the page of the open page menu
+        fun onPage(action: () -> Unit) {
+            page ?: return
+            viewModel.openPageDialog(page)
+            action()
+            viewModel.closeDialog()
+        }
+        fun bookmarkPage(onlyAdd: Boolean) {
+            val chapterId = page?.chapter?.chapter?.id ?: return
+            val mangaId = viewModel.manga?.id ?: return
+            val marks = eu.kanade.presentation.reader.Mod69PageBookmarks
+            if (onlyAdd && marks.isBookmarked(mangaId, chapterId, page.index)) return
+            val added = marks.toggle(marks.Item(mangaId, chapterId, page.index, page.chapter.chapter.name))
+            toast(if (added) KMR.strings.mod69_page_bookmark_added else KMR.strings.mod69_page_bookmark_removed)
+        }
+
+        when (function) {
+            Mod69ReaderFunction.NOTHING -> Unit
+            Mod69ReaderFunction.MENU -> toggleMenu()
+            Mod69ReaderFunction.NEXT -> pager?.moveToNext() ?: strip?.scrollDown()
+            Mod69ReaderFunction.PREV -> pager?.moveToPrevious() ?: strip?.scrollUp()
+            Mod69ReaderFunction.LEFT -> pager?.mod69MoveLeft() ?: strip?.scrollUp()
+            Mod69ReaderFunction.RIGHT -> pager?.mod69MoveRight() ?: strip?.scrollDown()
+            Mod69ReaderFunction.FIRST -> jump(-pages.size)
+            Mod69ReaderFunction.LAST -> jump(pages.size)
+            Mod69ReaderFunction.BACK_2 -> jump(-2)
+            Mod69ReaderFunction.FORWARD_2 -> jump(2)
+            Mod69ReaderFunction.BACK_5 -> jump(-5)
+            Mod69ReaderFunction.FORWARD_5 -> jump(5)
+            Mod69ReaderFunction.BACK_10 -> jump(-10)
+            Mod69ReaderFunction.FORWARD_10 -> jump(10)
+            Mod69ReaderFunction.RETURN -> {
+                val target = mod69ReturnTo?.takeIf { it.first == state.currentChapter?.chapter?.id }
+                if (target == null) {
+                    toast(KMR.strings.mod69_nothing_to_return)
+                } else {
+                    mod69LastJumpAt = 0L
+                    moveToPageIndex(target.second)
+                }
+            }
+            Mod69ReaderFunction.GOTO -> mod69GotoOpen = true
+            Mod69ReaderFunction.NEXT_CHAPTER -> if (state.viewerChapters?.nextChapter != null) loadNextChapter()
+            Mod69ReaderFunction.PREV_CHAPTER -> if (state.viewerChapters?.prevChapter != null) loadPreviousChapter()
+            Mod69ReaderFunction.CHAPTER_LIST -> viewModel.openChapterListDialog()
+            Mod69ReaderFunction.BOOKMARK_CHAPTER -> {
+                viewModel.toggleChapterBookmark()
+                mod69Say(name, viewModel.state.value.bookmarked)
+            }
+            Mod69ReaderFunction.SHARE_CHAPTER -> shareChapter()
+            Mod69ReaderFunction.SETTINGS -> viewModel.openSettingsDialog()
+            Mod69ReaderFunction.ALL_PAGES -> mod69ThumbsOpen = true
+            Mod69ReaderFunction.PAGE_MENU -> page?.let { onPageLongTap(it) }
+            Mod69ReaderFunction.TOUCH_EDITOR -> {
+                setMenuVisibility(false)
+                mod69EditorOpen = true
+            }
+            Mod69ReaderFunction.SHOW_ZONES ->
+                (pager?.config?.navigator ?: strip?.config?.navigator)?.let { binding.navigationOverlay.setNavigation(it, true) }
+            Mod69ReaderFunction.ENTRY -> openMangaScreen()
+            Mod69ReaderFunction.WEBVIEW -> openChapterInWebView()
+            Mod69ReaderFunction.BROWSER -> openChapterInBrowser()
+            Mod69ReaderFunction.EXIT -> finish()
+            Mod69ReaderFunction.BOOKMARK_EXIT -> {
+                bookmarkPage(onlyAdd = true)
+                finish()
+            }
+            Mod69ReaderFunction.ZOOM_IN -> zoom(1.5f)
+            Mod69ReaderFunction.ZOOM_OUT -> zoom(1f / 1.5f)
+            Mod69ReaderFunction.FIT_SCREEN -> scale(1)
+            Mod69ReaderFunction.FIT_STRETCH -> scale(2)
+            Mod69ReaderFunction.FIT_WIDTH -> scale(3)
+            Mod69ReaderFunction.FIT_HEIGHT -> scale(4)
+            Mod69ReaderFunction.FIT_ORIGINAL -> scale(5)
+            Mod69ReaderFunction.FIT_SMART -> scale(6)
+            Mod69ReaderFunction.DIRECTION -> when (ReadingMode.fromPreference(viewModel.getMangaReadingMode())) {
+                ReadingMode.LEFT_TO_RIGHT -> mode(ReadingMode.RIGHT_TO_LEFT)
+                ReadingMode.RIGHT_TO_LEFT -> mode(ReadingMode.LEFT_TO_RIGHT)
+                else -> toast(KMR.strings.mod69_only_paged)
+            }
+            Mod69ReaderFunction.STRIP -> if (pager != null) {
+                mode(ReadingMode.WEBTOON)
+            } else {
+                val usual = readerPreferences.defaultReadingMode.get()
+                mode(if (ReadingMode.isPagerType(usual)) ReadingMode.fromPreference(usual) else ReadingMode.RIGHT_TO_LEFT)
+            }
+            Mod69ReaderFunction.MODE_LTR -> mode(ReadingMode.LEFT_TO_RIGHT)
+            Mod69ReaderFunction.MODE_RTL -> mode(ReadingMode.RIGHT_TO_LEFT)
+            Mod69ReaderFunction.MODE_VERTICAL -> mode(ReadingMode.VERTICAL)
+            Mod69ReaderFunction.MODE_WEBTOON -> mode(ReadingMode.WEBTOON)
+            Mod69ReaderFunction.MODE_GAPS -> mode(ReadingMode.CONTINUOUS_VERTICAL)
+            Mod69ReaderFunction.LAYOUT_SINGLE -> layout(PagerConfig.PageLayout.SINGLE_PAGE)
+            Mod69ReaderFunction.LAYOUT_DOUBLE -> layout(PagerConfig.PageLayout.DOUBLE_PAGES)
+            Mod69ReaderFunction.LAYOUT_AUTO -> layout(PagerConfig.PageLayout.AUTOMATIC)
+            Mod69ReaderFunction.SHIFT -> shiftDoublePages()
+            Mod69ReaderFunction.CROP -> mod69Say(name, viewModel.toggleCropBorders())
+            Mod69ReaderFunction.PANELS -> switch(readerPreferences.mod69PanelMode())
+            Mod69ReaderFunction.AUTOSCROLL -> {
+                viewModel.toggleAutoScroll(!state.autoScroll)
+                mod69Say(name, !state.autoScroll)
+            }
+            Mod69ReaderFunction.ROTATE_FREE -> viewModel.setMangaOrientationType(ReaderOrientation.FREE)
+            Mod69ReaderFunction.ROTATE_PORTRAIT -> viewModel.setMangaOrientationType(ReaderOrientation.PORTRAIT)
+            Mod69ReaderFunction.ROTATE_LANDSCAPE -> viewModel.setMangaOrientationType(ReaderOrientation.LANDSCAPE)
+            Mod69ReaderFunction.BRIGHTER -> brightness(10)
+            Mod69ReaderFunction.DARKER -> brightness(-10)
+            Mod69ReaderFunction.BRIGHTNESS_AUTO -> readerPreferences.customBrightness.set(false)
+            Mod69ReaderFunction.GREY -> switch(readerPreferences.grayscale)
+            Mod69ReaderFunction.INVERT -> switch(readerPreferences.invertedColors)
+            Mod69ReaderFunction.COLOR_FILTER -> switch(readerPreferences.colorFilter)
+            Mod69ReaderFunction.BACKGROUND ->
+                readerPreferences.readerTheme.set(if (readerPreferences.readerTheme.get() == 1) 0 else 1)
+            Mod69ReaderFunction.FULLSCREEN -> switch(readerPreferences.fullscreen)
+            Mod69ReaderFunction.SHARPEN -> {
+                val filter = readerPreferences.mod69PageFilter()
+                filter.set(if (filter.get() == "none") "sharpen" else "none")
+                mod69Say(name, filter.get() != "none")
+            }
+            Mod69ReaderFunction.BOOKMARK_PAGE -> bookmarkPage(onlyAdd = false)
+            Mod69ReaderFunction.SAVE_PAGE -> onPage { viewModel.saveImage(false) }
+            Mod69ReaderFunction.SHARE_PAGE -> onPage { viewModel.shareImage(false, false) }
+            Mod69ReaderFunction.COPY_PAGE -> onPage { viewModel.shareImage(true, false) }
+            Mod69ReaderFunction.COVER -> onPage { viewModel.setAsCover(false) }
+            Mod69ReaderFunction.TRANSLATE -> page?.let {
+                toast(KMR.strings.mod69_translate_started)
+                val lang = viewModel.manga?.source?.let { id -> sourceManager.getOrStub(id).lang }.orEmpty()
+                lifecycleScope.launch {
+                    eu.kanade.tachiyomi.ui.reader.viewer.Mod69Translate.run(applicationContext, it, lang)
+                }
+            }
+            Mod69ReaderFunction.AI_SHARPEN -> page?.let {
+                toast(KMR.strings.mod69_ai_started)
+                lifecycleScope.launch {
+                    eu.kanade.tachiyomi.ui.reader.viewer.Mod69AiUpscale.run(applicationContext, it)
+                }
+            }
+            Mod69ReaderFunction.HIDE_PAGE -> page?.let {
+                Mod69HiddenPages.hide(it)
+                toast(KMR.strings.mod69_page_hidden)
+                mod69RefreshPages(it.index)
+            }
+            Mod69ReaderFunction.RETRY -> exhRetryAll()
+        }
+    }
+    // KMK <--
 
     /**
      * Tells the presenter to load the next chapter and mark it as active. The progress dialog

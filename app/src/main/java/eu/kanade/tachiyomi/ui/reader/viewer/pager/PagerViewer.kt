@@ -19,6 +19,8 @@ import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderItem
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchGesture
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
 import kotlinx.coroutines.MainScope
@@ -126,15 +128,11 @@ abstract class PagerViewer(
         // KMK <--
         pager.addOnPageChangeListener(pagerListener)
         pager.tapListener = { event ->
-            val viewPosition = IntArray(2)
-            pager.getLocationOnScreen(viewPosition)
-            val viewPositionRelativeToWindow = IntArray(2)
-            pager.getLocationInWindow(viewPositionRelativeToWindow)
-            val pos = PointF(
-                (event.rawX - viewPosition[0] + viewPositionRelativeToWindow[0]) / pager.width,
-                (event.rawY - viewPosition[1] + viewPositionRelativeToWindow[1]) / pager.height,
-            )
-            when (config.navigator.getAction(pos)) {
+            // KMK -->
+            val pos = mod69PositionOf(event)
+            when (val action = config.navigator.getAction(pos)) {
+                is NavigationRegion.FUNCTION -> activity.mod69RunFunction(action.function)
+                // KMK <--
                 NavigationRegion.MENU -> activity.toggleMenu()
                 // KMK --> 69 mod R22: step through panels first when panel reading is on
                 NavigationRegion.NEXT -> if (!mod69PanelStep(true)) moveToNext()
@@ -144,7 +142,23 @@ abstract class PagerViewer(
                 NavigationRegion.LEFT -> moveLeft()
             }
         }
-        pager.longTapListener = f@{
+        // KMK --> 69 mod P2
+        pager.mod69DoubleTapFunction = { event ->
+            config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)?.let { function ->
+                { activity.mod69RunFunction(function) }
+            }
+        }
+        // KMK <--
+        pager.longTapListener = f@{ event ->
+            // KMK --> 69 mod P2: a function chosen for this zone replaces the page menu
+            if (!activity.viewModel.state.value.menuVisible) {
+                val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.LONG)
+                if (function != null && function != Mod69ReaderFunction.PAGE_MENU) {
+                    activity.mod69RunFunction(function)
+                    return@f true
+                }
+            }
+            // KMK <--
             if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
                 val item = adapter.joinedItems.getOrNull(pager.currentItem)
                 val firstPage = item?.first as? ReaderPage
@@ -194,6 +208,23 @@ abstract class PagerViewer(
         return pager
     }
 
+    // KMK --> 69 mod P2: where the finger is, 0 to 1 across the reader
+    private fun mod69PositionOf(event: MotionEvent): PointF {
+        val viewPosition = IntArray(2)
+        pager.getLocationOnScreen(viewPosition)
+        val viewPositionRelativeToWindow = IntArray(2)
+        pager.getLocationInWindow(viewPositionRelativeToWindow)
+        return PointF(
+            (event.rawX - viewPosition[0] + viewPositionRelativeToWindow[0]) / pager.width,
+            (event.rawY - viewPosition[1] + viewPositionRelativeToWindow[1]) / pager.height,
+        )
+    }
+
+    fun mod69MoveLeft() = moveLeft()
+
+    fun mod69MoveRight() = moveRight()
+    // KMK <--
+
     // KMK --> 69 mod R14: zoom button
     fun mod69ZoomBy(factor: Float) {
         val holder = (currentPage as? ReaderPage)?.let(::getPageHolder) ?: return
@@ -205,9 +236,8 @@ abstract class PagerViewer(
      * Returns the PagerPageHolder for the provided page
      */
     // KMK --> 69 mod R22
-    private val mod69PanelMode by lazy {
-        uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69PanelMode().get()
-    }
+    private val mod69PanelMode
+        get() = uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69PanelMode().get()
 
     private fun mod69PanelStep(forward: Boolean): Boolean {
         if (!mod69PanelMode) return false

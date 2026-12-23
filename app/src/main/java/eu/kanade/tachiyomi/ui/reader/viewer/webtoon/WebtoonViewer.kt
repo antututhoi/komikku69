@@ -20,6 +20,8 @@ import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchGesture
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
 import kotlinx.coroutines.MainScope
@@ -166,21 +168,33 @@ class WebtoonViewer(
             },
         )
         recycler.tapListener = { event ->
-            val viewPosition = IntArray(2)
-            recycler.getLocationOnScreen(viewPosition)
-            val viewPositionRelativeToWindow = IntArray(2)
-            recycler.getLocationInWindow(viewPositionRelativeToWindow)
-            val pos = PointF(
-                (event.rawX - viewPosition[0] + viewPositionRelativeToWindow[0]) / recycler.width,
-                (event.rawY - viewPosition[1] + viewPositionRelativeToWindow[1]) / recycler.originalHeight,
-            )
-            when (config.navigator.getAction(pos)) {
+            // KMK -->
+            val pos = mod69PositionOf(event)
+            when (val action = config.navigator.getAction(pos)) {
+                is NavigationRegion.FUNCTION -> activity.mod69RunFunction(action.function)
+                // KMK <--
                 NavigationRegion.MENU -> activity.toggleMenu()
                 NavigationRegion.NEXT, NavigationRegion.RIGHT -> scrollDown()
                 NavigationRegion.PREV, NavigationRegion.LEFT -> scrollUp()
             }
         }
+        // KMK --> 69 mod P2
+        recycler.mod69DoubleTapListener = { event ->
+            val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)
+            function?.let(activity::mod69RunFunction)
+            function != null
+        }
+        // KMK <--
         recycler.longTapListener = f@{ event ->
+            // KMK --> 69 mod P2: a function chosen for this zone replaces the page menu
+            if (!activity.viewModel.state.value.menuVisible) {
+                val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.LONG)
+                if (function != null && function != Mod69ReaderFunction.PAGE_MENU) {
+                    activity.mod69RunFunction(function)
+                    return@f true
+                }
+            }
+            // KMK <--
             if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
                 val child = recycler.findChildViewUnder(event.x, event.y)
                 if (child != null) {
@@ -256,6 +270,19 @@ class WebtoonViewer(
         frame.layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
         frame.addView(recycler)
     }
+
+    // KMK --> 69 mod P2: where the finger is, 0 to 1 across the reader
+    private fun mod69PositionOf(event: MotionEvent): PointF {
+        val viewPosition = IntArray(2)
+        recycler.getLocationOnScreen(viewPosition)
+        val viewPositionRelativeToWindow = IntArray(2)
+        recycler.getLocationInWindow(viewPositionRelativeToWindow)
+        return PointF(
+            (event.rawX - viewPosition[0] + viewPositionRelativeToWindow[0]) / recycler.width,
+            (event.rawY - viewPosition[1] + viewPositionRelativeToWindow[1]) / recycler.originalHeight,
+        )
+    }
+    // KMK <--
 
     private fun checkAllowPreload(page: ReaderPage?): Boolean {
         // Page is transition page - preload allowed
@@ -379,7 +406,7 @@ class WebtoonViewer(
     /**
      * Scrolls up by [scrollDistance].
      */
-    private fun scrollUp() {
+    fun /* KMK: was private */ scrollUp() {
         // KMK --> 69 mod P2
         if (mod69Sideways != null) {
             if (config.usePageTransitions) {
