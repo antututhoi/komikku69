@@ -494,3 +494,31 @@ hold 200 885
 sleep 2
 shot d
 sh logcat -d -b crash | grep -A5 "Process: app.kom" | head
+=== c2
+sh am force-stop app.komikku.mod69; monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 9
+tapt ^Default$
+sleep 2
+hold 200 885
+sleep 2
+shot a
+back
+sleep 2
+tap 200 885
+sleep 6
+shot b
+sh am force-stop app.komikku.mod69; monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 9
+tapt ^Browse$
+sleep 2
+swipe 540 1700 540 900 300
+sleep 1
+tapt ^Local source$
+sleep 4
+shot c
+tapt ^SD Card Manga$
+sleep 5
+tapt ^Chapter 1$
+sleep 5
+shot d
+sh logcat -d -b crash | grep -A5 "Process: app.kom" | head
