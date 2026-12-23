@@ -38,3 +38,48 @@ shot c
 swipe 540 2000 540 500 700
 sleep 1
 shot d
+=== vz3
+tapt ^Settings$
+sleep 3
+tapt ^Reader$
+sleep 3
+shot s0
+swipe 540 2100 540 500 900
+sleep 1
+shot s1
+swipe 540 2100 540 500 900
+sleep 1
+shot s2
+swipe 540 2100 540 500 900
+sleep 1
+shot s3
+swipe 540 2100 540 500 900
+sleep 1
+shot s4
+swipe 540 2100 540 500 900
+sleep 1
+shot s5
+swipe 540 2100 540 500 900
+sleep 1
+shot s6
+swipe 540 2100 540 500 900
+sleep 1
+shot s7
+swipe 540 2100 540 500 900
+sleep 1
+shot s8
+swipe 540 2100 540 500 900
+sleep 1
+shot s9
+swipe 540 2100 540 500 900
+sleep 1
+shot s10
+swipe 540 2100 540 500 900
+sleep 1
+shot s11
+swipe 540 2100 540 500 900
+sleep 1
+shot s12
+swipe 540 2100 540 500 900
+sleep 1
+shot s13
