@@ -83,3 +83,77 @@ shot s12
 swipe 540 2100 540 500 900
 sleep 1
 shot s13
+=== vz4
+swipe 540 2100 540 500 900
+sleep 1
+shot s1
+swipe 540 2100 540 500 900
+sleep 1
+shot s2
+swipe 540 2100 540 500 900
+sleep 1
+shot s3
+swipe 540 2100 540 500 900
+sleep 1
+shot s4
+swipe 540 2100 540 500 900
+sleep 1
+shot s5
+swipe 540 2100 540 500 900
+sleep 1
+shot s6
+swipe 540 2100 540 500 900
+sleep 1
+shot s7
+swipe 540 2100 540 500 900
+sleep 1
+shot s8
+swipe 540 2100 540 500 900
+sleep 1
+shot s9
+swipe 540 2100 540 500 900
+sleep 1
+shot s10
+swipe 540 2100 540 500 900
+sleep 1
+shot s11
+back
+sleep 1
+back
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt Test Manga
+sleep 4
+tap 160 1366
+sleep 5
+tapt ^Got it$
+sleep 2
+tap 540 1200
+sleep 2
+tap 889 2274
+sleep 3
+shot p0
+swipe 540 2100 540 1300 700
+sleep 1
+shot p1
+tapt ^Reading mode$
+sleep 2
+swipe 540 2100 540 1200 700
+sleep 1
+shot p2
+swipe 540 2100 540 1200 700
+sleep 1
+shot p3
+tapt ^General$
+sleep 2
+shot p4
+tapt ^Custom filter$
+sleep 2
+swipe 540 2100 540 1200 700
+sleep 1
+tapt ^One setting
+sleep 1
+shot p5
