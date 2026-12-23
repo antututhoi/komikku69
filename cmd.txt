@@ -343,3 +343,7 @@ shot a
 tap 400 340
 sleep 2
 shot b
+=== v3
+tapt ^Pause$
+sleep 2
+shot a
