@@ -51,7 +51,9 @@ enum class Mod69TouchLayout(
         KMR.strings.mod69_zones_2,
         listOf(
             RectF(0f, 0f, 1f, T),
-            RectF(0f, T, A, U), RectF(A, T, B, U), RectF(B, T, 1f, U),
+            RectF(0f, T, A, U),
+            RectF(A, T, B, U),
+            RectF(B, T, 1f, U),
             RectF(0f, U, 1f, 1f),
         ),
         listOf(Fn.CHAPTER_LIST, Fn.PREV, Fn.MENU, Fn.NEXT, Fn.ALL_PAGES),
