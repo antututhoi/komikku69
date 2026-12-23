@@ -66,7 +66,7 @@ object Mod69Windows {
             context.getSystemService<ActivityManager>()!!.appTasks
                 .filter {
                     it.taskInfo?.baseActivity?.className == Mod69ReaderWindowActivity::class.java.name ||
-                        it.taskInfo?.baseIntent.component?.className == Mod69ReaderWindowActivity::class.java.name
+                        it.taskInfo?.baseIntent?.component?.className == Mod69ReaderWindowActivity::class.java.name
                 }
                 .drop(limit.coerceAtLeast(1))
                 .forEach { it.finishAndRemoveTask() }
