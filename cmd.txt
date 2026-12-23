@@ -58,3 +58,50 @@ sleep 1
 tapt ^Add$
 sleep 2
 shot a
+=== a4
+tap 914 2221
+sleep 2
+text AAA
+sleep 1
+tapt ^Add$
+sleep 2
+tap 914 2221
+sleep 2
+text BBB
+sleep 1
+tapt ^Add$
+sleep 2
+tap 914 2221
+sleep 2
+text CCC
+sleep 1
+tapt ^Add$
+sleep 2
+shot a
+back
+sleep 1
+tapt ^Settings$
+sleep 2
+tapt ^Search
+sleep 2
+text category folders
+sleep 3
+tapt Download into category
+sleep 3
+tapt Download into category
+sleep 1
+shot b
+back
+sleep 1
+back
+sleep 1
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+tapt ^Browse$
+sleep 2
+tapt MangaDex
+sleep 9
+tap 936 1407
+sleep 7
+shot c
