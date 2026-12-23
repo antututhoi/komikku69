@@ -74,3 +74,47 @@ shot l4
 swipe 540 2100 540 600 900
 sleep 1
 shot l5
+=== wa3
+swipe 540 2100 540 600 900
+sleep 1
+shot l6
+swipe 540 2100 540 600 900
+sleep 1
+shot l7
+back
+sleep 2
+tapt ^Appearance$
+sleep 3
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 2100 540 400 300; sleep 0.6; done
+sleep 1
+shot a8
+back
+sleep 1
+back
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 5
+tapt Alpha
+sleep 5
+tapt ^Add to library$
+sleep 2
+shot entry
+back
+sleep 2
+tapt Beta
+sleep 5
+tapt ^Add to library$
+sleep 2
+back
+sleep 1
+back
+sleep 1
+tapt ^Library$
+sleep 2
+tap 880 212
+sleep 2
+tapt ^Display$
+sleep 2
+shot disp
