@@ -490,10 +490,14 @@ class Mod69Picture(
                     }
                     "zoom" -> {
                         page(moved(1f - t).let { b -> Rect(b.center - Offset(r.width * t / 2, r.height * t / 2), Size(r.width * t, r.height * t)) }, c, new)
-                        page(moved(-t).let { b ->
-                            val s = 1f - t
-                            Rect(b.center - Offset(r.width * s / 2, r.height * s / 2), Size(r.width * s, r.height * s))
-                        }, c, old)
+                        page(
+                            moved(-t).let { b ->
+                                val s = 1f - t
+                                Rect(b.center - Offset(r.width * s / 2, r.height * s / 2), Size(r.width * s, r.height * s))
+                            },
+                            c,
+                            old,
+                        )
                     }
                     "cube" -> {
                         val edge = r.right - r.width * t
