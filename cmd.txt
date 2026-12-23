@@ -170,3 +170,34 @@ shot f
 tap 540 1700
 sleep 3
 shot g
+=== s9
+hold 540 1200
+sleep 2
+shot a
+hold 540 1200
+sleep 2
+tap 540 700
+sleep 2
+shot b
+tap 540 1700
+sleep 2
+tap 540 150
+sleep 2
+shot c
+back
+sleep 1
+tap 540 2100
+sleep 2
+shot d
+back
+sleep 1
+tap 950 2100
+sleep 4
+shot e
+tap 100 150
+sleep 2
+shot f
+tap 540 1200
+sleep 2
+shot g
+sh logcat -d -b crash | tail -5
