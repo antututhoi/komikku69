@@ -45,3 +45,17 @@ sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
 tapt ^Browse$
 sleep 3
 shot c
+=== s4
+tapt ^Local source$
+sleep 4
+tapt ^Test Manga Story$
+sleep 5
+shot a
+tapt ^Chapter 1$
+sleep 6
+tapt ^Got it$
+sleep 2
+shot b
+tap 540 1200
+sleep 2
+shot c
