@@ -1,2 +1,40 @@
 === vz1
 host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core >/dev/null 2>&1; mkdir -p "/tmp/l/Test Manga Story/Chapter 1"; for p in 01 02 03 04 05 06; do convert -size 1000x1500 xc:'#e8e8e8' -fill '#c86432' -draw 'rectangle 40,40 960,600' -fill '#3264c8' -draw 'rectangle 40,640 480,1460' -fill '#32a050' -draw 'rectangle 520,640 960,1460' -fill white -pointsize 90 -draw "text 380,350 'Page $p'" "/tmp/l/Test Manga Story/Chapter 1/$p.jpg"; done; ls /tmp/l/*/* | wc -l
+=== vz2
+host echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh mkdir -p /sdcard/local
+host adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 14
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 3
+tapt ^More$
+sleep 2
+tapt ^Settings$
+sleep 2
+tapt ^Reader$
+sleep 3
+shot a
+swipe 540 2000 540 500 700
+sleep 1
+shot b
+swipe 540 2000 540 500 700
+sleep 1
+shot c
+swipe 540 2000 540 500 700
+sleep 1
+shot d
