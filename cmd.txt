@@ -134,3 +134,24 @@ shot c
 hold 756 2245
 sleep 3
 shot d
+=== a6
+back
+sleep 1
+back
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt MangaDex
+sleep 8
+tap 936 1407
+sleep 6
+tap 166 860
+sleep 3
+shot a
+tapt ^AAA$
+sleep 1
+tapt ^OK$
+sleep 2
+tap 754 212
+sleep 2
+shot b
