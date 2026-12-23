@@ -236,3 +236,24 @@ host bash /tmp/setp.sh mod69_walk=s:off pref_image_scale_type_key=i:1 mod69_keys
 tapt ^History$
 sleep 3
 shot hist
+=== pv12
+tap 400 517
+sleep 5
+shot p
+swipe 760 1590 720 1650 300
+key 25
+sleep 3
+shot bal
+tap 540 2100
+sleep 1
+host nohup adb shell input swipe 200 1300 700 1300 200 >/dev/null 2>&1 &
+sleep 1
+shot cover
+sleep 2
+shot swiped
+host nohup adb shell input swipe 1000 1300 1001 1301 2800 >/dev/null 2>&1 &
+sleep 6
+shot held
+swipe 250 1300 330 1300 200
+sleep 2
+shot small
