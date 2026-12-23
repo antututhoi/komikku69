@@ -1,13 +1,11 @@
-=== wa1
-host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core >/dev/null 2>&1; for m in Alpha Beta Gamma Delta; do mkdir -p "/tmp/l/$m Story/Chapter 1" "/tmp/l/$m Story/Chapter 2"; for c in 1 2; do for p in 01 02 03; do convert -size 600x900 plasma:tomato-steelblue -fill white -pointsize 70 -draw "text 100,300 '$m $p'" "/tmp/l/$m Story/Chapter $c/$p.jpg"; done; done; cp "/tmp/l/$m Story/Chapter 1/01.jpg" "/tmp/l/$m Story/cover.jpg"; done; ls /tmp/l | wc -l
-=== wa2
-host echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+=== xb1
+host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core >/dev/null 2>&1; mkdir -p "/tmp/l/Alpha Story/Chapter 1"; for p in 01 02 03 04 05 06 07 08; do convert -size 1000x1500 plasma:tomato-steelblue -fill white -pointsize 200 -draw "text 150,700 'P $p'" "/tmp/l/Alpha Story/Chapter 1/$p.jpg"; done; echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
 sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
 sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
 sh mkdir -p /sdcard/local
-host cd /tmp/l; for d in *; do adb push "$d" /sdcard/local/ | tail -1; done
+host cd /tmp/l; adb push "Alpha Story" /sdcard/local/ | tail -1
 sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
-sleep 15
+sleep 20
 tapt ^OK$
 sleep 2
 tapt ^Next$
@@ -22,283 +20,8 @@ tapt ^Next$
 sleep 2
 tapt ^Get started$
 sleep 4
-host bash /tmp/setp.sh pref_app_theme=s:CUSTOM pref_theme_mode_key=s:LIGHT
-sleep 10
-tap 971 2240
-sleep 3
-swipe 540 2000 540 600 600
-sleep 1
-tapt ^Settings$
-sleep 3
-tapt ^Appearance$
-sleep 3
-shot a0
-swipe 540 2100 540 600 900
-sleep 1
-shot a1
-swipe 540 2100 540 600 900
-sleep 1
-shot a2
-swipe 540 2100 540 600 900
-sleep 1
-shot a3
-swipe 540 2100 540 600 900
-sleep 1
-shot a4
-swipe 540 2100 540 600 900
-sleep 1
-shot a5
-swipe 540 2100 540 600 900
-sleep 1
-shot a6
-swipe 540 2100 540 600 900
-sleep 1
-shot a7
-back
-sleep 2
-tapt ^Library$
-sleep 3
-shot l0
-swipe 540 2100 540 600 900
-sleep 1
-shot l1
-swipe 540 2100 540 600 900
-sleep 1
-shot l2
-swipe 540 2100 540 600 900
-sleep 1
-shot l3
-swipe 540 2100 540 600 900
-sleep 1
-shot l4
-swipe 540 2100 540 600 900
-sleep 1
-shot l5
-=== wa3
-swipe 540 2100 540 600 900
-sleep 1
-shot l6
-swipe 540 2100 540 600 900
-sleep 1
-shot l7
-back
-sleep 2
-tapt ^Appearance$
-sleep 3
-host for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 2100 540 400 300; sleep 0.6; done
-sleep 1
-shot a8
-back
-sleep 1
-back
-sleep 1
-tapt ^Browse$
-sleep 3
-tapt ^Local source$
-sleep 5
-tapt Alpha
-sleep 5
-tapt ^Add to library$
-sleep 2
-shot entry
-back
-sleep 2
-tapt Beta
-sleep 5
-tapt ^Add to library$
-sleep 2
-back
-sleep 1
-back
-sleep 1
-tapt ^Library$
-sleep 2
-tap 880 212
-sleep 2
-tapt ^Display$
-sleep 2
-shot disp
-=== wa4
-sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
-host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
-host bash /tmp/setp.sh pref_app_theme=s:DEFAULT pref_theme_mode_key=s:DARK
-sleep 12
-tap 971 2240
-sleep 3
-shot more
-swipe 540 2000 540 600 600
-sleep 1
-shot more2
-tapt ^About$
-sleep 3
-shot about
-back
-sleep 2
-tapt ^Settings$
-sleep 3
-shot main
-swipe 540 2000 540 900 600
-sleep 1
-shot main2
-swipe 540 900 540 2200 300
-sleep 1
-tapt ^Downloads$
-sleep 3
-shot d0
-swipe 540 2100 540 500 900
-sleep 1
-shot d1
-swipe 540 2100 540 500 900
-sleep 1
-shot d2
-swipe 540 2100 540 500 900
-sleep 1
-shot d3
-back
-sleep 2
-tapt ^Browse$
-sleep 3
-shot Browse0
-swipe 540 2100 540 500 900
-sleep 1
-shot Browse1
-swipe 540 2100 540 500 900
-sleep 1
-shot Browse2
-back
-sleep 2
-tapt ^Tracking$
-sleep 3
-shot Tracking0
-swipe 540 2100 540 500 900
-sleep 1
-shot Tracking1
-swipe 540 2100 540 500 900
-sleep 1
-shot Tracking2
-=== wa5
-sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
-sleep 12
-tapt ^More$
-sleep 4
-shot more
-swipe 540 2000 540 600 600
-sleep 1
-shot more2
-tapt ^About$
-sleep 3
-shot about
-back
-sleep 2
-tapt ^Settings$
-sleep 3
-shot main
-swipe 540 2000 540 900 600
-sleep 1
-shot main2
-swipe 540 900 540 2200 300
-sleep 1
-tapt ^Downloads$
-sleep 3
-shot d0
-swipe 540 2100 540 500 900
-sleep 1
-shot d1
-swipe 540 2100 540 500 900
-sleep 1
-shot d2
-swipe 540 2100 540 500 900
-sleep 1
-shot d3
-back
-sleep 2
-tapt ^Browse$
-sleep 3
-shot Browse0
-swipe 540 2100 540 500 900
-sleep 1
-shot Browse1
-swipe 540 2100 540 500 900
-sleep 1
-shot Browse2
-back
-sleep 2
-tapt ^Tracking$
-sleep 3
-shot Tracking0
-swipe 540 2100 540 500 900
-sleep 1
-shot Tracking1
-swipe 540 2100 540 500 900
-sleep 1
-shot Tracking2
-=== wa6
-back
-sleep 2
-swipe 540 2000 540 900 600
-sleep 1
-tapt ^Data and storage$
-sleep 3
-shot Data0
-swipe 540 2100 540 500 900
-sleep 1
-shot Data1
-swipe 540 2100 540 500 900
-sleep 1
-shot Data2
-swipe 540 2100 540 500 900
-sleep 1
-shot Data3
-back
-sleep 2
-tapt ^Security and privacy$
-sleep 3
-shot Sec0
-swipe 540 2100 540 500 900
-sleep 1
-shot Sec1
-back
-sleep 2
-tapt ^Advanced$
-sleep 3
-shot Adv0
-swipe 540 2100 540 500 900
-sleep 1
-shot Adv1
-swipe 540 2100 540 500 900
-sleep 1
-shot Adv2
-swipe 540 2100 540 500 900
-sleep 1
-shot Adv3
-swipe 540 2100 540 500 900
-sleep 1
-shot Adv4
-back
-sleep 2
-tapt ^Connections$
-sleep 3
-shot Con0
-swipe 540 2100 540 500 900
-sleep 1
-shot Con1
-back
-sleep 1
-back
-sleep 1
-tapt ^Library$
-sleep 2
-tapt Alpha
-sleep 4
-tap 906 212
-sleep 2
-tapt ^Display$
-sleep 2
-shot ent
-=== wa7
-host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
 host bash /tmp/setp.sh pref_default_reading_mode_key=i:4 mod69_hold_scroll=b:true reader_navigation_mode_webtoon=i:4
-sleep 20
+sleep 14
 tapt ^More$
 sleep 3
 shot more
@@ -325,12 +48,13 @@ back
 sleep 1
 back
 sleep 1
-tapt ^Library$
-sleep 2
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 5
 tapt Alpha
-sleep 4
-swipe 540 2000 540 1200 400
-sleep 1
+sleep 5
+shot e
 tapt ^Chapter 1$
 sleep 7
 tapt ^Got it$
@@ -340,5 +64,3 @@ host nohup adb shell input swipe 1000 1700 1001 1701 2000 >/dev/null 2>&1 &
 sleep 5
 shot s1
 sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
-=== zz11
-quit
