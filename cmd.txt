@@ -3,3 +3,5 @@ host sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg
 host mkdir -p /tmp/pv && cd /tmp/pv && curl -sSL -o pv.apk "https://drive.usercontent.google.com/download?id=1Y6KMrUkUBhKuqX6a5BOFJqNzS8FAguxl&export=download&confirm=t"; curl -sSL -o strings.xml "https://drive.usercontent.google.com/download?id=17m6u4zYtL8fwIQfsTa5HtpnGhSd-JPo9&export=download&confirm=t"; ls -la; file *; head -c 300 strings.xml
 host cd /tmp/pv && B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $B/aapt dump badging pv.apk | head -4; $B/apksigner verify --print-certs pv.apk 2>/dev/null | head -4; adb install --bypass-low-target-sdk-block -r pv.apk 2>&1 | tail -2
 host grep -iE 'touch|zone|ebook|epub|font|text|margin|line|para|origin|force|magnif|scroll|border|offset|indicator|shadow' /tmp/pv/strings.xml | cut -c1-230 | head -230
+=== pv3
+host python3 -c "import re;t=open('/tmp/pv/strings.xml',encoding='utf-8').read();t=re.sub('<!--.*?-->',lambda m:' //'+m.group(0)[4:-3].strip(),t);r=re.findall(r'<string name=.([^>]*?).>(.*?)</string>( //[^\n]*)?',t,re.S);[print(a+' = '+b.replace(chr(10),' ')[:170]+c[:90]) for a,b,c in r[330:]]" | cut -c1-260
