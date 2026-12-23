@@ -114,7 +114,7 @@ internal fun PreferenceItem(
                 val picture = Mod69Picture.of(item.preference.key())
                 val longest = item.entries.values.maxOfOrNull { it.length } ?: 0
                 val isShort = LocalMod69Expressive.current &&
-                    (item.entries.size in 2..9 && longest <= 7 || item.entries.size in 2..6 && longest <= 16)
+                    ((item.entries.size in 2..9 && longest <= 7) || (item.entries.size in 2..6 && longest <= 16))
                 if (picture != null || isShort) {
                     val pick: (Any?) -> Unit = { newValue ->
                         scope.launch { if (item.internalOnValueChanged(newValue!!)) item.internalSet(newValue) }
