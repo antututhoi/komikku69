@@ -21,3 +21,7 @@ host identify "/tmp/l/Test Manga Story/Chapter 1/01.jpg" 2>&1 | cut -c1-150; ls 
 sh ls /sdcard/local/*/*
 sh dumpsys package app.komikku.mod69 | grep versionName
 shot a
+=== pv1
+host identify "/tmp/l/Test Manga Story/Chapter 1/01.jpg" 2>&1 | cut -c1-150; date
+sh dumpsys package app.komikku.mod69 | grep versionName
+shot a
