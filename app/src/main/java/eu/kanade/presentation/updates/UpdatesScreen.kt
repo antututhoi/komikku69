@@ -148,7 +148,7 @@ fun UpdateScreen(
                         // KMK --> 69 mod VIS-11
                         if (look.showChips) item(key = "mod69-chips") { look.Chips() }
                         if (look.showCovers && shown.isNotEmpty()) {
-                            item(key = "mod69-covers") { look.Covers(state.items, onClickCover) }
+                            item(key = "mod69-covers") { look.Covers(shown, onClickCover) }
                         }
                         if (look.cards) {
                             mod69UpdateCards(
