@@ -1,2 +1,76 @@
 === wa1
 host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core >/dev/null 2>&1; for m in Alpha Beta Gamma Delta; do mkdir -p "/tmp/l/$m Story/Chapter 1" "/tmp/l/$m Story/Chapter 2"; for c in 1 2; do for p in 01 02 03; do convert -size 600x900 plasma:tomato-steelblue -fill white -pointsize 70 -draw "text 100,300 '$m $p'" "/tmp/l/$m Story/Chapter $c/$p.jpg"; done; done; cp "/tmp/l/$m Story/Chapter 1/01.jpg" "/tmp/l/$m Story/cover.jpg"; done; ls /tmp/l | wc -l
+=== wa2
+host echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh mkdir -p /sdcard/local
+host cd /tmp/l; for d in *; do adb push "$d" /sdcard/local/ | tail -1; done
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 15
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 4
+host bash /tmp/setp.sh pref_app_theme=s:CUSTOM pref_theme_mode_key=s:LIGHT
+sleep 10
+tap 971 2240
+sleep 3
+swipe 540 2000 540 600 600
+sleep 1
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+shot a0
+swipe 540 2100 540 600 900
+sleep 1
+shot a1
+swipe 540 2100 540 600 900
+sleep 1
+shot a2
+swipe 540 2100 540 600 900
+sleep 1
+shot a3
+swipe 540 2100 540 600 900
+sleep 1
+shot a4
+swipe 540 2100 540 600 900
+sleep 1
+shot a5
+swipe 540 2100 540 600 900
+sleep 1
+shot a6
+swipe 540 2100 540 600 900
+sleep 1
+shot a7
+back
+sleep 2
+tapt ^Library$
+sleep 3
+shot l0
+swipe 540 2100 540 600 900
+sleep 1
+shot l1
+swipe 540 2100 540 600 900
+sleep 1
+shot l2
+swipe 540 2100 540 600 900
+sleep 1
+shot l3
+swipe 540 2100 540 600 900
+sleep 1
+shot l4
+swipe 540 2100 540 600 900
+sleep 1
+shot l5
