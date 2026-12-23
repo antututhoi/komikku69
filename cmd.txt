@@ -443,3 +443,20 @@ sleep 7
 tap 936 1407
 sleep 7
 shot b
+=== v8
+tap 538 582
+sleep 3
+shot a
+hold 538 582
+sleep 3
+shot b
+back
+sleep 2
+back
+sleep 2
+tap 936 1407
+sleep 6
+shot c
+tap 538 582
+sleep 3
+shot d
