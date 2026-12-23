@@ -214,3 +214,25 @@ sleep 2
 tapt ^Reader presets$
 sleep 2
 shot pre
+=== pv11
+tap 540 1237
+text Test1
+sleep 1
+tapt ^Save current settings$
+sleep 2
+shot saved
+back
+sleep 1
+tapt ^Close$
+sleep 1
+tap 540 1000
+sleep 2
+host nohup adb shell input swipe 800 2340 300 2340 4000 >/dev/null 2>&1 &
+sleep 3
+shot slide
+sleep 4
+shot aft
+host bash /tmp/setp.sh mod69_walk=s:off pref_image_scale_type_key=i:1 mod69_keys=s:25=balloon\;24=magnify mod69_hold_scroll=b:true mod69_gesture=s:swipe mod69_page_transition=s:cover mod69_turn_speed=i:1000 pref_reader_theme_key=i:4 mod69_text_colour=s:black mod69_touch_dot=b:false
+tapt ^History$
+sleep 3
+shot hist
