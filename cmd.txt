@@ -155,3 +155,28 @@ sleep 2
 tap 754 212
 sleep 2
 shot b
+=== a7
+tapt ^Unread$
+sleep 6
+sh ls /sdcard/downloads /sdcard/downloads/*
+hold 166 860
+sleep 2
+tapt ^AAA$
+tapt ^BBB$
+tapt ^OK$
+sleep 2
+hold 166 860
+sleep 2
+tapt ^BBB$
+tapt ^CCC$
+shot a
+tapt ^OK$
+sleep 1
+sh date; ls /sdcard/downloads /sdcard/downloads/*
+sleep 20
+sh date; ls /sdcard/downloads; ls /sdcard/downloads/*/*
+sleep 25
+sh date; ls /sdcard/downloads; ls /sdcard/downloads/*/*
+sleep 25
+sh date; ls /sdcard/downloads; ls /sdcard/downloads/*/*
+shot b
