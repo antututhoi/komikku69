@@ -5,3 +5,24 @@ sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
 launch app.komikku.mod69
 sleep 12
 shot a
+=== s2
+tapt ^OK$
+sleep 1
+tapt ^Next$
+sleep 2
+shot a
+tap 540 1053
+sleep 3
+tap 979 2252
+sleep 3
+shot b
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 4
+host ls -d /tmp/l; adb shell ls /sdcard | head -40; adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
+shot c
