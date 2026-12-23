@@ -1,21 +1,5 @@
-=== M1
-host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
-=== M2
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
-sh appops set com.gor69.aquarium SYSTEM_ALERT_WINDOW allow
-sh am start -n com.gor69.aquarium/.MainActivity
-sleep 6
-sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='true' /><int name='count' value='12' /><int name='style' value='1' /><int name='viewMode' value='0' /><boolean name='dbgJump' value='true' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
-sleep 5
-sh input keyevent HOME
-sleep 20
-host adb exec-out screencap -p > /tmp/ctlout/out/M2_v0.png; ls -la /tmp/ctlout/out/M2_v0.png
-sh am force-stop com.gor69.aquarium; echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name='running' value='true' /><int name='count' value='12' /><int name='style' value='1' /><int name='viewMode' value='1' /><boolean name='dbgJump' value='true' /></map>" | run-as com.gor69.aquarium sh -c 'cat > shared_prefs/aquarium69.xml'; run-as com.gor69.aquarium cat shared_prefs/aquarium69.xml | head -c 300; am start -n com.gor69.aquarium/.MainActivity
-sleep 5
-sh input keyevent HOME
-sleep 20
-host adb exec-out screencap -p > /tmp/ctlout/out/M2_v1.png; ls -la /tmp/ctlout/out/M2_v1.png
-host adb logcat -d -b crash | grep -A8 gor69 | tail -12; adb shell pidof com.gor69.aquarium
-quit
+=== pv1
+host sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; which ffmpeg
+host mkdir -p /tmp/pv && cd /tmp/pv && curl -sSL -o pv.apk "https://drive.usercontent.google.com/download?id=1Y6KMrUkUBhKuqX6a5BOFJqNzS8FAguxl&export=download&confirm=t"; curl -sSL -o strings.xml "https://drive.usercontent.google.com/download?id=17m6u4zYtL8fwIQfsTa5HtpnGhSd-JPo9&export=download&confirm=t"; ls -la; file *; head -c 300 strings.xml
+host cd /tmp/pv && B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $B/aapt dump badging pv.apk | head -4; $B/apksigner verify --print-certs pv.apk 2>/dev/null | head -4; adb install --bypass-low-target-sdk-block -r pv.apk 2>&1 | tail -2
+host grep -iE 'touch|zone|ebook|epub|font|text|margin|line|para|origin|force|magnif|scroll|border|offset|indicator|shadow' /tmp/pv/strings.xml | cut -c1-230 | head -230
