@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Bookmark
@@ -35,7 +36,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -305,14 +305,33 @@ fun Mod69KaisokuHeader(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                FilledTonalButton(
-                    onClick = onLibraryClick,
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                // tap adds / removes, hold opens the categories: same as the default look
+                val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .combinedClickable(
+                            role = androidx.compose.ui.semantics.Role.Button,
+                            onLongClick = onLibraryLongClick?.let {
+                                {
+                                    haptic.performHapticFeedback(
+                                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress,
+                                    )
+                                    it()
+                                }
+                            },
+                            onClick = onLibraryClick,
+                        )
+                        .heightIn(min = 40.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
+                    val tint = MaterialTheme.colorScheme.onSecondaryContainer
                     Icon(
                         imageVector = if (manga.favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = null,
+                        tint = tint,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
@@ -322,12 +341,11 @@ fun Mod69KaisokuHeader(
                         } else {
                             stringResource(KMR.strings.mod69_favorite_this)
                         },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = tint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (manga.favorite && onLibraryLongClick != null) {
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                    }
                 }
             }
         }
