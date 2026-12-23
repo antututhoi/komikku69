@@ -188,3 +188,32 @@ shot e4
 swipe 540 2100 540 700 900
 sleep 1
 shot e5
+=== vz6
+tap 971 2240
+sleep 3
+swipe 540 2000 540 600 600
+sleep 1
+tapt ^Settings$
+sleep 3
+tapt ^Reader$
+sleep 3
+shot top
+swipe 540 2000 540 1200 700
+sleep 1
+shot top2
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do adb shell input swipe 540 2100 540 500 500; sleep 0.6; done
+sleep 1
+shot e1
+swipe 540 2100 540 700 900
+sleep 1
+shot e2
+swipe 540 2100 540 700 900
+sleep 1
+shot e3
+swipe 540 2100 540 700 900
+sleep 1
+shot e4
+swipe 540 2100 540 700 900
+sleep 1
+shot e5
+sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
