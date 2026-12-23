@@ -313,3 +313,34 @@ sleep 2
 swipe 540 2000 540 700 300
 sleep 1
 shot b
+=== b6
+tapt ^Simple list
+tapt ^Row of covers
+tapt ^Quick filters
+sleep 1
+back
+sleep 2
+shot a
+tapt ^CCC$
+sleep 1
+shot b
+tapt ^CCC$
+sleep 1
+swipe 300 1550 900 1550 300
+sleep 1
+shot c
+tapt ^Undo$
+sleep 2
+tapt ^More$
+sleep 1
+hold 971 2245
+sleep 3
+tapt ^Search
+sleep 1
+text Soft look
+sleep 3
+tapt Soft look
+sleep 3
+tapt Soft look
+sleep 1
+shot d
