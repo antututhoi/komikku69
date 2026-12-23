@@ -188,22 +188,22 @@ fun HistoryScreen(
                         )
                         return@Column
                     }
-                // KMK <--
-                HistoryScreenContent(
-                    // KMK -->
-                    state = state,
-                    history = uiModels,
-                    contentPadding = innerPadding,
                     // KMK <--
-                    onClickCover = { history -> onClickCover(history.mangaId) },
-                    onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
-                    onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },
-                    onClickFavorite = { history -> onClickFavorite(history.mangaId) },
-                    // KMK -->
-                    selectionMode = state.selectionMode,
-                    onHistorySelected = onHistorySelected,
-                    usePanoramaCover = usePanoramaCover,
-                )
+                    HistoryScreenContent(
+                        // KMK -->
+                        state = state,
+                        history = uiModels,
+                        contentPadding = innerPadding,
+                        // KMK <--
+                        onClickCover = { history -> onClickCover(history.mangaId) },
+                        onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
+                        onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },
+                        onClickFavorite = { history -> onClickFavorite(history.mangaId) },
+                        // KMK -->
+                        selectionMode = state.selectionMode,
+                        onHistorySelected = onHistorySelected,
+                        usePanoramaCover = usePanoramaCover,
+                    )
                 }
                 // KMK <--
             }

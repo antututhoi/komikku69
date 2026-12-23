@@ -945,6 +945,5 @@ object Mod69DownloadFolders {
 
     @Volatile
     private var repairing = false
-
 }
 // KMK <--

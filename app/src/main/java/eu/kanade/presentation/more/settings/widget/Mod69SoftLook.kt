@@ -55,7 +55,14 @@ fun Modifier.mod69CardRow(isSoft: Boolean, isFirst: Boolean, isLast: Boolean): M
 }
 
 private val iconColors = listOf(
-    0xFF4C8DF6, 0xFFE0685E, 0xFF3FA66B, 0xFFE29A2D, 0xFF8E6CE0, 0xFF2BA5A5, 0xFFD660A0, 0xFF7A8694,
+    0xFF4C8DF6,
+    0xFFE0685E,
+    0xFF3FA66B,
+    0xFFE29A2D,
+    0xFF8E6CE0,
+    0xFF2BA5A5,
+    0xFFD660A0,
+    0xFF7A8694,
 )
 
 /** A line of the main settings list with a round coloured icon. */
