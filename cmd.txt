@@ -415,3 +415,31 @@ sleep 3
 tapt in its own window
 sleep 1
 shot c
+=== v7
+back
+sleep 2
+tapt ^Search
+sleep 2
+text Entry page look
+sleep 3
+tapt Entry page look
+sleep 3
+tapt Entry page look
+sleep 2
+swipe 540 900 540 1100 300
+sleep 1
+tapt Entry page look
+sleep 2
+tapt Kaisoku style
+sleep 2
+shot a
+sh am force-stop app.komikku.mod69
+launch app.komikku.mod69
+sleep 8
+tapt ^Browse$
+sleep 2
+tapt MangaDex
+sleep 7
+tap 936 1407
+sleep 7
+shot b
