@@ -295,3 +295,48 @@ sleep 2
 tapt ^Display$
 sleep 2
 shot ent
+=== wa7
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:4 mod69_hold_scroll=b:true reader_navigation_mode_webtoon=i:4
+sleep 20
+tapt ^More$
+sleep 3
+shot more
+swipe 540 2000 540 600 600
+sleep 1
+tapt ^Settings$
+sleep 3
+tapt ^Downloads$
+sleep 3
+shot dl
+back
+sleep 2
+swipe 540 2000 540 900 600
+sleep 1
+tapt ^Security and privacy$
+sleep 3
+shot sec
+back
+sleep 2
+tapt ^Connections$
+sleep 3
+shot con
+back
+sleep 1
+back
+sleep 1
+tapt ^Library$
+sleep 2
+tapt Alpha
+sleep 4
+swipe 540 2000 540 1200 400
+sleep 1
+tapt ^Chapter 1$
+sleep 7
+tapt ^Got it$
+sleep 2
+shot s0
+host nohup adb shell input swipe 1000 1700 1001 1701 2000 >/dev/null 2>&1 &
+sleep 5
+shot s1
+sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
