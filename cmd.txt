@@ -334,3 +334,34 @@ tapt ^Skip$
 sleep 1
 shot setup3
 sh logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin)|at eu.kanade" | tail -12
+=== pv15
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:5 mod69_full_kind=s:nav mod69_force_move=s:free mod69_fixed_zoom=b:false pref_image_scale_type_key=i:4 mod69_hold_scroll=b:true mod69_keys=s:
+tapt ^History$
+sleep 3
+tap 400 517
+sleep 5
+shot strip
+host nohup adb shell input swipe 1000 1700 1001 1701 2500 >/dev/null 2>&1 &
+sleep 5
+shot held
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:2 mod69_walk=s:rows
+tapt ^History$
+sleep 3
+tap 400 517
+sleep 5
+tap 980 1200
+sleep 2
+tap 980 1200
+sleep 2
+tap 980 1200
+sleep 2
+tap 980 1200
+sleep 2
+tap 980 1200
+sleep 2
+shot prev
+tap 100 1200
+sleep 2
+shot first
+sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
