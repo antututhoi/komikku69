@@ -44,3 +44,17 @@ tap 1006 212
 sleep 2
 shot c
 sh logcat -d -b crash | grep -A4 "Process: app.kom" | head
+=== a3
+back
+sleep 1
+tapt ^More$
+sleep 2
+tapt ^Categories$
+sleep 3
+tapt ^Add$
+sleep 2
+text AAA
+sleep 1
+tapt ^Add$
+sleep 2
+shot a
