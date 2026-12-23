@@ -65,3 +65,35 @@ shot q
 up
 sleep 1
 shot q2
+=== r4
+host python3 -c "exec('''from PIL import Image,ImageDraw,ImageFont\nimport os\nos.makedirs(\"/tmp/Big\",exist_ok=True)\nG=ImageFont.load_default(150)\nfor n in (1,2,3):\n i=Image.new(\"RGB\",(3240,4000),\"white\");d=ImageDraw.Draw(i)\n for r in range(10):\n  for c in range(8):\n   d.rectangle([c*405,r*400,c*405+405,r*400+400],outline=\"black\",width=4,fill=((r*25)%256,200,(c*30)%256))\n   d.text((c*405+60,r*400+110),\"%s%d\"%(\"ABCDEFGH\"[c],r+1),fill=\"black\",font=G)\n i.save(\"/tmp/Big/%d.png\"%n)\n''')"; adb push /tmp/Big /sdcard/Pictures/ | tail -1
+tapt ^Got it$
+back
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Big/1.png" com.rookiestudio.perfectviewer
+sleep 6
+tapt ^Got it$
+sleep 1
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+tapt ^Fit to screen$
+sleep 2
+shot zoomlist
+tapt ^Actual size$
+sleep 2
+back
+sleep 2
+shot s0
+tap 100 1000
+sleep 2
+shot s1
+tap 100 1000
+sleep 2
+shot s2
+tap 100 1000
+sleep 2
+shot s3
+tap 100 1000
+sleep 2
+shot s4
