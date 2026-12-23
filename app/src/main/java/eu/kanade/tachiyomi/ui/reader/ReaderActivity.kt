@@ -256,6 +256,11 @@ open class ReaderActivity : BaseActivity() {
         binding = ReaderActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.setComposeOverlay()
+        // KMK -->
+        if (this is Mod69ReaderWindowActivity) {
+            Mod69Windows.closeOldest(this, readerPreferences.mod69ReaderWindowLimit().get())
+        }
+        // KMK <--
 
         if (viewModel.needsInit()) {
             val manga = intent.extras?.getLong("manga", -1) ?: -1L
@@ -1291,6 +1296,17 @@ open class ReaderActivity : BaseActivity() {
 
         viewModel.state.value.viewer?.setChapters(viewerChapters)
 
+        // KMK --> 69 mod: chapter and title as the name of this window
+        viewModel.manga?.let { manga ->
+            val chapter = viewerChapters.currChapter.chapter
+            if (mod69NamedChapter != chapter.id && !viewModel.incognitoMode) {
+                mod69NamedChapter = chapter.id
+                val label = Mod69Windows.chapterLabel(this, chapter.name, chapter.chapter_number.toDouble(), manga.title)
+                lifecycleScope.launch { Mod69Windows.name(this@ReaderActivity, label, manga) }
+            }
+        }
+        // KMK <--
+
         lifecycleScope.launchIO {
             viewModel.getChapterUrl()?.let { url ->
                 assistUrl = url
@@ -1347,6 +1363,7 @@ open class ReaderActivity : BaseActivity() {
     // KMK --> 69 mod P1 / P2
     private var mod69ReturnTo: Pair<Long?, Int>? = null
     private var mod69LastJumpAt = 0L
+    private var mod69NamedChapter: Long? = null
     private var mod69EditorOpen by mutableStateOf(false)
     private var mod69GotoOpen by mutableStateOf(false)
 

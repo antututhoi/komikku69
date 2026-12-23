@@ -129,6 +129,7 @@ fun WebViewScreenContent(
             // KMK --> 69 mod U1: leaving the web view after passing a check re-checks the entries that failed on it
             url.toUri().host?.let { host ->
                 eu.kanade.tachiyomi.data.library.Mod69CaptchaRecheck.onSolved(mod69Context, host)
+                eu.kanade.tachiyomi.network.interceptor.Mod69CloudflareNotice.openedByYou(mod69Context, url, host)
             }
             // KMK <--
         }

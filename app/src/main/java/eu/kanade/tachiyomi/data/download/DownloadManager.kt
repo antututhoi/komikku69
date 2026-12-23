@@ -89,6 +89,20 @@ class DownloadManager(
         downloader.stop()
     }
 
+    // KMK --> 69 mod: pause single chapters
+    val mod69Paused get() = downloader.mod69Paused
+    val mod69Done get() = downloader.mod69Done
+
+    fun mod69SetPaused(downloads: List<Download>, paused: Boolean) {
+        val wasRunning = downloader.isRunning
+        downloader.mod69SetPaused(downloads, paused)
+        when {
+            paused && wasRunning && !downloader.mod69HasWork() -> pauseDownloads()
+            !paused -> startDownloads()
+        }
+    }
+    // KMK <--
+
     /**
      * Empties the download queue.
      */

@@ -765,7 +765,8 @@ private fun MangaScreenSmallImpl(
                         contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
                     ) {
                         ExpandableMangaDescription(
-                            defaultExpandState = state.isFromSource && !state.manga.favorite,
+                            // KMK: 69 mod, with the pull-up panel the page has room, so the info opens by itself
+                            defaultExpandState = mod69Panel || (state.isFromSource && !state.manga.favorite),
                             description = state.manga.description,
                             tagsProvider = { state.manga.genre },
                             notes = state.manga.notes,

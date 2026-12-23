@@ -223,6 +223,12 @@ object SettingsReaderScreen : SearchableSettings {
                     subtitle = stringResource(KMR.strings.mod69_reader_own_window_summary),
                 ),
                 Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.mod69ReaderWindowLimit(),
+                    entries = (1..10).associateWith { it.toString() }.toImmutableMap(),
+                    title = stringResource(KMR.strings.mod69_window_limit),
+                    subtitle = "%s · " + stringResource(KMR.strings.mod69_window_limit_summary),
+                ),
+                Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.mod69TranslateEngine(),
                     entries = persistentMapOf(
                         "google" to stringResource(KMR.strings.mod69_tr_google),

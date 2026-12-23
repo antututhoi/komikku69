@@ -167,6 +167,17 @@ class MangaScreen(
         val successState = state as MangaScreenModel.State.Success
 
         // KMK -->
+        // 69 mod: the entry's title as the name of the app window while its page is open
+        androidx.compose.runtime.LaunchedEffect(successState.manga.id, successState.manga.title) {
+            (context as? android.app.Activity)?.let {
+                eu.kanade.tachiyomi.ui.reader.Mod69Windows.name(it, successState.manga.title, successState.manga)
+            }
+        }
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            onDispose {
+                (context as? android.app.Activity)?.let(eu.kanade.tachiyomi.ui.reader.Mod69Windows::clear)
+            }
+        }
         val bulkFavoriteScreenModel = rememberScreenModel { BulkFavoriteScreenModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 

@@ -287,6 +287,11 @@
             android:name=".data.notification.NotificationReceiver"
             android:exported="false" />
 
+        <!-- KMK: 69 mod, "Ignore" on a Cloudflare notification -->
+        <receiver
+            android:name="eu.kanade.tachiyomi.network.interceptor.Mod69CloudflareReceiver"
+            android:exported="false" />
+
         <!-- KMK: 69 mod, Stop button of long jobs -->
         <receiver
             android:name=".data.notification.Mod69Progress$Mod69StopReceiver"

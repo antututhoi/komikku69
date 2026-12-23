@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.download
 
 import android.content.Context
+import androidx.core.content.edit
 import com.hippo.unifile.UniFile
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.domain.manga.model.getComicInfo
@@ -101,6 +102,37 @@ class Downloader(
     private val _queueState = MutableStateFlow<List<Download>>(emptyList())
     val queueState = _queueState.asStateFlow()
 
+    // KMK --> 69 mod: single chapters can be paused; kept when the app restarts
+    private val mod69Store = context.getSharedPreferences("mod69_paused_downloads", Context.MODE_PRIVATE)
+    private val _mod69Paused = MutableStateFlow(
+        mod69Store.getStringSet("ids", emptySet()).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
+    )
+    val mod69Paused = _mod69Paused.asStateFlow()
+    private val mod69Look = MutableStateFlow(0)
+
+    /** How many chapters of an entry are done since it was queued (finished ones leave the queue). */
+    private val _mod69Done = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    val mod69Done = _mod69Done.asStateFlow()
+
+    private fun mod69SavePaused(change: (Set<Long>) -> Set<Long>) {
+        _mod69Paused.update(change)
+        mod69Store.edit { putStringSet("ids", _mod69Paused.value.map(Long::toString).toSet()) }
+    }
+
+    fun mod69SetPaused(downloads: List<Download>, paused: Boolean) {
+        val ids = downloads.map { it.chapter.id }.toSet()
+        mod69SavePaused { if (paused) it + ids else it - ids }
+        downloads.forEach {
+            if (paused && it.status == Download.State.DOWNLOADING) it.status = Download.State.QUEUE
+            if (!paused && it.status == Download.State.ERROR) it.status = Download.State.QUEUE
+        }
+        // a failed chapter that is tried again has to be looked at again
+        if (!paused) mod69Look.update { it + 1 }
+    }
+
+    fun mod69HasWork(): Boolean = !areAllDownloadsFinished()
+    // KMK <--
+
     /**
      * Notifier for the downloader state and progress.
      */
@@ -145,6 +177,9 @@ class Downloader(
 
         val pending = queueState.value.filter { it.status != Download.State.DOWNLOADED }
         pending.forEach { if (it.status != Download.State.QUEUE) it.status = Download.State.QUEUE }
+        // KMK --> everything is paused one by one: "Resume" means all of them
+        if (pending.all { it.chapter.id in _mod69Paused.value }) mod69SavePaused { emptySet() }
+        // KMK <--
 
         isPaused = false
 
@@ -209,7 +244,10 @@ class Downloader(
             val activeDownloadsFlow = combine(
                 queueState,
                 downloadPreferences.parallelSourceLimit.changes(),
-            ) { a, b -> a to b }.transformLatest { (queue, parallelCount) ->
+                // KMK -->
+                _mod69Paused,
+                mod69Look,
+            ) { a, b, paused, _ -> a.filter { it.chapter.id !in paused } to b }.transformLatest { (queue, parallelCount) ->
                 while (true) {
                     val activeDownloads = queue.asSequence()
                         // Ignore completed downloads, leave them in the queue
@@ -258,6 +296,16 @@ class Downloader(
             // Remove successful download from queue
             if (download.status == Download.State.DOWNLOADED) {
                 removeFromQueue(download)
+                // KMK -->
+                val mangaId = download.manga.id
+                _mod69Done.update { done ->
+                    if (queueState.value.any { it.manga.id == mangaId }) {
+                        done + (mangaId to (done[mangaId] ?: 0) + 1)
+                    } else {
+                        done - mangaId
+                    }
+                }
+                // KMK <--
             }
             if (areAllDownloadsFinished()) {
                 stop()
@@ -754,7 +802,12 @@ class Downloader(
      * Returns true if all the queued downloads are in DOWNLOADED or ERROR state.
      */
     private fun areAllDownloadsFinished(): Boolean {
-        return queueState.value.none { it.status.value <= Download.State.DOWNLOADING.value }
+        return queueState.value.none {
+            it.status.value <= Download.State.DOWNLOADING.value &&
+                // KMK -->
+                it.chapter.id !in _mod69Paused.value
+            // KMK <--
+        }
     }
 
     private fun addAllToQueue(downloads: List<Download>) {
@@ -782,6 +835,7 @@ class Downloader(
             val downloads = queue.filter { predicate(it) }
             // KMK --> 69 mod: cancelled downloads leave no half-downloaded files behind
             mod69DeletePartial(downloads)
+            mod69SavePaused { paused -> paused - downloads.map { it.chapter.id }.toSet() }
             // KMK <--
             store.removeAll(downloads)
             downloads.forEach { download ->
@@ -852,10 +906,13 @@ class Downloader(
         removeFromQueueIf { it.manga.id == manga.id }
     }
 
-    private fun internalClearQueue() {
+    private fun internalClearQueue(/* KMK --> */ keep: Set<Long> = emptySet() /* KMK <-- */) {
         _queueState.update {
             // KMK --> 69 mod: cancelled downloads leave no half-downloaded files behind
-            mod69DeletePartial(it)
+            // (a queue that is only put in another order keeps them)
+            mod69DeletePartial(it.filter { download -> download.chapter.id !in keep })
+            mod69SavePaused { paused -> paused.intersect(keep) }
+            if (keep.isEmpty()) _mod69Done.value = emptyMap()
             // KMK <--
             it.forEach { download ->
                 if (download.status == Download.State.DOWNLOADING || download.status == Download.State.QUEUE) {
@@ -877,7 +934,7 @@ class Downloader(
         }
 
         pause()
-        internalClearQueue()
+        internalClearQueue(/* KMK --> */ keep = downloads.map { it.chapter.id }.toSet() /* KMK <-- */)
         addAllToQueue(downloads)
 
         if (wasRunning) {

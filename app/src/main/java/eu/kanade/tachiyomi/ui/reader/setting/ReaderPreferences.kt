@@ -266,6 +266,8 @@ class ReaderPreferences(
     /** R20: the reader opens as its own window in the recent apps list. */
     fun mod69ReaderOwnWindow() = preferenceStore.getBoolean("mod69_reader_own_window", false)
 
+    fun mod69ReaderWindowLimit() = preferenceStore.getInt("mod69_reader_window_limit", 3)
+
     /** N20: maximum zoom multiplier (5 = default). */
     fun mod69MaxZoom() = preferenceStore.getInt("mod69_max_zoom", 5)
 
