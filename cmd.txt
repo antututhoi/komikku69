@@ -43,3 +43,22 @@ sleep 4
 tapt Test Manga
 sleep 4
 shot a
+=== pv3
+tap 160 1716
+sleep 5
+back
+sleep 2
+shot start
+tap 540 1200
+sleep 2
+tap 889 2274
+sleep 3
+shot quick
+swipe 540 2000 540 1100 400
+sleep 2
+shot quick2
+tapt ^Custom filter$
+sleep 2
+swipe 540 2000 540 1100 400
+sleep 1
+shot colour
