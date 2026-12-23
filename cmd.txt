@@ -301,3 +301,15 @@ sleep 5
 shot d
 sh am force-stop app.komikku.mod69; su 0 ls /data/data/app.komikku.mod69/databases; which sqlite3
 sh su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db "update chapters set date_fetch=(strftime('%s','now')*1000+60000), read=0; select count(*) from updatesView; select _id,title,favorite,date_added from mangas;"
+=== b5
+host printf 'update chapters set date_fetch=(select date_added from mangas where mangas._id=chapters.manga_id)+90000000-(chapters._id %% 3)*30000000, read=0 where manga_id in (select _id from mangas where favorite=1);\nupdate mangas set favorite=1, date_added=(select max(date_added) from mangas) where title in ("Test Manga Story","Lazy Hero");\nupdate chapters set date_fetch=(select max(date_added) from mangas)+40000000 where manga_id in (select _id from mangas where title in ("Test Manga Story","Lazy Hero"));\nselect title,favorite,date_added from mangas where favorite=1;\nselect count(*) from updatesView;\n' > /tmp/q.sql; adb push /tmp/q.sql /data/local/tmp/q.sql; adb shell "su 0 sh -c 'sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db < /data/local/tmp/q.sql'"
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 9
+tapt ^Updates$
+sleep 3
+shot a
+tapt ^Filter$
+sleep 2
+swipe 540 2000 540 700 300
+sleep 1
+shot b
