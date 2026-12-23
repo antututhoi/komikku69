@@ -216,3 +216,5 @@ shot b
 hold 540 1200
 sleep 2
 shot c
+=== t2
+host curl -sIL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json | grep -iE "HTTP|length"; curl -sL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json | head -c 600
