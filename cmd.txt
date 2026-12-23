@@ -180,3 +180,30 @@ sh date; ls /sdcard/downloads; ls /sdcard/downloads/*/*
 sleep 25
 sh date; ls /sdcard/downloads; ls /sdcard/downloads/*/*
 shot b
+=== b1
+host mkdir -p /tmp/web && cd /tmp/web && cp "/tmp/l/Test Manga Story/Chapter 1/"*.jpg . && python3 -c "s='<html><head><title>Lazy Hero - Chapter 12 - My Comic Site</title></head><body><header><img src=\"logo.png\"></header><div id=\"reader\">'+''.join('<div class=p><img loading=lazy data-src=\"/00%d.jpg\" src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\" width=300></div>'%i if i>2 else '<div class=p><img src=\"/00%d.jpg\" width=300></div>'%i for i in range(1,9))+'</div><p>Comments</p></body></html>';open('/tmp/web/ch12.html','w').write(s)"; nohup setsid python3 -m http.server 8000 -d /tmp/web > /tmp/web.log 2>&1 & sleep 1; curl -sI localhost:8000/ch12.html | head -1
+back
+sleep 1
+back
+sleep 2
+tap 1006 212
+sleep 2
+tapt website
+sleep 2
+tapt ^Add website$
+sleep 2
+tapt ^Address$
+text http://10.0.2.2:8000/ch12.html
+sleep 1
+shot a
+tapt ^Add$
+sleep 2
+tapt 10.0.2.2:8000
+sleep 9
+shot b
+tapt ^Read here
+sleep 2
+shot c
+tapt ^OK$
+sleep 6
+shot d
