@@ -305,3 +305,41 @@ shot a
 tap 400 340
 sleep 2
 shot b
+=== v2
+back
+sleep 3
+tap 936 1407
+sleep 6
+tap 754 212
+sleep 2
+tap 737 590
+sleep 2
+back
+sleep 3
+tap 673 1431
+sleep 6
+tap 754 212
+sleep 2
+tap 737 590
+sleep 2
+back
+sleep 3
+tap 410 1431
+sleep 6
+tap 754 212
+sleep 2
+tap 737 590
+sleep 2
+shot z
+back
+sleep 2
+back
+sleep 2
+tapt ^More$
+sleep 2
+tapt ^Download queue$
+sleep 3
+shot a
+tap 400 340
+sleep 2
+shot b
