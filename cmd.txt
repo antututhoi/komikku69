@@ -97,3 +97,48 @@ shot s3
 tap 100 1000
 sleep 2
 shot s4
+=== r5
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+tapt ^Horizontal center$
+sleep 1
+tapt ^Reading direction\(Vert\)$
+sleep 1
+back
+sleep 2
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Big/2.png" com.rookiestudio.perfectviewer
+sleep 5
+shot v0
+tap 100 1000
+sleep 2
+shot v1
+tap 100 1000
+sleep 2
+shot v2
+tap 100 1000
+sleep 2
+shot v3
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+tapt ^Reading direction\(Vert\)$
+sleep 1
+tapt ^Reading direction\(Horiz\)$
+sleep 1
+back
+sleep 2
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Big/1.png" com.rookiestudio.perfectviewer
+sleep 5
+shot h0
+tap 100 1000
+sleep 2
+shot h1
+tap 100 1000
+sleep 2
+shot h2
+tap 100 1000
+sleep 2
+shot h3
