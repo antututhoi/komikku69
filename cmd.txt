@@ -285,3 +285,52 @@ sleep 2
 key 96
 sleep 2
 shot picker
+=== pv14
+back
+sleep 1
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:5 mod69_walk=s:off pref_image_scale_type_key=i:4 mod69_hold_scroll=b:true mod69_strip_gap=i:40 mod69_full_kind=s:status mod69_info_bar=b:false mod69_keys=s:25=wallpaper\;24=balloon pref_reader_theme_key=i:1
+tapt ^History$
+sleep 3
+tap 400 517
+sleep 5
+shot strip
+host nohup adb shell input swipe 1000 1700 1001 1701 2500 >/dev/null 2>&1 &
+sleep 5
+shot held
+key 25
+sleep 2
+shot wall
+tapt ^Lock screen$
+sleep 4
+shot walldone
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:1 mod69_force_move=s:v mod69_full_kind=s:nav mod69_fixed_zoom=b:true
+tapt ^History$
+sleep 3
+tap 400 517
+sleep 5
+swipe 300 1200 900 1500 500
+sleep 2
+shot force
+tapt x_none_x
+tap 540 700
+sleep 2
+tap 889 2274
+sleep 3
+swipe 900 1022 200 1022 200
+sleep 1
+tapt ^All settings$
+sleep 2
+tapt Search
+text Quick
+sleep 1
+key 4
+sleep 2
+tapt ^Quick reader set-up$
+sleep 2
+shot setup
+tapt ^Webtoons
+sleep 1
+tapt ^Skip$
+sleep 1
+shot setup3
+sh logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin)|at eu.kanade" | tail -12
