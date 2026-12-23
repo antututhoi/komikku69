@@ -78,3 +78,23 @@ shot tools
 swipe 540 2100 540 1200 400
 sleep 2
 shot tools2
+=== pv5
+tap 850 1250
+sleep 2
+shot gamma
+tap 540 1250
+tap 100 1736
+sleep 2
+shot grey
+tap 540 1736
+tap 800 1977
+sleep 2
+shot hue
+tap 540 1977
+tap 900 2220
+sleep 2
+shot warm
+tap 72 2220
+swipe 540 2100 540 1100 400
+sleep 2
+shot low
