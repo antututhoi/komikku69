@@ -16,3 +16,17 @@ host python3 -c "exec('''from PIL import Image,ImageDraw,ImageFont\nimport os\no
 launch com.rookiestudio.perfectviewer
 sleep 6
 shot a
+=== r2
+tapt ^OK$
+sleep 2
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Comic%20A/001.png" com.rookiestudio.perfectviewer
+sleep 6
+shot page
+tap 540 20
+sleep 2
+shot menu
+back
+sleep 1
+tap 540 1000
+sleep 2
+shot center
