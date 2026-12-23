@@ -142,3 +142,46 @@ shot h2
 tap 100 1000
 sleep 2
 shot h3
+=== r6
+swipe 800 1200 400 600 800
+sleep 1
+shot d0
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+up
+sleep 1
+tap 944 1433
+sleep 1
+shot on
+back
+sleep 2
+shot f0
+swipe 400 600 800 1200 800
+sleep 1
+shot f1
+tap 100 1000
+sleep 2
+shot f2
+tap 100 1000
+sleep 2
+shot f3
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+up
+sleep 1
+tap 944 1433
+sleep 1
+tap 944 1560
+sleep 1
+back
+sleep 2
+swipe 700 1300 400 600 800
+sleep 1
+shot g1
+tap 100 1000
+sleep 2
+shot g2
