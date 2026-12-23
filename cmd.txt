@@ -460,3 +460,5 @@ shot c
 tap 538 582
 sleep 3
 shot d
+=== v9
+sh dumpsys activity activities | grep -E "Hist|taskDesc|mTaskDescription|label=" | head -20
