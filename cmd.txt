@@ -207,3 +207,21 @@ shot c
 tapt ^OK$
 sleep 6
 shot d
+=== b2
+tap 842 2221
+sleep 2
+tapt ^Address$
+text http://10.0.2.2:8000/ch12.html
+sleep 1
+shot a
+tapt ^Add$
+sleep 2
+tap 400 540
+sleep 9
+shot b
+tap 850 2220
+sleep 2
+shot c
+tapt ^OK$
+sleep 6
+shot d
