@@ -1,2 +1,4 @@
-=== zz
-quit
+=== a1
+host sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; for c in 1 2 3; do mkdir -p "/tmp/l/Test Manga Story/Chapter $c"; for i in 001 002 003 004 005 006 007 008; do ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=1000x1500:rate=1" -vf "drawtext=text='C$c P$i':fontsize=160:x=200:y=600:box=1:boxcolor=white" -frames:v 1 "/tmp/l/Test Manga Story/Chapter $c/$i.jpg"; done; done; ls /tmp/l
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow; mkdir -p /sdcard/local
+host adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
