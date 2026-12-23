@@ -86,6 +86,9 @@ class WebViewActivity : BaseActivity() {
                 onShare = this::shareWebpage,
                 onOpenInBrowser = this::openInBrowser,
                 onClearCookies = this::clearCookies,
+                // KMK -->
+                mod69ReadHere = intent.extras?.getLong(SOURCE_KEY) == eu.kanade.tachiyomi.ui.mod69.web.Mod69WebSource.ID,
+                // KMK <--
             )
         }
         // AM (DISCORD) -->

@@ -37,6 +37,11 @@ fun StatsScreenContent(
         contentPadding = paddingValues,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
+        // KMK --> 69 mod CMP-OT-6
+        item {
+            androidx.compose.foundation.layout.Column { Mod69PeriodSection() }
+        }
+        // KMK <--
         item {
             OverviewSection(state.overview)
         }

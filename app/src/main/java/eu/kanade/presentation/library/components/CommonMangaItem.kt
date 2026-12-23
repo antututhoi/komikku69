@@ -134,6 +134,11 @@ fun MangaCompactGridItem(
                         // KMK <--
                         data = coverData,
                         // KMK -->
+                        shape = if (eu.kanade.presentation.more.settings.widget.mod69IsSoftLook()) {
+                            RoundedCornerShape(16.dp)
+                        } else {
+                            MaterialTheme.shapes.extraSmall
+                        },
                         alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
                         bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
                         tint = onBgColor,
@@ -178,16 +183,29 @@ private fun BoxScope.CoverTextOverlay(
     onClickTitle: (() -> Unit)? = null,
     // KMK <--
 ) {
+    // KMK -->
+    val isSoft = eu.kanade.presentation.more.settings.widget.mod69IsSoftLook()
+    // KMK <--
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+            // KMK --> 69 mod VIS-8: a taller, softer fade with the soft look
+            .clip(RoundedCornerShape(bottomStart = if (isSoft) 16.dp else 4.dp, bottomEnd = if (isSoft) 16.dp else 4.dp))
             .background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    1f to Color(0xAA000000),
-                ),
+                if (isSoft) {
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.5f to Color(0x66000000),
+                        1f to Color(0xD9000000),
+                    )
+                } else {
+                    // KMK <--
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        1f to Color(0xAA000000),
+                    )
+                },
             )
-            .fillMaxHeight(0.33f)
+            .fillMaxHeight(if (isSoft) 0.5f else 0.33f)
             .fillMaxWidth()
             .align(Alignment.BottomCenter),
     )

@@ -862,6 +862,11 @@ class ReaderViewModel @JvmOverloads constructor(
                 Mod69HiddenPages.restHidden(readerChapter, pageIndex)
                 // KMK <--
             ) {
+                // KMK -->
+                if (!readerChapter.chapter.read) {
+                    manga?.let { eu.kanade.tachiyomi.data.Mod69ReadingLog.add(it.id, 0, 1) }
+                }
+                // KMK <--
                 updateChapterProgressOnComplete(readerChapter)
 
                 // SY -->
@@ -956,6 +961,9 @@ class ReaderViewModel @JvmOverloads constructor(
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
+            // KMK -->
+            manga?.let { eu.kanade.tachiyomi.data.Mod69ReadingLog.add(it.id, sessionReadDuration, 0) }
+            // KMK <--
         }
     }
 

@@ -74,6 +74,16 @@ fun Screen.sourcesTab(
                             onClick = { navigator.push(SourcesFilterScreen()) },
                         ),
                     )
+                        // KMK --> 69 mod CMP-SR-6
+                        .add(
+                            AppBar.OverflowAction(
+                                title = stringResource(KMR.strings.mod69_web_sites),
+                                onClick = {
+                                    navigator.push(eu.kanade.tachiyomi.ui.mod69.web.Mod69WebsitesScreen())
+                                },
+                            ),
+                        )
+                    // KMK <--
                 }
                 // Merge: find in another source
                 else -> it

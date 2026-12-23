@@ -87,6 +87,9 @@ object SettingsMainScreen : Screen() {
         val backPress = LocalBackPress.currentOrThrow
         val containerColor = if (twoPane) getPalerSurface() else MaterialTheme.colorScheme.surface
         val topBarState = rememberTopAppBarState()
+        // KMK -->
+        val isSoftLook = eu.kanade.presentation.more.settings.widget.mod69IsSoftLook()
+        // KMK <--
 
         Scaffold(
             topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
@@ -171,6 +174,20 @@ object SettingsMainScreen : Screen() {
                                         bottom = 4.dp,
                                     ),
                                 )
+                            }
+                            // KMK <--
+                            // KMK --> 69 mod VIS-8
+                            if (isSoftLook && !twoPane) {
+                                eu.kanade.presentation.more.settings.widget.Mod69SoftSettingsRow(
+                                    index = index,
+                                    title = stringResource(item.titleRes),
+                                    subtitle = item.formatSubtitle(),
+                                    icon = item.icon,
+                                    isFirst = index == 0 || item.titleRes in mod69Headings,
+                                    isLast = index == items.lastIndex || items[index + 1].titleRes in mod69Headings,
+                                    onClick = { navigator.navigate(item.screen, twoPane) },
+                                )
+                                return@Column
                             }
                             // KMK <--
                             CompositionLocalProvider(LocalContentColor provides contentColor) {

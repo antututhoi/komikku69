@@ -88,6 +88,9 @@ fun WebViewScreenContent(
     onClearCookies: (String) -> Unit,
     headers: Map<String, String> = emptyMap(),
     onUrlChange: (String) -> Unit = {},
+    // KMK -->
+    mod69ReadHere: Boolean = false,
+    // KMK <--
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -415,6 +418,16 @@ fun WebViewScreenContent(
                 }
             }
         },
+        // KMK --> 69 mod CMP-SR-6
+        floatingActionButton = {
+            if (mod69ReadHere) {
+                eu.kanade.tachiyomi.ui.mod69.web.Mod69WebReadButton(
+                    webView = { currentWindow.webView },
+                    url = currentUrl,
+                )
+            }
+        },
+        // KMK <--
     ) { contentPadding ->
         // We need to key the WebView composable to the window object since simply updating the WebView composable will
         // not cause it to re-invoke the WebView factory and render the new current window's WebView. This lets us

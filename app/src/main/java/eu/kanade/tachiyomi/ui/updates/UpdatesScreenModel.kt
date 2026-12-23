@@ -645,7 +645,7 @@ class UpdatesScreenModel(
         val selected = items.filter { it.selected }
         val selectionMode = selected.isNotEmpty()
 
-        fun getUiModel(): List<UpdatesUiModel> {
+        fun getUiModel(/* KMK --> */ items: List<UpdatesItem> = this.items /* KMK <-- */): List<UpdatesUiModel> {
             // KMK -->
             return items
                 .groupBy { it.update.dateFetch.toLocalDate() }

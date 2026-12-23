@@ -74,6 +74,11 @@ class AndroidSourceManager(
         it.values.toList()
             // KMK --> 69 mod CMP-OT-2: novel plugins are listed on the Novels side only
             .filterNot { s -> s is eu.kanade.tachiyomi.jsplugin.source.JsSource }
+            // CMP-SR-6: only listed once something was read from a website
+            .filterNot { s ->
+                s is eu.kanade.tachiyomi.ui.mod69.web.Mod69WebSource &&
+                    eu.kanade.tachiyomi.ui.mod69.web.Mod69WebStore.data.value.entries.isEmpty()
+            }
         // KMK <--
     }
 
@@ -130,6 +135,12 @@ class AndroidSourceManager(
                         // SY -->
                         put(MERGED_SOURCE_ID, MergedSource())
                         // SY <--
+                        // KMK --> 69 mod CMP-SR-6
+                        put(
+                            eu.kanade.tachiyomi.ui.mod69.web.Mod69WebSource.ID,
+                            eu.kanade.tachiyomi.ui.mod69.web.Mod69WebSource(context),
+                        )
+                        // KMK <--
                     }
 
                     extensions.forEach { extension ->

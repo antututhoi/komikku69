@@ -90,6 +90,9 @@ class UiPreferences(
     /** CMP-UI-6: a tap on a title in the library opens the reader. */
     fun mod69TitleReads() = preferenceStore.getBoolean("mod69_title_reads", false)
 
+    /** VIS-8: settings as cards with coloured icons, rounder library covers. */
+    fun mod69SoftLook() = preferenceStore.getBoolean("mod69_soft_look", false)
+
     /** CMP-UI-7: what holding a bottom tab does. */
     fun mod69TabHold(tab: String) = preferenceStore.getString(
         "mod69_tab_hold_$tab",

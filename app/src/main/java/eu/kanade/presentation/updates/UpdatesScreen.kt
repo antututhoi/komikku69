@@ -33,8 +33,10 @@ import eu.kanade.tachiyomi.ui.updates.UpdatesScreenModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -113,9 +115,14 @@ fun UpdateScreen(
             )
             else -> {
                 val scope = rememberCoroutineScope()
+                // KMK -->
+                val context = androidx.compose.ui.platform.LocalContext.current
+                // KMK <--
                 var isRefreshing by remember { mutableStateOf(false) }
                 // KMK -->
-                val uiModels = remember(state.items) { state.getUiModel() }
+                val look = rememberMod69UpdatesLook()
+                val shown = look.filter(state.items)
+                val uiModels = remember(shown) { state.getUiModel(shown) }
                 // KMK <--
 
                 PullRefresh(
@@ -137,6 +144,45 @@ fun UpdateScreen(
                         contentPadding = contentPadding,
                     ) {
                         updatesLastUpdatedItem(lastUpdated)
+
+                        // KMK --> 69 mod VIS-11
+                        if (look.showChips) item(key = "mod69-chips") { look.Chips() }
+                        if (look.showCovers && shown.isNotEmpty()) {
+                            item(key = "mod69-covers") { look.Covers(state.items, onClickCover) }
+                        }
+                        if (look.cards) {
+                            mod69UpdateCards(
+                                groups = mod69GroupUpdates(shown),
+                                selectionMode = state.selectionMode,
+                                onOpenEntry = onClickCover,
+                                onRead = onOpenChapter,
+                                onSelect = { items ->
+                                    val select = items.any { !it.selected }
+                                    items.filter { it.selected != select }.forEach {
+                                        onUpdateSelected(it, UpdatesScreenModel.UpdateSelectionOptions(selected = select))
+                                    }
+                                },
+                                onMarkRead = { items ->
+                                    val unread = items.filter { !it.update.read }
+                                    if (unread.isNotEmpty()) {
+                                        onMultiMarkAsReadClicked(unread, true)
+                                        scope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            val result = snackbarHostState.showSnackbar(
+                                                message = context.stringResource(KMR.strings.mod69_updates_marked),
+                                                actionLabel = context.stringResource(MR.strings.action_undo),
+                                                duration = androidx.compose.material3.SnackbarDuration.Short,
+                                            )
+                                            if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                                                onMultiMarkAsReadClicked(unread, false)
+                                            }
+                                        }
+                                    }
+                                },
+                            )
+                            return@FastScrollLazyColumn
+                        }
+                        // KMK <--
 
                         updatesUiItems(
                             // KMK -->

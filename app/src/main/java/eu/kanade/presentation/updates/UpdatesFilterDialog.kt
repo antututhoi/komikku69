@@ -164,6 +164,22 @@ private fun ColumnScope.FilterSheet(
     }
     // KMK <--
 
+    // KMK --> 69 mod VIS-11
+    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.small))
+    listOf(
+        KMR.strings.mod69_updates_cards to screenModel.updatesPreferences.mod69Cards(),
+        KMR.strings.mod69_updates_covers to screenModel.updatesPreferences.mod69Covers(),
+        KMR.strings.mod69_updates_chips to screenModel.updatesPreferences.mod69Chips(),
+    ).forEach { (name, pref) ->
+        val on by pref.collectAsState()
+        tachiyomi.presentation.core.components.CheckboxItem(
+            label = stringResource(name),
+            checked = on,
+            onClick = { pref.set(!on) },
+        )
+    }
+    // KMK <--
+
     // KMK --> 69 mod U4: hide the new chapters of some categories
     HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.small))
     Text(

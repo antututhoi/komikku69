@@ -383,6 +383,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_back_to_start),
                     subtitle = stringResource(KMR.strings.mod69_back_to_start_summary),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69SoftLook(),
+                    title = stringResource(KMR.strings.mod69_soft_look),
+                    subtitle = stringResource(KMR.strings.mod69_soft_look_summary),
+                ),
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(KMR.strings.mod69_app_icon),
                 ) {
