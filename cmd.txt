@@ -62,3 +62,19 @@ sleep 2
 swipe 540 2000 540 1100 400
 sleep 1
 shot colour
+=== pv4
+tapt ^Got it$
+sleep 2
+swipe 100 2300 400 2300 300
+sleep 2
+shot crop
+tapt ^Custom filter$
+sleep 2
+swipe 540 2000 540 1400 400
+sleep 1
+tapt One setting for everything
+sleep 2
+shot tools
+swipe 540 2100 540 1200 400
+sleep 2
+shot tools2
