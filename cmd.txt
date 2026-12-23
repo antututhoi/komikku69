@@ -176,3 +176,59 @@ shot Tracking1
 swipe 540 2100 540 500 900
 sleep 1
 shot Tracking2
+=== wa5
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 12
+tapt ^More$
+sleep 4
+shot more
+swipe 540 2000 540 600 600
+sleep 1
+shot more2
+tapt ^About$
+sleep 3
+shot about
+back
+sleep 2
+tapt ^Settings$
+sleep 3
+shot main
+swipe 540 2000 540 900 600
+sleep 1
+shot main2
+swipe 540 900 540 2200 300
+sleep 1
+tapt ^Downloads$
+sleep 3
+shot d0
+swipe 540 2100 540 500 900
+sleep 1
+shot d1
+swipe 540 2100 540 500 900
+sleep 1
+shot d2
+swipe 540 2100 540 500 900
+sleep 1
+shot d3
+back
+sleep 2
+tapt ^Browse$
+sleep 3
+shot Browse0
+swipe 540 2100 540 500 900
+sleep 1
+shot Browse1
+swipe 540 2100 540 500 900
+sleep 1
+shot Browse2
+back
+sleep 2
+tapt ^Tracking$
+sleep 3
+shot Tracking0
+swipe 540 2100 540 500 900
+sleep 1
+shot Tracking1
+swipe 540 2100 540 500 900
+sleep 1
+shot Tracking2
