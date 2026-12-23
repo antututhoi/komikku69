@@ -419,9 +419,10 @@ class Mod69Picture(
                 }
                 ReaderOrientation.FREE -> {
                     val a = 6.dp.toPx()
-                    drawArc(c.ink, -200f, 250f, false, r.center - Offset(a, a), Size(a * 2, a * 2), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-                    val end = r.center + Offset(a * 0.64f, a * 0.77f)
-                    head(end + Offset(a * 0.8f, -a * 0.6f), end, c.ink)
+                    // most of a circle, open at the bottom right, turning with the clock
+                    drawArc(c.ink, 90f, 270f, false, r.center - Offset(a, a), Size(a * 2, a * 2), style = Stroke(thin, cap = StrokeCap.Round))
+                    val end = r.center + Offset(a, 1.dp.toPx())
+                    head(end - Offset(0f, a), end, c.ink)
                 }
                 else -> Unit
             }

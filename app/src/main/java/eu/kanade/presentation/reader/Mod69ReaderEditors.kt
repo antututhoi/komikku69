@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.reader.setting.Mod69ReaderPresets
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -60,8 +61,8 @@ import tachiyomi.presentation.core.util.collectAsState
 // KMK -->
 @Composable
 private fun Title(title: StringResource, summary: StringResource? = null) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleLarge, fontSize = 16.sp)
         if (summary != null) {
             Text(
                 stringResource(summary),

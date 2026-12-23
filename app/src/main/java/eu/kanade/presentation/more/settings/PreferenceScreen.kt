@@ -33,7 +33,8 @@ fun PreferenceScreen(
 ) {
     val state = rememberLazyListState()
     // KMK -->
-    val isSoftLook = mod69IsSoftLook() || LocalMod69Expressive.current
+    val isExpressive = LocalMod69Expressive.current
+    val isSoftLook = mod69IsSoftLook() || isExpressive
     // KMK <--
     val highlightKey = SearchableSettings.highlightKey
     if (highlightKey != null) {
@@ -88,10 +89,20 @@ fun PreferenceScreen(
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    // KMK --> rows without a group form a card of their own
+                    Column(
+                        modifier = Modifier.mod69CardRow(
+                            isSoft = isExpressive,
+                            isFirst = items.getOrNull(i - 1) !is Preference.PreferenceItem<*, *>,
+                            isLast = items.getOrNull(i + 1) !is Preference.PreferenceItem<*, *>,
+                        ),
+                    ) {
+                        // KMK <--
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                    }
                 }
             }
         }

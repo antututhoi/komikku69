@@ -19,6 +19,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
@@ -64,7 +65,8 @@ fun TextPreferenceWidget(
         } else {
             null
         },
-        icon = {
+        // KMK --> without an icon the text starts where pictures and sliders start
+        icon = (@Composable {
             if (icon != null && icon is ImageVector) {
                 Icon(
                     imageVector = icon,
@@ -80,7 +82,8 @@ fun TextPreferenceWidget(
                 )
                 // KMK <--
             }
-        },
+        }).takeIf { icon != null || !LocalMod69Expressive.current },
+        // KMK <--
         onClick = onPreferenceClick,
         widget = widget,
     )

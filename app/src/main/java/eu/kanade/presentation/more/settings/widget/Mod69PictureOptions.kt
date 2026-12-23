@@ -233,5 +233,5 @@ fun <T> Mod69ShortOptions(options: List<Pair<T, String>>, selected: T, onPick: (
 }
 
 /** Where a page animation stands still: in the middle, so its kind can be seen. */
-private const val REST = 0.45f
+private const val REST = 0.35f
 // KMK <--

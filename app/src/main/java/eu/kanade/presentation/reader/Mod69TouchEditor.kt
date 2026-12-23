@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.more.settings.widget.Mod69Picture
 import eu.kanade.presentation.more.settings.widget.mod69PictureColours
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -86,7 +88,7 @@ fun Mod69TouchEditorOverlay(
 fun Mod69TouchEditorPreference(preferences: ReaderPreferences) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(KMR.strings.mod69_touch_zones), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(KMR.strings.mod69_touch_zones), style = MaterialTheme.typography.titleLarge, fontSize = 16.sp)
             Text(
                 stringResource(KMR.strings.mod69_touch_zones_summary),
                 style = MaterialTheme.typography.bodySmall,
@@ -265,6 +267,8 @@ private fun Mod69LayoutPicture(layout: Mod69TouchLayout, selected: Boolean, onCl
             stringResource(layout.titleRes).removePrefix("69- "),
             style = MaterialTheme.typography.labelSmall,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp).width(70.dp),
         )
     }
 }
