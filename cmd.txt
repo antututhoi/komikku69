@@ -105,3 +105,32 @@ sleep 9
 tap 936 1407
 sleep 7
 shot c
+=== a5
+back
+sleep 1
+back
+sleep 2
+tapt ^More$
+sleep 2
+tap 540 757
+sleep 1
+hold 971 2245
+sleep 3
+shot a
+tapt ^Search
+sleep 2
+text category folders
+sleep 3
+tapt Download into category
+sleep 3
+tapt Download into category
+sleep 1
+shot b
+back
+sleep 2
+back
+sleep 2
+shot c
+hold 756 2245
+sleep 3
+shot d
