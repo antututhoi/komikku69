@@ -1,2 +1,18 @@
 === a1
 host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core >/dev/null 2>&1; mkdir -p "/tmp/l/Test Manga Story"; for c in 1 2 3; do d="/tmp/l/Test Manga Story/Chapter $c"; mkdir -p "$d"; for p in 01 02 03 04 05 06; do convert -size 1000x1500 xc:'#a0a0a0' -fill '#c86432' -draw 'rectangle 0,0 500,750' -fill '#3264c8' -draw 'rectangle 500,0 1000,750' -fill '#32a050' -draw 'rectangle 0,750 500,1500' -fill '#646464' -draw 'rectangle 500,750 1000,1500' -fill white -stroke black -strokewidth 5 -draw 'ellipse 300,350 190,110 0,360' -draw 'ellipse 700,1100 200,120 0,360' -stroke none -fill black -font DejaVu-Sans -pointsize 40 -draw "text 200,350 'Hello C$c'" -draw "text 610,1110 'Page $p'" -fill white -pointsize 90 -draw "text 30,110 'TL'" -draw "text 860,110 'TR'" -draw "text 30,1470 'BL'" -draw "text 860,1470 'BR'" "$d/$p.jpg"; done; done; ls -R /tmp/l | head -12
+=== a2
+host ls /tmp/l/*/*; identify "/tmp/l/Test Manga Story/Chapter 1/01.jpg"
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow; mkdir -p /sdcard/local
+host adb push "/tmp/l/Test Manga Story" /sdcard/local/ | tail -1
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 12
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 3
+tap 979 2252
+sleep 4
+shot a
