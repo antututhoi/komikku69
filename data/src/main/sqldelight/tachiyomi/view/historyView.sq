@@ -90,8 +90,9 @@ AND (
 )
 AND (:unfinishedChapter IS NULL OR read != :unfinishedChapter)
 AND (:nonLibraryEntries IS NULL OR favorite != :nonLibraryEntries)
+-- 69 mod CMP-H1: every chapter, or only the latest of each title
+AND (maxReadAtChapterId = historyView.chapterId OR :everyChapter = 1)
 -- KMK <--
-AND maxReadAtChapterId = historyView.chapterId
 AND lower(historyView.title) LIKE ('%' || :query || '%')
 ORDER BY readAt DESC;
 

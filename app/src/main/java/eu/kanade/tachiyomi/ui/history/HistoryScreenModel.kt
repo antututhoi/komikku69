@@ -422,11 +422,13 @@ class HistoryScreenModel(
             historyPreferences.filterUnfinishedManga.changes(),
             historyPreferences.filterUnfinishedChapter.changes(),
             historyPreferences.filterNonLibraryManga.changes(),
-        ) { unfinishedManga, unfinishedChapter, nonLibraryManga ->
+            historyPreferences.mod69EveryChapter().changes(),
+        ) { unfinishedManga, unfinishedChapter, nonLibraryManga, everyChapter ->
             ItemPreferences(
                 filterUnfinishedManga = unfinishedManga,
                 filterUnfinishedChapter = unfinishedChapter,
                 filterNonLibraryManga = nonLibraryManga,
+                everyChapter = everyChapter,
             )
         }
     }
@@ -437,6 +439,7 @@ class HistoryScreenModel(
             unfinishedManga = pref.filterUnfinishedManga.toBooleanOrNull(),
             unfinishedChapter = pref.filterUnfinishedChapter.toBooleanOrNull(),
             nonLibraryEntries = pref.filterNonLibraryManga.toBooleanOrNull(),
+            mod69EveryChapter = pref.everyChapter,
         )
             // KMK --> 69 mod CMP-OT-2: novels show on the Novels side
             .map { list ->
@@ -455,6 +458,7 @@ class HistoryScreenModel(
         val filterUnfinishedManga: TriState,
         val filterUnfinishedChapter: TriState,
         val filterNonLibraryManga: TriState,
+        val everyChapter: Boolean,
     )
     // KMK <--
 
@@ -474,7 +478,7 @@ class HistoryScreenModel(
         val selected
             get() = list.fastFilter { it.chapterId in selection }
 
-        fun getUiModel() = list.map { HistoryUiModel.Item(it) }
+        fun getUiModel(list: List<HistoryWithRelations> = this.list) = list.map { HistoryUiModel.Item(it) }
             .insertSeparators { before, after ->
                 val beforeDate = before?.item?.readAt?.time?.toLocalDate()
                 val afterDate = after?.item?.readAt?.time?.toLocalDate()

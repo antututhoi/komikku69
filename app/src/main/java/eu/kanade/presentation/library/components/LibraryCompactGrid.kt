@@ -53,6 +53,10 @@ internal fun LibraryCompactGrid(
                     // KMK <--
                     onLongClick = { onLongClick(libraryItem.libraryManga) },
                     onClick = { onClick(libraryItem.libraryManga) },
+                    // KMK -->
+                    onClickTitle = eu.kanade.presentation.util.LocalMod69TitleReads.current
+                        ?.let { read -> { read(libraryItem.libraryManga) } },
+                    // KMK <--
                     onClickContinueReading = if (onClickContinueReading != null && libraryItem.unreadCount > 0) {
                         { onClickContinueReading(libraryItem.libraryManga) }
                         // KMK -->

@@ -13,6 +13,7 @@ interface HistoryRepository {
         unfinishedManga: Boolean?,
         unfinishedChapter: Boolean?,
         nonLibraryEntries: Boolean?,
+        mod69EveryChapter: Boolean = false,
         // KMK <--
     ): Flow<List<HistoryWithRelations>>
 

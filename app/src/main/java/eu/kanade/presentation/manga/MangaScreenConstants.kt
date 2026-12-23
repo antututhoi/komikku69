@@ -10,6 +10,8 @@ enum class DownloadAction {
 
     // KMK -->
     ALL_CHAPTERS,
+    MOD69_CUSTOM,
+    MOD69_ONE_GROUP,
     // KMK <--
 }
 

@@ -25,6 +25,9 @@ fun SwitchPreferenceWidget(
     checked: Boolean = false,
     onCheckedChanged: (Boolean) -> Unit,
 ) {
+    // KMK -->
+    val tick = eu.kanade.presentation.util.rememberMod69Tick()
+    // KMK <--
     TextPreferenceWidget(
         modifier = modifier,
         title = title,
@@ -37,7 +40,12 @@ fun SwitchPreferenceWidget(
                 modifier = Modifier.padding(start = TrailingWidgetBuffer),
             )
         },
-        onPreferenceClick = { onCheckedChanged(!checked) },
+        onPreferenceClick = {
+            // KMK -->
+            tick()
+            // KMK <--
+            onCheckedChanged(!checked)
+        },
     )
 }
 

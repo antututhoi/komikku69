@@ -7,6 +7,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.viewpager.widget.DirectionalViewPager
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
+import uy.kohesive.injekt.api.get
 
 /**
  * Pager implementation that listens for tap and long tap and allows temporarily disabling touch
@@ -59,7 +60,11 @@ open class Pager(
         override fun onLongTapConfirmed(ev: MotionEvent) {
             val listener = longTapListener
             if (listener != null && listener.invoke(ev)) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                // KMK -->
+                if (uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>().mod69Haptics().get() != "off") {
+                    // KMK <--
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                }
             }
         }
     }

@@ -90,11 +90,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Tachiyomi.SplashScreen">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- KMK: 69 mod CMP-UI-8, the launcher entry is in the activity-alias items below, one per icon -->
 
             <!-- Legacy deeplink to add extension store -->
             <intent-filter android:label="@string/action_addExtensionStore">
@@ -145,11 +141,146 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tachibk" />
             </intent-filter>
 
-            <!--suppress AndroidDomInspection -->
+        </activity>
+
+        <!-- KMK: 69 mod CMP-UI-8, app icons; exactly one is switched on -->
+        <activity-alias
+            android:name=".Mod69IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_dark"
+            android:roundIcon="@mipmap/mod69_icon_dark"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_ink"
+            android:roundIcon="@mipmap/mod69_icon_ink"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconBlue"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_blue"
+            android:roundIcon="@mipmap/mod69_icon_blue"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_green"
+            android:roundIcon="@mipmap/mod69_icon_green"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconPurple"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_purple"
+            android:roundIcon="@mipmap/mod69_icon_purple"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconSakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_sakura"
+            android:roundIcon="@mipmap/mod69_icon_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconGold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_gold"
+            android:roundIcon="@mipmap/mod69_icon_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <!-- KMK end -->
 
         <activity
             android:name=".crash.CrashActivity"

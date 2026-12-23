@@ -3,6 +3,9 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -38,6 +41,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,6 +92,9 @@ fun MangaCompactGridItem(
     isSelected: Boolean = false,
     title: String? = null,
     onClickContinueReading: (() -> Unit)? = null,
+    // KMK -->
+    onClickTitle: (() -> Unit)? = null,
+    // KMK <--
     coverAlpha: Float = 1f,
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
@@ -141,6 +148,9 @@ fun MangaCompactGridItem(
                     CoverTextOverlay(
                         title = title,
                         onClickContinueReading = onClickContinueReading,
+                        // KMK -->
+                        onClickTitle = onClickTitle,
+                        // KMK <--
                     )
                 } else if (onClickContinueReading != null) {
                     ContinueReadingButton(
@@ -164,6 +174,9 @@ fun MangaCompactGridItem(
 private fun BoxScope.CoverTextOverlay(
     title: String,
     onClickContinueReading: (() -> Unit)? = null,
+    // KMK -->
+    onClickTitle: (() -> Unit)? = null,
+    // KMK <--
 ) {
     Box(
         modifier = Modifier
@@ -185,6 +198,9 @@ private fun BoxScope.CoverTextOverlay(
         GridItemTitle(
             modifier = Modifier
                 .weight(1f)
+                // KMK -->
+                .mod69TitleTap(onClickTitle)
+                // KMK <--
                 .padding(8.dp),
             title = title,
             style = MaterialTheme.typography.titleSmall.copy(
@@ -225,6 +241,9 @@ fun MangaComfortableGridItem(
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
     onClickContinueReading: (() -> Unit)? = null,
+    // KMK -->
+    onClickTitle: (() -> Unit)? = null,
+    // KMK <--
     // KMK -->
     libraryColored: Boolean = true,
     coverRatio: MutableFloatState = remember { mutableFloatStateOf(1f) },
@@ -325,7 +344,11 @@ fun MangaComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(4.dp),
+                modifier = Modifier
+                    // KMK -->
+                    .mod69TitleTap(onClickTitle)
+                    // KMK <--
+                    .padding(4.dp),
                 title = title,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
@@ -458,6 +481,21 @@ private fun GridItemSelectable(
     }
 }
 
+/** 69 mod CMP-UI-6: only taps are taken, so holding the title still selects the entry. */
+internal fun Modifier.mod69TitleTap(onClick: (() -> Unit)?): Modifier =
+    if (onClick == null) this else pointerInput(onClick) { mod69DetectTap(onClick) }
+
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.mod69DetectTap(onClick: () -> Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
+        if (up != null) {
+            up.consume()
+            onClick()
+        }
+    }
+}
+
 /**
  * @see GridItemSelectable
  */
@@ -479,6 +517,9 @@ fun MangaListItem(
     isSelected: Boolean = false,
     coverAlpha: Float = 1f,
     onClickContinueReading: (() -> Unit)? = null,
+    // KMK -->
+    onClickTitle: (() -> Unit)? = null,
+    // KMK <--
     // KMK -->
     libraryColored: Boolean = true,
     // KMK <--
@@ -526,6 +567,9 @@ fun MangaListItem(
         Text(
             text = title,
             modifier = Modifier
+                // KMK -->
+                .mod69TitleTap(onClickTitle)
+                // KMK <--
                 .padding(horizontal = 16.dp)
                 .weight(1f),
             maxLines = 2,

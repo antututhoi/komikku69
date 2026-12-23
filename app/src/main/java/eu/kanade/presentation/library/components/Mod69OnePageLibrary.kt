@@ -147,6 +147,10 @@ fun Mod69OnePageLibrary(
                             coverData = cover,
                             badge = { Mod69Badges(libraryItem, "start") },
                             onClick = { onClickManga(category, libraryItem.libraryManga) },
+                            // KMK -->
+                            onClickTitle = eu.kanade.presentation.util.LocalMod69TitleReads.current
+                                ?.let { read -> { read(libraryItem.libraryManga) } },
+                            // KMK <--
                             onLongClick = { onLongClickManga(category, libraryItem.libraryManga) },
                             onClickContinueReading = continueClick,
                         )
@@ -159,6 +163,10 @@ fun Mod69OnePageLibrary(
                                 coverBadgeStart = { Mod69Badges(libraryItem, "start") },
                                 coverBadgeEnd = { Mod69Badges(libraryItem, "end") },
                                 onClick = { onClickManga(category, libraryItem.libraryManga) },
+                                // KMK -->
+                                onClickTitle = eu.kanade.presentation.util.LocalMod69TitleReads.current
+                                    ?.let { read -> { read(libraryItem.libraryManga) } },
+                                // KMK <--
                                 onLongClick = { onLongClickManga(category, libraryItem.libraryManga) },
                                 onClickContinueReading = continueClick,
                             )

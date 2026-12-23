@@ -124,5 +124,57 @@ private fun ColumnScope.FilterSheet(
             )
         }
     }
+
+    // 69 mod VIS-12: look of the History tab
+    val prefs = screenModel.historyPreferences
+    val look by prefs.mod69Look().collectAsState()
+    Text(
+        text = stringResource(KMR.strings.mod69_look),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 4.dp),
+    )
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsItemsPaddings.Horizontal),
+    ) {
+        listOf(
+            "detailed" to KMR.strings.mod69_look_detailed,
+            "compact" to KMR.strings.mod69_look_compact,
+            "grid" to KMR.strings.mod69_look_grid,
+            "cover" to KMR.strings.mod69_look_cover,
+        ).forEach { (key, name) ->
+            FilterChip(selected = look == key, onClick = { prefs.mod69Look().set(key) }, label = { Text(stringResource(name)) })
+        }
+    }
+    if (look == "grid" || look == "cover") {
+        val perRow by prefs.mod69PerRow().collectAsState()
+        Text(
+            text = stringResource(KMR.strings.mod69_look_per_row, perRow),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 4.dp),
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsItemsPaddings.Horizontal),
+        ) {
+            (2..6).forEach { n ->
+                FilterChip(selected = perRow == n, onClick = { prefs.mod69PerRow().set(n) }, label = { Text("$n") })
+            }
+        }
+    }
+    listOfNotNull(
+        KMR.strings.mod69_look_by_day to prefs.mod69ByDay(),
+        (KMR.strings.mod69_look_title_over to prefs.mod69TitleOver()).takeIf { look == "grid" },
+        (KMR.strings.mod69_look_wide to prefs.mod69Wide()).takeIf { look == "grid" || look == "cover" },
+        KMR.strings.mod69_look_chips to prefs.mod69Chips(),
+        KMR.strings.mod69_look_continue to prefs.mod69Continue(),
+    ).forEach { (name, pref) ->
+        val on by pref.collectAsState()
+        tachiyomi.presentation.core.components.CheckboxItem(
+            label = stringResource(name),
+            checked = on,
+            onClick = { pref.set(!on) },
+        )
+    }
     // KMK <--
 }

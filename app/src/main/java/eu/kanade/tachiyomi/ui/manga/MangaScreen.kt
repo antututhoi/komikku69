@@ -270,6 +270,22 @@ class MangaScreen(
         // SY <--
 
         // KMK -->
+        // 69 mod CMP-D6
+        var mod69DownloadAsk by remember {
+            androidx.compose.runtime.mutableStateOf<eu.kanade.presentation.manga.DownloadAction?>(null)
+        }
+        mod69DownloadAsk?.let { action ->
+            eu.kanade.presentation.manga.components.Mod69DownloadAskDialog(
+                groups = if (action == eu.kanade.presentation.manga.DownloadAction.MOD69_ONE_GROUP) {
+                    remember { screenModel.mod69DownloadGroups() }
+                } else {
+                    null
+                },
+                onNumber = screenModel::mod69DownloadNext,
+                onGroup = screenModel::mod69DownloadGroup,
+                onDismissRequest = { mod69DownloadAsk = null },
+            )
+        }
         val coverRatio = remember { mutableFloatStateOf(1f) }
         val hazeState = remember { HazeState() }
         val fullCoverBackground = MaterialTheme.colorScheme.surfaceTint.blend(MaterialTheme.colorScheme.surface)
@@ -386,7 +402,17 @@ class MangaScreen(
                     // KMK <--
                 }
             }.takeIf { isHttpSource },
-            onDownloadActionClicked = screenModel::runDownloadAction.takeIf { !successState.source.isLocalOrStub() },
+            onDownloadActionClicked = { action: eu.kanade.presentation.manga.DownloadAction ->
+                // KMK -->
+                if (action == eu.kanade.presentation.manga.DownloadAction.MOD69_CUSTOM ||
+                    action == eu.kanade.presentation.manga.DownloadAction.MOD69_ONE_GROUP
+                ) {
+                    mod69DownloadAsk = action
+                } else {
+                    // KMK <--
+                    screenModel.runDownloadAction(action)
+                }
+            }.takeIf { !successState.source.isLocalOrStub() },
             onEditCategoryClicked = screenModel::showChangeCategoryDialog.takeIf { successState.manga.favorite },
             onEditFetchIntervalClicked = screenModel::showSetFetchIntervalDialog.takeIf {
                 successState.manga.favorite

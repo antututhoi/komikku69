@@ -290,7 +290,11 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 
         override fun onLongTapConfirmed(ev: MotionEvent) {
             if (longTapListener?.invoke(ev) == true) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                // KMK -->
+                if (uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>().mod69Haptics().get() != "off") {
+                    // KMK <--
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                }
             }
         }
     }

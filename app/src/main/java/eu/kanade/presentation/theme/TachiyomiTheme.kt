@@ -115,8 +115,9 @@ private fun BaseTachiyomiTheme(
             val frosted = remember { Injekt.get<UiPreferences>().mod69Frosted().get() }
             androidx.compose.runtime.CompositionLocalProvider(
                 tachiyomi.presentation.core.components.material.LocalMod69Frosted provides frosted,
-                content = content,
-            )
+            ) {
+                eu.kanade.presentation.util.Mod69Haptics(content)
+            }
         },
         // KMK <--
     )

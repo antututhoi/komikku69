@@ -846,6 +846,11 @@ class ReaderViewModel @JvmOverloads constructor(
 
         if (!incognitoMode && page.status !is Page.State.Error) {
             readerChapter.chapter.last_page_read = pageIndex
+            // KMK -->
+            readerChapter.pages?.let {
+                eu.kanade.tachiyomi.data.Mod69PageCounts.save(readerChapter.chapter.id!!, it.size)
+            }
+            // KMK <--
 
             if (readerChapter.pages?.lastIndex == pageIndex ||
                 // SY -->

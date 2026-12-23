@@ -83,6 +83,24 @@ class UiPreferences(
 
     /** CMP-UI-4: show the "Manga ▾" switch in the Library title. */
     fun mod69KindSwitch() = preferenceStore.getBoolean("mod69_kind_switch", true)
+
+    /** CMP-UI-6: "off", "normal" (long presses only) or "more" (also switches and bottom tabs). */
+    fun mod69Haptics() = preferenceStore.getString("mod69_haptics", "normal")
+
+    /** CMP-UI-6: a tap on a title in the library opens the reader. */
+    fun mod69TitleReads() = preferenceStore.getBoolean("mod69_title_reads", false)
+
+    /** CMP-UI-7: what holding a bottom tab does. */
+    fun mod69TabHold(tab: String) = preferenceStore.getString(
+        "mod69_tab_hold_$tab",
+        when (tab) {
+            "library" -> "update"
+            "updates" -> "downloads"
+            "history" -> "resume"
+            "browse" -> "search"
+            else -> "settings"
+        },
+    )
     // KMK <--
 
     val colorTheme: Preference<Int> = preferenceStore.getInt("pref_color_theme", 0xFFDF0090.toInt())

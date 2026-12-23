@@ -130,6 +130,28 @@ object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(SYMR.strings.pref_local_source_hidden_folders),
                         subtitle = stringResource(SYMR.strings.pref_local_source_hidden_folders_summery),
                     ),
+                    // KMK --> 69 mod CMP-SR-7
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.mod69ExternalLocal(),
+                        title = stringResource(KMR.strings.mod69_external_local),
+                        subtitle = stringResource(KMR.strings.mod69_external_local_summary),
+                        onValueChanged = { on ->
+                            if (on && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+                                !android.os.Environment.isExternalStorageManager()
+                            ) {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                            android.net.Uri.fromParts("package", context.packageName, null),
+                                        ),
+                                    )
+                                }
+                            }
+                            true
+                        },
+                    ),
+                    // KMK <--
                 ),
             ),
             // KMK --> 69 mod P19 / P21

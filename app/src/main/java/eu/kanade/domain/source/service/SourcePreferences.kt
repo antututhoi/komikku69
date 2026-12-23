@@ -181,6 +181,8 @@ class SourcePreferences(
     fun mod69NsfwSources() = preferenceStore.getStringSet("mod69_nsfw_sources", emptySet())
 
     /** P19: tapping a source opens its Latest list (when it has one) instead of Popular. */
+    fun mod69ExternalLocal() = preferenceStore.getBoolean("mod69_external_local", false)
+
     fun mod69OpenLatestFirst() = preferenceStore.getBoolean("mod69_open_latest_first", false)
 
     /** P21: ids of sources whose chapter list comes oldest-first from the source, so it is flipped. */

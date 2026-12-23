@@ -383,6 +383,25 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_back_to_start),
                     subtitle = stringResource(KMR.strings.mod69_back_to_start_summary),
                 ),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(KMR.strings.mod69_app_icon),
+                ) {
+                    eu.kanade.presentation.more.settings.widget.Mod69AppIconWidget()
+                },
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.mod69Haptics(),
+                    entries = persistentMapOf(
+                        "off" to stringResource(KMR.strings.mod69_haptics_off),
+                        "normal" to stringResource(KMR.strings.mod69_haptics_normal),
+                        "more" to stringResource(KMR.strings.mod69_haptics_more),
+                    ),
+                    title = stringResource(KMR.strings.mod69_haptics),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69TitleReads(),
+                    title = stringResource(KMR.strings.mod69_title_reads),
+                    subtitle = stringResource(KMR.strings.mod69_title_reads_summary),
+                ),
                 // KMK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.relativeTime,
@@ -451,6 +470,32 @@ object SettingsAppearanceScreen : SearchableSettings {
 
     @Composable
     fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
+        // KMK --> 69 mod CMP-UI-7
+        val holdActions = persistentMapOf(
+            "none" to stringResource(KMR.strings.mod69_tab_none),
+            "resume" to stringResource(KMR.strings.mod69_tab_resume),
+            "downloads" to stringResource(KMR.strings.mod69_tab_downloads),
+            "search" to stringResource(KMR.strings.mod69_tab_search),
+            "extensions" to stringResource(KMR.strings.mod69_tab_extensions),
+            "update" to stringResource(KMR.strings.mod69_tab_update),
+            "stats" to stringResource(KMR.strings.mod69_tab_stats),
+            "incognito" to stringResource(KMR.strings.mod69_tab_incognito),
+            "settings" to stringResource(KMR.strings.mod69_tab_settings),
+        )
+        val holdItems = listOf(
+            "library" to MR.strings.label_library,
+            "updates" to MR.strings.label_recent_updates,
+            "history" to MR.strings.label_recent_manga,
+            "browse" to MR.strings.browse,
+            "more" to MR.strings.label_more,
+        ).map { (tab, name) ->
+            Preference.PreferenceItem.ListPreference(
+                preference = uiPreferences.mod69TabHold(tab),
+                entries = holdActions,
+                title = "69- " + stringResource(KMR.strings.mod69_tab_hold_for, stringResource(name)),
+            )
+        }
+        // KMK <--
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
             preferenceItems = persistentListOf(
@@ -466,6 +511,9 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
+                // KMK -->
+                *holdItems.toTypedArray(),
+                // KMK <--
             ),
         )
     }

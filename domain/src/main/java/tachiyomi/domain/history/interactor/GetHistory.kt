@@ -19,6 +19,7 @@ class GetHistory(
         unfinishedManga: Boolean?,
         unfinishedChapter: Boolean?,
         nonLibraryEntries: Boolean?,
+        mod69EveryChapter: Boolean = false,
         // KMK <--
     ): Flow<List<HistoryWithRelations>> {
         return repository.getHistory(
@@ -27,6 +28,7 @@ class GetHistory(
             unfinishedManga,
             unfinishedChapter,
             nonLibraryEntries,
+            mod69EveryChapter,
             // KMK <--
         )
     }

@@ -21,6 +21,7 @@ class HistoryRepositoryImpl(
         unfinishedManga: Boolean?,
         unfinishedChapter: Boolean?,
         nonLibraryEntries: Boolean?,
+        mod69EveryChapter: Boolean,
         // KMK <--
     ): Flow<List<HistoryWithRelations>> {
         return handler.subscribeToList {
@@ -31,6 +32,7 @@ class HistoryRepositoryImpl(
                 unfinishedManga?.toLong(),
                 unfinishedChapter,
                 nonLibraryEntries,
+                if (mod69EveryChapter) 1L else 0L,
                 // KMK <--
                 query,
                 HistoryMapper::mapHistoryWithRelations,

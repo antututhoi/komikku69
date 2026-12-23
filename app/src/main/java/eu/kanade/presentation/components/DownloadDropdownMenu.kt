@@ -58,7 +58,13 @@ private fun DownloadDropdownMenuItems(
     )
         // KMK -->
         .let {
-            if (includeAll) it.add(DownloadAction.ALL_CHAPTERS to stringResource(KMR.strings.mod69_download_all)) else it
+            if (includeAll) {
+                it.add(DownloadAction.ALL_CHAPTERS to stringResource(KMR.strings.mod69_download_all))
+                    .add(DownloadAction.MOD69_ONE_GROUP to stringResource(KMR.strings.mod69_download_group))
+                    .add(4, DownloadAction.MOD69_CUSTOM to stringResource(KMR.strings.mod69_download_custom))
+            } else {
+                it
+            }
         }
     // KMK <--
 

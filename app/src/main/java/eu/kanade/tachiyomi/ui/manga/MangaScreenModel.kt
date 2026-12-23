@@ -1401,12 +1401,36 @@ class MangaScreenModel(
                 allChapters.orEmpty().filter { it.downloadState == Download.State.NOT_DOWNLOADED },
                 Mod69ChapterDedupe.parseGroups(libraryPreferences.mod69PreferredGroups().get()),
             ) { it.chapter }.map { it.chapter }
+            // CMP-D6: these two ask first, see mod69DownloadNext and mod69DownloadGroup
+            DownloadAction.MOD69_CUSTOM, DownloadAction.MOD69_ONE_GROUP -> return
             // KMK <--
         }
         if (chaptersToDownload.isNotEmpty()) {
             startDownload(chaptersToDownload, false)
         }
     }
+
+    // KMK --> 69 mod CMP-D6
+    fun mod69DownloadNext(count: Int) {
+        val chapters = getUnreadChaptersSorted().take(count)
+        if (chapters.isNotEmpty()) startDownload(chapters, false)
+    }
+
+    private fun mod69NotDownloaded() =
+        allChapters.orEmpty().filter { it.downloadState == Download.State.NOT_DOWNLOADED }.map { it.chapter }
+
+    /** Groups with the number of their chapters that are not downloaded yet, biggest first. */
+    fun mod69DownloadGroups(): List<Pair<String, Int>> = mod69NotDownloaded()
+        .groupingBy { it.scanlator.orEmpty().trim() }
+        .eachCount()
+        .toList()
+        .sortedByDescending { it.second }
+
+    fun mod69DownloadGroup(group: String) {
+        val chapters = mod69NotDownloaded().filter { it.scanlator.orEmpty().trim() == group }
+        if (chapters.isNotEmpty()) startDownload(chapters, false)
+    }
+    // KMK <--
 
     private fun cancelDownload(chapterId: Long) {
         // KMK -->

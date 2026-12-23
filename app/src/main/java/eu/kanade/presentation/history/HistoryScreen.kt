@@ -33,6 +33,17 @@ import eu.kanade.tachiyomi.ui.history.HistoryScreenModel.HistorySelectionOptions
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
+import eu.kanade.tachiyomi.data.Mod69PageCounts
+import eu.kanade.presentation.history.components.rememberMod69HistoryLook
+import eu.kanade.presentation.history.components.Mod69HistoryItems
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.foundation.layout.Column
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -63,6 +74,8 @@ fun HistoryScreen(
 ) {
     // KMK -->
     BackHandler(enabled = state.selectionMode, onBack = toggleSelectionMode)
+    val look = rememberMod69HistoryLook()
+    val shown = look.filter(state.list)
     // KMK <--
 
     Scaffold(
@@ -86,6 +99,17 @@ fun HistoryScreen(
                             persistentListOf(
                                 // KMK -->
                                 AppBar.Action(
+                                    title = stringResource(
+                                        if (look.everyChapter) KMR.strings.mod69_history_every else KMR.strings.mod69_history_one,
+                                    ),
+                                    icon = if (look.everyChapter) {
+                                        Icons.AutoMirrored.Outlined.FormatListBulleted
+                                    } else {
+                                        Icons.Outlined.CollectionsBookmark
+                                    },
+                                    onClick = look::toggleEveryChapter,
+                                ),
+                                AppBar.Action(
                                     title = stringResource(MR.strings.action_filter),
                                     icon = Icons.Outlined.FilterList,
                                     iconTint = if (hasActiveFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
@@ -107,6 +131,18 @@ fun HistoryScreen(
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        // KMK --> 69 mod VIS-12
+        floatingActionButton = {
+            val latest = state.list.firstOrNull()
+            if (look.continueButton && latest != null && !state.selectionMode) {
+                SmallExtendedFloatingActionButton(
+                    text = { Text(stringResource(KMR.strings.mod69_continue)) },
+                    icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+                    onClick = { onClickResume(latest.mangaId, latest.chapterId) },
+                )
+            }
+        },
+        // KMK <--
     ) { contentPadding ->
         state.list.let {
             // KMK -->
@@ -125,14 +161,40 @@ fun HistoryScreen(
                 )
             } else {
                 // KMK -->
-                val uiModels = remember(state.list) { state.getUiModel() }
+                val uiModels = remember(shown, look.byDay) {
+                    if (look.byDay) state.getUiModel(shown) else shown.map { item -> HistoryUiModel.Item(item) }
+                }
+                Column(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
+                    if (look.showChips) look.Chips()
+                    val innerPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 72.dp)
+                    if (look.look != "detailed") {
+                        Mod69HistoryItems(
+                            look = look,
+                            history = uiModels,
+                            selection = state.selection,
+                            contentPadding = innerPadding,
+                            onClickEntry = { history -> onClickCover(history.mangaId) },
+                            onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
+                            onSelect = { history, byHold ->
+                                onHistorySelected(
+                                    history,
+                                    HistorySelectionOptions(
+                                        selected = history.chapterId !in state.selection,
+                                        fromLongPress = byHold,
+                                    ),
+                                )
+                            },
+                            selectionMode = state.selectionMode,
+                        )
+                        return@Column
+                    }
                 // KMK <--
                 HistoryScreenContent(
                     // KMK -->
                     state = state,
                     history = uiModels,
+                    contentPadding = innerPadding,
                     // KMK <--
-                    contentPadding = contentPadding,
                     onClickCover = { history -> onClickCover(history.mangaId) },
                     onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
                     onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },
@@ -141,8 +203,9 @@ fun HistoryScreen(
                     selectionMode = state.selectionMode,
                     onHistorySelected = onHistorySelected,
                     usePanoramaCover = usePanoramaCover,
-                    // KMK <--
                 )
+                }
+                // KMK <--
             }
         }
     }
@@ -221,7 +284,9 @@ private fun HistoryScreenContent(
                         onClickFavorite = { onClickFavorite(value) },
                         // KMK -->
                         selected = isSelected,
-                        readProgress = value.lastPageRead
+                        readProgress = remember(value) {
+                            Mod69PageCounts.percent(value.chapterId, value.read, value.lastPageRead)?.let { "$it%" }
+                        } ?: value.lastPageRead
                             .takeIf { !value.read && it > 0L }
                             ?.let {
                                 stringResource(

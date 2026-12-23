@@ -177,6 +177,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             }
         }
         // 69 mod U1: check entries again once a CAPTCHA / Cloudflare check for their site is passed
+        eu.kanade.tachiyomi.util.storage.Mod69ExternalLocal.install(this)
         eu.kanade.tachiyomi.network.interceptor.Mod69CloudflareNotice.onPassed = { ctx, host ->
             eu.kanade.tachiyomi.data.library.Mod69CaptchaRecheck.onSolved(ctx, host)
         }

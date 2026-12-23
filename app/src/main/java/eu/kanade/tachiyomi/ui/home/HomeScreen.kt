@@ -46,6 +46,16 @@ import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.Screen
+import tachiyomi.domain.history.interactor.GetNextChapters
+import tachiyomi.core.common.util.lang.withIOContext
+import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.ui.stats.StatsScreen
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
+import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
+import eu.kanade.presentation.util.rememberMod69Tick
+import eu.kanade.presentation.util.mod69OnHold
+import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
@@ -297,9 +307,19 @@ object HomeScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val selected = tabNavigator.current::class == tab::class
+        // KMK -->
+        val mod69Tick = rememberMod69Tick()
+        val mod69Hold = rememberMod69TabHold(tab)
+        // KMK <--
         NavigationBarItem(
+            // KMK -->
+            modifier = Modifier.mod69OnHold(mod69Hold),
+            // KMK <--
             selected = selected,
             onClick = {
+                // KMK -->
+                mod69Tick()
+                // KMK <--
                 if (!selected) {
                     tabNavigator.current = tab
                 } else {
@@ -330,9 +350,19 @@ object HomeScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val selected = tabNavigator.current::class == tab::class
+        // KMK -->
+        val mod69Tick = rememberMod69Tick()
+        val mod69Hold = rememberMod69TabHold(tab)
+        // KMK <--
         NavigationRailItem(
+            // KMK -->
+            modifier = Modifier.mod69OnHold(mod69Hold),
+            // KMK <--
             selected = selected,
             onClick = {
+                // KMK -->
+                mod69Tick()
+                // KMK <--
                 if (!selected) {
                     tabNavigator.current = tab
                 } else {
@@ -351,6 +381,58 @@ object HomeScreen : Screen() {
             alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
         )
     }
+
+    // KMK --> 69 mod CMP-UI-7: hold a tab for a shortcut
+    @Composable
+    private fun rememberMod69TabHold(tab: eu.kanade.presentation.util.Tab): () -> Unit {
+        val navigator = LocalNavigator.currentOrThrow
+        val tabNavigator = LocalTabNavigator.current
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        val scope = rememberCoroutineScope()
+        val name = when (tab) {
+            UpdatesTab -> "updates"
+            HistoryTab -> "history"
+            BrowseTab -> "browse"
+            MoreTab -> "more"
+            else -> "library"
+        }
+        return {
+            val action = Injekt.get<UiPreferences>().mod69TabHold(name).get()
+            if (action != "none") {
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            }
+            when (action) {
+                "resume" -> scope.launch {
+                    val chapter = withIOContext {
+                        Injekt.get<GetNextChapters>().await(onlyUnread = false).firstOrNull()
+                    }
+                    if (chapter == null) {
+                        context.toast(MR.strings.no_next_chapter)
+                    } else {
+                        context.startActivity(ReaderActivity.newIntent(context, chapter.mangaId, chapter.id))
+                    }
+                }
+                "downloads" -> navigator.push(DownloadQueueScreen)
+                "search" -> navigator.push(GlobalSearchScreen())
+                "extensions" -> {
+                    BrowseTab.showExtension()
+                    tabNavigator.current = BrowseTab
+                }
+                "update" -> {
+                    val started = LibraryUpdateJob.startNow(context)
+                    context.toast(if (started) MR.strings.updating_library else MR.strings.update_already_running)
+                }
+                "settings" -> navigator.push(SettingsScreen())
+                "stats" -> navigator.push(StatsScreen())
+                "incognito" -> {
+                    val incognito = Injekt.get<BasePreferences>().incognitoMode
+                    incognito.set(!incognito.get())
+                }
+            }
+        }
+    }
+    // KMK <--
 
     @Composable
     private fun NavigationIconItem(tab: eu.kanade.presentation.util.Tab) {

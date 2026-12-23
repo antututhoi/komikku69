@@ -117,7 +117,12 @@ fun Mod69StaggeredLibrary(
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .mod69TitleTap(
+                            eu.kanade.presentation.util.LocalMod69TitleReads.current
+                                ?.let { read -> { read(libraryItem.libraryManga) } },
+                        )
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                 )
             }
         }
