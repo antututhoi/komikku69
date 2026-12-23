@@ -254,3 +254,16 @@ sleep 2
 text MangaDex
 sleep 4
 shot c
+=== t8
+tap 975 812
+sleep 3
+tapt ^Trust$
+sleep 4
+back
+sleep 1
+tapt ^Sources$
+sleep 3
+shot a
+tapt MangaDex
+sleep 8
+shot b
