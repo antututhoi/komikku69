@@ -98,3 +98,41 @@ tap 72 2220
 swipe 540 2100 540 1100 400
 sleep 2
 shot low
+=== pv6
+tap 850 1865
+sleep 2
+shot bal
+tap 540 1865
+swipe 540 2100 540 900 200
+swipe 540 2100 540 900 200
+swipe 540 2100 540 900 200
+sleep 1
+swipe 540 2100 540 900 200
+sleep 2
+shot end
+tapt Clean blocky
+sleep 3
+tapt Colours too
+sleep 4
+shot clean
+host cat > /tmp/setp.sh <<'X'
+F=/data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml
+adb shell am force-stop app.komikku.mod69; sleep 1
+adb shell su 0 cat $F > /tmp/p.xml
+python3 - "$@" <<'Y'
+import sys,xml.etree.ElementTree as E
+t=E.parse('/tmp/p.xml'); r=t.getroot()
+for a in sys.argv[1:]:
+    k,v=a.split('=',1); ty,v=v.split(':',1)
+    for e in list(r):
+        if e.get('name')==k: r.remove(e)
+    if ty=='-': continue
+    e=E.SubElement(r,{'b':'boolean','i':'int','s':'string'}[ty],name=k)
+    if ty=='s': e.text=v
+    else: e.set('value',v)
+t.write('/tmp/p.xml',encoding='utf-8',xml_declaration=True); print(len(r))
+Y
+adb push /tmp/p.xml /data/local/tmp/p.xml >/dev/null; adb shell "su 0 sh -c 'cat /data/local/tmp/p.xml > $F'"
+adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+X
+sh su 0 ls /data/data/app.komikku.mod69/shared_prefs/
