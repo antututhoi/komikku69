@@ -39,7 +39,7 @@ jobs:
         if: always()
         run: |
           grep -E "^e: |What went wrong|FAILURE|BUILD|exit=" compile.log > errors.txt || true; tail -60 compile.log > tail.txt
-          echo "=====ERRORS"; cat errors.txt; echo "=====TAIL"; cat tail.txt; echo "=====PATCH"; cat spotless.patch; echo "=====END"
+          echo "=====ERRORS"; cat errors.txt; echo "=====TAIL"; cat tail.txt; echo "=====FMTLOG"; grep -v "^> Task\|^$" format.log | cut -c1-300 | head -60; echo "=====PATCH"; cat spotless.patch; echo "=====END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
