@@ -339,7 +339,10 @@ private fun ChapterRow(
                         isPaused -> stringResource(KMR.strings.mod69_queue_paused)
                         isActive -> stringResource(KMR.strings.mod69_queue_starting)
                         else -> stringResource(KMR.strings.mod69_queue_waiting)
-                    },
+                        // copies of one chapter often share a name: the group tells them apart
+                    } + download.chapter.scanlator?.takeIf(String::isNotBlank)?.let { " · $it" }.orEmpty(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isFailed) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
