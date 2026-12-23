@@ -2,6 +2,7 @@ package tachiyomi.presentation.core.components.material
 
 import androidx.annotation.IntRange
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
@@ -24,6 +26,9 @@ fun Slider(
     onValueChangeFinished: (() -> Unit)? = null,
     colors: SliderColors = SliderDefaults.colors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    // KMK -->
+    isThick: Boolean = false,
+    // KMK <--
     thumb: @Composable (SliderState) -> Unit = {
         SliderDefaults.Thumb(
             interactionSource = interactionSource,
@@ -32,7 +37,20 @@ fun Slider(
         )
     },
     track: @Composable (SliderState) -> Unit = { sliderState ->
-        SliderDefaults.Track(colors = colors, enabled = enabled, sliderState = sliderState)
+        // KMK -->
+        if (isThick) {
+            SliderDefaults.Track(
+                colors = colors,
+                enabled = enabled,
+                sliderState = sliderState,
+                modifier = Modifier.height(28.dp),
+                trackCornerSize = 10.dp,
+                drawTick = { _, _ -> },
+            )
+        } else {
+            // KMK <--
+            SliderDefaults.Track(colors = colors, enabled = enabled, sliderState = sliderState)
+        }
     },
 ) {
     // KMK -->

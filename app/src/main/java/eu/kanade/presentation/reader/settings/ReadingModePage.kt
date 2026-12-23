@@ -1,7 +1,6 @@
 package eu.kanade.presentation.reader.settings
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +20,6 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
-import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -38,26 +36,26 @@ internal fun ReadingModePage(
     val manga by screenModel.mangaFlow.collectAsState()
 
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
-    SettingsChipRow(MR.strings.pref_category_reading_mode) {
-        ReadingMode.entries.map {
-            FilterChip(
-                selected = it == readingMode,
-                onClick = { screenModel.onChangeReadingMode(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.pref_category_reading_mode,
+        key = "pref_default_reading_mode_key",
+        options = ReadingMode.entries.map { it.flagValue to it.stringRes },
+        selected = readingMode.flagValue,
+        onPick = { screenModel.onChangeReadingMode(ReadingMode.fromPreference(it)) },
+    )
+    // KMK <--
 
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
-    SettingsChipRow(MR.strings.rotation_type) {
-        ReaderOrientation.entries.map {
-            FilterChip(
-                selected = it == orientation,
-                onClick = { screenModel.onChangeOrientation(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.rotation_type,
+        key = "pref_default_orientation_type_key",
+        options = ReaderOrientation.entries.map { it.flagValue to it.stringRes },
+        selected = orientation.flagValue,
+        onPick = { screenModel.onChangeOrientation(ReaderOrientation.fromPreference(it)) },
+    )
+    // KMK <--
 
     // KMK --> 69 mod P2
     androidx.compose.material3.TextButton(
@@ -93,41 +91,44 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
         onSelect = screenModel.preferences.navigationModePager::set,
         invertMode = pagerNavInverted,
         onSelectInvertMode = screenModel.preferences.pagerNavInverted::set,
+        // KMK -->
+        isStrip = false,
+        // KMK <--
     )
 
     val imageScaleType by screenModel.preferences.imageScaleType.collectAsState()
-    SettingsChipRow(MR.strings.pref_image_scale_type) {
-        ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
-            FilterChip(
-                selected = imageScaleType == index + 1,
-                onClick = { screenModel.preferences.imageScaleType.set(index + 1) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.pref_image_scale_type,
+        key = "pref_image_scale_type_key",
+        options = ReaderPreferences.ImageScaleType.mapIndexed { index, it -> index + 1 to it },
+        selected = imageScaleType,
+        onPick = screenModel.preferences.imageScaleType::set,
+    )
+    // KMK <--
 
     val zoomStart by screenModel.preferences.zoomStart.collectAsState()
-    SettingsChipRow(MR.strings.pref_zoom_start) {
-        ReaderPreferences.ZoomStart.mapIndexed { index, it ->
-            FilterChip(
-                selected = zoomStart == index + 1,
-                onClick = { screenModel.preferences.zoomStart.set(index + 1) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.pref_zoom_start,
+        key = "pref_zoom_start_key",
+        options = ReaderPreferences.ZoomStart.mapIndexed { index, it -> index + 1 to it },
+        selected = zoomStart,
+        onPick = screenModel.preferences.zoomStart::set,
+    )
+    // KMK <--
 
     // SY -->
     val pageLayout by screenModel.preferences.pageLayout.collectAsState()
-    SettingsChipRow(SYMR.strings.page_layout) {
-        ReaderPreferences.PageLayouts.mapIndexed { index, it ->
-            FilterChip(
-                selected = pageLayout == index,
-                onClick = { screenModel.preferences.pageLayout.set(index) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = SYMR.strings.page_layout,
+        key = "page_layout",
+        options = ReaderPreferences.PageLayouts.mapIndexed { index, it -> index to it },
+        selected = pageLayout,
+        onPick = screenModel.preferences.pageLayout::set,
+    )
+    // KMK <--
     // SY <--
 
     // KMK -->
@@ -208,15 +209,15 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     // KMK <--
 
     val centerMarginType by screenModel.preferences.centerMarginType.collectAsState()
-    SettingsChipRow(SYMR.strings.pref_center_margin) {
-        ReaderPreferences.CenterMarginTypes.mapIndexed { index, it ->
-            FilterChip(
-                selected = centerMarginType == index,
-                onClick = { screenModel.preferences.centerMarginType.set(index) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = SYMR.strings.pref_center_margin,
+        key = "center_margin_type",
+        options = ReaderPreferences.CenterMarginTypes.mapIndexed { index, it -> index to it },
+        selected = centerMarginType,
+        onPick = screenModel.preferences.centerMarginType::set,
+    )
+    // KMK <--
     // SY <--
 }
 
@@ -238,6 +239,9 @@ private fun WebtoonViewerSettings(
         onSelect = screenModel.preferences.navigationModeWebtoon::set,
         invertMode = webtoonNavInverted,
         onSelectInvertMode = screenModel.preferences.webtoonNavInverted::set,
+        // KMK -->
+        isStrip = true,
+        // KMK <--
     )
 
     // KMK -->
@@ -245,15 +249,15 @@ private fun WebtoonViewerSettings(
     val webtoonScaleType by webtoonScaleTypePref.collectAsState()
     val webtoonSmartScaleLongStripGap = screenModel.preferences.longStripGapSmartScale.get()
     if (readingMode != ReadingMode.CONTINUOUS_VERTICAL || webtoonSmartScaleLongStripGap) {
-        SettingsChipRow(KMR.strings.pref_webtoon_scale_type) {
-            ReaderPreferences.WebtoonScaleType.entries.forEach { scaleType ->
-                FilterChip(
-                    selected = webtoonScaleType == scaleType,
-                    onClick = { webtoonScaleTypePref.set(scaleType) },
-                    label = { Text(stringResource(scaleType.titleRes)) },
-                )
-            }
-        }
+        // KMK -->
+        Mod69PictureRow(
+            title = KMR.strings.pref_webtoon_scale_type,
+            key = "pref_webtoon_scale_type_key",
+            options = ReaderPreferences.WebtoonScaleType.entries.map { it to it.titleRes },
+            selected = webtoonScaleType,
+            onPick = webtoonScaleTypePref::set,
+        )
+        // KMK <--
     }
     // KMK <--
 
@@ -353,26 +357,33 @@ private fun TapZonesItems(
     onSelect: (Int) -> Unit,
     invertMode: ReaderPreferences.TappingInvertMode,
     onSelectInvertMode: (ReaderPreferences.TappingInvertMode) -> Unit,
+    // KMK -->
+    isStrip: Boolean,
+    // KMK <--
 ) {
-    SettingsChipRow(MR.strings.pref_viewer_nav) {
-        ReaderPreferences.TapZones.mapIndexed { index, it ->
-            FilterChip(
-                selected = selected == index,
-                onClick = { onSelect(index) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // KMK -->
+    val place = if (isStrip) "webtoon" else "pager"
+    val invertPlace = if (isStrip) "_webtoon" else ""
+    // KMK <--
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.pref_viewer_nav,
+        key = "reader_navigation_mode_$place",
+        options = ReaderPreferences.TapZones.mapIndexed { index, it -> index to it },
+        selected = selected,
+        onPick = onSelect,
+    )
+    // KMK <--
 
     if (selected != 5) {
-        SettingsChipRow(MR.strings.pref_read_with_tapping_inverted) {
-            ReaderPreferences.TappingInvertMode.entries.map {
-                FilterChip(
-                    selected = it == invertMode,
-                    onClick = { onSelectInvertMode(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
-        }
+        // KMK -->
+        Mod69PictureRow(
+            title = MR.strings.pref_read_with_tapping_inverted,
+            key = "reader_tapping_inverted$invertPlace",
+            options = ReaderPreferences.TappingInvertMode.entries.map { it to it.titleRes },
+            selected = invertMode,
+            onPick = onSelectInvertMode,
+        )
+        // KMK <--
     }
 }

@@ -16,6 +16,7 @@ import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import eu.kanade.presentation.more.settings.widget.mod69CardRow
 import eu.kanade.presentation.more.settings.widget.mod69IsSoftLook
 import kotlinx.coroutines.delay
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
 
@@ -32,7 +33,7 @@ fun PreferenceScreen(
 ) {
     val state = rememberLazyListState()
     // KMK -->
-    val isSoftLook = mod69IsSoftLook()
+    val isSoftLook = mod69IsSoftLook() || LocalMod69Expressive.current
     // KMK <--
     val highlightKey = SearchableSettings.highlightKey
     if (highlightKey != null) {

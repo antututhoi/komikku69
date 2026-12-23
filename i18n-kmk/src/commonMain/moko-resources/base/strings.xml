@@ -768,6 +768,8 @@
     <string name="mod69_background_custom_b">Blue</string>
     <string name="mod69_setup_off">Nothing</string>
     <string name="mod69_setup_keepgoing">Keep going</string>
+    <string name="mod69_text_places">Text on the page</string>
+    <string name="mod69_text_places_summary">Tap a place to choose what it shows</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>

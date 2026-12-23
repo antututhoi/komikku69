@@ -1,5 +1,8 @@
 package eu.kanade.presentation.reader.settings
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +37,6 @@ import androidx.compose.material.icons.outlined.ViewModule
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.ZoomIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -71,7 +73,6 @@ import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.HeadingItem
-import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -92,27 +93,23 @@ internal fun Mod69QuickPage(
     val strip = viewer is WebtoonViewer
 
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
-    SettingsChipRow(MR.strings.pref_category_reading_mode) {
-        ReadingMode.entries.map {
-            FilterChip(
-                selected = it == readingMode,
-                onClick = { screenModel.onChangeReadingMode(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
+    Mod69PictureRow(
+        title = MR.strings.pref_category_reading_mode,
+        key = "pref_default_reading_mode_key",
+        options = ReadingMode.entries.map { it.flagValue to it.stringRes },
+        selected = readingMode.flagValue,
+        onPick = { screenModel.onChangeReadingMode(ReadingMode.fromPreference(it)) },
+    )
 
     if (!strip) {
         val scale by prefs.imageScaleType.collectAsState()
-        SettingsChipRow(MR.strings.pref_image_scale_type) {
-            ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
-                FilterChip(
-                    selected = scale == index + 1,
-                    onClick = { prefs.imageScaleType.set(index + 1) },
-                    label = { Text(stringResource(it)) },
-                )
-            }
-        }
+        Mod69PictureRow(
+            title = MR.strings.pref_image_scale_type,
+            key = "pref_image_scale_type_key",
+            options = ReaderPreferences.ImageScaleType.mapIndexed { index, it -> index + 1 to it },
+            selected = scale,
+            onPick = prefs.imageScaleType::set,
+        )
     }
 
     HeadingItem(KMR.strings.mod69_panel_switches)
@@ -197,10 +194,15 @@ private fun Mod69SwitchTile(icon: ImageVector, title: StringResource, preference
 @Composable
 private fun Mod69Tile(icon: ImageVector, title: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val corner by animateDpAsState(
+        targetValue = if (selected) 24.dp else 12.dp,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "corner",
+    )
     Surface(
         color = if (selected) colors.primaryContainer else colors.surfaceContainerHighest,
         contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
         modifier = Modifier.fillMaxWidth(0.23f),
         onClick = onClick,
     ) {

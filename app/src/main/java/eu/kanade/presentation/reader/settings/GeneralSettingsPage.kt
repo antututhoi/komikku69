@@ -49,15 +49,15 @@ internal fun GeneralPage(screenModel: ReaderSettingsScreenModel) {
     val flashColorPref = screenModel.preferences.flashColor
     val flashColor by flashColorPref.collectAsState()
 
-    SettingsChipRow(MR.strings.pref_reader_theme) {
-        themes.map { (labelRes, value) ->
-            FilterChip(
-                selected = readerTheme == value,
-                onClick = { screenModel.preferences.readerTheme.set(value) },
-                label = { Text(stringResource(labelRes)) },
-            )
-        }
-    }
+    // KMK -->
+    Mod69PictureRow(
+        title = MR.strings.pref_reader_theme,
+        key = "pref_reader_theme_key",
+        options = themes.map { (name, value) -> value to name },
+        selected = readerTheme,
+        onPick = screenModel.preferences.readerTheme::set,
+    )
+    // KMK <--
     // KMK -->
     if (readerTheme == 4) eu.kanade.presentation.reader.Mod69BackgroundPicker(screenModel.preferences)
     // KMK <--

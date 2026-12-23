@@ -2,12 +2,14 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import cafe.adriel.voyager.core.screen.Screen
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.util.LocalBackPress
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 
 interface SearchableSettings : Screen {
 
@@ -25,13 +27,22 @@ interface SearchableSettings : Screen {
     @Composable
     override fun Content() {
         val handleBack = LocalBackPress.current
-        PreferenceScaffold(
-            titleRes = getTitleRes(),
-            onBackPressed = if (handleBack != null) handleBack::invoke else null,
-            actions = { AppBarAction() },
-            itemsProvider = { getPreferences() },
-        )
+        // KMK -->
+        CompositionLocalProvider(LocalMod69Expressive provides mod69Expressive) {
+            // KMK <--
+            PreferenceScaffold(
+                titleRes = getTitleRes(),
+                onBackPressed = if (handleBack != null) handleBack::invoke else null,
+                actions = { AppBarAction() },
+                itemsProvider = { getPreferences() },
+            )
+        }
     }
+
+    // KMK -->
+    /** 69 mod: the newer look with rounded groups, short buttons and thick sliders. */
+    val mod69Expressive: Boolean get() = false
+    // KMK <--
 
     // SY -->
     fun isEnabled(): Boolean = true

@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import tachiyomi.presentation.core.components.LocalMod69Expressive
+import tachiyomi.presentation.core.components.Mod69Switch
 
 @Composable
 fun SwitchPreferenceWidget(
@@ -34,6 +36,12 @@ fun SwitchPreferenceWidget(
         subtitle = subtitle,
         icon = icon,
         widget = {
+            // KMK -->
+            if (LocalMod69Expressive.current) {
+                Mod69Switch(checked = checked, modifier = Modifier.padding(start = TrailingWidgetBuffer))
+                return@TextPreferenceWidget
+            }
+            // KMK <--
             Switch(
                 checked = checked,
                 onCheckedChange = null,

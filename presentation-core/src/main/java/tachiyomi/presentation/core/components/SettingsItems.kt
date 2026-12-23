@@ -148,6 +148,22 @@ fun CheckboxItem(label: String, pref: Preference<Boolean>) {
 
 @Composable
 fun CheckboxItem(label: String, checked: Boolean, onClick: () -> Unit) {
+    // KMK -->
+    if (LocalMod69Expressive.current) {
+        Row(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .fillMaxWidth()
+                .padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = SettingsItemsPaddings.Vertical),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Mod69Switch(checked = checked)
+        }
+        return
+    }
+    // KMK <--
     BaseSettingsItem(
         label = label,
         widget = {
@@ -254,6 +270,9 @@ fun BaseSliderItem(
             },
             valueRange = valueRange,
             steps = steps,
+            // KMK -->
+            isThick = LocalMod69Expressive.current,
+            // KMK <--
         )
     }
 }

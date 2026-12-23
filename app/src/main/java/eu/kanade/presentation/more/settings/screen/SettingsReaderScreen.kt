@@ -37,6 +37,10 @@ object SettingsReaderScreen : SearchableSettings {
     @Composable
     override fun getTitleRes() = MR.strings.pref_category_reader
 
+    // KMK -->
+    override val mod69Expressive get() = true
+    // KMK <--
+
     @Composable
     override fun getPreferences(): List<Preference> {
         val readerPref = remember { Injekt.get<ReaderPreferences>() }
@@ -945,7 +949,9 @@ object SettingsReaderScreen : SearchableSettings {
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.centerMarginType,
                     entries = ReaderPreferences.CenterMarginTypes
-                        .mapIndexed { index, it -> index + 1 to stringResource(it) }
+                        // KMK --> the saved numbers start at 0, like in the reader's own panel
+                        .mapIndexed { index, it -> index to stringResource(it) }
+                        // KMK <--
                         .toMap()
                         .toImmutableMap(),
                     title = stringResource(SYMR.strings.center_margin),

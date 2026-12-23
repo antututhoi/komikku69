@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.widget.Mod69TextPlacesPreference
 import eu.kanade.presentation.reader.Mod69BackgroundPicker
 import eu.kanade.presentation.reader.Mod69BarFunctionsPreference
 import eu.kanade.presentation.reader.Mod69KeysPreference
@@ -176,25 +177,16 @@ internal fun mod69TextGroup(prefs: ReaderPreferences): Preference.PreferenceGrou
         "battery" to stringResource(KMR.strings.mod69_slot_battery),
         "clock_battery" to stringResource(KMR.strings.mod69_slot_clock_battery),
     )
-    val slots = listOf(
-        "tl" to KMR.strings.mod69_slot_tl,
-        "tc" to KMR.strings.mod69_slot_tc,
-        "tr" to KMR.strings.mod69_slot_tr,
-        "bl" to KMR.strings.mod69_slot_bl,
-        "bc" to KMR.strings.mod69_slot_bc,
-        "br" to KMR.strings.mod69_slot_br,
-    ).map { (place, title) ->
-        Preference.PreferenceItem.ListPreference(
-            preference = prefs.mod69Slot(place),
-            entries = choices,
-            title = stringResource(title),
-            enabled = on,
-        )
-    }
     return Preference.PreferenceGroup(
         title = stringResource(KMR.strings.mod69_group_text),
         preferenceItems = (
-            slots + listOf<Preference.PreferenceItem<out Any, out Any>>(
+            listOf(
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(KMR.strings.mod69_text_places),
+                ) {
+                    Mod69TextPlacesPreference(prefs, choices)
+                },
+            ).filter { on } + listOf<Preference.PreferenceItem<out Any, out Any>>(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = prefs.mod69HeaderFades(),
                     title = stringResource(KMR.strings.mod69_header_top),

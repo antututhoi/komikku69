@@ -8,6 +8,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -19,6 +20,7 @@ import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -66,24 +68,28 @@ fun ReaderSettingsDialog(
                 onHideMenus()
             }
             if (page == 4) {
-                Mod69AllSettingsPage()
+                CompositionLocalProvider(LocalMod69Expressive provides true) { Mod69AllSettingsPage() }
                 return@TabbedDialog
             }
             // KMK <--
 
-            Column(
-                modifier = Modifier
-                    .padding(vertical = TabbedDialogPaddings.Vertical)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                when (page) {
-                    // KMK -->
-                    0 -> Mod69QuickPage(screenModel, onMod69Function)
-                    1 -> ReadingModePage(screenModel, onMod69EditZones = { onMod69Function(Mod69ReaderFunction.TOUCH_EDITOR) })
-                    2 -> GeneralPage(screenModel)
-                    3 -> ColorFilterPage(screenModel)
-                    5 -> Mod69PlacesPage(screenModel, onMod69OpenPage, onMod69OpenEntry)
-                    // KMK <--
+            // KMK -->
+            CompositionLocalProvider(LocalMod69Expressive provides true) {
+                // KMK <--
+                Column(
+                    modifier = Modifier
+                        .padding(vertical = TabbedDialogPaddings.Vertical)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    when (page) {
+                        // KMK -->
+                        0 -> Mod69QuickPage(screenModel, onMod69Function)
+                        1 -> ReadingModePage(screenModel, onMod69EditZones = { onMod69Function(Mod69ReaderFunction.TOUCH_EDITOR) })
+                        2 -> GeneralPage(screenModel)
+                        3 -> ColorFilterPage(screenModel)
+                        5 -> Mod69PlacesPage(screenModel, onMod69OpenPage, onMod69OpenEntry)
+                        // KMK <--
+                    }
                 }
             }
         }

@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -16,10 +17,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.BasePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.ConnectionPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.Mod69Picture
+import eu.kanade.presentation.more.settings.widget.Mod69PictureOptions
+import eu.kanade.presentation.more.settings.widget.Mod69ShortOptions
 import eu.kanade.presentation.more.settings.widget.MultiSelectListPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.PrefsVerticalPadding
@@ -29,6 +34,7 @@ import eu.kanade.presentation.more.settings.widget.TitleFontSize
 import eu.kanade.presentation.more.settings.widget.TrackingPreferenceWidget
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.BaseSliderItem
+import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.util.collectAsState
 
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
@@ -104,6 +110,38 @@ internal fun PreferenceItem(
             }
             is Preference.PreferenceItem.ListPreference<*> -> {
                 val value by item.preference.collectAsState()
+                // KMK --> 69 mod: pictures or short buttons instead of a list in a window
+                val picture = Mod69Picture.of(item.preference.key())
+                val isShort = LocalMod69Expressive.current && item.entries.size in 2..9 && item.entries.values.all { it.length <= 7 }
+                if (picture != null || isShort) {
+                    val pick: (Any?) -> Unit = { newValue ->
+                        scope.launch { if (item.internalOnValueChanged(newValue!!)) item.internalSet(newValue) }
+                    }
+                    val note = item.subtitle?.takeIf { it.startsWith("%s · ") }?.removePrefix("%s · ")
+                        ?: item.subtitle?.takeIf { "%s" !in it }
+                    BasePreferenceWidget(
+                        title = item.title,
+                        subcomponent = {
+                            val space = Modifier.padding(start = PrefsHorizontalPadding, end = PrefsHorizontalPadding, top = 12.dp)
+                            if (note != null) {
+                                Text(
+                                    text = note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
+                                )
+                            }
+                            val options: List<Pair<Any?, String>> = item.entries.map { it.key to it.value }
+                            if (picture != null) {
+                                Mod69PictureOptions(options, value, picture, pick, space)
+                            } else {
+                                Mod69ShortOptions(options, value, pick, space)
+                            }
+                        },
+                    )
+                    return@StatusWrapper
+                }
+                // KMK <--
                 ListPreferenceWidget(
                     value = value,
                     title = item.title,
