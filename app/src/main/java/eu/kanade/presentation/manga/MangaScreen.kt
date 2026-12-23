@@ -670,13 +670,7 @@ private fun MangaScreenSmallImpl(
                                 },
                                 chapters = remember(chapters) { chapters.map { it.chapter } },
                                 onCoverClick = onCoverClicked,
-                                onLibraryClick = {
-                                    if (state.manga.favorite && onEditCategoryClicked != null) {
-                                        onEditCategoryClicked()
-                                    } else {
-                                        onAddToLibraryClicked()
-                                    }
-                                },
+                                onLibraryClick = onAddToLibraryClicked,
                                 onLibraryLongClick = onEditCategoryClicked,
                                 onSourceClick = onSourceClick,
                                 onAuthorClick = { onSearch(it, true) },
