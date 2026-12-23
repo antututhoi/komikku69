@@ -26,10 +26,14 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Rotate90DegreesCw
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.ViewModule
 import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Wallpaper
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -158,9 +162,18 @@ internal fun Mod69QuickPage(
             Icons.Outlined.AutoAwesome to Mod69ReaderFunction.SHARPEN,
             Icons.Outlined.BookmarkAdd to Mod69ReaderFunction.BOOKMARK_PAGE,
             Icons.Outlined.Refresh to Mod69ReaderFunction.RETRY,
+            Icons.Outlined.ZoomIn to Mod69ReaderFunction.MAGNIFIER,
+            Icons.Outlined.Rotate90DegreesCw to Mod69ReaderFunction.ROTATE_PAGE,
+            Icons.Outlined.Wallpaper to Mod69ReaderFunction.WALLPAPER,
+            Icons.Outlined.Tune to Mod69ReaderFunction.PRESETS,
         ).forEach { (icon, function) ->
             Mod69Tile(icon, stringResource(function.titleRes), selected = false) { onFunction(function) }
         }
+    }
+
+    manga?.let {
+        HeadingItem(KMR.strings.mod69_crop_hand)
+        eu.kanade.presentation.reader.Mod69ManualCropSliders(prefs, it.id)
     }
 }
 

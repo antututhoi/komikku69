@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import eu.kanade.tachiyomi.ui.reader.viewer.Mod69PageAdjust
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
@@ -145,6 +146,11 @@ class PagerPageHolder(
         return true
     }
 
+    /** 69 mod P5: shows the page again after it was turned or mirrored. */
+    fun mod69Reload() {
+        scope.launch { setImage() }
+    }
+
     private fun mod69RemovePreview() {
         mod69Preview?.let { removeView(it) }
         mod69Preview = null
@@ -250,6 +256,9 @@ class PagerPageHolder(
         val streamFn = page.stream ?: return
         val streamFn2 = extraPage?.stream
 
+        // KMK -->
+        var levels: FloatArray? = null
+        // KMK <--
         try {
             val (source, isAnimated, background) = withIOContext {
                 streamFn().buffered(16).use { source ->
@@ -265,6 +274,10 @@ class PagerPageHolder(
                         } else {
                             mergePages(Buffer().readFrom(source), source2?.let { Buffer().readFrom(it) })
                         }
+                            // KMK --> 69 mod P5 / P8
+                            .let { Mod69PageAdjust.apply(page, it) }
+                        levels = Mod69PageAdjust.levels(itemSource)
+                        // KMK <--
                         // SY <--
                         val isAnimated = ImageUtil.isAnimatedAndSupported(itemSource)
                         val background = if (!isAnimated && viewer.config.automaticBackground) {
@@ -290,9 +303,14 @@ class PagerPageHolder(
                         disableZoomIn = viewer.config.disableZoomIn,
                         doubleTapZoom = viewer.config.doubleTapZoom,
                         landscapeZoomScaleType = viewer.config.landscapeZoomScaleType,
+                        mod69RightToLeft = viewer is R2LPagerViewer,
                         // KMK <--
                     ),
                 )
+                // KMK -->
+                mod69Levels = levels
+                mod69SetFlip(Mod69PageAdjust.isMirrored(page), Mod69PageAdjust.isFlipped(page))
+                // KMK <--
                 if (!isAnimated) {
                     pageBackground = background
                 }
@@ -399,7 +417,16 @@ class PagerPageHolder(
         imageSource.close()
         imageSource2.close()
 
-        return ImageUtil.mergeBitmaps(imageBitmap, imageBitmap2, isLTR, centerMargin, viewer.config.pageCanvasColor) {
+        return ImageUtil.mergeBitmaps(
+            imageBitmap,
+            imageBitmap2,
+            isLTR,
+            centerMargin,
+            viewer.config.pageCanvasColor,
+            // KMK -->
+            uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69PageShadow().get(),
+            // KMK <--
+        ) {
             updateProgress(it)
         }
     }

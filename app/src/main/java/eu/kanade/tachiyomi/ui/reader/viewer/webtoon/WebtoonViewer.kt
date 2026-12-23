@@ -72,11 +72,22 @@ class WebtoonViewer(
     /**
      * Distance to scroll when the user taps on one side of the recycler view.
      */
+    // KMK --> 69 mod P5: the step per tap can be chosen
+    private val mod69Step = readerPreferences.mod69WalkDistance().let { if (it.isSet()) it.get() else 75 }
     private val scrollDistance = if (mod69Sideways != null) {
-        activity.resources.displayMetrics.widthPixels * 3 / 4
+        activity.resources.displayMetrics.widthPixels * mod69Step / 100
     } else {
-        activity.resources.displayMetrics.heightPixels * 3 / 4
+        activity.resources.displayMetrics.heightPixels * mod69Step / 100
     }
+
+    /** Space between the pages of "Long strip with gaps". */
+    val mod69Gap = (readerPreferences.mod69StripGap().get() * activity.resources.displayMetrics.density).toInt()
+
+    /** P3: moves on a little, used while a page-turn zone is held. */
+    fun mod69ScrollALittle(pixels: Int) {
+        if (mod69Sideways != null) recycler.scrollBy(pixels * mod69Direction, 0) else recycler.scrollBy(0, pixels)
+    }
+    // KMK <--
 
     /**
      * Layout manager of the recycler view.
@@ -193,6 +204,7 @@ class WebtoonViewer(
                     activity.mod69RunFunction(function)
                     return@f true
                 }
+                if (function == null && activity.mod69StartHold(config.navigator.getAction(mod69PositionOf(event)))) return@f true
             }
             // KMK <--
             if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {

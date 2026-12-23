@@ -103,7 +103,10 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69Keys
 import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
+import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchHelper
+import eu.kanade.tachiyomi.ui.reader.viewer.Mod69ColorTools
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
@@ -125,6 +128,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -138,6 +142,7 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.UrlUtils
 import tachiyomi.core.common.util.system.logcat
@@ -391,6 +396,8 @@ open class ReaderActivity : BaseActivity() {
                         mangaTitle = state.manga?.title,
                         chapterName = state.currentChapter?.chapter?.name,
                         chapterPosition = remember(state.currentChapter) { viewModel.mod69ChapterPosition() },
+                        page = state.currentPage,
+                        pages = state.totalPages,
                     )
                     eu.kanade.presentation.reader.Mod69ZoomButtons(
                         readerPreferences = readerPreferences,
@@ -411,6 +418,7 @@ open class ReaderActivity : BaseActivity() {
                         readerPreferences = readerPreferences,
                         onClick = { toggleMenu() },
                         onLongClick = { mod69ThumbsOpen = true },
+                        onDoubleClick = { mod69RunFunction(Mod69ReaderFunction.SHOW_ZONES) },
                     )
                 }
                 val mod69Preview by readerPreferences.mod69SliderPreview().collectAsState()
@@ -467,6 +475,19 @@ open class ReaderActivity : BaseActivity() {
                         },
                         rightToLeft = state.viewer is eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer,
                         onDone = ::mod69CloseEditor,
+                    )
+                }
+                eu.kanade.presentation.reader.Mod69TouchOverlays(mod69Touch)
+                if (mod69PresetsOpen) {
+                    eu.kanade.presentation.reader.Mod69PresetsDialog(readerPreferences) { mod69PresetsOpen = false }
+                }
+                mod69WallpaperPage?.let { page ->
+                    eu.kanade.presentation.reader.Mod69WallpaperDialog(
+                        onPick = {
+                            mod69WallpaperPage = null
+                            mod69SetWallpaper(page, it)
+                        },
+                        onDismissRequest = { mod69WallpaperPage = null },
                     )
                 }
                 if (mod69GotoOpen) {
@@ -788,6 +809,15 @@ open class ReaderActivity : BaseActivity() {
      * Dispatches a key event. If the viewer doesn't handle it, call the default implementation.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // KMK --> 69 mod P3: keys with a function of their own come first
+        if (!viewModel.state.value.menuVisible && !mod69EditorOpen) {
+            Mod69Keys.parse(readerPreferences.mod69Keys().get())[event.keyCode]?.let { function ->
+                val turnsPages = function == Mod69ReaderFunction.NEXT || function == Mod69ReaderFunction.PREV
+                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || turnsPages)) mod69RunFunction(function)
+                return true
+            }
+        }
+        // KMK <--
         // KMK --> 69 mod N11: game controller buttons turn pages (R1 / A next, L1 / B previous, Start menu)
         val mapped = when (event.keyCode) {
             KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_PAGE_DOWN
@@ -803,6 +833,28 @@ open class ReaderActivity : BaseActivity() {
         val handled = viewModel.state.value.viewer?.handleKeyEvent(event) ?: false
         return handled || super.dispatchKeyEvent(event)
     }
+
+    // KMK --> 69 mod P3 / P6
+    val mod69Touch by lazy { eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchHelper(this, readerPreferences) }
+
+    fun mod69StartHold(region: eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion): Boolean =
+        !viewModel.state.value.menuVisible && mod69Touch.startHold(region)
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val isFree = !viewModel.state.value.menuVisible && viewModel.state.value.dialog == null && !mod69EditorOpen
+        return when (mod69Touch.onTouch(ev, isFree)) {
+            Mod69TouchHelper.Result.PASS -> super.dispatchTouchEvent(ev)
+            Mod69TouchHelper.Result.TAKE -> true
+            Mod69TouchHelper.Result.TAKE_AND_CANCEL -> {
+                val cancel = MotionEvent.obtain(ev)
+                cancel.action = MotionEvent.ACTION_CANCEL
+                super.dispatchTouchEvent(cancel)
+                cancel.recycle()
+                true
+            }
+        }
+    }
+    // KMK <--
 
     /**
      * Dispatches a generic motion event. If the viewer doesn't handle it, call the default
@@ -986,7 +1038,9 @@ open class ReaderActivity : BaseActivity() {
                             ) {
                                 viewModel.state.value.viewer.let { v ->
                                     when (v) {
-                                        is PagerViewer -> v.moveToNext()
+                                        // KMK --> 69 mod P7: random order / start again at the end
+                                        is PagerViewer -> if (!mod69SlideJump()) v.moveToNext()
+                                        // KMK <--
                                         is WebtoonViewer -> {
                                             if (readerPreferences.smoothAutoScroll.get()) {
                                                 v.linearScroll(interval)
@@ -1146,7 +1200,9 @@ open class ReaderActivity : BaseActivity() {
         if (visible) {
             windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
         } else if (readerPreferences.fullscreen.get()) {
-            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+            // KMK -->
+            windowInsetsController.hide(mod69HiddenBars())
+            // KMK <--
         }
     }
 
@@ -1380,6 +1436,44 @@ open class ReaderActivity : BaseActivity() {
     private var mod69NamedChapter: Long? = null
     private var mod69EditorOpen by mutableStateOf(false)
     private var mod69GotoOpen by mutableStateOf(false)
+    private var mod69PresetsOpen by mutableStateOf(false)
+    private var mod69WallpaperPage by mutableStateOf<ReaderPage?>(null)
+
+    /** The system bars that full screen hides. */
+    private fun mod69HiddenBars() = when (readerPreferences.mod69FullKind().get()) {
+        "status" -> WindowInsetsCompat.Type.statusBars()
+        "nav" -> WindowInsetsCompat.Type.navigationBars()
+        else -> WindowInsetsCompat.Type.systemBars()
+    }
+
+    /** One step of the automatic page turning. False = just turn to the next page. */
+    private fun mod69SlideJump(): Boolean {
+        val state = viewModel.state.value
+        val last = state.currentChapter?.pages?.lastIndex ?: return false
+        val now = state.currentPage - 1
+        if (last < 1) return false
+        if (readerPreferences.mod69SlideRandom().get()) {
+            moveToPageIndex((0..last).filter { it != now }.random())
+            return true
+        }
+        if (readerPreferences.mod69SlideRepeat().get() && now >= last) {
+            moveToPageIndex(0)
+            return true
+        }
+        return false
+    }
+
+    private fun mod69SetWallpaper(page: ReaderPage, where: Int) {
+        val stream = page.stream ?: return
+        lifecycleScope.launch {
+            val done = withIOContext {
+                runCatching {
+                    stream().use { android.app.WallpaperManager.getInstance(applicationContext).setStream(it, null, true, where) }
+                }.isSuccess
+            }
+            toast(if (done) KMR.strings.mod69_wall_done else KMR.strings.mod69_wall_failed)
+        }
+    }
 
     private fun mod69CloseEditor() {
         mod69EditorOpen = false
@@ -1405,11 +1499,21 @@ open class ReaderActivity : BaseActivity() {
             p.mod69SidewaysStrip().changes().drop(1),
             p.mod69PageFilter().changes().drop(1),
             p.mod69MaxZoom().changes().drop(1),
+            p.mod69FilterStrength().changes().drop(1),
+            p.mod69Levels().changes().drop(1),
+            p.mod69ManualCrop().changes().drop(1),
+            p.mod69TurnSpeed().changes().drop(1),
+            p.mod69WalkDistance().changes().drop(1),
+            p.mod69StripGap().changes().drop(1),
+            p.mod69PageShadow().changes().drop(1),
+            p.mod69Background().changes().drop(1).filter { p.readerTheme.get() == 4 },
             p.mod69ProgressivePages().changes().drop(1),
             p.mod69LowMemory().changes().drop(1),
             p.longStripGapSmartScale.changes().drop(1),
             p.readerHideThreshold.changes().drop(1),
         )
+            // sliders and presets change many times in a row, build the pages once
+            .mapLatest { delay(120) }
             .onEach {
                 val chapters = viewModel.state.value.viewerChapters ?: return@onEach
                 chapters.currChapter.requestedPage = (viewModel.state.value.currentPage - 1).coerceAtLeast(0)
@@ -1419,6 +1523,16 @@ open class ReaderActivity : BaseActivity() {
             .launchIn(lifecycleScope)
         p.mod69CutoutAvoidSideways().changes().drop(1)
             .onEach { updateViewerInset(p.fullscreen.get(), p.drawUnderCutout.get()) }
+            .launchIn(lifecycleScope)
+        p.mod69FullKind().changes().drop(1)
+            .onEach {
+                updateViewerInset(p.fullscreen.get(), p.drawUnderCutout.get())
+                windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+                if (p.fullscreen.get() && !viewModel.state.value.menuVisible) windowInsetsController.hide(mod69HiddenBars())
+            }
+            .launchIn(lifecycleScope)
+        combine(p.mod69Gesture().changes(), p.mod69SwipeDistance().changes()) { _, _ -> }
+            .onEach { (viewModel.state.value.viewer as? PagerViewer)?.mod69ReadGestures() }
             .launchIn(lifecycleScope)
     }
 
@@ -1498,8 +1612,8 @@ open class ReaderActivity : BaseActivity() {
         when (function) {
             Mod69ReaderFunction.NOTHING -> Unit
             Mod69ReaderFunction.MENU -> toggleMenu()
-            Mod69ReaderFunction.NEXT -> pager?.moveToNext() ?: strip?.scrollDown()
-            Mod69ReaderFunction.PREV -> pager?.moveToPrevious() ?: strip?.scrollUp()
+            Mod69ReaderFunction.NEXT -> pager?.mod69Next() ?: strip?.scrollDown()
+            Mod69ReaderFunction.PREV -> pager?.mod69Previous() ?: strip?.scrollUp()
             Mod69ReaderFunction.LEFT -> pager?.mod69MoveLeft() ?: strip?.scrollUp()
             Mod69ReaderFunction.RIGHT -> pager?.mod69MoveRight() ?: strip?.scrollDown()
             Mod69ReaderFunction.FIRST -> jump(-pages.size)
@@ -1545,8 +1659,8 @@ open class ReaderActivity : BaseActivity() {
                 bookmarkPage(onlyAdd = true)
                 finish()
             }
-            Mod69ReaderFunction.ZOOM_IN -> zoom(1.5f)
-            Mod69ReaderFunction.ZOOM_OUT -> zoom(1f / 1.5f)
+            Mod69ReaderFunction.ZOOM_IN -> zoom(readerPreferences.mod69ZoomStep().get() / 100f)
+            Mod69ReaderFunction.ZOOM_OUT -> zoom(100f / readerPreferences.mod69ZoomStep().get())
             Mod69ReaderFunction.FIT_SCREEN -> scale(1)
             Mod69ReaderFunction.FIT_STRETCH -> scale(2)
             Mod69ReaderFunction.FIT_WIDTH -> scale(3)
@@ -1620,6 +1734,34 @@ open class ReaderActivity : BaseActivity() {
                 mod69RefreshPages(it.index)
             }
             Mod69ReaderFunction.RETRY -> exhRetryAll()
+            Mod69ReaderFunction.MAGNIFIER -> {
+                setMenuVisibility(false)
+                mod69Touch.startMagnifier()
+            }
+            Mod69ReaderFunction.BALLOON -> mod69Touch.findBalloon()
+            Mod69ReaderFunction.ROTATE_PAGE,
+            Mod69ReaderFunction.FLIP_H,
+            Mod69ReaderFunction.FLIP_V,
+            -> if (pager == null || page == null) {
+                toast(KMR.strings.mod69_only_paged)
+            } else {
+                val adjust = eu.kanade.tachiyomi.ui.reader.viewer.Mod69PageAdjust
+                when (function) {
+                    Mod69ReaderFunction.ROTATE_PAGE -> adjust.rotate(page)
+                    Mod69ReaderFunction.FLIP_H -> adjust.mirror(page)
+                    else -> adjust.flip(page)
+                }
+                pager.mod69ReloadPage(page)
+            }
+            Mod69ReaderFunction.WALLPAPER -> mod69WallpaperPage = page
+            Mod69ReaderFunction.DAY_NIGHT -> {
+                val dark = !isNightMode()
+                val theme = if (dark) eu.kanade.domain.ui.model.ThemeMode.DARK else eu.kanade.domain.ui.model.ThemeMode.LIGHT
+                uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>().themeMode.set(theme)
+                eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode(theme)
+            }
+            Mod69ReaderFunction.COLOR_TOOLS -> switch(readerPreferences.mod69ColorOn())
+            Mod69ReaderFunction.PRESETS -> mod69PresetsOpen = true
         }
     }
     // KMK <--
@@ -1828,6 +1970,18 @@ open class ReaderActivity : BaseActivity() {
         }
             ?: Insets.NONE
 
+        // KMK --> 69 mod P7: a bar that stays visible in full screen must not cover the page
+        val shown = when (readerPreferences.mod69FullKind().get()) {
+            "status" -> WindowInsetsCompat.Type.navigationBars()
+            "nav" -> WindowInsetsCompat.Type.statusBars()
+            else -> null
+        }
+        if (fullscreen && shown != null) {
+            val bar = Insets.max(insets, windowInsets?.getInsets(shown) ?: Insets.NONE)
+            setPadding(bar.left, bar.top, bar.right, bar.bottom)
+            return
+        }
+        // KMK <--
         setPadding(insets.left, insets.top, insets.right, insets.bottom)
     }
 
@@ -1843,6 +1997,9 @@ open class ReaderActivity : BaseActivity() {
                         if (grayscale) {
                             setSaturation(0f)
                         }
+                        // KMK --> 69 mod P4
+                        Mod69ColorTools.matrix(readerPreferences)?.let(::postConcat)
+                        // KMK <--
                         if (invertedColors) {
                             postConcat(
                                 ColorMatrix(
@@ -1866,13 +2023,18 @@ open class ReaderActivity : BaseActivity() {
          * Initializes the reader subscriptions.
          */
         init {
-            readerPreferences.readerTheme.changes()
+            // KMK -->
+            combine(readerPreferences.readerTheme.changes(), readerPreferences.mod69Background().changes()) { theme, _ -> theme }
+                // KMK <--
                 .onEach { theme ->
                     binding.readerContainer.setBackgroundColor(
                         when (theme) {
                             0 -> Color.WHITE
                             2 -> grayBackgroundColor
                             3 -> automaticBackgroundColor()
+                            // KMK -->
+                            4 -> readerPreferences.mod69Background().get()
+                            // KMK <--
                             else -> Color.BLACK
                         },
                     )
@@ -1894,7 +2056,10 @@ open class ReaderActivity : BaseActivity() {
             combine(
                 readerPreferences.grayscale.changes(),
                 readerPreferences.invertedColors.changes(),
-            ) { grayscale, invertedColors -> grayscale to invertedColors }
+                // KMK -->
+                Mod69ColorTools.changes(readerPreferences),
+            ) { grayscale, invertedColors, _ -> grayscale to invertedColors }
+                // KMK <--
                 .onEach { (grayscale, invertedColors) ->
                     setLayerPaint(grayscale, invertedColors)
                 }
@@ -2019,7 +2184,11 @@ open class ReaderActivity : BaseActivity() {
             viewModel.setBrightnessOverlayValue(value)
         }
         private fun setLayerPaint(grayscale: Boolean, invertedColors: Boolean) {
-            val paint = if (grayscale || invertedColors) getCombinedPaint(grayscale, invertedColors) else null
+            // KMK -->
+            val mod69Colours = Mod69ColorTools.matrix(readerPreferences) != null
+            Mod69ColorTools.applyShader(binding.viewerContainer, readerPreferences)
+            val paint = if (grayscale || invertedColors || mod69Colours) getCombinedPaint(grayscale, invertedColors) else null
+            // KMK <--
             binding.viewerContainer.setLayerType(LAYER_TYPE_HARDWARE, paint)
         }
     }

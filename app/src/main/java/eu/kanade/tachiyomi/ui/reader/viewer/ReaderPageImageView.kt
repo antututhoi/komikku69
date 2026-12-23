@@ -70,6 +70,102 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     private var config: Config? = null
 
+    // KMK --> 69 mod P4 / P5
+    private val mod69Prefs by lazy { Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>() }
+
+    /** Automatic correction of this page, see [Mod69PageAdjust.levels]. */
+    var mod69Levels: FloatArray? = null
+        set(value) {
+            field = value
+            (pageView as? SubsamplingScaleImageView)?.let(::mod69ApplyFilter)
+        }
+
+    private fun mod69ApplyFilter(view: View) = Mod69PageFilter.apply(
+        view,
+        mod69Prefs.mod69PageFilter().get(),
+        mod69Prefs.mod69FilterStrength().get(),
+        mod69Levels,
+    )
+
+    fun mod69SetFlip(mirrored: Boolean, flipped: Boolean) {
+        pageView?.scaleX = if (mirrored) -1f else 1f
+        pageView?.scaleY = if (flipped) -1f else 1f
+    }
+
+    // a zoomed page that only moves sideways or only up and down
+    private var mod69Down: PointF? = null
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val lock = if (isWebtoon) "free" else mod69Prefs.mod69ForceMove().get()
+        if (lock == "free") return super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) mod69Down = PointF(ev.x, ev.y)
+        val view = pageView as? SubsamplingScaleImageView
+        val down = mod69Down
+        if (ev.pointerCount > 1) mod69Down = null
+        if (view != null && view.isReady && down != null && ev.pointerCount == 1 && view.scale > view.minScale * 1.01f) {
+            if (lock == "h") ev.setLocation(ev.x, down.y) else ev.setLocation(down.x, ev.y)
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    /** Where a page starts (or ends, when coming from the page after it), and how much it is zoomed. */
+    private fun SubsamplingScaleImageView.mod69Place(forward: Boolean) {
+        val config = config ?: return
+        if (isWebtoon) return
+        val walk = mod69Prefs.mod69Walk().get()
+        val factor = if (mod69Prefs.mod69FixedZoom().get()) mod69ZoomFactor else 1f
+        if (walk == "off" && factor <= 1.01f) return
+        val target = if (factor > 1.01f) (minScale * factor).coerceAtMost(maxScale) else scale
+        val point = when (walk) {
+            "off" -> when (config.zoomStartPosition) {
+                ZoomStartPosition.LEFT -> PointF(0f, 0f)
+                ZoomStartPosition.RIGHT -> PointF(sWidth.toFloat(), 0f)
+                ZoomStartPosition.CENTER -> PointF(sWidth / 2f, 0f)
+            }
+            "down" -> PointF(sWidth / 2f, if (forward) 0f else sHeight.toFloat())
+            else -> PointF(
+                if (forward == config.mod69RightToLeft) sWidth.toFloat() else 0f,
+                if (forward) 0f else sHeight.toFloat(),
+            )
+        }
+        setScaleAndCenter(target, point)
+    }
+
+    /** One step over the page. False when its end is reached (then the page turns). */
+    fun mod69WalkStep(forward: Boolean): Boolean {
+        val view = pageView as? SubsamplingScaleImageView ?: return false
+        val config = config ?: return false
+        val walk = mod69Prefs.mod69Walk().get()
+        if (walk == "off" || !view.isReady) return false
+        val center = view.center ?: return false
+        val part = mod69Prefs.mod69WalkDistance().get() / 100f
+        val halfW = view.width / view.scale / 2f
+        val halfH = view.height / view.scale / 2f
+        val x = Walk(center.x, halfW, view.sWidth.toFloat(), part, reversed = config.mod69RightToLeft == forward)
+        val y = Walk(center.y, halfH, view.sHeight.toFloat(), part, reversed = !forward)
+        val target = when {
+            walk == "down" -> if (y.isAtEnd) return false else PointF(center.x, y.next)
+            walk == "rows" && !x.isAtEnd -> PointF(x.next, center.y)
+            walk == "rows" && !y.isAtEnd -> PointF(x.start, y.next)
+            walk == "cols" && !y.isAtEnd -> PointF(center.x, y.next)
+            walk == "cols" && !x.isAtEnd -> PointF(x.next, y.start)
+            else -> return false
+        }
+        view.animateCenter(target)?.withEasing(EASE_OUT_QUAD)?.withDuration(200)?.withInterruptible(true)?.start()
+        return true
+    }
+
+    /** One direction of the walk: from [start] in steps to the end. */
+    private class Walk(now: Float, half: Float, size: Float, part: Float, reversed: Boolean) {
+        private val low = minOf(half, size / 2f)
+        private val high = maxOf(size - half, size / 2f)
+        val start = if (reversed) high else low
+        private val end = if (reversed) low else high
+        val isAtEnd = kotlin.math.abs(now - end) < 2f
+        val next = (if (reversed) now - half * 2f * part else now + half * 2f * part).coerceIn(low, high)
+    }
+    // KMK <--
+
     var onImageLoaded: (() -> Unit)? = null
     var onImageLoadError: ((Throwable?) -> Unit)? = null
     var onScaleChanged: ((newScale: Float) -> Unit)? = null
@@ -106,12 +202,18 @@ open class ReaderPageImageView @JvmOverloads constructor(
             if (this == null) return
             if (isReady) {
                 landscapeZoom(forward)
+                // KMK -->
+                mod69Place(forward)
+                // KMK <--
             } else {
                 setOnImageEventListener(
                     object : SubsamplingScaleImageView.DefaultOnImageEventListener() {
                         override fun onReady() {
                             setupZoom(config)
                             landscapeZoom(forward)
+                            // KMK -->
+                            mod69Place(forward)
+                            // KMK <--
                             this@ReaderPageImageView.onImageLoaded()
                         }
 
@@ -277,6 +379,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         (pageView as? SubsamplingScaleImageView)?.let { view ->
             val center = view.center ?: return
             val target = (view.scale * factor).coerceIn(view.minScale, view.maxScale)
+            mod69ZoomFactor = target / view.minScale
             view.animateScaleAndCenter(target, center)
                 ?.withDuration(200)
                 ?.withInterruptible(true)
@@ -321,6 +424,13 @@ open class ReaderPageImageView @JvmOverloads constructor(
             setOnStateChangedListener(
                 object : SubsamplingScaleImageView.OnStateChangedListener {
                     override fun onScaleChanged(newScale: Float, origin: Int) {
+                        // KMK -->
+                        if (origin == SubsamplingScaleImageView.ORIGIN_TOUCH ||
+                            origin == SubsamplingScaleImageView.ORIGIN_DOUBLE_TAP_ZOOM
+                        ) {
+                            mod69ZoomFactor = newScale / minScale
+                        }
+                        // KMK <--
                         this@ReaderPageImageView.onScaleChanged(newScale)
                     }
 
@@ -331,10 +441,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
             )
             setOnClickListener { this@ReaderPageImageView.onViewClicked() }
             // KMK --> 69 mod R2: sharpen / smooth filter
-            Mod69PageFilter.apply(
-                this,
-                Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69PageFilter().get(),
-            )
+            mod69ApplyFilter(this)
             // KMK <--
         }
         addView(pageView, MATCH_PARENT, MATCH_PARENT)
@@ -361,6 +468,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
             ZoomStartPosition.CENTER -> setScaleAndCenter(scale, center)
             null -> {}
         }
+        // KMK -->
+        mod69Place(true)
+        // KMK <--
     }
 
     private fun setNonAnimatedImage(
@@ -518,6 +628,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val disableZoomIn: Boolean = false,
         val doubleTapZoom: Boolean = true,
         val landscapeZoomScaleType: LandscapeZoomScaleType = LandscapeZoomScaleType.FIT,
+        val mod69RightToLeft: Boolean = false,
         // KMK <--
     )
 
@@ -527,6 +638,10 @@ open class ReaderPageImageView @JvmOverloads constructor(
         RIGHT,
     }
 }
+
+// KMK --> 69 mod P5: how much the last page was zoomed by hand
+private var mod69ZoomFactor = 1f
+// KMK <--
 
 // KMK --> 69 mod N20: the zoom limit can be raised in settings
 private val MAX_ZOOM_SCALE: Float

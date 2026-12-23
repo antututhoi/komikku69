@@ -4,6 +4,8 @@
 
     <!-- Internet -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 69 mod P8 -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 

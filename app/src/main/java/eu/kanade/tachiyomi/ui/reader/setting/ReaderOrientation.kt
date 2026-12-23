@@ -59,6 +59,15 @@ enum class ReaderOrientation(
         Icons.Default.StayCurrentPortrait,
         0x00000030,
     ),
+
+    // KMK -->
+    REVERSE_LANDSCAPE(
+        ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE,
+        tachiyomi.i18n.kmk.KMR.strings.mod69_rotation_reverse_land,
+        Icons.Default.StayCurrentLandscape,
+        0x00000038,
+    ),
+    // KMK <--
     ;
 
     companion object {

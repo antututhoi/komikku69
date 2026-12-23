@@ -135,13 +135,28 @@ abstract class PagerViewer(
                 // KMK <--
                 NavigationRegion.MENU -> activity.toggleMenu()
                 // KMK --> 69 mod R22: step through panels first when panel reading is on
-                NavigationRegion.NEXT -> if (!mod69PanelStep(true)) moveToNext()
-                NavigationRegion.PREV -> if (!mod69PanelStep(false)) moveToPrevious()
+                NavigationRegion.NEXT -> mod69Next()
+                NavigationRegion.PREV -> mod69Previous()
+                NavigationRegion.RIGHT -> mod69MoveRight()
+                NavigationRegion.LEFT -> mod69MoveLeft()
                 // KMK <--
-                NavigationRegion.RIGHT -> moveRight()
-                NavigationRegion.LEFT -> moveLeft()
             }
         }
+        // KMK --> 69 mod P3 / P7
+        mod69ReadGestures()
+        pager.mod69SetTurnSpeed(mod69Prefs.mod69TurnSpeed().get())
+        pager.mod69CanPan = { forward ->
+            val holder = (currentPage as? ReaderPage)?.let(::getPageHolder)
+            when {
+                holder == null -> false
+                this is VerticalPagerViewer -> if (forward) holder.canPanDown() else holder.canPanUp()
+                else -> if (forward) holder.canPanRight() else holder.canPanLeft()
+            }
+        }
+        pager.mod69SwipeListener = { forward ->
+            pager.setCurrentItem(pager.currentItem + if (forward) 1 else -1, config.usePageTransitions)
+        }
+        // KMK <--
         // KMK --> 69 mod P2
         pager.mod69DoubleTapFunction = { event ->
             config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)?.let { function ->
@@ -157,6 +172,7 @@ abstract class PagerViewer(
                     activity.mod69RunFunction(function)
                     return@f true
                 }
+                if (function == null && activity.mod69StartHold(config.navigator.getAction(mod69PositionOf(event)))) return@f true
             }
             // KMK <--
             if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
@@ -220,9 +236,46 @@ abstract class PagerViewer(
         )
     }
 
-    fun mod69MoveLeft() = moveLeft()
+    // P5: with "walk over the page" on, every way of turning pages walks first
+    private val mod69Walks get() = mod69Prefs.mod69Walk().get() != "off"
 
-    fun mod69MoveRight() = moveRight()
+    private fun mod69WalkStep(forward: Boolean): Boolean =
+        mod69Walks && (currentPage as? ReaderPage)?.let(::getPageHolder)?.mod69WalkStep(forward) == true
+
+    fun mod69Next() {
+        if (!mod69PanelStep(true) && !mod69WalkStep(true)) moveToNext()
+    }
+
+    fun mod69Previous() {
+        if (!mod69PanelStep(false) && !mod69WalkStep(false)) moveToPrevious()
+    }
+
+    fun mod69MoveLeft() = when {
+        !mod69Walks -> moveLeft()
+        this is R2LPagerViewer -> mod69Next()
+        else -> mod69Previous()
+    }
+
+    fun mod69MoveRight() = when {
+        !mod69Walks -> moveRight()
+        this is R2LPagerViewer -> mod69Previous()
+        else -> mod69Next()
+    }
+
+    /** P5: draws this page again after it was turned or mirrored. */
+    fun mod69ReloadPage(page: ReaderPage) {
+        getPageHolder(page)?.mod69Reload()
+    }
+
+    private val mod69Prefs by lazy {
+        uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>()
+    }
+
+    /** P3 / P7: finger gestures and the speed of the animation; read again when they change. */
+    fun mod69ReadGestures() {
+        pager.mod69Gesture = mod69Prefs.mod69Gesture().get()
+        pager.mod69SwipeDistance = mod69Prefs.mod69SwipeDistance().get()
+    }
     // KMK <--
 
     // KMK --> 69 mod R14: zoom button

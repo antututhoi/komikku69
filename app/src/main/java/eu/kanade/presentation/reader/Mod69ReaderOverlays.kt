@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -48,10 +49,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import kotlinx.coroutines.delay
+import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -71,10 +75,8 @@ fun mod69TimeText(context: Context, format: String, now: Long = System.currentTi
 }
 
 /**
- * 69 mod R12: reader info in the same look as the page number (theme colour with a dark outline).
- * Top: one centred line "entry · chapter", shown a few seconds then fades.
- * Bottom: battery on the left, chapter x / y in the middle (above the page number), clock on the right.
- * Clock and battery only in fullscreen (otherwise the status bar shows them).
+ * 69 mod R12 / P7: text on the page in six places, in the same look as the page number (with a dark outline).
+ * The top line can fade after a few seconds. Clock and battery only show when the status bar is hidden.
  */
 @Composable
 fun Mod69ReaderInfoBar(
@@ -82,18 +84,22 @@ fun Mod69ReaderInfoBar(
     mangaTitle: String?,
     chapterName: String?,
     chapterPosition: Pair<Int, Int>?,
+    page: Int,
+    pages: Int,
 ) {
     val enabled by readerPreferences.mod69InfoBar().collectAsState()
     if (!enabled) return
-    val showClock by readerPreferences.mod69InfoBarClock().collectAsState()
-    val showBattery by readerPreferences.mod69InfoBarBattery().collectAsState()
-    val showChapter by readerPreferences.mod69InfoBarChapter().collectAsState()
-    val showCount by readerPreferences.mod69InfoBarPage().collectAsState()
+    val places = listOf("tl", "tc", "tr", "bl", "bc", "br").associateWith { place ->
+        remember(place) { readerPreferences.mod69Slot(place) }.collectAsState().value
+    }
     val fullscreen by readerPreferences.fullscreen.collectAsState()
+    val fullKind by readerPreferences.mod69FullKind().collectAsState()
     val clockFormat by readerPreferences.mod69ClockFormat().collectAsState()
+    val fades by readerPreferences.mod69HeaderFades().collectAsState()
+    val showsPageNumber by readerPreferences.showPageNumber.collectAsState()
     val context = LocalContext.current
-    val clockOn = showClock && fullscreen
-    val batteryOn = showBattery && fullscreen
+    val statusHidden = fullscreen && fullKind != "nav"
+    val batteryOn = statusHidden && places.values.any { it == "battery" || it == "clock_battery" }
 
     val time by produceState(initialValue = mod69TimeText(context, clockFormat), clockFormat) {
         while (true) {
@@ -117,65 +123,90 @@ fun Mod69ReaderInfoBar(
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
 
+    val leftText = stringResource(KMR.strings.mod69_left_text, (pages - page).coerceAtLeast(0))
+    val texts = places.mapValues { (_, what) ->
+        val clock = time.takeIf { statusHidden }
+        val power = "$battery%".takeIf { statusHidden && battery >= 0 }
+        when (what) {
+            "title" -> mangaTitle
+            "chapter" -> chapterName
+            "title_chapter" -> listOfNotNull(mangaTitle, chapterName).filter { it.isNotBlank() }.joinToString("  ·  ")
+            "page" -> "$page / $pages".takeIf { pages > 0 }
+            "percent" -> "${page * 100 / pages.coerceAtLeast(1)}%".takeIf { pages > 0 }
+            "left" -> leftText.takeIf { pages > 0 }
+            "chapters" -> chapterPosition?.takeIf { it.second > 0 }?.let { "Ch ${it.first} / ${it.second}" }
+            "clock" -> clock
+            "battery" -> power
+            "clock_battery" -> listOfNotNull(clock, power).joinToString("  ")
+            else -> null
+        }.orEmpty()
+    }
+
     Box(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 8.dp, vertical = 2.dp)) {
-        if (showChapter) {
-            // One short centred line "Series · Chapter", shown for a few seconds when a chapter opens
-            // or the menu closes, then it fades away so it doesn't cover the page.
-            var titleVisible by remember { mutableStateOf(true) }
-            LaunchedEffect(chapterName) {
-                titleVisible = true
-                delay(4_000)
-                titleVisible = false
-            }
-            val line = listOfNotNull(
-                mangaTitle?.takeIf { it.isNotBlank() },
-                chapterName?.takeIf { it.isNotBlank() },
-            ).joinToString("  ·  ")
-            AnimatedVisibility(
-                visible = titleVisible,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 24.dp),
-            ) {
-                Mod69OutlinedText(text = line, modifier = Modifier.fillMaxWidth())
-            }
+        // The top line is shown for a few seconds when a chapter opens or the menu closes, then it fades away
+        var titleVisible by remember { mutableStateOf(true) }
+        LaunchedEffect(chapterName, fades) {
+            titleVisible = true
+            delay(4_000)
+            if (fades) titleVisible = false
         }
-        if (batteryOn && battery >= 0) {
-            Mod69OutlinedText(
-                text = "$battery%",
-                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(),
-                textAlign = TextAlign.Start,
-            )
+        AnimatedVisibility(
+            visible = titleVisible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        ) {
+            Mod69TextLine(texts.getValue("tl"), texts.getValue("tc"), texts.getValue("tr"))
         }
-        if (showCount && chapterPosition != null && chapterPosition.second > 0) {
-            Mod69OutlinedText(
-                text = "Ch ${chapterPosition.first} / ${chapterPosition.second}",
-                // one line above the app's own page number
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 18.dp),
-            )
-        }
-        if (clockOn) {
-            Mod69OutlinedText(
-                text = time,
-                modifier = Modifier.align(Alignment.BottomEnd).fillMaxWidth(),
-                textAlign = TextAlign.End,
-            )
-        }
+        // the middle sits one line above the app's own page number
+        Mod69TextLine(
+            texts.getValue("bl"),
+            texts.getValue("bc"),
+            texts.getValue("br"),
+            modifier = Modifier.align(Alignment.BottomCenter),
+            middlePadding = if (showsPageNumber) 18.dp else 0.dp,
+        )
     }
 }
 
-/** Text in the same style as the reader's page number: theme colour, bold, dark outline. */
+@Composable
+private fun Mod69TextLine(
+    left: String,
+    middle: String,
+    right: String,
+    modifier: Modifier = Modifier,
+    middlePadding: Dp = 0.dp,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        val sides = left.isNotBlank() || right.isNotBlank()
+        if (sides) Mod69OutlinedText(left, Modifier.weight(1f), TextAlign.Start)
+        if (middle.isNotBlank()) Mod69OutlinedText(middle, Modifier.weight(2f).padding(bottom = middlePadding))
+        if (sides) Mod69OutlinedText(right, Modifier.weight(1f), TextAlign.End)
+    }
+}
+
+/** Text in the same style as the reader's page number: bold with an outline, colour and size from the settings. */
 @Composable
 private fun Mod69OutlinedText(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Center) {
-    if (text.isBlank()) return
+    val preferences = remember { Injekt.get<ReaderPreferences>() }
+    val size by preferences.mod69TextSize().collectAsState()
+    val colour by preferences.mod69TextColour().collectAsState()
     val style = TextStyle(
-        color = MaterialTheme.colorScheme.primary,
-        fontSize = MaterialTheme.typography.bodySmall.fontSize,
+        color = when (colour) {
+            "white" -> Color.White
+            "black" -> Color.Black
+            "grey" -> Color(0xFF9E9E9E)
+            else -> MaterialTheme.colorScheme.primary
+        },
+        fontSize = MaterialTheme.typography.bodySmall.fontSize * (size / 100f),
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         textAlign = textAlign,
     )
-    val outline = style.copy(color = Color(45, 45, 45), drawStyle = Stroke(width = 4f))
+    val outline = style.copy(
+        color = if (colour == "black") Color(230, 230, 230) else Color(45, 45, 45),
+        drawStyle = Stroke(width = 4f),
+    )
     Box(modifier = modifier) {
         Text(text = text, style = outline, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         Text(text = text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
@@ -197,7 +228,8 @@ fun Mod69ZoomButtons(
                 .padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(Icons.Filled.Add to 1.4f, Icons.Filled.Remove to (1f / 1.4f)).forEach { (icon, factor) ->
+            val step by readerPreferences.mod69ZoomStep().collectAsState()
+            listOf(Icons.Filled.Add to step / 100f, Icons.Filled.Remove to 100f / step).forEach { (icon, factor) ->
                 IconButton(
                     onClick = { onZoom(factor) },
                     modifier = Modifier
@@ -229,18 +261,30 @@ fun Mod69FloatingMenuButton(
     readerPreferences: ReaderPreferences,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    onDoubleClick: () -> Unit,
 ) {
     val enabled by readerPreferences.mod69FloatingMenuButton().collectAsState()
+    val place by readerPreferences.mod69MenuPlace().collectAsState()
     if (!enabled) return
     Box(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
         Box(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 24.dp)
+                .align(
+                    when (place) {
+                        "bottom_left" -> Alignment.BottomStart
+                        "bottom" -> Alignment.BottomCenter
+                        "top_left" -> Alignment.TopStart
+                        "top_right" -> Alignment.TopEnd
+                        "left" -> Alignment.CenterStart
+                        "right" -> Alignment.CenterEnd
+                        else -> Alignment.BottomEnd
+                    },
+                )
+                .padding(horizontal = 16.dp, vertical = 24.dp)
                 .size(44.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick, onDoubleClick = onDoubleClick),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

@@ -110,6 +110,9 @@ fun Context.createReaderThemeContext(): Context {
     val themeMode = preferences.themeMode.get()
     val isDarkBackground = when (readerPreferences.readerTheme.get()) {
         1, 2 -> true // Black, Gray
+        // KMK -->
+        4 -> androidx.core.graphics.ColorUtils.calculateLuminance(readerPreferences.mod69Background().get()) < 0.4
+        // KMK <--
         3 -> when (themeMode) { // Automatic bg uses activity background by default
             ThemeMode.SYSTEM -> applicationContext.isNightMode()
             else -> themeMode == ThemeMode.DARK

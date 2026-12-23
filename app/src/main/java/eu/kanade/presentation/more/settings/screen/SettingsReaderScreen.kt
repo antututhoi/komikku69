@@ -118,6 +118,11 @@ object SettingsReaderScreen : SearchableSettings {
             // SY <--
             // KMK -->
             getMod69Group(readerPreferences = readerPref),
+            mod69TouchGroup(readerPref),
+            mod69MoveGroup(readerPref),
+            mod69TextGroup(readerPref),
+            mod69TurnGroup(readerPref),
+            mod69PresetGroup(readerPref),
             // KMK <--
         )
     }
@@ -125,7 +130,6 @@ object SettingsReaderScreen : SearchableSettings {
     // KMK --> 69 mod: small extras for the reader
     @Composable
     private fun getMod69Group(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
-        val infoBar by readerPreferences.mod69InfoBar().collectAsState()
         return Preference.PreferenceGroup(
             title = stringResource(KMR.strings.mod69_reader_extras),
             preferenceItems = persistentListOf(
@@ -144,26 +148,6 @@ object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.mod69InfoBar(),
                     title = stringResource(KMR.strings.mod69_info_bar),
                     subtitle = stringResource(KMR.strings.mod69_info_bar_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.mod69InfoBarClock(),
-                    title = stringResource(KMR.strings.mod69_info_bar_clock),
-                    enabled = infoBar,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.mod69InfoBarBattery(),
-                    title = stringResource(KMR.strings.mod69_info_bar_battery),
-                    enabled = infoBar,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.mod69InfoBarChapter(),
-                    title = stringResource(KMR.strings.mod69_info_bar_chapter),
-                    enabled = infoBar,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.mod69InfoBarPage(),
-                    title = stringResource(KMR.strings.mod69_info_bar_page),
-                    enabled = infoBar,
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.mod69ClockFormat(),
@@ -294,6 +278,7 @@ object SettingsReaderScreen : SearchableSettings {
                         "sharpen" to stringResource(KMR.strings.mod69_filter_sharpen),
                         "strong" to stringResource(KMR.strings.mod69_filter_strong),
                         "smooth" to stringResource(KMR.strings.mod69_filter_smooth),
+                        "clean" to stringResource(KMR.strings.mod69_filter_clean),
                     ),
                     title = stringResource(KMR.strings.mod69_filter),
                 ),
@@ -311,6 +296,7 @@ object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.mod69PageTransition(),
                     entries = persistentMapOf(
                         "none" to stringResource(KMR.strings.mod69_turn_slide),
+                        "cover" to stringResource(KMR.strings.mod69_turn_cover),
                         "fade" to stringResource(KMR.strings.mod69_turn_fade),
                         "stack" to stringResource(KMR.strings.mod69_turn_stack),
                         "cube" to stringResource(KMR.strings.mod69_turn_cube),
@@ -395,6 +381,9 @@ object SettingsReaderScreen : SearchableSettings {
                         2 to stringResource(MR.strings.gray_background),
                         0 to stringResource(MR.strings.white_background),
                         3 to stringResource(MR.strings.automatic_background),
+                        // KMK -->
+                        4 to stringResource(KMR.strings.mod69_background_own),
+                        // KMK <--
                     ),
                     title = stringResource(MR.strings.pref_reader_theme),
                 ),

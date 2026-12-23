@@ -289,6 +289,16 @@ fun ReaderAppBars(
                         // KMK <--
                     )
                 }
+                // KMK --> 69 mod P3
+                val mod69Activity = androidx.activity.compose.LocalActivity.current as? eu.kanade.tachiyomi.ui.reader.ReaderActivity
+                if (mod69Activity != null) {
+                    eu.kanade.presentation.reader.Mod69BarFunctionsRow(
+                        preferences = androidx.compose.runtime.remember { uy.kohesive.injekt.Injekt.get() },
+                        onFunction = mod69Activity::mod69RunFunction,
+                        modifier = Modifier.fillMaxWidth().background(backgroundColor),
+                    )
+                }
+                // KMK <--
                 ReaderBottomBar(
                     modifier = Modifier
                         .fillMaxWidth()

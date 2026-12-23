@@ -290,6 +290,9 @@ class PagerConfig(
         pageCanvasColor = when (theme) {
             1 -> Color.BLACK
             2 -> 0x202125
+            // KMK -->
+            4 -> readerPreferences.mod69Background().get()
+            // KMK <--
             else -> Color.WHITE
         }
     }

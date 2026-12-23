@@ -55,6 +55,11 @@ object Mod69PageTransformers {
                 page.alpha = 0.5f + (scale - 0.85f) / 0.15f * 0.5f
             }
         }
+        // P7: the new page slides over the old one, which stays where it is
+        "cover" -> false to ViewPager.PageTransformer { page, position ->
+            reset(page)
+            if (position < 0f && position > -1f) hold(page, position, horizontal)
+        }
         "flip" -> false to ViewPager.PageTransformer { page, position ->
             reset(page)
             hold(page, position, horizontal)

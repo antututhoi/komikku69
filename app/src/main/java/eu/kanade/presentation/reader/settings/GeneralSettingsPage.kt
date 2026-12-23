@@ -23,6 +23,9 @@ private val themes = listOf(
     MR.strings.gray_background to 2,
     MR.strings.white_background to 0,
     MR.strings.automatic_background to 3,
+    // KMK -->
+    tachiyomi.i18n.kmk.KMR.strings.mod69_background_own to 4,
+    // KMK <--
 )
 
 private val flashColors = listOf(
@@ -55,6 +58,9 @@ internal fun GeneralPage(screenModel: ReaderSettingsScreenModel) {
             )
         }
     }
+    // KMK -->
+    if (readerTheme == 4) eu.kanade.presentation.reader.Mod69BackgroundPicker(screenModel.preferences)
+    // KMK <--
 
     CheckboxItem(
         label = stringResource(MR.strings.pref_show_page_number),

@@ -329,6 +329,226 @@ class ReaderPreferences(
 
     /** S5: pages hidden for good, as "chapterId:pageIndex". */
     fun mod69HiddenPages() = preferenceStore.getStringSet("mod69_hidden_pages", emptySet())
+
+    // Perfect Viewer P3: keys ("24=next;25=prev"), extra bottom buttons ("grey,crop"), touch
+    fun mod69Keys() = preferenceStore.getString("mod69_keys", "")
+
+    fun mod69BarFunctions() = preferenceStore.getString("mod69_bar_functions", "")
+
+    fun mod69MenuPlace() = preferenceStore.getString("mod69_menu_place", "bottom_right")
+
+    fun mod69EdgeBrightness() = preferenceStore.getBoolean("mod69_edge_brightness", false)
+
+    fun mod69EdgeProgress() = preferenceStore.getBoolean("mod69_edge_progress", false)
+
+    fun mod69TouchDot() = preferenceStore.getBoolean("mod69_touch_dot", false)
+
+    fun mod69HoldScroll() = preferenceStore.getBoolean("mod69_hold_scroll", false)
+
+    fun mod69Gesture() = preferenceStore.getString("mod69_gesture", "drag")
+
+    fun mod69SwipeDistance() = preferenceStore.getInt("mod69_swipe_distance", 15)
+
+    // P5: moving over a zoomed page
+    fun mod69Walk() = preferenceStore.getString("mod69_walk", "off")
+
+    fun mod69WalkDistance() = preferenceStore.getInt("mod69_walk_distance", 80)
+
+    fun mod69ForceMove() = preferenceStore.getString("mod69_force_move", "free")
+
+    fun mod69FixedZoom() = preferenceStore.getBoolean("mod69_fixed_zoom", false)
+
+    fun mod69ZoomStep() = preferenceStore.getInt("mod69_zoom_step", 150)
+
+    // P6
+    fun mod69MagnifierZoom() = preferenceStore.getInt("mod69_magnifier_zoom", 200)
+
+    // P7: text on the page. The four old switches decide what is shown until a place is chosen
+    fun mod69Slot(place: String) = preferenceStore.getString(
+        "mod69_slot_$place",
+        when (place) {
+            "tc" -> if (mod69InfoBarChapter().get()) "title_chapter" else "none"
+            "bl" -> if (mod69InfoBarBattery().get()) "battery" else "none"
+            "bc" -> if (mod69InfoBarPage().get()) "chapters" else "none"
+            "br" -> if (mod69InfoBarClock().get()) "clock" else "none"
+            else -> "none"
+        },
+    )
+
+    fun mod69HeaderFades() = preferenceStore.getBoolean("mod69_header_fades", true)
+
+    fun mod69TextSize() = preferenceStore.getInt("mod69_text_size", 100)
+
+    fun mod69TextColour() = preferenceStore.getString("mod69_text_colour", "theme")
+
+    fun mod69FullKind() = preferenceStore.getString("mod69_full_kind", "all")
+
+    fun mod69TurnSpeed() = preferenceStore.getInt("mod69_turn_speed", 0)
+
+    fun mod69SlideRandom() = preferenceStore.getBoolean("mod69_slide_random", false)
+
+    fun mod69SlideRepeat() = preferenceStore.getBoolean("mod69_slide_repeat", false)
+
+    fun mod69FirstPage() = preferenceStore.getBoolean("mod69_first_page", false)
+
+    fun mod69OneBookmark() = preferenceStore.getBoolean("mod69_one_bookmark", false)
+
+    fun mod69StripGap() = preferenceStore.getInt("mod69_strip_gap", 15)
+
+    fun mod69Background() = preferenceStore.getInt("mod69_background", 0xFFF4ECD8.toInt())
+
+    // P4: colour tools, one setting for everything
+    fun mod69ColorOn() = preferenceStore.getBoolean("mod69_color_on", false)
+
+    fun mod69Color(tool: String) = preferenceStore.getInt("mod69_color_$tool", 0)
+
+    fun mod69ColorKeep() = preferenceStore.getBoolean("mod69_color_keep", true)
+
+    fun mod69FilterStrength() = preferenceStore.getInt("mod69_filter_strength", 50)
+
+    fun mod69Levels() = preferenceStore.getString("mod69_levels", "off")
+
+    // P8: "mangaId=left,top,right,bottom;…" in percent, and the saved presets as JSON
+    fun mod69ManualCrop() = preferenceStore.getString("mod69_manual_crop", "")
+
+    fun mod69Presets() = preferenceStore.getString("mod69_reader_presets", "{}")
+
+    fun mod69PageShadow() = preferenceStore.getBoolean("mod69_page_shadow", false)
+
+    /** Everything a reader preset saves: how reading looks and works, not downloads, keys of AI services or hidden pages. */
+    fun mod69PresetSettings(): List<Preference<*>> = listOf<Preference<*>>(
+        pageTransitionsPager,
+        pageTransitionsWebtoon,
+        flashOnPageChange,
+        flashDurationMillis,
+        flashPageInterval,
+        flashColor,
+        doubleTapAnimSpeed,
+        showPageNumber,
+        showReadingMode,
+        fullscreen,
+        drawUnderCutout,
+        keepScreenOn,
+        defaultReadingMode,
+        defaultOrientationType,
+        webtoonDoubleTapZoomEnabled,
+        pagedDoubleTapZoomEnabled,
+        webtoonPinchToZoomEnabled,
+        imageScaleType,
+        webtoonScaleType,
+        longStripGapSmartScale,
+        zoomStart,
+        readerTheme,
+        alwaysShowChapterTransition,
+        cropBorders,
+        navigateToPan,
+        landscapeZoom,
+        landscapeZoomType,
+        cropBordersWebtoon,
+        webtoonSidePadding,
+        readerHideThreshold,
+        webtoonDisableZoomOut,
+        pagedDisableZoomIn,
+        dualPageSplitPaged,
+        dualPageInvertPaged,
+        dualPageSplitWebtoon,
+        dualPageInvertWebtoon,
+        dualPageRotateToFit,
+        dualPageRotateToFitInvert,
+        dualPageRotateToFitWebtoon,
+        dualPageRotateToFitInvertWebtoon,
+        customBrightness,
+        customBrightnessValue,
+        colorFilter,
+        colorFilterValue,
+        colorFilterMode,
+        grayscale,
+        invertedColors,
+        readWithLongTap,
+        readWithVolumeKeys,
+        readWithVolumeKeysInverted,
+        navigationModePager,
+        navigationModeWebtoon,
+        pagerNavInverted,
+        webtoonNavInverted,
+        showNavigationOverlayOnStart,
+        smallerTapZone,
+        autoscrollInterval,
+        smoothAutoScroll,
+        preserveReadingPosition,
+        useAutoWebtoon,
+        continuousVerticalTappingByPage,
+        cropBordersContinuousVertical,
+        forceHorizontalSeekbar,
+        landscapeVerticalSeekbar,
+        leftVerticalSeekbar,
+        readerBottomButtons,
+        pageLayout,
+        invertDoublePages,
+        centerMarginType,
+        archiveReaderMode,
+        mod69CutoutAvoidSideways(),
+        mod69InfoBar(),
+        mod69InfoBarClock(),
+        mod69InfoBarBattery(),
+        mod69InfoBarChapter(),
+        mod69InfoBarPage(),
+        mod69InfoBarPosition(),
+        mod69InfoBarTransparent(),
+        mod69ClockFormat(),
+        mod69BottomButtonOrder(),
+        mod69ZoomButtons(),
+        mod69ReaderOwnWindow(),
+        mod69ReaderWindowLimit(),
+        mod69MaxZoom(),
+        mod69SidewaysStrip(),
+        mod69PageFilter(),
+        mod69PanelMode(),
+        mod69ProgressivePages(),
+        mod69PageTransition(),
+        mod69TapGrid(),
+        mod69TouchFunctions(),
+        mod69TouchMirror(),
+        mod69TouchKeepRotation(),
+        mod69BarOpacity(),
+        mod69FloatingMenuButton(),
+        mod69ReadAtPercent(),
+        mod69SliderPreview(),
+        mod69AutoscrollGestures(),
+        mod69AutoscrollHints(),
+        mod69Keys(),
+        mod69BarFunctions(),
+        mod69MenuPlace(),
+        mod69EdgeBrightness(),
+        mod69EdgeProgress(),
+        mod69TouchDot(),
+        mod69HoldScroll(),
+        mod69Gesture(),
+        mod69SwipeDistance(),
+        mod69Walk(),
+        mod69WalkDistance(),
+        mod69ForceMove(),
+        mod69FixedZoom(),
+        mod69ZoomStep(),
+        mod69MagnifierZoom(),
+        mod69HeaderFades(),
+        mod69TextSize(),
+        mod69TextColour(),
+        mod69FullKind(),
+        mod69TurnSpeed(),
+        mod69SlideRandom(),
+        mod69SlideRepeat(),
+        mod69FirstPage(),
+        mod69OneBookmark(),
+        mod69StripGap(),
+        mod69Background(),
+        mod69ColorOn(),
+        mod69ColorKeep(),
+        mod69FilterStrength(),
+        mod69Levels(),
+        mod69PageShadow(),
+    ) + listOf("tl", "tc", "tr", "bl", "bc", "br").map(::mod69Slot) +
+        eu.kanade.tachiyomi.ui.reader.viewer.Mod69ColorTools.all.map(::mod69Color)
     // KMK <--
 
     val useAutoWebtoon: Preference<Boolean> = preferenceStore.getBoolean("eh_use_auto_webtoon", true)

@@ -80,6 +80,15 @@ enum class Mod69ReaderFunction(val id: String, val titleRes: StringResource, val
     AI_SHARPEN("aisharpen", KMR.strings.mod69_fn_aisharpen, Group.PAGE),
     HIDE_PAGE("hidepage", KMR.strings.mod69_fn_hidepage, Group.PAGE),
     RETRY("retry", KMR.strings.mod69_fn_retry, Group.PAGE),
+    MAGNIFIER("magnify", KMR.strings.mod69_fn_magnify, Group.ZOOM),
+    BALLOON("balloon", KMR.strings.mod69_fn_balloon, Group.ZOOM),
+    ROTATE_PAGE("rotpage", KMR.strings.mod69_fn_rotpage, Group.PAGE),
+    FLIP_H("fliph", KMR.strings.mod69_fn_fliph, Group.PAGE),
+    FLIP_V("flipv", KMR.strings.mod69_fn_flipv, Group.PAGE),
+    WALLPAPER("wallpaper", KMR.strings.mod69_fn_wallpaper, Group.PAGE),
+    DAY_NIGHT("daynight", KMR.strings.mod69_fn_daynight, Group.SCREEN),
+    COLOR_TOOLS("colour", KMR.strings.mod69_fn_colour, Group.SCREEN),
+    PRESETS("presets", KMR.strings.mod69_fn_presets, Group.MENUS),
     ;
 
     enum class Group(val titleRes: StringResource, val color: Long) {

@@ -38,7 +38,12 @@ object Mod69PageBookmarks {
             pref.set(pref.get() - existing)
             false
         } else {
-            pref.set(pref.get() + key(item))
+            val others = if (Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69OneBookmark().get()) {
+                pref.get().filterNot { it.startsWith("${item.mangaId}|") }.toSet()
+            } else {
+                pref.get()
+            }
+            pref.set(others + key(item))
             true
         }
     }

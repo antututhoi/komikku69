@@ -64,6 +64,6 @@ class VerticalPagerViewer(
      * Creates a new vertical pager.
      */
     override fun createPager(): Pager {
-        return Pager(activity, isHorizontal = false)
+        return Pager(activity, mod69IsHorizontal = false)
     }
 }

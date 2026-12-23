@@ -15,6 +15,7 @@ import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import eu.kanade.tachiyomi.ui.reader.viewer.Mod69PageAdjust
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
@@ -108,7 +109,7 @@ class WebtoonPageHolder(
         if (viewer.mod69IsSideways) {
             frame.layoutParams = FrameLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT).apply {
                 if (!viewer.isContinuous) {
-                    marginEnd = 15.dpToPx
+                    marginEnd = viewer.mod69Gap
                 }
             }
             return
@@ -116,7 +117,9 @@ class WebtoonPageHolder(
         // KMK <--
         frame.layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             if (!viewer.isContinuous) {
-                bottomMargin = 15.dpToPx
+                // KMK -->
+                bottomMargin = viewer.mod69Gap
+                // KMK <--
             }
 
             val margin = Resources.getSystem().displayMetrics.widthPixels * (viewer.config.sidePadding / 100f)
@@ -204,9 +207,16 @@ class WebtoonPageHolder(
 
         val streamFn = page?.stream ?: return
 
+        // KMK -->
+        var levels: FloatArray? = null
+        // KMK <--
         try {
             val (source, isAnimated) = withIOContext {
                 val source = streamFn().use { process(Buffer().readFrom(it)) }
+                    // KMK --> 69 mod P8
+                    .let { source -> page?.let { Mod69PageAdjust.apply(it, source) } ?: source }
+                levels = Mod69PageAdjust.levels(source)
+                // KMK <--
                 val isAnimated = ImageUtil.isAnimatedAndSupported(source)
                 Pair(source, isAnimated)
             }
@@ -226,6 +236,9 @@ class WebtoonPageHolder(
                             (viewer.config.continuousCropBorders && !viewer.isContinuous),
                     ),
                 )
+                // KMK -->
+                frame.mod69Levels = levels
+                // KMK <--
                 removeErrorLayout()
             }
         } catch (e: Throwable) {

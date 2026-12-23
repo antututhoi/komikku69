@@ -16,8 +16,10 @@ import uy.kohesive.injekt.api.get
  */
 open class Pager(
     context: Context,
-    isHorizontal: Boolean = true,
-) : DirectionalViewPager(context, isHorizontal) {
+    // KMK -->
+    private val mod69IsHorizontal: Boolean = true,
+    // KMK <--
+) : DirectionalViewPager(context, mod69IsHorizontal) {
 
     /**
      * Tap listener function to execute when a tap is detected.
@@ -32,6 +34,63 @@ open class Pager(
     // KMK --> 69 mod P2
     /** Gives the action chosen for a double tap at this place, or null to let the page zoom as usual. */
     var mod69DoubleTapFunction: ((MotionEvent) -> (() -> Unit)?)? = null
+
+    // P3: "drag", "swipe" or "none"
+    var mod69Gesture = "drag"
+    var mod69SwipeDistance = 15
+
+    /** Called after a swipe: true = to the next item of the pager. */
+    var mod69SwipeListener: ((forward: Boolean) -> Unit)? = null
+
+    /** Whether the zoomed page can still move that way, asked when the finger comes down. */
+    var mod69CanPan: ((forward: Boolean) -> Boolean)? = null
+    private var mod69Start: MotionEvent? = null
+    private var mod69Blocked = false to false
+
+    private fun mod69WatchSwipe(ev: MotionEvent) {
+        if (mod69Gesture != "swipe") return
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                mod69Start?.recycle()
+                mod69Start = MotionEvent.obtain(ev)
+                mod69Blocked = (mod69CanPan?.invoke(true) == true) to (mod69CanPan?.invoke(false) == true)
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> mod69Start = null
+            MotionEvent.ACTION_UP -> {
+                val start = mod69Start ?: return
+                mod69Start = null
+                val along = if (mod69IsHorizontal) ev.x - start.x else ev.y - start.y
+                val across = if (mod69IsHorizontal) ev.y - start.y else ev.x - start.x
+                val size = if (mod69IsHorizontal) width else height
+                val forward = along < 0
+                if (kotlin.math.abs(along) < size * mod69SwipeDistance / 100f) return
+                if (kotlin.math.abs(along) < kotlin.math.abs(across) * 1.5f) return
+                if (if (forward) mod69Blocked.first else mod69Blocked.second) return
+                mod69SwipeListener?.invoke(forward)
+            }
+        }
+    }
+
+    /** P7: length of the page animation in milliseconds, 0 = normal. */
+    fun mod69SetTurnSpeed(ms: Int) {
+        if (ms <= 0) return
+        runCatching {
+            var type: Class<*>? = javaClass
+            while (type != null) {
+                type.declaredFields.filter { it.type == android.widget.Scroller::class.java }.forEach { field ->
+                    field.isAccessible = true
+                    field.set(
+                        this,
+                        object : android.widget.Scroller(context, android.view.animation.DecelerateInterpolator()) {
+                            override fun startScroll(startX: Int, startY: Int, dx: Int, dy: Int, duration: Int) =
+                                super.startScroll(startX, startY, dx, dy, ms)
+                        },
+                    )
+                }
+                type = type.superclass
+            }
+        }
+    }
 
     private val mod69DoubleTap = Mod69DoubleTapCatcher(context) { mod69DoubleTapFunction?.invoke(it) }
     // KMK <--
@@ -83,6 +142,9 @@ open class Pager(
      * Dispatches a touch event.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // KMK -->
+        mod69WatchSwipe(ev)
+        // KMK <--
         // KMK --> 69 mod P2: the page must not see the second tap, it would zoom
         if (isGestureDetectorEnabled && mod69DoubleTap.onTouch(ev)) {
             gestureDetector.onTouchEvent(ev)
@@ -101,6 +163,9 @@ open class Pager(
      * views manipulate [requestDisallowInterceptTouchEvent].
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        // KMK -->
+        if (mod69Gesture != "drag") return false
+        // KMK <--
         return try {
             super.onInterceptTouchEvent(ev)
         } catch (e: IllegalArgumentException) {
@@ -113,6 +178,9 @@ open class Pager(
      * [requestDisallowInterceptTouchEvent].
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        // KMK -->
+        if (mod69Gesture != "drag") return true
+        // KMK <--
         return try {
             super.onTouchEvent(ev)
         } catch (e: NullPointerException) {

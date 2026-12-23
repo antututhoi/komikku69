@@ -764,6 +764,9 @@ object ImageUtil {
         isLTR: Boolean,
         centerMargin: Int,
         @ColorInt background: Int = Color.WHITE,
+        // KMK -->
+        mod69Shadow: Boolean = false,
+        // KMK <--
         progressCallback: ((Int) -> Unit)? = null,
     ): BufferedSource {
         val height = imageBitmap.height
@@ -793,6 +796,23 @@ object ImageUtil {
         )
 
         canvas.drawBitmap(imageBitmap2, imageBitmap2.rect, bottomPart, null)
+        // KMK -->
+        if (mod69Shadow) {
+            val middle = (if (isLTR) width else width2) + centerMargin / 2f
+            val reach = result.width * 0.04f
+            val paint = android.graphics.Paint()
+            paint.shader = android.graphics.LinearGradient(
+                middle - reach,
+                0f,
+                middle + reach,
+                0f,
+                intArrayOf(0, 0x66000000, 0),
+                null,
+                android.graphics.Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(middle - reach, 0f, middle + reach, result.height.toFloat(), paint)
+        }
+        // KMK <--
         progressCallback?.invoke(99)
 
         val output = Buffer()
