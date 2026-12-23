@@ -66,23 +66,25 @@ fun TextPreferenceWidget(
             null
         },
         // KMK --> without an icon the text starts where pictures and sliders start
-        icon = (@Composable {
-            if (icon != null && icon is ImageVector) {
-                Icon(
-                    imageVector = icon,
-                    tint = iconTint,
-                    contentDescription = null,
-                )
-                // KMK -->
-            } else if (icon != null && icon is Painter) {
-                Icon(
-                    painter = icon,
-                    tint = iconTint,
-                    contentDescription = null,
-                )
-                // KMK <--
+        icon = (
+            @Composable {
+                if (icon != null && icon is ImageVector) {
+                    Icon(
+                        imageVector = icon,
+                        tint = iconTint,
+                        contentDescription = null,
+                    )
+                    // KMK -->
+                } else if (icon != null && icon is Painter) {
+                    Icon(
+                        painter = icon,
+                        tint = iconTint,
+                        contentDescription = null,
+                    )
+                    // KMK <--
+                }
             }
-        }).takeIf { icon != null || !LocalMod69Expressive.current },
+            ).takeIf { icon != null || !LocalMod69Expressive.current },
         // KMK <--
         onClick = onPreferenceClick,
         widget = widget,
