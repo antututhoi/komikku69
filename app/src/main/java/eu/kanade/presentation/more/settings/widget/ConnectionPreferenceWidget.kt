@@ -44,7 +44,9 @@ fun ConnectionPreferenceWidget(
                 .sizeIn(minHeight = minHeight)
                 .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
                 .fillMaxWidth()
-                .padding(horizontal = PrefsHorizontalPadding),
+                // KMK -->
+                .padding(horizontal = PrefsHorizontalPadding, vertical = 8.dp),
+            // KMK <--
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ConnectionLogoIcon(service)

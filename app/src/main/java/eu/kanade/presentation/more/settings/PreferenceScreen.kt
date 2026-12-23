@@ -39,7 +39,10 @@ fun PreferenceScreen(
     val highlightKey = SearchableSettings.highlightKey
     if (highlightKey != null) {
         LaunchedEffect(Unit) {
-            val i = items.findHighlightedIndex(highlightKey)
+            // KMK --> the free space at the top counts as one row
+            val found = items.findHighlightedIndex(highlightKey)
+            val i = if (found >= 0 && isExpressive && items.firstOrNull() is Preference.PreferenceItem<*, *>) found + 1 else found
+            // KMK <--
             if (i >= 0) {
                 delay(0.5.seconds)
                 state.animateScrollToItem(i)
@@ -53,6 +56,11 @@ fun PreferenceScreen(
         state = state,
         contentPadding = contentPadding,
     ) {
+        // KMK -->
+        if (isExpressive && items.firstOrNull() is Preference.PreferenceItem<*, *>) {
+            item { Spacer(modifier = Modifier.height(8.dp)) }
+        }
+        // KMK <--
         items.fastForEachIndexed { i, preference ->
             when (preference) {
                 // Create Preference Group
@@ -69,8 +77,8 @@ fun PreferenceScreen(
                         Column(
                             modifier = Modifier.mod69CardRow(
                                 isSoft = isSoftLook,
-                                isFirst = index == 0,
-                                isLast = index == preference.preferenceItems.lastIndex,
+                                isFirst = index <= preference.preferenceItems.indexOfFirst { it.enabled },
+                                isLast = index >= preference.preferenceItems.indexOfLast { it.enabled },
                             ),
                         ) {
                             PreferenceItem(

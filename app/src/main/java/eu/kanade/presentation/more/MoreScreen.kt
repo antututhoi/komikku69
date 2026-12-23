@@ -101,6 +101,9 @@ fun MoreScreen(
         ) {
             item {
                 LogoHeader()
+                // KMK -->
+                Spacer(Modifier.height(12.dp))
+                // KMK <--
             }
             item {
                 SwitchPreferenceWidget(
