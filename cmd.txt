@@ -257,3 +257,31 @@ shot held
 swipe 250 1300 330 1300 200
 sleep 2
 shot small
+=== pv13
+tap 540 1200
+sleep 2
+tapt ^Reader presets$
+sleep 2
+tapt ^Test1$
+sleep 4
+shot loaded
+sh su 0 grep -E "mod69_gesture|mod69_walk\"|mod69_turn_speed|reader_theme|mod69_keys|scale_type_key" /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml
+tap 540 1200
+sleep 2
+tap 889 2274
+sleep 3
+swipe 900 1022 200 1022 200
+sleep 1
+tapt ^All settings$
+sleep 3
+tapt Search
+text Hardware
+sleep 1
+key 4
+sleep 2
+shot keys
+tapt ^Add a key$
+sleep 2
+key 96
+sleep 2
+shot picker
