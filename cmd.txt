@@ -404,3 +404,57 @@ sleep 1
 tapt ^Browse$
 sleep 2
 shot f
+=== b9
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 | tail -1
+sleep 7
+tap 200 885
+sleep 5
+shot a
+sh dumpsys activity activities | grep -m1 topResumedActivity
+back
+sleep 2
+tapt ^Browse$
+sleep 2
+swipe 540 1700 540 900 300
+sleep 1
+tapt ^Local source$
+sleep 4
+shot b
+tapt ^SD Card Manga$
+sleep 5
+tapt ^Chapter 1$
+sleep 5
+shot c
+sh logcat -d -b crash | grep -A5 "Process: app.kom" | head
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+back
+sleep 1
+back
+sleep 1
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 2
+tapt ^Browse$
+sleep 2
+tapt MangaDex
+sleep 8
+tap 673 1431
+sleep 7
+tap 754 212
+sleep 2
+tap 761 1220
+sleep 2
+shot d
+back
+sleep 1
+tap 754 212
+sleep 2
+tap 739 716
+sleep 2
+text 3
+sleep 1
+shot e
+tapt ^OK$
+sleep 2
+shot f
