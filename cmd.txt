@@ -242,3 +242,31 @@ swipe 540 900 540 2100 300
 swipe 540 900 540 2100 300
 sleep 1
 shot f7
+=== vz8
+tapt ^3x$
+sleep 1
+tap 240 1810
+sleep 2
+shot dlg
+tapt ^Clock$
+sleep 2
+shot picked
+sh su 0 grep -E "mod69_slot_tl|magnifier_zoom|zoom_step" /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:4
+sleep 8
+tap 540 2240
+sleep 3
+tap 400 517
+sleep 6
+shot strip
+host nohup adb shell input swipe 1000 1900 1001 1901 2500 >/dev/null 2>&1 &
+sleep 5
+shot held
+tap 540 1200
+sleep 2
+tap 889 2274
+sleep 3
+tap 700 1330
+sleep 2
+shot rtl
+sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
