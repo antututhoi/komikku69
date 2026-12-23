@@ -185,3 +185,41 @@ shot g1
 tap 100 1000
 sleep 2
 shot g2
+=== r7
+sh am force-stop com.rookiestudio.perfectviewer
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Big/3.png" com.rookiestudio.perfectviewer
+sleep 6
+tap 540 1000
+sleep 2
+tap 345 219
+sleep 2
+swipe 300 1600 300 500 400
+swipe 300 1600 300 500 400
+sleep 1
+tap 944 1433
+sleep 1
+shot on
+back
+sleep 2
+shot f0
+swipe 300 1300 800 600 800
+sleep 1
+shot f1
+swipe 300 1000 900 1000 800
+sleep 1
+shot f2
+tap 540 1000
+sleep 2
+swipe 300 1600 300 500 400
+swipe 300 1600 300 500 400
+sleep 1
+tap 944 1433
+sleep 1
+tap 944 1560
+sleep 1
+shot on2
+back
+sleep 2
+swipe 300 1300 800 600 800
+sleep 1
+shot g1
