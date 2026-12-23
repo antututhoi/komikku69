@@ -270,3 +270,5 @@ tap 700 1330
 sleep 2
 shot rtl
 sh logcat -d | grep -E "FATAL EXCEPTION" -A3 | grep komikku
+=== zz10
+quit
