@@ -223,3 +223,28 @@ sleep 2
 swipe 300 1300 800 600 800
 sleep 1
 shot g1
+=== r8
+sh am force-stop com.rookiestudio.perfectviewer
+sh am start -a android.intent.action.VIEW -t image/png -d "file:///sdcard/Pictures/Comic%20A/002.png" com.rookiestudio.perfectviewer
+sleep 6
+tap 540 1000
+sleep 2
+tap 539 219
+sleep 2
+shot tools
+tapt ^Preferences$
+sleep 3
+shot prefs
+sh uiautomator dump /sdcard/u.xml >/dev/null; grep -o 'text="[^"]\+"' /sdcard/u.xml | tr '\n' ' '
+tapt ^Touch Screen
+sleep 2
+shot touch
+tapt ^Touch zone style$
+sleep 2
+shot zones
+back
+back
+sleep 1
+tapt ^Display$
+sleep 2
+shot disp
