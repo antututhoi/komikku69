@@ -1004,6 +1004,7 @@ class LibraryScreenModel(
             DownloadAction.BOOKMARKED_CHAPTERS -> downloadBookmarkedChapters()
             // KMK --> 69 mod N10: not offered in the library menu
             DownloadAction.ALL_CHAPTERS -> downloadNextChapters(null)
+            DownloadAction.MOD69_CUSTOM, DownloadAction.MOD69_ONE_GROUP -> return
             // KMK <--
         }
         clearSelection()
