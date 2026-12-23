@@ -145,3 +145,31 @@ sh su 0 ls -l /data/data/app.komikku.mod69/shared_prefs/ | grep pref
 tapt ^History$
 sleep 3
 shot h
+=== pv8
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt Test Manga
+sleep 4
+tap 160 1716
+sleep 5
+shot p0
+tap 980 1200
+sleep 2
+shot p1
+tap 980 1200
+sleep 2
+shot p2
+tap 100 1200
+sleep 2
+shot p3
+swipe 300 40 800 40 1200
+sleep 1
+shot br
+key 25
+sleep 2
+shot grey
+key 24
+sleep 3
+shot rot
