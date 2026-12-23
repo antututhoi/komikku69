@@ -232,3 +232,66 @@ shot Tracking1
 swipe 540 2100 540 500 900
 sleep 1
 shot Tracking2
+=== wa6
+back
+sleep 2
+swipe 540 2000 540 900 600
+sleep 1
+tapt ^Data and storage$
+sleep 3
+shot Data0
+swipe 540 2100 540 500 900
+sleep 1
+shot Data1
+swipe 540 2100 540 500 900
+sleep 1
+shot Data2
+swipe 540 2100 540 500 900
+sleep 1
+shot Data3
+back
+sleep 2
+tapt ^Security and privacy$
+sleep 3
+shot Sec0
+swipe 540 2100 540 500 900
+sleep 1
+shot Sec1
+back
+sleep 2
+tapt ^Advanced$
+sleep 3
+shot Adv0
+swipe 540 2100 540 500 900
+sleep 1
+shot Adv1
+swipe 540 2100 540 500 900
+sleep 1
+shot Adv2
+swipe 540 2100 540 500 900
+sleep 1
+shot Adv3
+swipe 540 2100 540 500 900
+sleep 1
+shot Adv4
+back
+sleep 2
+tapt ^Connections$
+sleep 3
+shot Con0
+swipe 540 2100 540 500 900
+sleep 1
+shot Con1
+back
+sleep 1
+back
+sleep 1
+tapt ^Library$
+sleep 2
+tapt Alpha
+sleep 4
+tap 906 212
+sleep 2
+tapt ^Display$
+sleep 2
+shot ent
