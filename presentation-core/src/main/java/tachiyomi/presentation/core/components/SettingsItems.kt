@@ -1,5 +1,8 @@
 package tachiyomi.presentation.core.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -43,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -132,6 +137,9 @@ fun BaseSortItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.size(24.dp))
             }
         },
+        // KMK -->
+        isOn = icon != null,
+        // KMK <--
         onClick = onClick,
     )
 }
@@ -172,6 +180,9 @@ fun CheckboxItem(label: String, checked: Boolean, onClick: () -> Unit) {
                 onCheckedChange = null,
             )
         },
+        // KMK -->
+        isOn = checked,
+        // KMK <--
         onClick = onClick,
     )
 }
@@ -186,6 +197,9 @@ fun RadioItem(label: String, selected: Boolean, onClick: () -> Unit) {
                 onClick = null,
             )
         },
+        // KMK -->
+        isOn = selected,
+        // KMK <--
         onClick = onClick,
     )
 }
@@ -363,6 +377,15 @@ fun TriStateItem(
 ) {
     Row(
         modifier = Modifier
+            // KMK -->
+            .mod69Option(
+                when (state) {
+                    TriState.DISABLED -> null
+                    TriState.ENABLED_IS -> MaterialTheme.colorScheme.primaryContainer
+                    TriState.ENABLED_NOT -> MaterialTheme.colorScheme.errorContainer
+                },
+            )
+            // KMK <--
             .clickable(
                 enabled = enabled && onClick != null,
                 onClick = {
@@ -374,12 +397,9 @@ fun TriStateItem(
                 },
             )
             .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
+            .padding(horizontal = /* KMK --> */ 14.dp /* KMK <-- */, vertical = /* KMK --> */ 10.dp /* KMK <-- */),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.large),
+        horizontalArrangement = Arrangement.spacedBy(/* KMK --> */ 14.dp /* KMK <-- */),
     ) {
         val stateAlpha = if (enabled && onClick != null) 1f else DISABLED_ALPHA
 
@@ -395,7 +415,9 @@ fun TriStateItem(
             } else {
                 when (onClick) {
                     null -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
-                    else -> MaterialTheme.colorScheme.primary
+                    // KMK -->
+                    else -> with(MaterialTheme.colorScheme) { if (state == TriState.ENABLED_NOT) error else primary }
+                    // KMK <--
                 }
             },
         )
@@ -481,22 +503,42 @@ fun SettingsIconGrid(labelRes: StringResource, content: LazyGridScope.() -> Unit
     }
 }
 
+// KMK -->
+/** 69 mod: an option in a window is its own rounded card, coloured when it is on. */
+@Composable
+private fun Modifier.mod69Option(color: Color?): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val fill by animateColorAsState(
+        color ?: if (LocalMod69InSheet.current) scheme.surfaceBright else scheme.surfaceContainer,
+        label = "fill",
+    )
+    val corner by animateDpAsState(if (color != null) 20.dp else 12.dp, label = "corner")
+    return this
+        .padding(horizontal = 12.dp, vertical = 2.dp)
+        .clip(RoundedCornerShape(corner))
+        .background(fill)
+}
+// KMK <--
+
 @Composable
 private fun BaseSettingsItem(
     label: String,
     widget: @Composable RowScope.() -> Unit,
+    // KMK -->
+    isOn: Boolean = false,
+    // KMK <--
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
+            // KMK -->
+            .mod69Option(MaterialTheme.colorScheme.primaryContainer.takeIf { isOn })
+            // KMK <--
             .clickable(onClick = onClick)
             .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
+            .padding(horizontal = /* KMK --> */ 14.dp /* KMK <-- */, vertical = /* KMK --> */ 10.dp /* KMK <-- */),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(/* KMK --> */ 14.dp /* KMK <-- */),
     ) {
         widget(this)
         Text(

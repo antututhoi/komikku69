@@ -199,6 +199,7 @@ private fun KindScaffold(
                         Mod69KindButton()
                         Text(
                             " · " + tabLabel(tab),
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

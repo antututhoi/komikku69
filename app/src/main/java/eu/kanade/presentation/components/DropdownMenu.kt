@@ -27,7 +27,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
 // KMK -->
-val DefaultDropdownMenuOffset = DpOffset(8.dp, (-56).dp)
+val DefaultDropdownMenuOffset = DpOffset(0.dp, (-56).dp)
 // KMK <--
 
 /**

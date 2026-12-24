@@ -24,11 +24,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.reader.components.ChapterNavigator
@@ -128,7 +131,7 @@ fun ReaderAppBars(
                 fadeOut(animationSpec = readerBarsFadeAnimationSpec),
         ) {
             // SY -->
-            Column {
+            Column(modifier = Modifier/* KMK --> */.clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))/* KMK <-- */) {
                 // SY <--
                 ReaderTopBar(
                     modifier = Modifier
@@ -296,16 +299,25 @@ fun ReaderAppBars(
                     eu.kanade.presentation.reader.Mod69BarFunctionsRow(
                         preferences = androidx.compose.runtime.remember { uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>() },
                         onFunction = mod69Activity::mod69RunFunction,
-                        modifier = Modifier.fillMaxWidth().background(backgroundColor),
+                        modifier = Modifier
+                            .windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Horizontal))
+                            .padding(horizontal = 12.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(backgroundColor),
                     )
                 }
                 // KMK <--
                 ReaderBottomBar(
                     modifier = Modifier
+                        // KMK --> 69 mod: a floating bar
+                        .windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                        .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
                         .fillMaxWidth()
+                        .clip(CircleShape)
                         .background(backgroundColor)
-                        .padding(horizontal = MaterialTheme.padding.small)
-                        .windowInsetsPadding(WindowInsets.navigationBars),
+                        .padding(horizontal = MaterialTheme.padding.small, vertical = 4.dp),
+                    // KMK <--
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,
                     orientation = orientation,
