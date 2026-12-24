@@ -319,3 +319,31 @@ sleep 2
 tapt Phone:|break|Cooling
 sleep 3
 shot 5
+=== E1
+back
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk | tail -1; bash /tmp/setp.sh mod69_entry_panel=b:true
+sleep 6
+tapt ^OK$
+sleep 2
+shot 1
+tap 180 600
+sleep 5
+tap 600 2230
+sleep 9
+back
+sleep 2
+shot 2
+back
+sleep 2
+tap 324 2240
+sleep 3
+shot 3
+tap 540 2240
+sleep 3
+shot 4
+tap 756 2240
+sleep 3
+shot 5
+tap 960 212
+sleep 2
+shot 6
