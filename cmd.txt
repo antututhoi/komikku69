@@ -778,3 +778,5 @@ sleep 3
 tap 1006 212
 sleep 2
 shot 1
+=== K3
+quit
