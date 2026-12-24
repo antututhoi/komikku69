@@ -507,3 +507,41 @@ shot 5
 swipe 540 1700 540 200 200
 sleep 2
 shot 6
+=== G1
+back
+sleep 2
+tap 400 1070
+sleep 3
+shot 1
+back
+sleep 1
+tap 400 1245
+sleep 4
+shot 2
+back
+sleep 1
+swipe 540 1700 540 300 200
+sleep 2
+tapt ^Settings$
+sleep 3
+shot 3
+tapt ^Appearance$
+sleep 3
+shot 4
+back
+sleep 1
+back
+sleep 1
+tapt ^About$
+sleep 3
+shot 5
+back
+sleep 1
+tap 756 2240
+sleep 2
+tap 628 212
+sleep 3
+text love
+key ENTER
+sleep 9
+shot 6
