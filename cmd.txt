@@ -733,3 +733,19 @@ shot 2
 swipe 540 1800 540 700 300
 sleep 2
 shot 3
+=== J4
+tap 540 754
+sleep 10
+shot 1
+tap 540 1500
+sleep 14
+shot 2
+key HOME
+sleep 4
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 4
+shot 3
+back
+sleep 3
+shot 4
+sh logcat -d -b crash -t 30
