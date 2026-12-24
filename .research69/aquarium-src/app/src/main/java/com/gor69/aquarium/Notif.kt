@@ -46,10 +46,11 @@ object Notif {
         val pause = PendingIntent.getBroadcast(c, 3, Intent(c, NotifReceiver::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE)
         val touchOn = AquaSettings.prefs(c).getBoolean("touchMode", false)
         val paused = AquaSettings.prefs(c).getBoolean("paused", false)
+        val power = OverlayController.powerState
         return Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(if (paused) "69-Aquarium · paused" else if (touchOn) "69-Aquarium · touch mode on" else "69-Aquarium is swimming")
-            .setContentText(if (paused) "Tap Resume to bring the fish back" else if (touchOn) "Hold 2 s on the water, or tap Touch off" else "Tap to open the settings")
+            .setContentTitle(if (paused) "69-Aquarium · paused" else if (power == 2) "69-Aquarium · resting, battery under 15%" else if (touchOn) "69-Aquarium · touch mode on" else "69-Aquarium is swimming")
+            .setContentText(if (paused) "Tap Resume to bring the fish back" else if (power == 2) "The fish come back when you charge" else if (power == 1) "Battery under 30%: simple look, fewer frames" else if (touchOn) "Hold 2 s on the water, or tap Touch off" else "Tap to open the settings")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, if (paused) "Resume" else "Pause", pause).build())
             .apply { if (!paused) addAction(Notification.Action.Builder(null, if (touchOn) "Touch off" else "Touch on", touch).build()) }

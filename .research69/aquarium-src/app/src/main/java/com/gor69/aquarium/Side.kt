@@ -620,6 +620,9 @@ class Tank(private val pond: Pond) {
         }
     }
 
+    /** the water color on the fish */
+    fun setFilter(f: android.graphics.ColorFilter?) { p.colorFilter = f; s.colorFilter = f }
+
     fun drawFish(c: Canvas) {
         val aa = !pond.art
         p.isAntiAlias = aa; s.isAntiAlias = aa

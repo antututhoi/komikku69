@@ -46,7 +46,33 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private val dm = ctx.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     private val main = Handler(Looper.getMainLooper())
     private var view: AquariumView? = null
-    private var settings = AquaSettings.load(ctx)
+    /** 0 = fine or charging, 1 = getting low (simpler and slower), 2 = very low (pause) */
+    private var power = 0
+    private var settings = loadSettings()
+    private fun loadSettings() = AquaSettings.load(ctx).let { if (power == 1) it.light() else it }
+    private val km = ctx.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+
+    /** the battery changed: under 30% simpler, under 15% pause, charging = everything back */
+    private fun onBattery(i: Intent) {
+        val level = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) * 100 / i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        batteryLevel = level
+        plugged = i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0
+        checkPower()
+    }
+
+    private var batteryLevel = 100
+    private var plugged = true
+
+    private fun checkPower(): Boolean {
+        val now = if (!AquaSettings.prefs(ctx).getBoolean("lowBattery", true) || plugged || batteryLevel < 0) 0
+            else if (batteryLevel < 15) 2 else if (batteryLevel < 30) 1 else 0
+        if (now == power) return false
+        power = now
+        powerState = now
+        onSharedPreferenceChanged(null, null)
+        Notif.post(ctx)
+        return true
+    }
     private var registered = false
     private var staleChecks = 0
 
@@ -54,6 +80,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     private val events = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_BATTERY_CHANGED) { onBattery(i); return }
             // safety: the screen going off always ends touch mode
             if (i.action == Intent.ACTION_SCREEN_OFF) setTouchMode(false)
             // a new screen: forget the old "an app is full screen" (it is checked again right away)
@@ -77,7 +104,10 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private val watchdog = object : Runnable {
         override fun run() {
             val v = view ?: return
-            if (shouldDraw() && !ambient() && !inFullscreenApp()) {
+            if (!screenOn() && !ambient()) { watching = false; return } // asleep: starts again with the screen
+            // the phone locked itself while the screen was on
+            if (v.isRunning && (!shouldDraw() || hiddenByLock())) applyRunState()
+            if (shouldDraw() && !ambient() && !inFullscreenApp() && !hiddenByLock()) {
                 if (!v.isRunning || v.visibility != View.VISIBLE) {
                     applyRunState()
                 } else if (SystemClock.uptimeMillis() - v.lastFrameUptime > 1500) {
@@ -93,9 +123,19 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         }
     }
 
+    private var watching = false
+    private fun watch() {
+        if (watching) return
+        watching = true
+        main.postDelayed(watchdog, 2000)
+    }
+
     val isShown get() = view != null
 
     companion object {
+        /** for the app and the notification: 1 = battery is low (simple look), 2 = paused until charged */
+        @Volatile var powerState = 0
+
         /** room around the area so nothing is cut at its edge */
         const val MARGIN_DP = 56f
 
@@ -129,7 +169,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     private fun shouldDraw(): Boolean {
         val amb = ambient()
         return (screenOn() || amb) && !(settings.pauseInSaver && pm.isPowerSaveMode) &&
-            !paused() &&
+            !paused() && power != 2 &&
             !(settings.hideInApp && AquaSettings.prefs(ctx).getBoolean("appOpen", false))
     }
 
@@ -139,20 +179,56 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     /** hidden only because an app is full screen: the layer stays (empty) so it can see the app leave */
     private fun inFullscreenApp(): Boolean = !ambient() && settings.pauseFullscreen && fullscreen
 
+    /** the normal layer can't be seen on the lock screen: don't draw for nothing */
+    private fun hiddenByLock(): Boolean = normal && km.isKeyguardLocked
+
+    // the accessibility layer is never told about the status bar, so it can't see that an app went
+    // full screen. A tiny invisible normal window can.
+    private var probe: View? = null
+
+    private fun syncProbe() {
+        val want = !normal && view != null && settings.pauseFullscreen && Build.VERSION.SDK_INT >= 30 && android.provider.Settings.canDrawOverlays(ctx)
+        if (want && probe == null) {
+            val w = View(ctx)
+            w.setOnApplyWindowInsetsListener { _, ins -> onInsets(ins); ins }
+            val lp = WindowManager.LayoutParams(
+                1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                alpha = 0f
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                title = "69-Aquarium full screen check"
+            }
+            if (runCatching { wm.addView(w, lp) }.isSuccess) probe = w
+        } else if (!want && probe != null) {
+            runCatching { wm.removeView(probe) }
+            probe = null
+            fullscreen = false
+        }
+    }
+
+    private fun onInsets(ins: WindowInsets) {
+        if (Build.VERSION.SDK_INT < 30) return
+        // only when this window really knows about the status bar (the accessibility layer
+        // gets no status bar at all: that must not count as "full screen")
+        val bar = WindowInsets.Type.statusBars()
+        if (ins.getInsetsIgnoringVisibility(bar).top <= 0) return
+        val fs = !ins.isVisible(bar)
+        if (fs != fullscreen) { fullscreen = fs; main.post { applyRunState() } }
+    }
+
     /** a new fish view with its listeners */
     private fun newView(): AquariumView {
         val v = AquariumView(ctx)
         v.settings = settings
         v.setOnApplyWindowInsetsListener { _, ins ->
-            if (Build.VERSION.SDK_INT >= 30) {
-                // only when this window really knows about the status bar (the accessibility layer
-                // gets no status bar at all: that must not count as "full screen")
-                val bar = android.view.WindowInsets.Type.statusBars()
-                val fs = ins.getInsetsIgnoringVisibility(bar).top > 0 && !ins.isVisible(bar)
-                if (fs != fullscreen) { fullscreen = fs; main.post { applyRunState() } }
-            }
+            if (normal) onInsets(ins)
             ins
         }
+        v.onOutside = { onTap() }
         return v
     }
 
@@ -230,6 +306,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
             windowType,
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
@@ -263,7 +340,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         if (view != null) return
         // safety: touch mode never survives a restart
         setTouchMode(false)
-        settings = AquaSettings.load(ctx)
+        settings = loadSettings()
         val v = newView()
         val lp = params()
         wm.addView(v, lp)
@@ -281,11 +358,11 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_USER_PRESENT)
                 addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                addAction(Intent.ACTION_BATTERY_CHANGED)
             }
             if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(events, f, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(events, f)
             dm.registerDisplayListener(displays, main)
             runCatching { rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(binderListener) }
-            main.postDelayed(watchdog, 2000)
         }
         applyRunState()
     }
@@ -312,6 +389,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     fun hide() {
         tilt.set(false)
         main.removeCallbacks(watchdog)
+        watching = false
+        powerState = 0
         main.removeCallbacks(autoOff)
         reader?.stop()
         reader = null
@@ -329,14 +408,17 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
             runCatching { wm.removeView(it) }
         }
         view = null
+        syncProbe()
         setTouchMode(false)
     }
 
     fun applyRunState() {
         val v = view ?: return
+        if (screenOn() || ambient()) watch()
+        syncProbe()
         v.setAmbient(ambient(), settings.aodDim / 100f)
         tilt.set(settings.tilt && shouldDraw() && !ambient())
-        if (shouldDraw() && inFullscreenApp()) {
+        if (shouldDraw() && (inFullscreenApp() || hiddenByLock())) {
             // keep the (empty) layer visible: a hidden layer would never hear that the video ended
             if (v.visibility != View.VISIBLE) v.visibility = View.VISIBLE
             v.stop()
@@ -358,7 +440,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
         if (key == "foodPing") { view?.feedRandom(); return }
-        settings = AquaSettings.load(ctx)
+        if (key == "lowBattery" && checkPower()) return // (comes back here with the new state)
+        settings = loadSettings()
         val v = view ?: return
         v.settings = settings
         val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
@@ -377,6 +460,17 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     // happened, not where, and the tap still goes to the app below.
     private var watcher: View? = null
 
+    private var lastTap = 0L
+
+    /** a touch somewhere (two windows may report the same one) */
+    private fun onTap() {
+        view?.wake()
+        val now = SystemClock.uptimeMillis()
+        if (now - lastTap < 60) return
+        lastTap = now
+        if (reader?.isRunning != true && catchers.isEmpty()) view?.tapAnywhere()
+    }
+
     private fun watchTaps(want: Boolean) {
         // not needed when we know the exact place (Shizuku) or touch mode is on
         val on = want && reader?.isRunning != true && catchers.isEmpty()
@@ -384,7 +478,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
             val w = object : View(ctx) {
                 @SuppressLint("ClickableViewAccessibility")
                 override fun onTouchEvent(e: MotionEvent): Boolean {
-                    if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) view?.tapAnywhere()
+                    if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) onTap()
                     return false
                 }
             }
@@ -453,7 +547,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
             // touch mode always ends by itself (at most 5 minutes)
             if (tm) main.postDelayed(autoOff, s.touchModeAuto.coerceIn(15, 300) * 1000L)
         }
-        watchTaps(s.reactTouch)
+        watchTaps(s.reactTouch || s.smartFps)
     }
 
     /** Shizuku permission was just given: start listening */

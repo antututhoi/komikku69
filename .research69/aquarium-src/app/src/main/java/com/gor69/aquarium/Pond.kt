@@ -914,6 +914,12 @@ class Pond(private val ctx: Context) {
 
     // ================================================================ draw
 
+    /** a fish does something fast now (jump, dart, chase): it needs all frames to look smooth */
+    fun busy(): Boolean = fish.any { it.jumpT >= 0f || it.runUp > 0f || it.mode == Fish.DART || it.mode == Fish.FLEE || it.mode == Fish.CHASE }
+
+    /** a plant was pushed and moves fast */
+    fun plantsPushed(): Boolean = plants.any { kotlin.math.abs(it.vx) + kotlin.math.abs(it.vy) > density * 16f }
+
     /** call once per frame before the drawing passes */
     fun prepare() {
         // steady order: overlapping fish never snap over each other (lower z = deeper = drawn first)

@@ -40,7 +40,6 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     val tank by lazy { Tank(pond) }
     private var fishNode: Any? = null
     private var fishFxKey = ""
-    private val fxPaint = Paint()
     /** cuts away what is under an object, so a see-through object never shows other objects through it */
     private val punch = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT) }
     /** makes everything black (for shadows of things that have their own colors) */
@@ -94,7 +93,20 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         alpha = if (on) dim else 1f
         if (!on) { translationX = 0f; translationY = 0f }
     }
-    private val fps get() = if (ambient) minOf(10, pond.settings.fps) else pond.settings.fps
+    /** the last time you touched the phone (or the screen came on) */
+    private var lastTouch = SystemClock.uptimeMillis()
+
+    /** you touched the phone somewhere: full speed again */
+    fun wake() { lastTouch = SystemClock.uptimeMillis() }
+
+    /** smart speed: nobody touched the phone for a while and no fish is doing something fast */
+    private val calm get() = !preview && pond.settings.smartFps &&
+        SystemClock.uptimeMillis() - lastTouch > CALM_AFTER && !pond.busy()
+    private val fps: Int
+        get() {
+            val f = pond.settings.fps
+            return if (ambient) minOf(10, f) else if (calm) minOf(f, max(10, f * 6 / 10)) else f
+        }
     private var driftT = 0f
 
     /** one step of the world (also used by the wallpaper and the screen saver) */
@@ -194,6 +206,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         running = true
         lastStep = 0L
         lastFrameUptime = SystemClock.uptimeMillis()
+        wake()
         removeCallbacks(tick)
         post(tick)
     }
@@ -321,7 +334,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         }
         fishPass(c, hw) { pond.drawFish(it, fill, stroke) }
         if (s.rays > 0) inWorld(c) { pond.life.drawRays(it, fill) }
-        if (shadows && s.plantShade) shadowPass(c, hw, 1) { pond.drawPlantShadows(it, shadowPaint) }
+        if (shadows && s.plantShade) shadowPass(c, hw, 1, plantShadowDue()) { pond.drawPlantShadows(it, shadowPaint) }
         inWorld(c) { pond.drawTop(it, fill, stroke) }
         solid(c, s.plantOpacity) { inWorld(it) { w -> pond.drawPlants(w) } }
         // above the water: petals, leaves, snow, the frog, a jumping koi, dragonflies, fireflies
@@ -343,32 +356,44 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         c.restore()
     }
 
+    /** gives every fish color a little of the water color. Done on the colors themselves: no extra picture, no cost */
+    private var fishTintKey = ""
+    private var fishTint: android.graphics.ColorFilter? = null
+    private fun tintFish(f: android.graphics.ColorFilter?) {
+        fill.colorFilter = f
+        stroke.colorFilter = f
+        if (pond.settings.side) tank.setFilter(f)
+    }
+
     /**
      * The fish, with the deep water look made lighter (they swim near the surface): a little of the
-     * water color, a little blur (GPU) and a little moving light. Without the look: drawn directly.
+     * water color. Only when asked for (fish's own look): blur and moving light, which need an
+     * extra full-size picture every frame.
      */
     @SuppressLint("NewApi")
     private inline fun fishPass(c: Canvas, hw: Boolean, draw: (Canvas) -> Unit) {
         val s = pond.settings
         // the fish's own deep water look, or (linked) a lighter copy of the floor's
         val tint = if (!s.fishFx) 0f else if (s.fishLink) s.floorTint / 10f * 0.35f else s.fishTint / 10f * 0.6f
-        val blur = if (!s.fishFx || pond.pixel) 0f else (if (s.fishLink) s.floorBlur * 0.25f else s.fishBlur * 0.45f) * pond.density
+        val blur = if (!s.fishFx || pond.pixel || s.fishLink) 0f else s.fishBlur * 0.45f * pond.density
         val light = if (!s.fishFx || pond.art) 0 else if (s.fishLink) s.caustics * 4 else s.fishLight * 6
         val water = if (s.fishLink) s.waterColor else s.fishWater
         val op = s.fishOpacity
-        if (tint <= 0f && blur < 0.5f && light == 0) { solid(c, op) { inWorld(it, draw) }; return }
-        if (hw && Build.VERSION.SDK_INT >= 31) {
+        val tk = "$tint|$water"
+        if (tk != fishTintKey) {
+            fishTintKey = tk
+            fishTint = if (tint > 0f) android.graphics.ColorMatrixColorFilter(Blur.water(water, tint)) else null
+        }
+        tintFish(fishTint)
+        if (!hw || Build.VERSION.SDK_INT < 31 || (blur < 0.5f && light == 0)) {
+            solid(c, op) { inWorld(it, draw) }
+        } else {
             val node = (fishNode as? RenderNode) ?: RenderNode("fish").also { fishNode = it }
             node.setPosition(0, 0, width, height)
-            val key = "$tint|$blur|$water"
+            val key = "$blur"
             if (key != fishFxKey) {
                 fishFxKey = key
-                val cf = if (tint > 0f) RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(Blur.water(water, tint))) else null
-                val bl = if (blur >= 0.5f) RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL) else null
-                node.setRenderEffect(when {
-                    cf != null && bl != null -> RenderEffect.createChainEffect(cf, bl)
-                    else -> cf ?: bl
-                })
+                node.setRenderEffect(if (blur >= 0.5f) RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL) else null)
             }
             val rc = node.beginRecording()
             if (light > 0) rc.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
@@ -377,38 +402,45 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             if (light > 0) { pond.light(rc, -width.toFloat(), -height.toFloat(), width * 2f, height * 2f, light); rc.restore() }
             node.endRecording()
             solid(c, op) { it.drawRenderNode(node) }
-        } else {
-            // software (pixel styles): color only
-            fxPaint.colorFilter = if (tint > 0f) android.graphics.ColorMatrixColorFilter(Blur.water(water, tint)) else null
-            solid(c, op) {
-                it.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), fxPaint)
-                it.concat(world)
-                draw(it)
-                it.restore()
-            }
         }
+        tintFish(null)
+    }
+
+    private var plantShadowAt = 0L
+
+    /** plants move slowly: their shadow is made 5 times a second, or every frame while they are pushed */
+    private fun plantShadowDue(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (now - plantShadowAt < 190 && !pond.plantsPushed()) return false
+        plantShadowAt = now
+        return true
     }
 
     /** one see-through shadow layer (GPU blur at quarter size when possible) */
     @SuppressLint("NewApi")
-    private inline fun shadowPass(c: Canvas, hw: Boolean, slot: Int, draw: (Canvas) -> Unit) {
+    private inline fun shadowPass(c: Canvas, hw: Boolean, slot: Int, fresh: Boolean = true, draw: (Canvas) -> Unit) {
         val s = pond.settings
         if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f && !pond.pixel) {
-            val q = 4f
+            val blurPx = s.shadowBlur * pond.density
+            // a soft shadow needs few pixels: a wide blur can be drawn even smaller
+            val q = if (blurPx >= 9f) 6f else 4f
             val node = (shadowNodes[slot] as? RenderNode) ?: RenderNode("shadow$slot").also { shadowNodes[slot] = it }
             node.setPosition(0, 0, max(1, (width / q).toInt()), max(1, (height / q).toInt()))
-            val blur = s.shadowBlur * pond.density / q
+            val blur = blurPx / q
             if (blur != shadowBlurSet[slot]) {
                 shadowBlurSet[slot] = blur
                 node.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL))
             }
             node.alpha = s.shadowDark
-            val rc = node.beginRecording()
-            rc.scale(1f / q, 1f / q)
-            rc.concat(world)
-            shadowPaint.alpha = 255
-            draw(rc)
-            node.endRecording()
+            // not fresh = Android reuses the finished (already blurred) picture from before
+            if (fresh || !node.hasDisplayList()) {
+                val rc = node.beginRecording()
+                rc.scale(1f / q, 1f / q)
+                rc.concat(world)
+                shadowPaint.alpha = 255
+                draw(rc)
+                node.endRecording()
+            }
             c.save()
             c.scale(q, q)
             c.drawRenderNode(node)
@@ -426,13 +458,20 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
 
     // ---------------------------------------------------------------- touch
 
+    /** overlay: a touch happened somewhere on the phone (place unknown) */
+    var onOutside: (() -> Unit)? = null
+
     private var downX = 0f
     private var downY = 0f
     private var downT = 0L
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (!preview) return false
+        if (!preview) {
+            // the overlay never takes touches, but Android tells it that one happened
+            if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) onOutside?.invoke()
+            return false
+        }
         if (e.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
         handle(e.actionMasked, e.x, e.y, true)
         return true
@@ -470,6 +509,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
      * the apps), or caught in touch mode ([feed] = a tap drops food).
      */
     fun externalTouch(action: Int, sx: Float, sy: Float, feed: Boolean) {
+        wake()
         // screen -> this window -> upright pond pixels
         pt[0] = sx - winX; pt[1] = sy - winY
         inverse.mapPoints(pt)
@@ -491,6 +531,11 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     override fun onDetachedFromWindow() {
         stop()
         super.onDetachedFromWindow()
+    }
+
+    companion object {
+        /** smart speed: slow down this long (ms) after your last touch */
+        const val CALM_AFTER = 10_000L
     }
 }
 

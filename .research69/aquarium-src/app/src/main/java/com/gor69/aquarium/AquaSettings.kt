@@ -193,6 +193,11 @@ data class AquaSettings(
     val motSocial: Boolean = true,
     val motHome: Boolean = true,
     val motEnergy: Boolean = true,
+    // ---- v12: battery
+    /** fewer frames while you don't touch the phone */
+    val smartFps: Boolean = true,
+    /** simpler and slower under 30% battery, pause under 15% (not while charging) */
+    val lowBattery: Boolean = true,
     /** test only: jump every few seconds */
     val jumpTest: Boolean = false,
 ) {
@@ -205,6 +210,10 @@ data class AquaSettings(
         }
 
     val minimal get() = style == 1
+
+    /** the same pond made as cheap as possible (battery is getting low) */
+    fun light() = copy(style = 1, shadowOn = false, rays = 0, glints = false, caustics = 0, fishLight = 0, fishBlur = 0, fps = minOf(fps, 12))
+
     val side get() = viewMode == 1
     /** the edge frame (top view only: the side view uses the whole screen instead) */
     val frame get() = edgeRing && viewMode == 0
@@ -369,6 +378,8 @@ data class AquaSettings(
                 tilt = p.getBoolean("tilt", false),
                 notifFood = p.getBoolean("notifFood", false),
                 pauseFullscreen = p.getBoolean("pauseFullscreen", true),
+                smartFps = p.getBoolean("smartFps", true),
+                lowBattery = p.getBoolean("lowBattery", true),
                 jumpTest = p.getBoolean("dbgJump", false),
                 motPersonality = p.getBoolean("motPersonality", true),
                 depth25 = p.getBoolean("depth25", true),

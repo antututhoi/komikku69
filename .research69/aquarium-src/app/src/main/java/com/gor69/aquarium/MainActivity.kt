@@ -337,7 +337,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         fishTab.addView(space())
         fishTab.addView(card(
-            number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }, battery = 3) { put("count", it) },
+            number(R.drawable.ic_fishline, "Number of fish", s.count, 1, 60, 1, { "$it" }, battery = 1) { put("count", it) },
             divider(),
             *sizeControls(s),
             divider(),
@@ -404,7 +404,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         plantTab.addView(card(
             row(R.drawable.ic_leaf, "New random plants", diceButton("New random plants") { put("plantSeed", kotlin.random.Random.nextLong()) }),
             divider(),
-            number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }, battery = 2) { put("plantCount", it) },
+            number(R.drawable.ic_leaf, "Number of plants", s.plantCount, 0, 40, 1, { "$it" }, battery = 1) { put("plantCount", it) },
 
             divider(),
             number(R.drawable.ic_size, "Plant size", (s.plantSize * 100).roundToInt(), 30, 300, 5, { "$it%" }, battery = 1) { put("plantSize", it / 100f) },
@@ -460,11 +460,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         fishTab.addView(section("Deep look on the fish"))
         fishTab.addView(card(
-            toggle(R.drawable.ic_fishline, "Deep water look on the fish", s.fishFx, battery = 2) { put("fishFx", it) },
+            toggle(R.drawable.ic_fishline, "Deep water look on the fish", s.fishFx, battery = 0) { put("fishFx", it) },
             divider(),
             toggle(R.drawable.ic_link, "Same as the floor (lighter)", s.fishLink, battery = 0) { on ->
                 // unlinking starts the fish's own values from the floor's, so nothing jumps
-                if (!on) prefs.edit().putInt("fishTint", s.floorTint).putInt("fishBlur", s.floorBlur).putInt("fishLight", s.caustics).putInt("fishWater", s.waterColor).apply()
+                if (!on) prefs.edit().putInt("fishTint", s.floorTint).putInt("fishBlur", 0).putInt("fishLight", s.caustics).putInt("fishWater", s.waterColor).apply()
                 put("fishLink", on); recreate()
             },
             *(if (s.fishLink) emptyArray() else arrayOf(
@@ -473,12 +473,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 divider(),
                 number(R.drawable.ic_palette, "Water color over them", s.fishTint, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("fishTint", it) },
                 divider(),
-                number(R.drawable.ic_blur, "Out of focus", s.fishBlur, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 2) { put("fishBlur", it) },
+                number(R.drawable.ic_blur, "Out of focus", s.fishBlur, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 4) { put("fishBlur", it) },
                 divider(),
                 number(R.drawable.ic_theme, "Light patterns", s.fishLight, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 3) { put("fishLight", it) },
             )),
         ))
-        fishTab.addView(note(if (s.fishLink) "Linked: the fish get a lighter copy of the floor's look (they swim near the surface). Turn the link off to set the fish on their own."
+        fishTab.addView(note(if (s.fishLink) "Linked: the fish get a little of the floor's water color (they swim near the surface), without blur. Turn the link off to set the fish on their own."
             else "The fish have their own deep water look now."))
 
         // ================= WATER
@@ -579,7 +579,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
         setTab.addView(section("Shadow"))
         setTab.addView(card(
-            toggle(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn, battery = 2) { put("shadowOn", it) },
+            toggle(R.drawable.ic_shadow, "Shadow on the screen", s.shadowOn, battery = 3) { put("shadowOn", it) },
             divider(),
             segmented(R.drawable.ic_shadow, "Shadow in the side view", listOf("Drop shadow", "On the bottom"), s.sideShadow, battery = 0) { put("sideShadow", it) },
             divider(),
@@ -653,13 +653,17 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
 
         setTab.addView(section("Battery"))
         setTab.addView(card(
+            toggle(R.drawable.ic_speed, "Smart speed", s.smartFps, battery = 0) { put("smartFps", it) },
+            divider(),
+            toggle(R.drawable.ic_battery, "Low battery rule (under 30% and 15%)", s.lowBattery, battery = 0) { put("lowBattery", it) },
+            divider(),
             toggle(R.drawable.ic_battery, "Pause in full-screen apps (videos, games)", s.pauseFullscreen, battery = 0) { put("pauseFullscreen", it) },
             divider(),
             steps(R.drawable.ic_speed, "Frames per second", AquaSettings.FPS_STEPS, s.fps, { "$it fps" }, battery = 4) { put("fps", it) },
             divider(),
             toggle(R.drawable.ic_battery, "Pause in battery saver", s.pauseInSaver, battery = 0) { put("pauseInSaver", it) },
         ))
-        setTab.addView(note("Lower fps = less battery (20 is a good balance). The fish stop when the screen is off. Every setting shows how much battery it costs."))
+        setTab.addView(note("Smart speed: about 40% fewer frames when you have not touched the phone for 10 seconds, full speed again when you touch it.\n\nLow battery rule: under 30% the simple flat look with fewer frames, under 15% the fish rest. Charging brings everything back.\n\nLower fps = less battery (20 is a good balance). The fish stop when the screen is off. Every setting shows how much battery it costs."))
 
         setTab.addView(section("Look"))
         val themes = listOf("System", "Light", "Black")
@@ -1330,6 +1334,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         startIcon.imageTintList = ColorStateList.valueOf(ui.onAccent)
         permText.text = when {
             on && !can && st.fullMode -> "Waiting for 69-Aquarium to be turned on in Accessibility"
+            on && !paused && OverlayController.powerState == 2 -> "Resting · battery under 15%, charge to bring the fish back"
             on && paused -> "Paused · tap ▶ to bring the fish back"
             on && st.touchMode -> "Touch mode on · hold 2 s on the water to leave"
             on -> "Swimming over your apps · touches go through"
@@ -1451,7 +1456,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             1 -> "Battery: tiny" to 0xFF2E9E6A.toInt()
             2 -> "Battery: low" to 0xFF8FA83A.toInt()
             3 -> "Battery: medium" to 0xFFD9902B.toInt()
-            else -> "Battery: high · the biggest one" to 0xFFD9573B.toInt()
+            else -> "Battery: high" to 0xFFD9573B.toInt()
         }
         return text(label, 11.5f, col, bold = true)
     }
