@@ -65,3 +65,16 @@ sleep 2
 text mangadex
 sleep 3
 shot b
+=== hF
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 5
+tapt ^Browse$
+sleep 3
+tapt ^Extensions
+sleep 6
+shot a
+tapt ^Search$
+sleep 2
+text mangadex
+sleep 3
+shot b
