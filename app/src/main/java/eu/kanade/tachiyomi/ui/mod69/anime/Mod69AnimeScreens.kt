@@ -87,6 +87,7 @@ import eu.kanade.tachiyomi.ui.mod69.Mod69Toggle
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -229,7 +230,8 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val source = remember { Mod69Anime.source(sourceId) }
+        val context = LocalContext.current
+        var source by remember { mutableStateOf(Mod69Anime.source(sourceId)) }
         var query by remember { mutableStateOf("") }
         var mode by remember { mutableStateOf("popular") }
         var page by remember { mutableIntStateOf(1) }
@@ -240,8 +242,16 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
         var searchText by remember { mutableStateOf("") }
         var attempt by remember { mutableIntStateOf(0) }
         LaunchedEffect(mode, query, page, attempt) {
-            val s = source ?: return@LaunchedEffect
             loading = true
+            if (source == null) {
+                runCatching { Mod69Anime.load(context) }
+                source = Mod69Anime.source(sourceId)
+            }
+            val s = source ?: run {
+                error = context.stringResource(KMR.strings.mod69_anime_no_ext)
+                loading = false
+                return@LaunchedEffect
+            }
             error = null
             if (page == 1) items = emptyList()
             runCatching {
@@ -343,16 +353,31 @@ private fun mod69Watched(context: android.content.Context, sourceId: Long, episo
 }
 
 /** Details and episodes of one anime. Tap an episode to pick a video and play it. */
-class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAnime) : Screen() {
+class Mod69AnimeDetailsScreen private constructor(
+    private val sourceId: Long,
+    private val url: String,
+    private val title: String,
+    private val thumbnail: String?,
+) : Screen() {
 
-    override val key = "mod69-anime-$sourceId-${start.url}"
+    // Android saves the open screens when you leave the app: only plain texts survive that, an SAnime crashes it
+    constructor(sourceId: Long, anime: SAnime) : this(sourceId, anime.url, anime.title, anime.thumbnail_url)
+
+    override val key = "mod69-anime-$sourceId-$url"
 
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val source = remember { Mod69Anime.source(sourceId) }
+        val start = remember {
+            SAnime.create().also {
+                it.url = url
+                it.title = title
+                it.thumbnail_url = thumbnail
+            }
+        }
+        var source by remember { mutableStateOf(Mod69Anime.source(sourceId)) }
         var anime by remember { mutableStateOf(start) }
         var episodes by remember { mutableStateOf<List<SEpisode>?>(null) }
         var error by remember { mutableStateOf<String?>(null) }
@@ -362,8 +387,13 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
         var loadingVideos by remember { mutableStateOf<String?>(null) }
         var watchedTick by remember { mutableIntStateOf(0) }
         LaunchedEffect(Unit) {
+            // after Android closed the app in the background the extensions aren't loaded yet
+            if (source == null) {
+                runCatching { Mod69Anime.load(context) }
+                source = Mod69Anime.source(sourceId)
+            }
             val s = source ?: run {
-                error = context.getString(android.R.string.unknownName)
+                error = context.stringResource(KMR.strings.mod69_anime_no_ext)
                 episodes = emptyList()
                 return@LaunchedEffect
             }
