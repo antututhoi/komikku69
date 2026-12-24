@@ -143,3 +143,11 @@ sleep 2
 shot read
 sleep 8
 shot boxes
+=== jpK
+host adb logcat -d | grep -iE "mlkit|MlKit|ComponentDiscovery|zzp" | tail -25 | cut -c1-260
+hold 540 1200 900
+sleep 2
+tapt ^Translate page$
+sleep 6
+host adb logcat -d | grep -iE "mlkit|MlKit|ComponentDiscovery|zzp" | tail -8 | cut -c1-260
+shot a
