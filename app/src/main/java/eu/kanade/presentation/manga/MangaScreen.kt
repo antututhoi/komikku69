@@ -654,7 +654,6 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
-
                     // SY -->
                     if (metadataDescription != null) {
                         item(
@@ -1676,15 +1675,15 @@ private fun Mod69EntryPanelSheet(
                         onPick = { tab = it },
                         modifier = Modifier.weight(1f),
                     )
-                androidx.compose.material3.IconButton(onClick = onFilterClicked) {
-                    Icon(Icons.Outlined.FilterList, contentDescription = null)
+                    androidx.compose.material3.IconButton(onClick = onFilterClicked) {
+                        Icon(Icons.Outlined.FilterList, contentDescription = null)
+                    }
+                    androidx.compose.material3.FilledTonalIconButton(
+                        onClick = onContinueReading,
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    }
                 }
-                androidx.compose.material3.FilledTonalIconButton(
-                    onClick = onContinueReading,
-                ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                }
-            }
             }
             when (tab) {
                 0 -> LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
