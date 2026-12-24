@@ -410,3 +410,14 @@ sleep 1
 tapt ^Translate page$
 sleep 35
 shot tr
+=== jpW
+host adb shell dumpsys notification --noredact | grep -A60 "pkg=app.komikku.mod69" | grep -E "android.(title|text|bigText)=" | cut -c1-300
+host adb shell "logcat -d -t 3000" | grep -iE "mlkit|translate|komikku|OutOfMemory|merge" | grep -viE "Finsky|PackageManager|ActivityTaskM" | tail -20 | cut -c1-260
+shot now
+sh settings put system accelerometer_rotation 0
+sh settings put system user_rotation 1
+sleep 6
+shot land
+hold 1200 540 900
+sleep 3
+shot landmenu
