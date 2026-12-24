@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.manga.components.mod69WithoutTitle
 import eu.kanade.tachiyomi.data.download.model.Download
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -92,6 +94,7 @@ fun Mod69DownloadList(
     open: SnapshotStateMap<Long, Boolean>,
     screenModel: DownloadQueueScreenModel,
     onShowEntry: (Long) -> Unit,
+    isRunning: Boolean,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -143,12 +146,13 @@ fun Mod69DownloadList(
     }
 
     LazyColumn(state = listState, contentPadding = contentPadding, modifier = modifier.fillMaxSize()) {
-        items(items = rows, key = { it.key }, contentType = { it::class }) { row ->
+        item(key = "cool") { Mod69CoolCard(isRunning = isRunning) }
+        val show: @Composable LazyItemScope.(QueueRow) -> Unit = { row ->
             ReorderableItem(reorderState, key = row.key) { isDragged ->
                 val background = if (isDragged) {
                     MaterialTheme.colorScheme.surfaceContainerHighest
                 } else {
-                    MaterialTheme.colorScheme.background
+                    MaterialTheme.colorScheme.surfaceContainer
                 }
                 when (row) {
                     is QueueRow.Head -> {
@@ -162,7 +166,11 @@ fun Mod69DownloadList(
                             onToggle = { open[id] = !row.isOpen },
                             onShowEntry = { onShowEntry(id) },
                             modifier = Modifier
-                                .background(background)
+                                // an unfolded entry stays on top while its chapters scroll below it
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = if (row.isOpen) 0.dp else 2.dp)
+                                .clip(if (row.isOpen) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp) else RoundedCornerShape(20.dp))
+                                .background(if (row.isOpen) MaterialTheme.colorScheme.surfaceContainerHigh else background)
                                 .longPressDraggableHandle(
                                     enabled = !row.isOpen,
                                     onDragStarted = { dragging = true },
@@ -177,6 +185,8 @@ fun Mod69DownloadList(
                         screenModel = screenModel,
                         onFold = { open[row.download.manga.id] = false },
                         modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .clip(if (row.isLast) RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp) else RectangleShape)
                             .background(background)
                             .longPressDraggableHandle(
                                 onDragStarted = { dragging = true },
@@ -184,6 +194,13 @@ fun Mod69DownloadList(
                             ),
                     )
                 }
+            }
+        }
+        rows.forEach { row ->
+            if (row is QueueRow.Head && row.isOpen) {
+                stickyHeader(key = row.key, contentType = "open") { show(row) }
+            } else {
+                item(key = row.key, contentType = row::class) { show(row) }
             }
         }
     }
@@ -323,7 +340,7 @@ private fun ChapterRow(
                     .alpha(if (isPaused) 0.5f else 1f),
             ) {
                 Text(
-                    text = download.chapter.name,
+                    text = mod69WithoutTitle(download.chapter.name, download.manga.title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isActive) FontWeight.Bold else null,
                     maxLines = 1,

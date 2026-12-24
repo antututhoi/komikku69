@@ -3,7 +3,6 @@ package eu.kanade.presentation.manga
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,8 +16,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,21 +31,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material3.FabPosition
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FlipToBack
+import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,19 +54,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
@@ -90,6 +81,7 @@ import eu.kanade.presentation.manga.components.MangaInfoBox
 import eu.kanade.presentation.manga.components.MangaInfoButtons
 import eu.kanade.presentation.manga.components.MangaToolbar
 import eu.kanade.presentation.manga.components.MissingChapterCountListItem
+import eu.kanade.presentation.manga.components.Mod69ReadBar
 import eu.kanade.presentation.manga.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
@@ -138,14 +130,12 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlin.math.roundToInt
 
 @Composable
 fun MangaScreen(
@@ -454,12 +444,6 @@ private fun MangaScreenSmallImpl(
     val expandRelatedMangas by uiPreferences.expandRelatedMangas.collectAsState()
     val showRelatedMangasInOverflow by uiPreferences.relatedMangasInOverflow.collectAsState()
 
-    var layoutSize by remember { mutableStateOf(IntSize.Zero) }
-    var fabSize by remember { mutableStateOf(IntSize.Zero) }
-    var positionOnScreen by remember { mutableStateOf(Offset.Zero) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    val fabPosition by uiPreferences.readButtonPosition.collectAsState()
-    val readButtonPosition = uiPreferences.readButtonPosition
     // 69 mod VIS-6 / VIS-10 / VIS-7: entry page looks and the pull-up panel
     val mod69LookPref by uiPreferences.mod69EntryLook().collectAsState()
     // the J2K style was removed: anyone who had it gets the normal look
@@ -541,11 +525,13 @@ private fun MangaScreenSmallImpl(
                 chapters.filter { it.selected }
             }
             // KMK --> 69 mod VIS-7: bar to pull the chapters panel up
-            if (mod69Panel && !isAnySelected) {
-                Mod69PanelBar(
-                    count = chapters.size,
-                    onOpen = { mod69PanelOpen = true },
+            if (!isAnySelected) {
+                Mod69ReadBar(
+                    manga = state.manga,
+                    chapters = chapters,
                     onRead = onContinueReading,
+                    onReadChapter = onChapterClicked,
+                    onOpenPanel = { mod69PanelOpen = true }.takeIf { mod69Panel },
                 )
             } else {
                 // KMK <--
@@ -563,67 +549,8 @@ private fun MangaScreenSmallImpl(
             // KMK <--
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            val isFABVisible = remember(chapters, /* KMK --> */ mod69Look, mod69Panel /* KMK <-- */) {
-                chapters.fastAny { !it.chapter.read } && !isAnySelected &&
-                    // KMK --> 69 mod: the other looks have their own read button
-                    mod69Look == "default" && !mod69Panel
-                // KMK <--
-            }
-            SmallExtendedFloatingActionButton(
-                text = {
-                    val isReading = remember(state.chapters) {
-                        state.chapters.fastAny { it.chapter.read }
-                    }
-                    Text(
-                        text = stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start),
-                    )
-                },
-                icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
-                onClick = onContinueReading,
-                expanded = chapterListState.shouldExpandFAB(),
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
-                    alignment = Alignment.BottomEnd,
-                )
-                    // KMK -->
-                    .offset { IntOffset(offsetX.roundToInt(), 0) }
-                    .onGloballyPositioned { coordinates ->
-                        fabSize = coordinates.size
-                        positionOnScreen = coordinates.positionOnScreen()
-                    }
-                    .pointerInput(Unit) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = {
-                                if (positionOnScreen.x + fabSize.width / 2 >= layoutSize.width / 2) {
-                                    readButtonPosition.set(FabPosition.End.toString())
-                                } else {
-                                    readButtonPosition.set(FabPosition.Start.toString())
-                                }
-                                offsetX = 0f
-                            },
-                        ) { change, dragAmount ->
-                            change.consume()
-                            val newOffsetX = offsetX + dragAmount
-                            if (!newOffsetX.isNaN()) {
-                                offsetX = newOffsetX
-                            }
-                        }
-                    },
-                containerColor = MaterialTheme.colorScheme.primary,
-                // KMK <--
-            )
-        },
-        // KMK -->
-        floatingActionButtonPosition = if (fabPosition == FabPosition.End.toString()) {
-            FabPosition.End
-        } else {
-            FabPosition.Start
-        },
+        // KMK --> 69 mod: the read button is a bar at the bottom now, see Mod69ReadBar
         modifier = Modifier
-            .onGloballyPositioned { coordinates ->
-                layoutSize = coordinates.size
-            }
             .hazeSource(state = hazeState),
         // KMK <--
     ) { contentPadding ->
@@ -727,16 +654,6 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
-                    // KMK --> 69 mod VIS-6: one wide read button
-                    if (mod69Look != "default" && !mod69Panel) {
-                        item(key = "mod69-read") {
-                            eu.kanade.presentation.manga.components.Mod69StartReadingButton(
-                                chapters = remember(chapters) { chapters.map { it.chapter } },
-                                onClick = onContinueReading,
-                            )
-                        }
-                    }
-                    // KMK <--
 
                     // SY -->
                     if (metadataDescription != null) {
@@ -912,6 +829,19 @@ private fun MangaScreenSmallImpl(
             onChapterSwipe = onChapterSwipe,
             onFilterClicked = onFilterClicked,
             onContinueReading = onContinueReading,
+            onAllChapterSelected = onAllChapterSelected,
+            onInvertSelection = onInvertSelection,
+            selectionMenu = { selected ->
+                SharedMangaBottomActionMenu(
+                    selected = selected,
+                    onMultiBookmarkClicked = onMultiBookmarkClicked,
+                    onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                    onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
+                    onDownloadChapter = onDownloadChapter,
+                    onMultiDeleteClicked = onMultiDeleteClicked,
+                    fillFraction = 1f,
+                )
+            },
         )
     }
     // KMK <--
@@ -1013,12 +943,6 @@ private fun MangaScreenLargeImpl(
     val expandRelatedMangas by uiPreferences.expandRelatedMangas.collectAsState()
     val showRelatedMangasInOverflow by uiPreferences.relatedMangasInOverflow.collectAsState()
 
-    var layoutSize by remember { mutableStateOf(IntSize.Zero) }
-    var fabSize by remember { mutableStateOf(IntSize.Zero) }
-    var positionOnScreen by remember { mutableStateOf(Offset.Zero) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    val fabPosition by uiPreferences.readButtonPosition.collectAsState()
-    val readButtonPosition = uiPreferences.readButtonPosition
     // KMK <--
 
     val insetPadding = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
@@ -1097,69 +1021,21 @@ private fun MangaScreenLargeImpl(
                     onMultiDeleteClicked = onMultiDeleteClicked,
                     fillFraction = 0.5f,
                 )
+                // KMK --> 69 mod
+                if (!isAnySelected) {
+                    Mod69ReadBar(
+                        manga = state.manga,
+                        chapters = chapters,
+                        onRead = onContinueReading,
+                        onReadChapter = onChapterClicked,
+                    )
+                }
+                // KMK <--
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            val isFABVisible = remember(chapters) {
-                chapters.fastAny { !it.chapter.read } && !isAnySelected
-            }
-            SmallExtendedFloatingActionButton(
-                text = {
-                    val isReading = remember(state.chapters) {
-                        state.chapters.fastAny { it.chapter.read }
-                    }
-                    Text(
-                        text = stringResource(
-                            if (isReading) MR.strings.action_resume else MR.strings.action_start,
-                        ),
-                    )
-                },
-                icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
-                onClick = onContinueReading,
-                expanded = chapterListState.shouldExpandFAB(),
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
-                    alignment = Alignment.BottomEnd,
-                )
-                    // KMK -->
-                    .offset { IntOffset(offsetX.roundToInt(), 0) }
-                    .onGloballyPositioned { coordinates ->
-                        fabSize = coordinates.size
-                        positionOnScreen = coordinates.positionOnScreen()
-                    }
-                    .pointerInput(Unit) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = {
-                                if (positionOnScreen.x + fabSize.width / 2 >= layoutSize.width / 2) {
-                                    readButtonPosition.set(FabPosition.End.toString())
-                                } else {
-                                    readButtonPosition.set(FabPosition.Start.toString())
-                                }
-                                offsetX = 0f
-                            },
-                        ) { change, dragAmount ->
-                            change.consume()
-                            val newOffsetX = offsetX + dragAmount
-                            if (!newOffsetX.isNaN()) {
-                                offsetX = newOffsetX
-                            }
-                        }
-                    },
-                containerColor = MaterialTheme.colorScheme.primary,
-                // KMK <--
-            )
-        },
-        // KMK -->
-        floatingActionButtonPosition = if (fabPosition == FabPosition.End.toString()) {
-            FabPosition.End
-        } else {
-            FabPosition.Start
-        },
+        // KMK --> 69 mod: the read button is a bar at the bottom now, see Mod69ReadBar
         modifier = Modifier
-            .onGloballyPositioned { coordinates ->
-                layoutSize = coordinates.size
-            }
             .hazeSource(state = hazeState),
         // KMK <--
     ) { contentPadding ->
@@ -1701,50 +1577,6 @@ private fun mod69PickDownloadFolder(context: android.content.Context, manga: tac
 
 // KMK --> 69 mod VIS-7: Kaisoku-style panel with Chapters / Pages / Bookmarks
 
-@Composable
-private fun Mod69PanelBar(count: Int, onOpen: () -> Unit, onRead: () -> Unit) {
-    androidx.compose.material3.Surface(
-        tonalElevation = 6.dp,
-        shadowElevation = 8.dp,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        onClick = onOpen,
-    ) {
-        Column(modifier = Modifier.navigationBarsPadding()) {
-            Box(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
-                    .align(Alignment.CenterHorizontally),
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.List,
-                    contentDescription = null,
-                )
-                Text(
-                    text = stringResource(KMR.strings.mod69_panel_chapters, count),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp),
-                )
-                androidx.compose.material3.Button(onClick = onRead) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.size(4.dp))
-                    Text(stringResource(KMR.strings.mod69_panel_read))
-                }
-            }
-        }
-    }
-}
-
 private val mod69VolumeRegex = Regex("""(?i)\bvol(?:ume)?\.?\s*(\d+(?:\.\d+)?)""")
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -1761,6 +1593,9 @@ private fun Mod69EntryPanelSheet(
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onFilterClicked: () -> Unit,
     onContinueReading: () -> Unit,
+    onAllChapterSelected: (Boolean) -> Unit,
+    onInvertSelection: () -> Unit,
+    selectionMenu: @Composable (List<ChapterList.Item>) -> Unit,
 ) {
     val context = LocalContext.current
     val items = remember(chapters) { chapters.filterIsInstance<ChapterList.Item>() }
@@ -1787,39 +1622,60 @@ private fun Mod69EntryPanelSheet(
             eu.kanade.tachiyomi.ui.reader.ReaderActivity.newIntent(context, state.manga.id, chapterId, page),
         )
     }
+    // hold a chapter to select: the panel stays open and shows the selection itself
+    val selected = remember(items) { items.filter { it.selected } }
     androidx.compose.material3.ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (selected.isNotEmpty()) onAllChapterSelected(false)
+            onDismiss()
+        },
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false),
+        // Back first ends the selection, only then closes the panel
+        properties = androidx.compose.material3.ModalBottomSheetProperties(shouldDismissOnBackPress = selected.isEmpty()),
+        contentWindowInsets = { WindowInsets(0) },
     ) {
+        BackHandler(enabled = selected.isNotEmpty()) { onAllChapterSelected(false) }
         Column(modifier = Modifier.fillMaxHeight(0.92f)) {
-            Row(
-                modifier = Modifier.padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.PrimaryTabRow(
-                    selectedTabIndex = tab,
-                    modifier = Modifier.weight(1f),
-                    divider = {},
+            if (selected.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    listOf(
-                        stringResource(KMR.strings.mod69_panel_tab_chapters),
-                        stringResource(KMR.strings.mod69_panel_tab_pages),
-                        stringResource(KMR.strings.mod69_panel_tab_bookmarks),
-                    ).forEachIndexed { index, title ->
-                        androidx.compose.material3.Tab(
-                            selected = tab == index,
-                            onClick = { tab = index },
-                            text = {
-                                Text(
-                                    title,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            },
-                        )
+                    IconButton(onClick = { onAllChapterSelected(false) }) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(MR.strings.action_cancel))
+                    }
+                    Text(
+                        stringResource(KMR.strings.mod69_selected_n, selected.size),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
+                    )
+                    IconButton(onClick = { onAllChapterSelected(true) }) {
+                        Icon(Icons.Rounded.SelectAll, contentDescription = stringResource(MR.strings.action_select_all))
+                    }
+                    IconButton(onClick = onInvertSelection) {
+                        Icon(Icons.Rounded.FlipToBack, contentDescription = stringResource(MR.strings.action_select_inverse))
                     }
                 }
+            } else {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    eu.kanade.tachiyomi.ui.mod69.Mod69Tabs(
+                        options = listOf(
+                            0 to stringResource(KMR.strings.mod69_panel_tab_chapters),
+                            1 to stringResource(KMR.strings.mod69_panel_tab_pages),
+                            2 to stringResource(KMR.strings.mod69_panel_tab_bookmarks),
+                        ),
+                        selected = tab,
+                        onPick = { tab = it },
+                        modifier = Modifier.weight(1f),
+                    )
                 androidx.compose.material3.IconButton(onClick = onFilterClicked) {
                     Icon(Icons.Outlined.FilterList, contentDescription = null)
                 }
@@ -1829,8 +1685,9 @@ private fun Mod69EntryPanelSheet(
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 }
             }
+            }
             when (tab) {
-                0 -> LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                0 -> LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     item(key = "mod69-panel-search") {
                         eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
                     }
@@ -1849,16 +1706,13 @@ private fun Mod69EntryPanelSheet(
                             manga = state.manga,
                             mergedData = state.mergedData,
                             chapters = list,
-                            isAnyChapterSelected = false,
+                            isAnyChapterSelected = selected.isNotEmpty(),
                             chapterSwipeStartAction = chapterSwipeStartAction,
                             chapterSwipeEndAction = chapterSwipeEndAction,
                             alwaysShowReadingProgress = state.alwaysShowReadingProgress,
                             onChapterClicked = onChapterClicked,
                             onDownloadChapter = onDownloadChapter,
-                            onChapterSelected = { item, selected, range ->
-                                onDismiss()
-                                onChapterSelected(item, selected, range)
-                            },
+                            onChapterSelected = onChapterSelected,
                             onChapterSwipe = onChapterSwipe,
                             mod69CurrentId = current?.id,
                         )
@@ -1877,6 +1731,7 @@ private fun Mod69EntryPanelSheet(
                     onOpenPage = ::openPage,
                 )
             }
+            selectionMenu(selected)
         }
     }
 }

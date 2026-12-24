@@ -92,6 +92,7 @@ object Mod69PageQuality {
             while (effortRunning >= maxAtOnce) effortLock.wait(200)
             effortRunning++
         }
+        val startedAt = android.os.SystemClock.currentThreadTimeMillis()
         val oldPriority = android.os.Process.getThreadPriority(android.os.Process.myTid())
         if (effort != "default") {
             runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
@@ -100,7 +101,11 @@ object Mod69PageQuality {
             return shrinkBytesNow(bytes)
         } finally {
             if (effort != "default") runCatching { android.os.Process.setThreadPriority(oldPriority) }
-            if (restMs > 0) Thread.sleep(restMs)
+            // rest at least as long as the work took (three times for "low"), so big pages get longer breaks
+            if (restMs > 0) {
+                val work = android.os.SystemClock.currentThreadTimeMillis() - startedAt
+                Thread.sleep(maxOf(restMs, work * (if (effort == "low") 3 else 1)).coerceAtMost(5000))
+            }
             synchronized(effortLock) {
                 effortRunning--
                 effortLock.notifyAll()

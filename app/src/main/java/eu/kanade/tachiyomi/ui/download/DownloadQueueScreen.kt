@@ -262,6 +262,7 @@ object DownloadQueueScreen : Screen() {
                 open = open,
                 screenModel = screenModel,
                 onShowEntry = { navigator.push(MangaScreen(it)) },
+                isRunning = isRunning,
                 contentPadding = contentPadding,
                 modifier = Modifier.nestedScroll(nestedScrollConnection),
             )

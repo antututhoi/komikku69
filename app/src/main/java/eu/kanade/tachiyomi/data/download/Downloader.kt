@@ -509,6 +509,7 @@ class Downloader(
             download.status = Download.State.DOWNLOADED
             // KMK -->
             Mod69PageQuality.done(download.chapter.id)
+            Mod69Cooler.chapterDone()
             // KMK <--
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
@@ -600,6 +601,7 @@ class Downloader(
         page.progress = 0
         return flow {
             // KMK --> 69 mod W4: pause before each picture
+            Mod69Cooler.waitUntilReady()
             // shared by all pages and downloads running at the same time, so pictures really start one by one
             val mod69Delay = downloadPreferences.mod69DownloadDelayMs().get().toLong()
             if (mod69Delay > 0) Mod69Throttle.waitTurn(mod69Delay)

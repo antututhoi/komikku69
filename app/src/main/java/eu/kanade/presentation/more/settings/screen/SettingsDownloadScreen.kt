@@ -111,6 +111,30 @@ object SettingsDownloadScreen : SearchableSettings {
                 subtitle = stringResource(KMR.strings.mod69_download_delay_summary),
             ),
             Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.mod69MaxTemperature(),
+                entries = persistentMapOf(
+                    0 to stringResource(KMR.strings.mod69_cool_off),
+                    36 to "36 °C",
+                    38 to "38 °C",
+                    40 to "40 °C",
+                    42 to "42 °C",
+                ),
+                title = stringResource(KMR.strings.mod69_cool_max),
+            ),
+            Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.mod69RestSeconds(),
+                entries = persistentMapOf(
+                    0 to stringResource(KMR.strings.mod69_cool_off),
+                    15 to "15 s",
+                    30 to "30 s",
+                    60 to "1 min",
+                    120 to "2 min",
+                    300 to "5 min",
+                ),
+                title = stringResource(KMR.strings.mod69_cool_rest),
+                subtitle = stringResource(KMR.strings.mod69_cool_help),
+            ),
+            Preference.PreferenceItem.ListPreference(
                 preference = downloadPreferences.mod69DownloadRetries(),
                 entries = persistentMapOf(
                     0 to "0",

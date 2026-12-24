@@ -55,7 +55,8 @@ data class Download(
         emitAll(combine(progressFlows) { it.average().toInt() })
     }
         .distinctUntilChanged()
-        .debounce(50)
+        // KMK: 69 mod, four times a second is enough for a progress bar
+        .debounce(/* KMK --> */ 250 /* KMK <-- */)
 
     val progress: Int
         get() {

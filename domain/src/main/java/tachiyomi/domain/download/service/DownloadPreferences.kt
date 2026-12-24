@@ -69,6 +69,12 @@ class DownloadPreferences(
     /** P17: speed limit in KB per second for all downloads together (0 = no limit). */
     fun mod69SpeedLimitKb() = preferenceStore.getInt("mod69_speed_limit_kb", 0)
 
+    /** 69 mod: downloads wait while the battery is warmer than this (°C), 0 = off. */
+    fun mod69MaxTemperature() = preferenceStore.getInt("mod69_max_temperature", 0)
+
+    /** 69 mod: break after every chapter, in seconds. */
+    fun mod69RestSeconds() = preferenceStore.getInt("mod69_rest_seconds", 0)
+
     /** How hard the phone works when making pages smaller: "default", "medium" or "low" (cooler, slower). */
     fun mod69CompressPerformance() = preferenceStore.getString("mod69_compress_performance", "default")
 
