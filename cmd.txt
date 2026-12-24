@@ -74,3 +74,20 @@ shot 2
 tap 133 370
 sleep 2
 tap 540 1500
+=== B3
+tap 218 370
+sleep 3
+tap 944 554
+sleep 3
+shot 1
+tapt (?i)^trust$
+sleep 4
+tap 133 370
+sleep 3
+shot 2
+tapt MangaDex
+sleep 10
+shot 3
+tap 200 700
+sleep 8
+shot 4
