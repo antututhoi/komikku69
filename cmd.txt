@@ -371,3 +371,19 @@ sleep 2
 tap 756 2240
 sleep 3
 shot 2
+=== T1
+host bash /tmp/setp.sh mod69_bar_functions=s:fliph,flipv,rotpage,daynight,wallpaper,colour download_new=b:true
+sleep 5
+tap 108 2240
+sleep 2
+tap 142 212
+sleep 2
+tapt ^Manga$
+sleep 3
+tap 540 700
+sleep 6
+tap 600 2230
+sleep 14
+tap 540 1200
+sleep 2
+shot 1
