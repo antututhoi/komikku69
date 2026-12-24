@@ -217,3 +217,21 @@ shot 1
 tap 200 800
 sleep 12
 shot 2
+=== Q1
+tap 198 838
+sleep 4
+shot 1
+tapt ^OK$
+sleep 2
+host echo RD0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L2RhdGFiYXNlcwphZGIgc2hlbGwgYW0gZm9yY2Utc3RvcCBhcHAua29taWtrdS5tb2Q2OTsgc2xlZXAgMQpybSAtZiB0LmRiKjsgZm9yIHMgaW4gIiIgLXdhbCAtc2htOyBkbyBhZGIgc2hlbGwgc3UgMCBjYXQgJEQvdGFjaGl5b21pLmRiJHMgPiB0LmRiJHM7IGRvbmUKcHl0aG9uMyAtIDw8J1knCmltcG9ydCBzcWxpdGUzCmM9c3FsaXRlMy5jb25uZWN0KCd0LmRiJykKbT1jLmV4ZWN1dGUoInNlbGVjdCBfaWQsdGl0bGUsZmF2b3JpdGUgZnJvbSBtYW5nYXMgd2hlcmUgdGl0bGUgbGlrZSAnTXkgUHJvZmVzc2lvbiUnIikuZmV0Y2hvbmUoKTsgcHJpbnQobSkKcj1jLmV4ZWN1dGUoJ3NlbGVjdCBfaWQsbmFtZSxzb3VyY2Vfb3JkZXIgZnJvbSBjaGFwdGVycyB3aGVyZSBtYW5nYV9pZD0/IG9yZGVyIGJ5IHNvdXJjZV9vcmRlciBsaW1pdCAzJywobVswXSwpKS5mZXRjaGFsbCgpOyBwcmludChyLCBjLmV4ZWN1dGUoJ3NlbGVjdCBjb3VudCgqKSBmcm9tIGNoYXB0ZXJzIHdoZXJlIG1hbmdhX2lkPT8nLChtWzBdLCkpLmZldGNob25lKCkpCmMuZXhlY3V0ZSgnZGVsZXRlIGZyb20gY2hhcHRlcnMgd2hlcmUgX2lkIGluICg/LD8pJywoclswXVswXSxyWzFdWzBdKSk7IGMuY29tbWl0KCk7IGMuZXhlY3V0ZSgncHJhZ21hIHdhbF9jaGVja3BvaW50KHRydW5jYXRlKScpOyBjLmNsb3NlKCkKWQphZGIgcHVzaCB0LmRiIC9kYXRhL2xvY2FsL3RtcC90LmRiID4vZGV2L251bGwKYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3QuZGIgPiAkRC90YWNoaXlvbWkuZGI7IHJtIC1mICREL3RhY2hpeW9taS5kYi13YWwgJEQvdGFjaGl5b21pLmRiLXNobSciCg== | base64 -d > /tmp/del.sh; bash /tmp/del.sh; bash /tmp/setp.sh download_new=b:true
+host adb shell "su 0 sh -c 'cat > /data/data/app.komikku.mod69/files/mod69_websites.json; chown $(stat -c %u:%g /data/data/app.komikku.mod69/files) /data/data/app.komikku.mod69/files/mod69_websites.json'" <<< '{"sites":[{"name":"Test site","url":"https://example.com"}],"entries":[]}'
+host adb shell su 0 ls -la /data/data/app.komikku.mod69/files
+sleep 3
+tap 324 2240
+sleep 3
+shot 2
+tap 880 212
+sleep 60
+shot 3
+host adb shell su 0 ls -laR /data/data/app.komikku.mod69/files/mod69_novel_chapters
+sh dumpsys notification --noredact | grep -A2 "android.title=" | head -40
