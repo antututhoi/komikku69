@@ -746,3 +746,22 @@ tapt ^Ignore.*
 sleep 3
 shot 3
 sh cmd statusbar collapse
+=== Y3
+tap 108 2240
+sleep 4
+tap 142 212
+sleep 3
+shot 0
+tapt ^Novels$
+sleep 3
+tap 756 2240
+sleep 4
+tapt ^Novel Updates$
+sleep 50
+sh cmd statusbar expand-notifications
+sleep 3
+shot 1
+tapt ^Ignore.*
+sleep 3
+shot 2
+sh cmd statusbar collapse
