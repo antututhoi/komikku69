@@ -21,6 +21,7 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import eu.kanade.tachiyomi.data.mod69.dict.Mod69PageText
 import eu.kanade.tachiyomi.data.notification.Mod69Progress
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -106,7 +107,8 @@ object Mod69Translate {
         id: Int,
         title: String,
     ): List<Bubble> {
-        val lang = sourceLang.substringBefore('-').lowercase()
+        // local files and "all languages" sources don't say which language it is
+        val lang = sourceLang.substringBefore('-').lowercase().takeIf { TranslateLanguage.fromLanguageTag(it) != null } ?: "ja"
         val recognizer = when (lang) {
             "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
             "zh" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
@@ -114,9 +116,21 @@ object Mod69Translate {
             else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         }
         Mod69Progress.update(context, id, title, "Reading the text…", 0, 0, force = true)
-        val result = recognizer.process(InputImage.fromBitmap(bitmap, 0)).await()
-        recognizer.close()
-        val blocks = result.textBlocks.filter { it.boundingBox != null && it.text.isNotBlank() }
+        val blocks = try {
+            if (lang == "ja") {
+                // joins the columns of a speech bubble in reading order
+                Mod69PageText.read(bitmap).map { Bubble(it.box, it.text) }
+            } else {
+                recognizer.process(InputImage.fromBitmap(bitmap, 0)).await().textBlocks
+                    .filter { it.boundingBox != null && it.text.isNotBlank() }
+                    // Chinese is read without spaces; join its lines without them
+                    .map { block ->
+                        Bubble(RectF(block.boundingBox!!), block.lines.joinToString(if (lang == "zh") "" else " ") { it.text })
+                    }
+            }
+        } finally {
+            recognizer.close()
+        }
         if (blocks.isEmpty()) return emptyList()
         val from = TranslateLanguage.fromLanguageTag(lang) ?: TranslateLanguage.JAPANESE
         val to = TranslateLanguage.fromLanguageTag(target) ?: TranslateLanguage.ENGLISH
@@ -128,9 +142,7 @@ object Mod69Translate {
             translator.downloadModelIfNeeded().await()
             return blocks.mapIndexed { i, block ->
                 Mod69Progress.update(context, id, title, "Translating box ${i + 1}", i + 1, blocks.size)
-                // CJK text is read without spaces; join lines without spaces for those languages
-                val text = block.lines.joinToString(if (lang in setOf("ja", "zh")) "" else " ") { it.text }
-                Bubble(RectF(block.boundingBox!!), translator.translate(text).await())
+                Bubble(block.box, translator.translate(block.text).await())
             }
         } finally {
             translator.close()
