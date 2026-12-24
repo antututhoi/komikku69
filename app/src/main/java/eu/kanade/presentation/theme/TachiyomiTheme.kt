@@ -2,15 +2,18 @@ package eu.kanade.presentation.theme
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import com.materialkolor.DynamicMaterialExpressiveTheme
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
@@ -73,6 +76,7 @@ fun TachiyomiTheme(
             isAmoled = isAmoled,
             style = uiPreferences.themeCoverBasedStyle.get(),
             typography = typography,
+            shapes = mod69Shapes,
             animate = true,
             content = content,
         )
@@ -109,6 +113,7 @@ private fun BaseTachiyomiTheme(
         },
         // KMK -->
         typography = remember(font) { mod69Typography(font) },
+        shapes = mod69Shapes,
         // KMK <--
         // KMK --> 69 mod U1: frosted glass bars
         content = {
@@ -124,6 +129,15 @@ private fun BaseTachiyomiTheme(
 }
 
 // KMK -->
+/** 69 mod: rounder menus, covers, cards and windows everywhere. */
+private val mod69Shapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+)
+
 private fun mod69Typography(font: String): Typography {
     val base = Typography()
     val family = when (font) {

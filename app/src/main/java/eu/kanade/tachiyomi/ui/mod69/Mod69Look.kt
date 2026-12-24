@@ -55,7 +55,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +73,7 @@ import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.more.settings.widget.mod69CardShape
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.LocalMod69InSheet
 import tachiyomi.presentation.core.components.Mod69Switch
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -87,9 +87,6 @@ internal object Mod69Look {
     val listPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
     val gap = Arrangement.spacedBy(12.dp)
 }
-
-/** True inside a panel, whose own colour is darker: cards are brighter there. */
-private val LocalInSheet = compositionLocalOf { false }
 
 /** Nothing to show: a big round icon, the reason, and what to do about it. */
 @Composable
@@ -176,7 +173,7 @@ internal fun <T> Mod69Tabs(
             val fill by animateColorAsState(
                 if (isSelected) {
                     scheme.primary
-                } else if (LocalInSheet.current) {
+                } else if (LocalMod69InSheet.current) {
                     scheme.surfaceBright
                 } else {
                     scheme.surfaceContainerHigh
@@ -272,7 +269,7 @@ internal fun Mod69Line(
             .background(
                 if (isMarked) {
                     scheme.secondaryContainer
-                } else if (LocalInSheet.current) {
+                } else if (LocalMod69InSheet.current) {
                     scheme.surfaceBright
                 } else {
                     scheme.surfaceContainer
@@ -413,7 +410,7 @@ internal fun Mod69Sheet(
                 actions()
             }
             Column(modifier = if (scrolls) Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp) else Modifier) {
-                CompositionLocalProvider(LocalInSheet provides true) { content() }
+                CompositionLocalProvider(LocalMod69InSheet provides true) { content() }
             }
         }
     }

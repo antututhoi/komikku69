@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69ListCard
 
 @Composable
 fun BaseBrowseItem(
@@ -21,6 +22,9 @@ fun BaseBrowseItem(
 ) {
     Row(
         modifier = modifier
+            // KMK -->
+            .mod69ListCard()
+            // KMK <--
             .combinedClickable(
                 onClick = onClickItem,
                 onLongClick = onLongClickItem,

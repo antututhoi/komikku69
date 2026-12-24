@@ -69,6 +69,7 @@ import tachiyomi.domain.updates.service.UpdatesPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69ListCard
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.selectedBackground
@@ -282,7 +283,7 @@ private fun UpdatesUiItem(
     }
 
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
+        modifier = modifier /* KMK --> */.mod69ListCard()/* KMK <-- */.clipToBounds(),
         startActions = listOfNotNull(swipeStart),
         endActions = listOfNotNull(swipeEnd),
         swipeThreshold = swipeActionThreshold,
@@ -299,12 +300,11 @@ private fun UpdatesUiItem(
                         onLongClick()
                     },
                 )
-                .padding(top = if (isLeader) MaterialTheme.padding.small else 0.dp)
                 .padding(
                     // KMK -->
-                    vertical = if (isLeader) MaterialTheme.padding.extraSmall else 0.dp,
+                    vertical = if (isLeader) MaterialTheme.padding.small else 0.dp,
                     // KMK <--
-                    horizontal = MaterialTheme.padding.medium,
+                    horizontal = 12.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {

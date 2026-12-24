@@ -45,6 +45,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69ListCard
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.selectedBackground
@@ -82,6 +83,7 @@ fun HistoryItem(
     Row(
         modifier = modifier
             // KMK -->
+            .mod69ListCard()
             .selectedBackground(selected)
             .combinedClickable(
                 onClick = onClick,
@@ -94,7 +96,7 @@ fun HistoryItem(
             // KMK -->
             .height(HistoryItemHeight * (mod69Scale / 100f))
             // KMK <--
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // KMK -->

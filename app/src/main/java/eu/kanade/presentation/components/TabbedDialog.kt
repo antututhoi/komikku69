@@ -5,19 +5,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,11 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachIndexed
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.TabText
+import tachiyomi.presentation.core.components.LocalMod69InSheet
+import tachiyomi.presentation.core.components.Mod69PillTabs
 import tachiyomi.presentation.core.i18n.stringResource
 
 object TabbedDialogPaddings {
@@ -54,44 +52,20 @@ fun TabbedDialog(
         val scope = rememberCoroutineScope()
 
         Column {
-            Row {
-                // KMK --> 69 mod: many tabs (library sheet with Tags / Sources) scroll instead of squeezing
-                val mod69Tabs: @Composable () -> Unit = {
-                    tabTitles.fastForEachIndexed { index, tab ->
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { TabText(text = tab) },
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-                if (tabTitles.size > 4) {
-                    androidx.compose.material3.PrimaryScrollableTabRow(
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                // KMK -->
+                CompositionLocalProvider(LocalMod69InSheet provides true) {
+                    Mod69PillTabs(
+                        titles = tabTitles,
+                        selected = pagerState.currentPage,
+                        onPick = { scope.launch { pagerState.animateScrollToPage(it) } },
                         modifier = Modifier.weight(1f),
-                        selectedTabIndex = pagerState.currentPage,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        edgePadding = androidx.compose.ui.unit.Dp(0f),
-                        divider = {},
-                        tabs = mod69Tabs,
                     )
-                } else {
-                    // KMK <--
-                    PrimaryTabRow(
-                        modifier = Modifier.weight(1f),
-                        selectedTabIndex = pagerState.currentPage,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        divider = {},
-                        tabs = mod69Tabs,
-                    )
-                    // KMK -->
                 }
                 // KMK <--
 
                 tabOverflowMenuContent?.let { MoreMenu(it) }
             }
-            HorizontalDivider()
-
             HorizontalPager(
                 modifier = Modifier.animateContentSize(),
                 state = pagerState,

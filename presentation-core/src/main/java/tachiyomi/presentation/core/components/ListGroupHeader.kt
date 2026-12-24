@@ -39,12 +39,12 @@ fun ListGroupHeader(
                 text = text,
                 modifier = Modifier
                     .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
+                        horizontal = 20.dp,
+                        vertical = 10.dp,
                     ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleSmall,
             )
             // KMK -->
             if (count != null) {

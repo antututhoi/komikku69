@@ -42,6 +42,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -123,6 +124,7 @@ import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.LocalMod69InSheet
 import tachiyomi.presentation.core.components.TwoPanelBox
 import tachiyomi.presentation.core.components.VerticalFastScroller
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -1634,6 +1636,7 @@ private fun Mod69EntryPanelSheet(
         contentWindowInsets = { WindowInsets(0) },
     ) {
         BackHandler(enabled = selected.isNotEmpty()) { onAllChapterSelected(false) }
+        CompositionLocalProvider(LocalMod69InSheet provides true) {
         Column(modifier = Modifier.fillMaxHeight(0.92f)) {
             if (selected.isNotEmpty()) {
                 Row(
@@ -1731,6 +1734,7 @@ private fun Mod69EntryPanelSheet(
                 )
             }
             selectionMenu(selected)
+        }
         }
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -311,9 +312,9 @@ object HomeScreen : Screen() {
         val mod69Tick = rememberMod69Tick()
         val mod69Hold = rememberMod69TabHold(tab)
         // KMK <--
-        NavigationBarItem(
+        ShortNavigationBarItem(
             // KMK -->
-            modifier = Modifier.mod69OnHold(mod69Hold),
+            modifier = Modifier.weight(1f).mod69OnHold(mod69Hold),
             // KMK <--
             selected = selected,
             onClick = {
@@ -330,12 +331,11 @@ object HomeScreen : Screen() {
             label = {
                 Text(
                     text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            },
-            alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
+            }.takeIf { alwaysShowLabel || selected },
         )
     }
 

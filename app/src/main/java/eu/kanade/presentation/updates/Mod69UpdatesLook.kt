@@ -61,6 +61,7 @@ import tachiyomi.domain.updates.service.UpdatesPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.ListGroupHeader
+import tachiyomi.presentation.core.components.mod69ListCard
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.selectedBackground
@@ -251,7 +252,7 @@ private fun Card(
         onSwipe = { onMarkRead(chapters) },
     )
     SwipeableActionsBox(
-        modifier = Modifier.clipToBounds(),
+        modifier = Modifier.mod69ListCard().clipToBounds(),
         startActions = listOf(mark),
         endActions = listOf(mark),
         swipeThreshold = 80.dp,
@@ -269,7 +270,7 @@ private fun Card(
                         onSelect(chapters)
                     },
                 )
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             MangaCover.Square(
                 data = newest.update.coverData,

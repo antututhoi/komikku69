@@ -43,6 +43,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import tachiyomi.presentation.core.components.mod69ListCard
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.selectedBackground
 
@@ -96,7 +97,7 @@ fun MangaChapterListItem(
     }
 
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
+        modifier = modifier /* KMK --> */.mod69ListCard()/* KMK <-- */.clipToBounds(),
         startActions = listOfNotNull(swipeStart),
         endActions = listOfNotNull(swipeEnd),
         swipeThreshold = swipeActionThreshold,
