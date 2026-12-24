@@ -713,3 +713,13 @@ shot 1
 tapt ^Anime$
 sleep 4
 shot 2
+=== J2
+tap 756 2240
+sleep 4
+shot 1
+tapt ^Extensions$
+sleep 3
+shot 2
+tapt (?i)^trust$
+sleep 3
+shot 3
