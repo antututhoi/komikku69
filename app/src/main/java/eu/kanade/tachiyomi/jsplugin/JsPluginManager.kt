@@ -439,6 +439,12 @@ class JsPluginManager(
 
     // Private helpers
 
+    /** After a backup was restored: its repositories and plugin files are in place now. */
+    fun mod69Reload() {
+        loadRepositoriesFromPrefs()
+        loadInstalledPlugins()
+    }
+
     private fun loadInstalledPlugins() {
         scope.launch {
             try {

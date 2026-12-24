@@ -31,6 +31,8 @@ import eu.kanade.tachiyomi.data.track.TrackStatus
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelChapterActivity
+import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads
 import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
@@ -557,6 +559,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             if (hasDownloads.load()) {
                 downloadManager.startDownloads()
             }
+            // KMK --> 69 mod CMP-OT-2: new novel chapters, one after another now that the sites are free again
+            mod69NewNovelChapters.forEach { (manga, chapters) -> Mod69NovelDownloads.download(manga, chapters) }
+            if (mod69NewNovelChapters.isNotEmpty()) Mod69NovelDownloads.awaitAll()
+            // KMK <--
         }
 
         if (failedUpdates.isNotEmpty()) {
@@ -566,7 +572,17 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         }
     }
 
+    // KMK -->
+    private val mod69NewNovelChapters = CopyOnWriteArrayList<Pair<Manga, List<Chapter>>>()
+    // KMK <--
+
     private fun downloadChapters(manga: Manga, chapters: List<Chapter>) {
+        // KMK --> 69 mod CMP-OT-2: novels have their own small queue
+        if (Mod69NovelChapterActivity.isNovelSource(manga.source)) {
+            mod69NewNovelChapters.add(manga to chapters)
+            return
+        }
+        // KMK <--
         // We don't want to start downloading while the library is updating, because websites
         // may don't like it and they could ban the user.
         // SY -->

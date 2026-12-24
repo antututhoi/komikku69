@@ -2,8 +2,10 @@ package eu.kanade.tachiyomi.data.backup
 
 import android.content.Context
 import androidx.core.content.edit
+import eu.kanade.tachiyomi.jsplugin.JsPluginManager
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeLibrary
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibrary
+import eu.kanade.tachiyomi.ui.mod69.web.Mod69WebStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -16,6 +18,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.io.File
 
 // KMK -->
@@ -23,7 +27,8 @@ import java.io.File
  * 69 mod CMP-UI-4 (step 1d): anime and novel data in the .tachibk file. It goes in a field of its own that
  * Mihon, Komikku and other apps skip, so the backup still opens there.
  * Holds: the anime library (categories, counts, new episodes), watched marks, watch history, where you stopped,
- * the player choice, and the novel library (categories, sort), novel folder, reading progress and history.
+ * the player choice, the novel library (categories, sort), novel folder, reading progress and history,
+ * the novel plugins and the websites you added.
  */
 object Mod69Backup {
 
@@ -31,7 +36,11 @@ object Mod69Backup {
     private fun dataFiles(context: Context) = listOf(
         File(context.filesDir, "mod69_anime_library.json"),
         Mod69NovelLibrary.file(context),
+        File(context.filesDir, "mod69_websites.json"),
     )
+
+    /** The novel plugins themselves, small text files. */
+    private fun pluginDir(context: Context) = File(context.filesDir, "lnreader_plugins")
 
     fun create(context: Context): String = runCatching {
         buildJsonObject {
@@ -40,6 +49,13 @@ object Mod69Backup {
                 "files",
                 buildJsonObject {
                     dataFiles(context).filter { it.exists() }.forEach { put(it.name, it.readText()) }
+                },
+            )
+            put(
+                "plugins",
+                buildJsonObject {
+                    pluginDir(context).listFiles().orEmpty().filter { it.isFile && it.length() < 2_000_000 }
+                        .forEach { put(it.name, it.readText()) }
                 },
             )
             put(
@@ -84,6 +100,12 @@ object Mod69Backup {
                 val target = dataFiles(context).firstOrNull { it.name == name } ?: return@forEach
                 target.writeText(text.jsonPrimitive.content)
             }
+            root["plugins"]?.jsonObject?.forEach { (name, text) ->
+                // a name only, never a path to somewhere else
+                if (name != File(name).name || name.startsWith(".")) return@forEach
+                pluginDir(context).mkdirs()
+                File(pluginDir(context), name).writeText(text.jsonPrimitive.content)
+            }
             root["prefs"]?.jsonObject?.forEach { (name, values) ->
                 if (name !in prefFiles) return@forEach
                 context.getSharedPreferences(name, Context.MODE_PRIVATE).edit {
@@ -105,6 +127,8 @@ object Mod69Backup {
             Mod69NovelLibrary.reload(context)
             eu.kanade.tachiyomi.ui.mod69.novel.Mod69Novels.reload(context)
             Mod69AnimeLibrary.schedule(context)
+            Mod69WebStore.reload()
+            Injekt.get<JsPluginManager>().mod69Reload()
         }
     }
 }

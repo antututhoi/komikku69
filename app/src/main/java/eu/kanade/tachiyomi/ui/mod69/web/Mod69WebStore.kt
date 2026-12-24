@@ -33,6 +33,11 @@ object Mod69WebStore {
     }
     val data get() = _data.asStateFlow()
 
+    /** After a backup was restored. */
+    fun reload() {
+        _data.value = runCatching { json.decodeFromString<Data>(file.readText()) }.getOrDefault(Data())
+    }
+
     @Synchronized
     private fun change(block: (Data) -> Data) {
         _data.value = block(_data.value)

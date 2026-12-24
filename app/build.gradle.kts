@@ -321,11 +321,11 @@ dependencies {
     implementation(libs.haze)
     // KMK --> 69 mod R3: AI page sharpening
     implementation("org.tensorflow:tensorflow-lite:2.16.1")
-    // 69 mod R4: page translation (Google's on-device tools, models downloaded by Play services)
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1")
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1")
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1")
+    // 69 mod R4: page translation (Google's on-device tools; the text readers are built in, so they work offline and without Play services)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     implementation("com.google.mlkit:translate:17.0.3")
     // 69 mod CMP-OT-4: built-in anime player
     implementation("androidx.media3:media3-exoplayer:1.8.0")

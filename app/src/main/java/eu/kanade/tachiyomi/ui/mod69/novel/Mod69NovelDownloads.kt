@@ -80,6 +80,11 @@ object Mod69NovelDownloads {
         }
     }
 
+    /** Waits until nothing is left to download, so a background update isn't stopped halfway. */
+    suspend fun awaitAll() {
+        while (true) (synchronized(queue) { worker } ?: return).join()
+    }
+
     /** Takes a waiting (or failed) chapter off the list. One being downloaded right now is dropped when it arrives. */
     fun cancel(chapterIds: Collection<Long>) {
         synchronized(queue) {
