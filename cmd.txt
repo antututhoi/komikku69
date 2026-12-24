@@ -168,3 +168,11 @@ shot b
 tapt ^Download queue
 sleep 3
 shot c
+=== hN
+tap 870 2190
+sleep 3
+key HOME
+host echo "== original"; bash /tmp/cpu3.sh 50
+host bash /tmp/setp.sh mod69_page_quality=s:smaller > /dev/null; sleep 12; adb shell input tap 971 2274; sleep 2; adb shell input tap 356 1161; sleep 3; adb shell input tap 870 2190; sleep 3; adb shell input keyevent HOME; echo "== smaller, no rest"; bash /tmp/cpu3.sh 50
+host bash /tmp/setp.sh mod69_compress_performance=s:low mod69_speed_limit_kb=i:256 mod69_download_delay_ms=i:2000 > /dev/null; sleep 12; adb shell input tap 971 2274; sleep 2; adb shell input tap 356 1161; sleep 3; adb shell input tap 870 2190; sleep 3; adb shell input keyevent HOME; echo "== slowest"; bash /tmp/cpu3.sh 100
+shot a
