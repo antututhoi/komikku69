@@ -143,9 +143,9 @@ fun MoreScreen(
             if (!showNavUpdates) {
                 item {
                     Mod69MoreRow(
-                    index = 0,
-                    isFirst = true,
-                    isLast = false,
+                        index = 0,
+                        isFirst = true,
+                        isLast = false,
                         title = stringResource(MR.strings.label_recent_updates),
                         icon = Icons.Outlined.NewReleases,
                         onClick = onClickUpdates,
@@ -155,9 +155,9 @@ fun MoreScreen(
             if (!showNavHistory) {
                 item {
                     Mod69MoreRow(
-                    index = 1,
-                    isFirst = showNavUpdates,
-                    isLast = false,
+                        index = 1,
+                        isFirst = showNavUpdates,
+                        isLast = false,
                         title = stringResource(MR.strings.label_recent_manga),
                         icon = Icons.Outlined.History,
                         onClick = onClickHistory,
@@ -289,9 +289,9 @@ fun MoreScreen(
                 // KMK <--
                 item {
                     Mod69MoreRow(
-                    index = 10,
-                    isFirst = false,
-                    isLast = true,
+                        index = 10,
+                        isFirst = false,
+                        isLast = true,
                         title = stringResource(SYMR.strings.eh_batch_add),
                         icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
                         onClick = onClickBatchAdd,
