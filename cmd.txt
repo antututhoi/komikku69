@@ -75,3 +75,30 @@ shot d
 sleep 40
 shot e
 sleep 30
+=== jpH
+tap 1006 212
+sleep 3
+shot a
+tapt ^Pitch accent$
+sleep 12
+tapt ^How often a word is used$
+sleep 25
+shot b
+swipe 540 1800 540 700 400
+sleep 2
+shot c
+back
+sleep 2
+shot d
+tap 976 392
+tap 500 390
+text eat
+sleep 3
+shot e
+tap 976 392
+tap 500 390
+text gakkou
+sleep 3
+back
+sleep 1
+shot f
