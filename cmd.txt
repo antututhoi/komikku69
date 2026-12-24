@@ -408,3 +408,13 @@ sleep 3
 swipe 900 2084 200 2084 300
 sleep 1
 shot 3
+=== T4
+tapt ^Light / dark app theme$
+sleep 5
+shot 1
+swipe 900 2084 200 2084 300
+sleep 1
+shot 2
+tapt ^.*allpaper.*$
+sleep 3
+shot 3
