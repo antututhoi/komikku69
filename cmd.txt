@@ -159,3 +159,40 @@ shot b
 tapt ^Pick my books folder$
 sleep 4
 shot pick
+=== nG
+tapt ^Books69$
+sleep 2
+tap 540 2274
+sleep 2
+tapt ^Allow$
+sleep 4
+shot a
+tap 500 700
+sleep 4
+shot b
+tap 540 2230
+sleep 2
+shot c
+tapt Chapter 5
+sleep 3
+tap 1007 212
+sleep 2
+shot d
+tapt ^Sans$
+tap 640 1360
+sleep 1
+shot e
+back
+sleep 1
+shot f
+back
+sleep 2
+shot g
+tapt ^Browse$
+sleep 3
+tapt ^Extensions$
+sleep 2
+shot h
+tapt ^Add the LNReader repo$
+sleep 9
+shot i
