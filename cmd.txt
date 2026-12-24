@@ -235,3 +235,18 @@ sleep 60
 shot 3
 host adb shell su 0 ls -laR /data/data/app.komikku.mod69/files/mod69_novel_chapters
 sh dumpsys notification --noredact | grep -A2 "android.title=" | head -40
+=== Q2
+host adb shell "su 0 sh -c 'ls -la /data/data/app.komikku.mod69; ls -laR /data/data/app.komikku.mod69/files/ | head -40; find /data/data/app.komikku.mod69 /sdcard -iname \"*wuxia*\" 2>/dev/null | head'"
+tap 142 212
+sleep 2
+tapt ^Manga$
+sleep 2
+tap 880 212
+sleep 75
+shot 1
+host adb shell su 0 ls -laR /data/data/app.komikku.mod69/files/mod69_novel_chapters
+tap 142 212
+sleep 2
+tapt ^Novels$
+sleep 3
+shot 2
