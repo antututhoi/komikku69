@@ -126,7 +126,7 @@ fun Mod69PeriodSection() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(KMR.strings.mod69_period_title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(KMR.strings.mod69_period_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         val periods = listOf(
             "day" to KMR.strings.mod69_period_day,
             "week" to KMR.strings.mod69_period_week,
