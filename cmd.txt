@@ -723,3 +723,13 @@ shot 2
 tapt (?i)^trust$
 sleep 3
 shot 3
+=== J3
+tapt AnimeGG
+sleep 9
+shot 1
+tap 200 700
+sleep 8
+shot 2
+swipe 540 1800 540 700 300
+sleep 2
+shot 3
