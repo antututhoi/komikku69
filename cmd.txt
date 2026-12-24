@@ -394,3 +394,17 @@ sleep 4
 tap 540 1200
 sleep 2
 shot 1
+=== T3
+tapt ^Mirror this page$
+sleep 4
+shot 1
+tapt ^Mirror this page$
+sleep 3
+tapt ^Flip this page upside down$
+sleep 4
+shot 2
+tapt ^Flip this page upside down$
+sleep 3
+swipe 900 2084 200 2084 300
+sleep 1
+shot 3
