@@ -29,3 +29,24 @@ sleep 8
 tap 821 1480
 sleep 6
 shot 4
+=== A3
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 2
+shot 1
+tapt (?i)^select$
+sleep 3
+shot 2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 6
+shot 3
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb"
+sleep 8
+tap 821 1480
+sleep 6
+shot 4
