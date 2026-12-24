@@ -11,12 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69PillTabs
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import uy.kohesive.injekt.Injekt
@@ -261,18 +261,11 @@ fun Mod69DetailedStatsContent(padding: PaddingValues) {
 
     LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 16.dp)) {
         item(key = "by") {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                items(Mod69StatBy.entries) { option ->
-                    FilterChip(
-                        selected = by == option,
-                        onClick = { by = option },
-                        label = { Text(stringResource(option.label)) },
-                    )
-                }
-            }
+            Mod69PillTabs(
+                titles = Mod69StatBy.entries.map { stringResource(it.label) },
+                selected = Mod69StatBy.entries.indexOf(by),
+                onPick = { by = Mod69StatBy.entries[it] },
+            )
         }
         item(key = "filters") {
             Row(
@@ -312,7 +305,7 @@ fun Mod69DetailedStatsContent(padding: PaddingValues) {
         }
         items(groups, key = { "g-${by.name}-${it.key}" }) { (name, list) ->
             val index = groups.indexOfFirst { it.key == name }
-            ElevatedCard(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp),

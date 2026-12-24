@@ -20,9 +20,9 @@ fun PreferenceGroupHeader(title: String) {
     ) {
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme./* KMK --> */primary/* KMK <-- */,
+            modifier = Modifier.padding(horizontal = /* KMK --> */ 20.dp /* KMK <-- */),
+            style = MaterialTheme.typography./* KMK --> */titleSmall/* KMK <-- */,
         )
     }
 }

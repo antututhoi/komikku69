@@ -6,6 +6,7 @@ import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -101,8 +102,10 @@ fun MoreScreen(
 
     Scaffold { contentPadding ->
         ScrollbarLazyColumn(
-            // KMK: use contentPadding as preferable padding for ScrollbarLazyColumn when not using stickyHeader
-            contentPadding = contentPadding,
+            // KMK --> 69 mod: the list ends below the clock instead of running through it
+            modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+            // KMK <--
         ) {
             item {
                 LogoHeader()

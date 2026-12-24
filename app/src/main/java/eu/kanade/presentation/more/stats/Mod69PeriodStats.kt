@@ -1,7 +1,6 @@
 package eu.kanade.presentation.more.stats
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +9,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +36,7 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.Mod69PillTabs
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -129,27 +127,21 @@ fun Mod69PeriodSection() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(KMR.strings.mod69_period_title), style = MaterialTheme.typography.titleSmall)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        ) {
-            listOf(
-                "day" to KMR.strings.mod69_period_day,
-                "week" to KMR.strings.mod69_period_week,
-                "month" to KMR.strings.mod69_period_month,
-                "year" to KMR.strings.mod69_period_year,
-                "all" to KMR.strings.mod69_period_all,
-            ).forEach { (key, name) ->
-                FilterChip(
-                    selected = period == key,
-                    onClick = {
-                        period = key
-                        back = 0
-                    },
-                    label = { Text(stringResource(name)) },
-                )
-            }
-        }
+        val periods = listOf(
+            "day" to KMR.strings.mod69_period_day,
+            "week" to KMR.strings.mod69_period_week,
+            "month" to KMR.strings.mod69_period_month,
+            "year" to KMR.strings.mod69_period_year,
+            "all" to KMR.strings.mod69_period_all,
+        )
+        Mod69PillTabs(
+            titles = periods.map { stringResource(it.second) },
+            selected = periods.indexOfFirst { it.first == period },
+            onPick = {
+                period = periods[it].first
+                back = 0
+            },
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { back++ }, enabled = period != "all") {
                 Icon(
