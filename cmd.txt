@@ -429,3 +429,29 @@ shot 2
 tapt ^.*allpaper.*$
 sleep 3
 shot 3
+=== T6
+tapt ^Home screen$
+sleep 6
+key HOME
+sleep 3
+shot 1
+host adb logcat -d | grep -i "AndroidRuntime\|FATAL" | tail -5
+host bash /tmp/setp.sh mod69_bar_functions=s:autoscroll,colour mod69_slide_random=b:true
+sleep 5
+tap 200 700
+sleep 6
+tap 600 2230
+sleep 10
+tap 540 1200
+sleep 2
+tapt ^.*(crol|slide|turn).*$
+sleep 1
+tap 540 1200
+sleep 4
+shot 2
+sleep 3
+shot 3
+sleep 3
+shot 4
+sleep 3
+shot 5
