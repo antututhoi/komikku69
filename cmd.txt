@@ -429,3 +429,5 @@ host adb shell "logcat -d" | grep -iE "combine|PagerPageHolder|SkImageDecoder|Im
 swipe 200 1200 900 1200 200
 sleep 3
 shot p2
+=== jpY
+host adb shell "logcat -d" | grep -E "PagerPageHolder|ImageUtil" | grep -v Cancell | head -20 | cut -c1-300
