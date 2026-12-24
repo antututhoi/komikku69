@@ -765,3 +765,19 @@ tapt ^Ignore.*
 sleep 3
 shot 2
 sh cmd statusbar collapse
+=== Y4
+sh cmd statusbar expand-notifications
+sleep 3
+tap 942 1103
+sleep 3
+shot 1
+tapt ^Ignore.*
+sleep 3
+shot 2
+host adb shell su 0 cat /data/data/app.komikku.mod69/shared_prefs/mod69_cloudflare_ignored.xml
+sh cmd statusbar collapse
+sleep 1
+tapt ^Retry$
+sleep 50
+host adb shell dumpsys notification --noredact | grep -c mod69_cloudflare/novelupdates
+quit
