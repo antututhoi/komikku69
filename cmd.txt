@@ -2,3 +2,35 @@
 host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick >/dev/null 2>&1; which ffmpeg
 host sh -c 'echo aW1wb3J0IG9zCmQ9Jy90bXAvYm9va3MnOyBvcy5tYWtlZGlycyhkLGV4aXN0X29rPVRydWUpCmZvciBuLGsgaW4gWygnVGhlIFF1aWV0IExhbnRlcm4nLDE0KSwoJ0hhcmJvciBvZiBHbGFzcyBCaXJkcyBhbmQgdGhlIExvbmcgV2ludGVyIFJvYWQnLDkpLCgnU25vdyBJbmRleCcsNSksKCdNYXBsZSBTdHJlZXQgTGV0dGVycycsMjIpXToKICAgIHdpdGggb3BlbihmJ3tkfS97bn0udHh0JywndycpIGFzIGY6CiAgICAgICAgZm9yIGMgaW4gcmFuZ2UoMSxrKzEpOgogICAgICAgICAgICBmLndyaXRlKGYnQ2hhcHRlciB7Y306IFBhcnQge2N9IG9mIHRoZSByb2FkXG5cbicpCiAgICAgICAgICAgIGZvciBwIGluIHJhbmdlKDE0KTogZi53cml0ZShmJ1BhcmFncmFwaCB7cCsxfS4gVGhlIHJhaW4gaGFkIHN0b3BwZWQgYnkgdGhlIHRpbWUgc2hlIHJlYWNoZWQgdGhlIGdhdGUsIGFuZCBub2JvZHkgb24gdGhlIHJvYWQgd2FzIGluIGEgaHVycnkgYW55IG1vcmUuIFNoZSBjb3VudGVkIHRoZSBsYW1wcywgb25lIGFmdGVyIGFub3RoZXIsIGFuZCBsb3N0IGNvdW50LlxuXG4nKQo= | base64 -d > /tmp/bk.py; python3 /tmp/bk.py; adb shell mkdir -p /sdcard/Books69; adb push /tmp/books/. /sdcard/Books69/; ls /tmp/books'
 host cd /tmp; for a in all.subsplease-v16.9 en.anilist-v16.17 en.animegg-v16.3; do curl -sSL -o x.apk https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-$a.apk; adb install -r x.apk; done
+=== nB
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk; echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; chmod +x /tmp/setp.sh
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh mkdir -p /sdcard/local
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 20
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 5
+tapt ^Manga$
+sleep 1
+tapt ^Anime$
+sleep 6
+shot a
+tapt ^Browse$
+sleep 5
+shot b
+tapt ^AniList$
+sleep 9
+shot c
