@@ -421,3 +421,11 @@ shot land
 hold 1200 540 900
 sleep 3
 shot landmenu
+=== jpX
+back
+sh settings put system user_rotation 0
+sleep 5
+host adb shell "logcat -d" | grep -iE "combine|PagerPageHolder|SkImageDecoder|ImageDecoder" | tail -10 | cut -c1-260
+swipe 200 1200 900 1200 200
+sleep 3
+shot p2
