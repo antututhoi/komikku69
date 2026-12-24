@@ -1,40 +1,34 @@
 package eu.kanade.presentation.reader
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Photo
-import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Photo
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
-import tachiyomi.i18n.sy.SYMR
-import tachiyomi.presentation.core.components.ActionButton
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -105,251 +99,113 @@ fun ReaderPageActionsDialog(
         )
     }
     // KMK <--
-    AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        Column(modifier = Modifier.padding(vertical = 16.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                ActionButton(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(
-                        // SY -->
-                        if (hasExtraPage) {
-                            SYMR.strings.action_set_first_page_cover
-                        } else {
-                            MR.strings.set_as_cover
-                        },
-                        // SY <--
-                    ),
-                    icon = Icons.Outlined.Photo,
-                    onClick = { showSetCoverDialog = true },
-                )
-                ActionButton(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(
-                        // SY -->
-                        if (hasExtraPage) {
-                            KMR.strings.action_copy_to_clipboard_first_page
-                        } else {
-                            MR.strings.action_copy_to_clipboard
-                        },
-                        // SY <--
-                    ),
-                    icon = Icons.Outlined.ContentCopy,
-                    onClick = {
-                        // SY -->
-                        onShare(true, false)
-                        // SY <--
-                        onDismissRequest()
-                    },
-                )
-                ActionButton(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(
-                        // SY -->
-                        if (hasExtraPage) {
-                            SYMR.strings.action_share_first_page
-                        } else {
-                            MR.strings.action_share
-                        },
-                        // SY <--
-                    ),
-                    icon = Icons.Outlined.Share,
-                    onClick = {
-                        // SY -->
-                        onShare(false, false)
-                        // SY <--
-                        onDismissRequest()
-                    },
-                )
-                ActionButton(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(
-                        // SY -->
-                        if (hasExtraPage) {
-                            SYMR.strings.action_save_first_page
-                        } else {
-                            MR.strings.action_save
-                        },
-                        // SY <--
-                    ),
-                    icon = Icons.Outlined.Save,
-                    onClick = {
-                        // SY -->
-                        onSave(false)
-                        // SY <--
-                        onDismissRequest()
-                    },
+    // KMK --> 69 mod: the whole menu in the newer look; with two pages side by side you first choose which one
+    // 0 = first page, 1 = second page, 2 = both joined
+    var mod69Page by remember { mutableIntStateOf(0) }
+
+    fun mod69Do(action: () -> Unit): () -> Unit = {
+        action()
+        onDismissRequest()
+    }
+    val mod69Items = buildList {
+        if (mod69MangaId > 0) {
+            add(
+                Mod69PageMenuItem(
+                    label = stringResource(if (mod69Marked) KMR.strings.mod69_unbookmark_page else KMR.strings.mod69_bookmark_page),
+                    icon = if (mod69Marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                    kind = if (mod69Marked) Mod69PageMenuItem.Kind.ON else Mod69PageMenuItem.Kind.NORMAL,
+                ) {
+                    mod69Marked = Mod69PageBookmarks.toggle(
+                        Mod69PageBookmarks.Item(mod69MangaId, mod69ChapterId, mod69PageIndex, mod69ChapterName),
+                    )
+                },
+            )
+            add(
+                Mod69PageMenuItem(stringResource(KMR.strings.mod69_page_bookmarks), Icons.Rounded.Bookmarks) {
+                    showMod69List = true
+                },
+            )
+        }
+        val tool = Mod69PageMenuItem.Kind.TOOL
+        onMod69Translate?.let {
+            add(Mod69PageMenuItem(stringResource(KMR.strings.mod69_translate_page), Icons.Rounded.Translate, tool, onClick = mod69Do(it)))
+        }
+        onMod69Japanese?.let {
+            add(Mod69PageMenuItem(stringResource(KMR.strings.mod69_jp_title), Icons.Rounded.School, tool, onClick = mod69Do(it)))
+        }
+        onMod69AiSharpen?.let {
+            add(Mod69PageMenuItem(stringResource(KMR.strings.mod69_ai_sharpen), Icons.Rounded.AutoFixHigh, tool, onClick = mod69Do(it)))
+        }
+        add(
+            Mod69PageMenuItem(
+                stringResource(KMR.strings.mod69_all_pages),
+                Icons.Rounded.GridView,
+                onClick = mod69Do(onMod69AllPages),
+            ),
+        )
+        if (onMod69HidePage != null) {
+            if (mod69HiddenHere.isNotEmpty()) {
+                add(
+                    Mod69PageMenuItem(
+                        stringResource(KMR.strings.mod69_hidden_pages_n, mod69HiddenHere.size),
+                        Icons.Rounded.Visibility,
+                    ) { showMod69Hidden = true },
                 )
             }
-            // KMK --> 69 mod R17: bookmark this page, see the page bookmarks of this entry
-            if (mod69MangaId > 0) {
-                // four in a line at most, so the names stay readable
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                    maxItemsInEachRow = 4,
-                ) {
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(
-                            if (mod69Marked) KMR.strings.mod69_unbookmark_page else KMR.strings.mod69_bookmark_page,
-                        ),
-                        icon = Icons.Outlined.Bookmark,
-                        onClick = {
-                            mod69Marked = Mod69PageBookmarks.toggle(
-                                Mod69PageBookmarks.Item(mod69MangaId, mod69ChapterId, mod69PageIndex, mod69ChapterName),
-                            )
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(KMR.strings.mod69_page_bookmarks),
-                        icon = Icons.Outlined.Bookmarks,
-                        onClick = { showMod69List = true },
-                    )
-                    // R4: translate
-                    if (onMod69Translate != null) {
-                        ActionButton(
-                            modifier = Modifier.weight(1f),
-                            title = stringResource(KMR.strings.mod69_translate_page),
-                            icon = Icons.Outlined.Translate,
-                            onClick = {
-                                onMod69Translate()
-                                onDismissRequest()
-                            },
-                        )
-                    }
-                    // O3: Japanese words
-                    if (onMod69Japanese != null) {
-                        ActionButton(
-                            modifier = Modifier.weight(1f),
-                            title = stringResource(KMR.strings.mod69_jp_title),
-                            icon = Icons.Outlined.School,
-                            onClick = {
-                                onMod69Japanese()
-                                onDismissRequest()
-                            },
-                        )
-                    }
-                    // R3: AI sharpening
-                    if (onMod69AiSharpen != null) {
-                        ActionButton(
-                            modifier = Modifier.weight(1f),
-                            title = stringResource(KMR.strings.mod69_ai_sharpen),
-                            icon = Icons.Outlined.AutoFixHigh,
-                            onClick = {
-                                onMod69AiSharpen()
-                                onDismissRequest()
-                            },
-                        )
-                    }
-                    // R18: picture grid of all pages
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(KMR.strings.mod69_all_pages),
-                        icon = Icons.Outlined.GridView,
-                        onClick = {
-                            onMod69AllPages()
-                            onDismissRequest()
-                        },
-                    )
-                    // S5: hide this page for good / bring hidden pages back
-                    if (onMod69HidePage != null) {
-                        ActionButton(
-                            modifier = Modifier.weight(1f),
-                            title = stringResource(KMR.strings.mod69_hide_page),
-                            icon = Icons.Outlined.VisibilityOff,
-                            onClick = {
-                                onMod69HidePage()
-                                onDismissRequest()
-                            },
-                        )
-                        if (mod69HiddenHere.isNotEmpty()) {
-                            ActionButton(
-                                modifier = Modifier.weight(1f),
-                                title = stringResource(KMR.strings.mod69_hidden_pages_n, mod69HiddenHere.size),
-                                icon = Icons.Outlined.Visibility,
-                                onClick = { showMod69Hidden = true },
-                            )
-                        }
-                    }
-                }
-            }
-            // KMK <--
-            if (hasExtraPage) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(SYMR.strings.action_set_second_page_cover),
-                        icon = Icons.Outlined.Photo,
-                        onClick = {
-                            showSetCoverDialog = true
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(KMR.strings.action_copy_to_clipboard_second_page),
-                        icon = Icons.Outlined.ContentCopy,
-                        onClick = {
-                            onShare(true, true)
-                            onDismissRequest()
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(SYMR.strings.action_share_second_page),
-                        icon = Icons.Outlined.Share,
-                        onClick = {
-                            onShare(false, true)
-                            onDismissRequest()
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(SYMR.strings.action_save_second_page),
-                        icon = Icons.Outlined.Save,
-                        onClick = {
-                            onSave(true)
-                            onDismissRequest()
-                        },
-                    )
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(KMR.strings.action_copy_to_clipboard_combined_page),
-                        icon = Icons.Outlined.ContentCopy,
-                        onClick = {
-                            onShareCombined(true)
-                            onDismissRequest()
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(SYMR.strings.action_share_combined_page),
-                        icon = Icons.Outlined.Share,
-                        onClick = {
-                            onShareCombined(false)
-                            onDismissRequest()
-                        },
-                    )
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(SYMR.strings.action_save_combined_page),
-                        icon = Icons.Outlined.Save,
-                        onClick = {
-                            onSaveCombined()
-                            onDismissRequest()
-                        },
-                    )
-                }
-            }
+            add(
+                Mod69PageMenuItem(
+                    stringResource(KMR.strings.mod69_hide_page),
+                    Icons.Rounded.VisibilityOff,
+                    Mod69PageMenuItem.Kind.REMOVE,
+                    onClick = mod69Do(onMod69HidePage),
+                ),
+            )
         }
     }
+    AdaptiveSheet(onDismissRequest = onDismissRequest) {
+        Mod69PageMenu(
+            title = stringResource(KMR.strings.mod69_page_n, mod69PageIndex + 1),
+            subtitle = mod69ChapterName,
+            pages = if (hasExtraPage) {
+                listOf(
+                    stringResource(KMR.strings.mod69_pm_first),
+                    stringResource(KMR.strings.mod69_pm_second),
+                    stringResource(KMR.strings.mod69_pm_both),
+                )
+            } else {
+                emptyList()
+            },
+            page = mod69Page,
+            onPage = { mod69Page = it },
+            quick = listOf(
+                Mod69PageMenuItem(
+                    stringResource(MR.strings.action_save),
+                    Icons.Rounded.Save,
+                    onClick = mod69Do { if (mod69Page == 2) onSaveCombined() else onSave(mod69Page == 1) },
+                ),
+                Mod69PageMenuItem(
+                    stringResource(MR.strings.action_share),
+                    Icons.Rounded.Share,
+                    onClick = mod69Do { if (mod69Page == 2) onShareCombined(false) else onShare(false, mod69Page == 1) },
+                ),
+                Mod69PageMenuItem(
+                    stringResource(KMR.strings.mod69_dict_copy),
+                    Icons.Rounded.ContentCopy,
+                    onClick = mod69Do { if (mod69Page == 2) onShareCombined(true) else onShare(true, mod69Page == 1) },
+                ),
+                Mod69PageMenuItem(
+                    stringResource(KMR.strings.mod69_pm_cover),
+                    Icons.Rounded.Photo,
+                    isEnabled = mod69Page != 2,
+                ) {
+                    useExtraPage = mod69Page == 1
+                    showSetCoverDialog = true
+                },
+            ),
+            items = mod69Items,
+        )
+    }
+    // KMK <--
 
     // KMK -->
     if (showMod69List) {

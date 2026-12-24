@@ -828,6 +828,10 @@
     <string name="mod69_filter_only">Only these</string>
     <string name="mod69_filter_without">Without these</string>
     <string name="mod69_filter_help">Tap once: only these. Tap again: without these. Third tap: off.</string>
+    <string name="mod69_pm_cover">Cover</string>
+    <string name="mod69_pm_first">First page</string>
+    <string name="mod69_pm_second">Second page</string>
+    <string name="mod69_pm_both">Both together</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>
