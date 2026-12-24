@@ -444,3 +444,31 @@ sleep 6
 shot b
 host adb shell "logcat -d" | grep -E "PagerPageHolder|ImageUtil|combine|decode" | head -20 | cut -c1-300
 host adb shell "logcat -d" | grep "$(adb shell pidof app.komikku.mod69)" | grep -vE "native|Skia|nativeloader" | tail -40 | cut -c1-200
+=== jq1
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 22
+tapt ^OK$
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt ^Kana
+sleep 4
+swipe 540 1800 540 900 300
+sleep 1
+tapt ^Chapter 1$
+sleep 8
+shot d0
+hold 540 1200 900
+sleep 3
+shot d1
+tapt ^Both together$
+sleep 2
+shot d2
+tapt ^First page$
+sleep 1
+tapt ^Translate page$
+sleep 30
+shot tr
