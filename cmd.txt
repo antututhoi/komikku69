@@ -1,19 +1,4 @@
-=== aqM1
+=== v12M1
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
-host mkdir -p /tmp/ctlout/out; cd .research69/aquarium-src/measure && (nohup sh -c 'python3 -u measure.py side.py; echo ALLDONE' > /tmp/ctlout/out/aq_side.txt 2>&1 &) ; sleep 45; cat /tmp/ctlout/out/aq_side.txt
-=== aqM2
-host for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_side.txt && break; sleep 5; done; tail -c 1500 /tmp/ctlout/out/aq_side.txt
-=== aqM3
-host for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_side.txt && break; sleep 5; done; tail -c 1500 /tmp/ctlout/out/aq_side.txt
-=== aqN1
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure; ls .research69/aquarium-src/measure
-host cd .research69/aquarium-src/measure && (nohup sh -c 'python3 -u measure.py side2.py; echo ALLDONE' > /tmp/ctlout/out/aq_side2.txt 2>&1 &) ; for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_side2.txt && break; sleep 5; done; tail -c 300 /tmp/ctlout/out/aq_side2.txt
-=== aqN3
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
-host cd .research69/aquarium-src/measure && timeout 700 python3 -u measure.py check3.py > /tmp/ctlout/out/aq_check3.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_check3.txt
-=== aqN4
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
-host cd .research69/aquarium-src/measure && timeout 860 python3 -u measure.py gfx.py > /tmp/ctlout/out/aq_gfx.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_gfx.txt
-=== aqQ
-quit
+host cd .research69/aquarium-src/measure && timeout 880 python3 -u measure.py v12b.py > /tmp/ctlout/out/aq_v12b.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_v12b.txt
