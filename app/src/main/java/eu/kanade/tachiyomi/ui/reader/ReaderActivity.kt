@@ -478,6 +478,7 @@ open class ReaderActivity : BaseActivity() {
                     )
                 }
                 eu.kanade.presentation.reader.Mod69TouchOverlays(mod69Touch)
+                eu.kanade.presentation.reader.Mod69LookUpOverlay(mod69LookUp, title = state.manga?.title.orEmpty())
                 if (mod69PresetsOpen) {
                     eu.kanade.presentation.reader.Mod69PresetsDialog(readerPreferences) { mod69PresetsOpen = false }
                 }
@@ -616,7 +617,7 @@ open class ReaderActivity : BaseActivity() {
                         mod69ChapterName = state.currentChapter?.chapter?.name.orEmpty(),
                         mod69PageIndex = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.index ?: 0,
                         onMod69AllPages = { mod69ThumbsOpen = true },
-                        mod69Page = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page,
+                        onMod69Japanese = { mod69RunFunction(Mod69ReaderFunction.JAPANESE) },
                         // S5: hide a page for good
                         onMod69HidePage = {
                             (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.let { page ->
@@ -841,7 +842,8 @@ open class ReaderActivity : BaseActivity() {
         !viewModel.state.value.menuVisible && mod69Touch.startHold(region)
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        val isFree = !viewModel.state.value.menuVisible && viewModel.state.value.dialog == null && !mod69EditorOpen
+        val isFree = !viewModel.state.value.menuVisible && viewModel.state.value.dialog == null && !mod69EditorOpen &&
+            !mod69LookUp.isOpen
         return when (mod69Touch.onTouch(ev, isFree)) {
             Mod69TouchHelper.Result.PASS -> super.dispatchTouchEvent(ev)
             Mod69TouchHelper.Result.TAKE -> true
@@ -1437,6 +1439,7 @@ open class ReaderActivity : BaseActivity() {
     private var mod69ReturnTo: Pair<Long?, Int>? = null
     private var mod69LastJumpAt = 0L
     private var mod69NamedChapter: Long? = null
+    private val mod69LookUp by lazy { eu.kanade.presentation.reader.Mod69LookUpState(this) }
     private var mod69EditorOpen by mutableStateOf(false)
     private var mod69GotoOpen by mutableStateOf(false)
     private var mod69PresetsOpen by mutableStateOf(false)
@@ -1761,6 +1764,10 @@ open class ReaderActivity : BaseActivity() {
                 mod69Touch.startMagnifier()
             }
             Mod69ReaderFunction.BALLOON -> mod69Touch.findBalloon()
+            Mod69ReaderFunction.JAPANESE -> {
+                setMenuVisibility(false)
+                mod69LookUp.open()
+            }
             Mod69ReaderFunction.ROTATE_PAGE,
             Mod69ReaderFunction.FLIP_H,
             Mod69ReaderFunction.FLIP_V,

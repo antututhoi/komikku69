@@ -77,6 +77,7 @@ enum class Mod69ReaderFunction(val id: String, val titleRes: StringResource, val
     COPY_PAGE("copypage", KMR.strings.mod69_fn_copypage, Group.PAGE),
     COVER("cover", KMR.strings.mod69_fn_cover, Group.PAGE),
     TRANSLATE("translate", KMR.strings.mod69_fn_translate, Group.PAGE),
+    JAPANESE("jp", KMR.strings.mod69_fn_japanese, Group.PAGE),
     AI_SHARPEN("aisharpen", KMR.strings.mod69_fn_aisharpen, Group.PAGE),
     HIDE_PAGE("hidepage", KMR.strings.mod69_fn_hidepage, Group.PAGE),
     RETRY("retry", KMR.strings.mod69_fn_retry, Group.PAGE),

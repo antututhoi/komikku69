@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Icon
@@ -224,6 +225,17 @@ fun MoreScreen(
                     icon = Icons.AutoMirrored.Outlined.MenuBook,
                     onPreferenceClick = {
                         navigator?.push(eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibraryScreen())
+                    },
+                )
+            }
+            item {
+                val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
+                TextPreferenceWidget(
+                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                    title = stringResource(KMR.strings.mod69_dict_title),
+                    icon = Icons.Outlined.School,
+                    onPreferenceClick = {
+                        navigator?.push(eu.kanade.tachiyomi.ui.mod69.dict.Mod69DictionaryScreen())
                     },
                 )
             }

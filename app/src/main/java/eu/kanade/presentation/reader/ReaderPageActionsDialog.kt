@@ -57,7 +57,7 @@ fun ReaderPageActionsDialog(
     onMod69AllPages: () -> Unit = {},
     onMod69AiSharpen: (() -> Unit)? = null,
     onMod69Translate: (() -> Unit)? = null,
-    mod69Page: eu.kanade.tachiyomi.ui.reader.model.ReaderPage? = null,
+    onMod69Japanese: (() -> Unit)? = null,
     onMod69HidePage: (() -> Unit)? = null,
     mod69HiddenHere: List<Int> = emptyList(),
     onMod69ShowPage: (Int) -> Unit = {},
@@ -65,7 +65,6 @@ fun ReaderPageActionsDialog(
 ) {
     // KMK -->
     var showMod69List by remember { mutableStateOf(false) }
-    var showMod69Japanese by remember { mutableStateOf(false) }
     var showMod69Hidden by remember { mutableStateOf(false) }
     var mod69Marked by remember {
         mutableStateOf(Mod69PageBookmarks.isBookmarked(mod69MangaId, mod69ChapterId, mod69PageIndex))
@@ -221,12 +220,15 @@ fun ReaderPageActionsDialog(
                         )
                     }
                     // O3: Japanese words
-                    if (mod69Page != null) {
+                    if (onMod69Japanese != null) {
                         ActionButton(
                             modifier = Modifier.weight(1f),
                             title = stringResource(KMR.strings.mod69_jp_title),
                             icon = Icons.Outlined.School,
-                            onClick = { showMod69Japanese = true },
+                            onClick = {
+                                onMod69Japanese()
+                                onDismissRequest()
+                            },
                         )
                     }
                     // R3: AI sharpening
@@ -350,12 +352,6 @@ fun ReaderPageActionsDialog(
     }
 
     // KMK -->
-    if (showMod69Japanese && mod69Page != null) {
-        Mod69JapaneseDialog(page = mod69Page, onDismissRequest = {
-            showMod69Japanese = false
-            onDismissRequest()
-        })
-    }
     if (showMod69List) {
         val items = remember { Mod69PageBookmarks.forManga(mod69MangaId) }
         AlertDialog(

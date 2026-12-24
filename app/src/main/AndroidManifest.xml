@@ -49,7 +49,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- 69 mod: folder / file picker choice -->
+    <!-- 69 mod: Anki cards -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
+
     <queries>
+        <package android:name="com.ichi2.anki" />
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <package android:name="me.zhanghai.android.files.mod69" />
         <package android:name="me.zhanghai.android.files" />
         <package android:name="com.mixplorer.silver" />
