@@ -50,3 +50,17 @@ sleep 8
 tap 821 1480
 sleep 6
 shot 4
+=== B1
+back
+sleep 2
+tap 971 2240
+sleep 1
+tapt ^Browse$
+sleep 4
+shot 1
+tap 675 370
+sleep 5
+shot 2
+tapt ^Trust$
+sleep 4
+shot 3
