@@ -58,3 +58,50 @@ sleep 1
 tap 540 2000
 sleep 14
 shot e
+=== nD
+tap 540 1780
+sleep 14
+shot play
+sleep 20
+back
+sleep 3
+shot a
+back
+sleep 2
+back
+sleep 2
+tapt ^Library$
+sleep 3
+shot b
+tapt ^Filter$
+sleep 2
+shot c
+tapt ^Edit categories$
+sleep 2
+tap 400 2180
+text Weekly
+sleep 1
+tapt ^Add$
+sleep 1
+text Shows
+tapt ^Add$
+sleep 1
+back
+sleep 1
+shot d
+back
+sleep 2
+hold 197 600 900
+sleep 2
+shot e
+tapt ^Weekly$
+sleep 1
+back
+sleep 2
+shot f
+tapt ^Updates$
+sleep 2
+shot g
+tapt ^History$
+sleep 2
+shot h
