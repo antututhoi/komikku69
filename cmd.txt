@@ -436,3 +436,30 @@ shot 4
 swipe 540 1700 540 200 200
 sleep 2
 shot 5
+=== F3
+back
+sleep 2
+swipe 540 700 540 2100 200
+sleep 2
+shot 0
+tap 400 900
+sleep 5
+shot 1
+swipe 540 1700 540 900 300
+sleep 2
+shot 2
+swipe 540 1700 540 200 200
+sleep 2
+shot 3
+host bash /tmp/setp.sh mod69_rest_seconds=i:60 mod69_max_temperature=i:38; adb shell dumpsys battery set temp 415
+sleep 4
+tap 972 2240
+sleep 2
+tap 400 900
+sleep 3
+tap 870 2190
+sleep 14
+shot 4
+sh dumpsys battery set temp 300
+sleep 45
+shot 5
