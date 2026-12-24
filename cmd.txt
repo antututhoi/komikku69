@@ -229,3 +229,17 @@ shot boxes
 tap 900 730
 sleep 3
 shot w1
+=== jpO
+swipe 200 1200 900 1200 200
+sleep 1
+swipe 900 1200 200 1200 200
+sleep 2
+shot p
+hold 540 1200 900
+sleep 3
+tapt ^Japanese words$
+sleep 2
+shot read
+sleep 9
+shot boxes
+host adb logcat -d | grep -iE "vision.ocr|optional module|ModuleInstall" | tail -5 | cut -c1-300
