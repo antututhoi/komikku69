@@ -179,3 +179,35 @@ shot 5
 back
 sleep 2
 shot 6
+=== D1
+swipe 540 1500 540 500 300
+sleep 2
+hold 400 1300 900
+sleep 2
+tap 720 382
+sleep 1
+tapt ^Download$
+sleep 3
+back
+sleep 1
+back
+sleep 1
+back
+sleep 2
+back
+sleep 2
+tap 972 2240
+sleep 2
+shot 1
+tapt ^Download queue$
+sleep 4
+shot 2
+swipe 540 1700 540 700 300
+sleep 2
+shot 3
+swipe 540 1700 540 200 200
+sleep 2
+shot 4
+tapt Phone:|break|Cooling
+sleep 3
+shot 5
