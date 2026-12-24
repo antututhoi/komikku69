@@ -173,7 +173,16 @@ internal fun <T> Mod69Tabs(
     ) {
         options.forEach { (value, label) ->
             val isSelected = value == selected
-            val fill by animateColorAsState(if (isSelected) scheme.primary else if (LocalInSheet.current) scheme.surfaceBright else scheme.surfaceContainerHigh, label = "fill")
+            val fill by animateColorAsState(
+                if (isSelected) {
+                    scheme.primary
+                } else if (LocalInSheet.current) {
+                    scheme.surfaceBright
+                } else {
+                    scheme.surfaceContainerHigh
+                },
+                label = "fill",
+            )
             val ink = if (isSelected) scheme.onPrimary else scheme.onSurface
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -260,7 +269,15 @@ internal fun Mod69Line(
             .padding(horizontal = 12.dp, vertical = 1.dp)
             .fillMaxWidth()
             .clip(mod69CardShape(isFirst, isLast))
-            .background(if (isMarked) scheme.secondaryContainer else if (LocalInSheet.current) scheme.surfaceBright else scheme.surfaceContainer)
+            .background(
+                if (isMarked) {
+                    scheme.secondaryContainer
+                } else if (LocalInSheet.current) {
+                    scheme.surfaceBright
+                } else {
+                    scheme.surfaceContainer
+                },
+            )
             .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick) else Modifier)
             .heightIn(min = 60.dp)
             .padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
