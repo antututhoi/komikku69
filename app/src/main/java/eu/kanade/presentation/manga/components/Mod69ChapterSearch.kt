@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.manga.ChapterList
+import eu.kanade.tachiyomi.ui.mod69.Mod69SearchField
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -51,14 +51,11 @@ fun Mod69ChapterSearchField() {
     DisposableEffect(Unit) {
         onDispose { Mod69ChapterSearch.query = "" }
     }
-    OutlinedTextField(
+    // the same round search box as on the anime and novel screens
+    Mod69SearchField(
         value = Mod69ChapterSearch.query,
         onValueChange = { Mod69ChapterSearch.query = it },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        singleLine = true,
-        label = { Text(stringResource(KMR.strings.mod69_search_chapters)) },
+        placeholder = stringResource(KMR.strings.mod69_search_chapters),
     )
 }
 

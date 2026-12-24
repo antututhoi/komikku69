@@ -1148,6 +1148,8 @@ class JsSource(
                 genre = obj["genres"]?.jsonPrimitive?.content?.decodeEntities()
                     ?: obj["tags"]?.jsonPrimitive?.content?.decodeEntities()
                     ?: obj["genre"]?.jsonPrimitive?.content?.decodeEntities()
+                // plugins write "Action,Drama", the app splits tags at a comma with a space
+                genre = genre?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")
                 // 69 mod: Komikku's SManga has no alternative titles field
                 // Validate cover URL
                 val coverUrl = obj["cover"]?.jsonPrimitive?.content
