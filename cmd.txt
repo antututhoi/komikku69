@@ -46,3 +46,22 @@ sleep 3
 tapt ^Extensions$
 sleep 8
 shot a
+=== hE
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb"
+sleep 4
+tap 821 1480
+sleep 10
+back
+sleep 2
+back
+sleep 2
+tapt ^Browse$
+sleep 3
+tapt ^Extensions$
+sleep 6
+shot a
+tap 740 212
+sleep 2
+text mangadex
+sleep 3
+shot b
