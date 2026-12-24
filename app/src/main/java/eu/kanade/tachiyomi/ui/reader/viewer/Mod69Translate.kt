@@ -87,6 +87,8 @@ object Mod69Translate {
             withContext(Dispatchers.Main) {
                 page.stream = { outFile.inputStream() }
                 page.status = Page.State.LoadPage
+                // two changes at once would cancel each other out and the old picture would stay
+                kotlinx.coroutines.delay(80)
                 page.status = Page.State.Ready
             }
             Mod69Progress.finish(context, id, "Page ${page.index + 1} translated", listOf("${bubbles.size} text boxes"))
@@ -276,13 +278,16 @@ object Mod69Translate {
             val width = box.width().toInt().coerceAtLeast(10)
             var size = (box.height() / 2).coerceIn(10f, 90f)
             var layout: StaticLayout
+            val words = bubble.text.split(Regex("\\s+"))
             while (true) {
                 textPaint.textSize = size
                 layout = StaticLayout.Builder.obtain(bubble.text, 0, bubble.text.length, textPaint, width)
                     .setAlignment(Layout.Alignment.ALIGN_CENTER)
                     .setLineSpacing(0f, 0.95f)
                     .build()
-                if (layout.height <= box.height() || size <= 9f) break
+                // no word may be cut in two
+                val fits = words.all { textPaint.measureText(it) <= width }
+                if ((layout.height <= box.height() && fits) || size <= 9f) break
                 size *= 0.9f
             }
             canvas.save()

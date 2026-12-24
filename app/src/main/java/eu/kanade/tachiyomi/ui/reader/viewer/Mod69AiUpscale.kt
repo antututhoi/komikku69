@@ -76,6 +76,8 @@ object Mod69AiUpscale {
                 page.stream = { outFile.inputStream() }
                 // make the reader show the new picture
                 page.status = Page.State.LoadPage
+                // two changes at once would cancel each other out and the old picture would stay
+                kotlinx.coroutines.delay(80)
                 page.status = Page.State.Ready
             }
             Mod69Progress.finish(context, id, "Page ${page.index + 1} is sharper", listOf("New size: $size"))

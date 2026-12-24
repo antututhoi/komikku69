@@ -1146,6 +1146,9 @@ open class ReaderActivity : BaseActivity() {
 
     fun reloadChapters(doublePages: Boolean, force: Boolean = false) {
         val viewer = viewModel.state.value.viewer as? PagerViewer ?: return
+        // KMK -->
+        val wasDouble = viewModel.state.value.doublePages
+        // KMK <--
         viewer.updateShifting()
         if (!force && viewer.config.autoDoublePages) {
             setDoublePageMode(viewer)
@@ -1154,9 +1157,11 @@ open class ReaderActivity : BaseActivity() {
             viewModel.setDoublePages(viewer.config.doublePages)
         }
         val currentChapter = viewModel.state.value.currentChapter
-        if (doublePages) {
+        if (doublePages /* KMK --> */ && !wasDouble /* KMK <-- */) {
             // If we're moving from singe to double, we want the current page to be the first page
-            val currentPage = viewModel.state.value.currentPage
+            // KMK --> the page number starts at 1, but the pages are counted from 0 here
+            val currentPage = (viewModel.state.value.currentPage - 1).coerceAtLeast(0)
+            // KMK <--
             viewer.config.shiftDoublePage = (
                 currentPage + (currentChapter?.pages?.take(currentPage)?.count { it.fullPage || it.isolatedPage } ?: 0)
                 ) % 2 != 0
@@ -1255,6 +1260,8 @@ open class ReaderActivity : BaseActivity() {
                         newViewer.config.shiftDoublePage = true
                     }
                 }
+            // already double from the start, so the first loading doesn't shift the pages
+            viewModel.setDoublePages(newViewer.config.doublePages)
             // KMK <--
         }
 
