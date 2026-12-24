@@ -431,3 +431,16 @@ sleep 3
 shot p2
 === jpY
 host adb shell "logcat -d" | grep -E "PagerPageHolder|ImageUtil" | grep -v Cancell | head -20 | cut -c1-300
+=== jpZ
+back
+sleep 3
+host adb logcat -G 16M; adb logcat -c
+swipe 540 1800 540 900 300
+sleep 1
+tapt ^Chapter 1$
+sleep 2
+shot a
+sleep 6
+shot b
+host adb shell "logcat -d" | grep -E "PagerPageHolder|ImageUtil|combine|decode" | head -20 | cut -c1-300
+host adb shell "logcat -d" | grep "$(adb shell pidof app.komikku.mod69)" | grep -vE "native|Skia|nativeloader" | tail -40 | cut -c1-200
