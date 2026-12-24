@@ -193,3 +193,9 @@ sleep 3
 tap 756 2240
 sleep 4
 shot 1
+=== P3
+tapt ^Extensions$
+sleep 4
+tapt LNReader
+sleep 12
+shot 1
