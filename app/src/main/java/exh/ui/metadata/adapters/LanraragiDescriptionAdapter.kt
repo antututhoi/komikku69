@@ -17,6 +17,9 @@ import tachiyomi.i18n.sy.SYMR
 
 @Composable
 fun LanraragiDescription(state: State.Success, openMetadataViewer: () -> Unit) {
+    // KMK --> 69 mod: no empty line while there is nothing to show
+    if (state.meta !is LanraragiSearchMetadata) return
+    // KMK <--
     val context = LocalContext.current
     AndroidView(
         modifier = Modifier.fillMaxWidth(),

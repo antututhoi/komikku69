@@ -26,6 +26,9 @@ import kotlin.math.round
 
 @Composable
 fun MangaDexDescription(state: State.Success, openMetadataViewer: () -> Unit) {
+    // KMK --> 69 mod: no empty line while there is nothing to show
+    if (state.meta !is MangaDexSearchMetadata) return
+    // KMK <--
     val context = LocalContext.current
     // KMK -->
     val colorScheme = AndroidViewColorScheme(MaterialTheme.colorScheme)

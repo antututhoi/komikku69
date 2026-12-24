@@ -30,6 +30,9 @@ import java.time.ZonedDateTime
 
 @Composable
 fun NHentaiDescription(state: State.Success, openMetadataViewer: () -> Unit) {
+    // KMK --> 69 mod: no empty line while there is nothing to show
+    if (state.meta !is NHentaiSearchMetadata) return
+    // KMK <--
     val context = LocalContext.current
     // KMK -->
     val colorScheme = AndroidViewColorScheme(MaterialTheme.colorScheme)

@@ -4,14 +4,23 @@ import android.app.WallpaperManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.reader.touch.Mod69TouchHelper
 import tachiyomi.i18n.MR
@@ -76,14 +86,30 @@ fun Mod69WallpaperDialog(onPick: (Int) -> Unit, onDismissRequest: () -> Unit) {
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(KMR.strings.mod69_fn_wallpaper)) },
         text = {
-            Column {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
                 listOf(
-                    KMR.strings.mod69_wall_home to WallpaperManager.FLAG_SYSTEM,
-                    KMR.strings.mod69_wall_lock to WallpaperManager.FLAG_LOCK,
-                    KMR.strings.mod69_wall_both to (WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
-                ).forEach { (title, place) ->
-                    TextButton(onClick = { onPick(place) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(title))
+                    Triple(KMR.strings.mod69_wall_home, Icons.Rounded.Home, WallpaperManager.FLAG_SYSTEM),
+                    Triple(KMR.strings.mod69_wall_lock, Icons.Rounded.Lock, WallpaperManager.FLAG_LOCK),
+                    Triple(
+                        KMR.strings.mod69_wall_both,
+                        Icons.Rounded.PhoneAndroid,
+                        WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK,
+                    ),
+                ).forEach { (title, icon, place) ->
+                    Surface(
+                        onClick = { onPick(place) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 16.dp),
+                        ) {
+                            Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
+                            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }

@@ -21,6 +21,9 @@ import tachiyomi.i18n.sy.SYMR
 
 @Composable
 fun EightMusesDescription(state: State.Success, openMetadataViewer: () -> Unit) {
+    // KMK --> 69 mod: no empty line while there is nothing to show
+    if (state.meta !is EightMusesSearchMetadata) return
+    // KMK <--
     val context = LocalContext.current
     // KMK -->
     val colorScheme = AndroidViewColorScheme(MaterialTheme.colorScheme)

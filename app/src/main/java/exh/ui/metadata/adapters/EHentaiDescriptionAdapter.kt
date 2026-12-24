@@ -34,6 +34,9 @@ fun EHentaiDescription(
     openMetadataViewer: () -> Unit,
     search: (String) -> Unit,
 ) {
+    // KMK --> 69 mod: no empty line while there is nothing to show
+    if (state.meta !is EHentaiSearchMetadata) return
+    // KMK <--
     val context = LocalContext.current
     // KMK -->
     val colorScheme = AndroidViewColorScheme(MaterialTheme.colorScheme)
