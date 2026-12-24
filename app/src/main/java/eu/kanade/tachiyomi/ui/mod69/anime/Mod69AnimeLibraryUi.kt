@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -310,6 +312,7 @@ internal fun Mod69AnimeCategoriesDialog(onDismiss: () -> Unit) {
 }
 
 /** CMP-UI-4: the category editor shared by the anime and novel libraries. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Mod69CategoriesDialog(
     categories: List<String>,
@@ -368,7 +371,8 @@ internal fun Mod69CategoriesDialog(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
+            // the panel moves up with the keyboard, but its lowest part stays behind it
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (WindowInsets.isImeVisible) 56.dp else 20.dp),
         ) {
             OutlinedTextField(
                 value = newName,
