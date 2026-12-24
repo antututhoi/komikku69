@@ -3,3 +3,22 @@ host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick >/d
 host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk; echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; chmod +x /tmp/setp.sh
 sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
 sh mkdir -p /sdcard/local
+=== hB
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 20
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+shot a
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 5
+shot b
