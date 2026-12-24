@@ -625,3 +625,26 @@ sleep 8
 tap 200 1200
 sleep 4
 shot 1
+=== X3
+host bash /tmp/setp.sh mod69_levels=s:light mod69_color_on=b:true
+sleep 10
+tap 540 2240
+sleep 3
+tap 500 550
+sleep 10
+tap 880 1200
+sleep 3
+tap 200 1200
+sleep 3
+shot light
+host bash /tmp/setp.sh mod69_levels=s:colour mod69_color_on=b:true
+sleep 10
+tap 540 2240
+sleep 3
+tap 500 550
+sleep 10
+tap 880 1200
+sleep 3
+tap 200 1200
+sleep 3
+shot colour
