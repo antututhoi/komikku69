@@ -137,6 +137,41 @@ internal val mod69LibraryPictures: Map<String, Mod69Picture> = mapOf(
     },
     "pref_chapter_swipe_end_action" to Mod69Picture { value, c, _ -> swipe(value, c, toLeft = true) },
     "pref_chapter_swipe_start_action" to Mod69Picture { value, c, _ -> swipe(value, c, toLeft = false) },
+    "mod69_row_cover" to Mod69Picture { value, c, _ ->
+        // two lines of a list; only the cover grows
+        val scale = (value as? Int ?: 100) / 200f
+        val w = 0.52f * scale
+        val h = 0.44f * scale
+        repeat(2) {
+            val y = 0.25f + it * 0.5f
+            cover(0f, y - h / 2, w, h, c.strong)
+            block(w + 0.08f, y - 0.08f, 1f, y - 0.02f, c.page)
+            block(w + 0.08f, y + 0.03f, 0.8f, y + 0.08f, c.page)
+        }
+    },
+    "mod69_history_look" to Mod69Picture { value, c, _ ->
+        when (value) {
+            "detailed" -> repeat(2) {
+                val y = it * 0.52f
+                cover(0f, y, 0.32f, 0.46f, c.page)
+                block(0.42f, y + 0.04f, 1f, y + 0.11f, c.strong)
+                block(0.42f, y + 0.19f, 0.82f, y + 0.24f, c.page)
+                block(0.42f, y + 0.34f, 0.72f, y + 0.42f, c.page)
+            }
+            "compact" -> repeat(5) {
+                val y = 0.02f + it * 0.2f
+                cover(0f, y, 0.16f, 0.15f, c.page)
+                block(0.25f, y + 0.05f, if (it % 2 == 0) 1f else 0.8f, y + 0.1f, c.strong)
+            }
+            "grid" -> repeat(4) {
+                val x = it % 2 * 0.52f
+                val y = it / 2 * 0.52f
+                cover(x, y, 0.48f, 0.36f, c.page)
+                block(x, y + 0.4f, x + 0.4f, y + 0.45f, c.strong)
+            }
+            else -> repeat(4) { cover(it % 2 * 0.52f, it / 2 * 0.52f, 0.48f, 0.48f, c.page) }
+        }
+    },
     "mod69_duplicate_order" to Mod69Picture { value, c, _ ->
         val widths = when (value) {
             "chapters" -> listOf(1f, 0.75f, 0.5f, 0.25f)

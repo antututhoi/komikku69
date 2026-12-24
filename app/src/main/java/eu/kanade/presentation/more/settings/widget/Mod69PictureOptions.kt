@@ -66,9 +66,10 @@ fun <T> Mod69PictureOptions(
     onPick: (T) -> Unit,
     modifier: Modifier = Modifier,
     isLow: Boolean = false,
+    perRow: Int? = null,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 600.dp) 8 else 4
+        val columns = perRow ?: if (maxWidth >= 600.dp) 8 else 4
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             options.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
