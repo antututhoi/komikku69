@@ -232,3 +232,40 @@ shot d
 tap 540 2230
 sleep 3
 shot e
+=== nJ
+back
+sleep 1
+swipe 540 900 540 2000 300
+sleep 1
+tapt ^Add to library$
+sleep 3
+shot a0
+tapt ^Start$
+sleep 9
+shot a
+tap 540 2230
+sleep 3
+shot b
+back
+sleep 1
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+swipe 540 1900 540 300 100
+sleep 1
+shot c
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+tapt ^Library$
+sleep 3
+shot d
+tapt ^History$
+sleep 2
+shot e
