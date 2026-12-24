@@ -192,9 +192,9 @@ internal fun DateHeading(
             modifier = Modifier
                 .padding(MaterialTheme.padding.small)
                 .padding(start = MaterialTheme.padding.small),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme./* KMK --> */primary/* KMK <-- */,
             fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography./* KMK --> */titleSmall/* KMK <-- */,
         )
         Badge(
             containerColor = MaterialTheme.colorScheme.primary,
