@@ -125,3 +125,28 @@ shot 4
 back
 sleep 3
 shot 5
+=== M3
+back
+sleep 2
+tapt ^Stop$
+sleep 2
+sh am force-stop app.komikku.mod69
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+shot 1
+tap 400 500
+sleep 6
+shot 2
+tapt ^Tracking$
+sleep 4
+shot 3
+back
+sleep 2
+back
+sleep 2
+tapt ^More$
+sleep 3
+shot 4
+tapt ^Settings$
+sleep 3
+shot 5
