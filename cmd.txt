@@ -137,3 +137,18 @@ shot 4
 swipe 540 1700 540 700 300
 sleep 2
 shot 5
+=== C1
+swipe 540 1700 540 300 200
+sleep 2
+shot 1
+hold 400 1500 900
+sleep 2
+shot 2
+tap 400 1200
+sleep 2
+shot 3
+back
+sleep 1
+host bash /tmp/setp.sh mod69_entry_panel=b:true
+sleep 4
+shot 4
