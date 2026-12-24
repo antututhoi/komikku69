@@ -71,3 +71,23 @@ sleep 2
 tap 880 212
 sleep 60
 shot 3
+=== M1
+tap 865 603
+sleep 2
+shot 1
+hold 400 847 900
+sleep 2
+shot 2
+back
+sleep 1
+tap 756 2240
+sleep 2
+tapt ^Migrate$
+sleep 3
+shot 3
+tapt ^MangaDex
+sleep 3
+shot 4
+tap 400 420
+sleep 3
+shot 5
