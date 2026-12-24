@@ -9,3 +9,6 @@ host for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_top.txt && break
 === aqN1
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure; ls .research69/aquarium-src/measure
 host cd .research69/aquarium-src/measure && (nohup sh -c 'python3 -u measure.py top2.py; echo ALLDONE' > /tmp/ctlout/out/aq_top2.txt 2>&1 &) ; for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_top2.txt && break; sleep 5; done; tail -c 300 /tmp/ctlout/out/aq_top2.txt
+=== aqN3
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
+host cd .research69/aquarium-src/measure && timeout 700 python3 -u measure.py full3.py > /tmp/ctlout/out/aq_full3.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_full3.txt
