@@ -347,3 +347,7 @@ tap 675 2274
 sleep 3
 shot k2
 host adb shell dumpsys notification --noredact | grep -A60 "pkg=app.komikku.mod69" | grep -E "android.(title|text|bigText)=" | cut -c1-300
+=== jpT
+tap 540 2250
+sleep 2
+shot k3
