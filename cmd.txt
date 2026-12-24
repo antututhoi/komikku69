@@ -145,3 +145,26 @@ host adb shell 'ls -la /sdcard /sdcard/downloads /sdcard/downloads/*/* 2>&1 | he
 host adb shell input keyevent HOME; sleep 4; echo "== full speed, original"; bash /tmp/cpu2.sh 40
 host bash /tmp/setp.sh mod69_page_quality=s:smaller mod69_compress_performance=s:default >/dev/null; sleep 12; adb shell input keyevent HOME; sleep 4; echo "== full speed, smaller, no rest"; bash /tmp/cpu2.sh 40
 host adb shell 'ls -la /sdcard/downloads/*/* 2>&1 | tail -20'
+=== hM
+host echo IyEvYmluL2Jhc2gKIyBjcHUgbXMgb2YgdGhlIGFwcCBwZXIgZmluaXNoZWQgcGFnZQpOPSR7MTotNjB9OyBEPSIvc2RjYXJkL2Rvd25sb2Fkcy9NYW5nYURleCAoQUxMKS9NaXl1LWNoYW4gd2EgWnV0dG8gVG9tb2RhY2hpIgp0KCl7IGFkYiBzaGVsbCAnUD0kKHBpZG9mIGFwcC5rb21pa2t1Lm1vZDY5KTsgY3V0IC1kIikiIC1mMiAvcHJvYy8kUC9zdGF0IHwgY3V0IC1kIiAiIC1mMTMsMTQnIHwgYXdrICd7cHJpbnQgKCQxKyQyKSoxMH0nOyB9CmMoKXsgYWRiIHNoZWxsICJjZCBcIiREXCI7IGZvciB6IGluICouY2J6OyBkbyB1bnppcCAtbCBcIlwkelwiIDI+L2Rldi9udWxsIHwgZ3JlcCAtY0UgJ3dlYnB8anBnfHBuZyc7IGRvbmU7IGxzICpfdG1wIDI+L2Rldi9udWxsIHwgZ3JlcCAtY0UgJ3dlYnB8anBnfHBuZyciIHwgYXdrICd7cys9JDF9IEVORHtwcmludCBzfSc7IH0KYT0kKHQpOyBwPSQoYyk7IHNsZWVwICROOyBiPSQodCk7IHE9JChjKTsgZWNobyAiJDEgczogY3B1ICQoKGItYSkpIG1zLCBwYWdlcyAkKChxLXApKSAodG90YWwgJHEpIjsgWyAkcSAtZ3QgJHAgXSAmJiBlY2hvICJwZXIgcGFnZTogJCgoIChiLWEpLyhxLXApICkpIG1zIgo= | base64 -d > /tmp/cpu3.sh
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 4
+tapt ^More$
+sleep 2
+tapt ^Download queue
+sleep 3
+shot a
+tapt ^Resume$
+sleep 4
+key HOME
+sleep 2
+host echo "== smaller, no rest"; bash /tmp/cpu3.sh 60
+host bash /tmp/setp.sh mod69_page_quality=s:original > /dev/null; sleep 14; adb shell input keyevent HOME; echo "== original"; bash /tmp/cpu3.sh 60
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 4
+tapt ^More$
+sleep 2
+shot b
+tapt ^Download queue
+sleep 3
+shot c
