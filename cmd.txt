@@ -105,3 +105,43 @@ shot g
 tapt ^History$
 sleep 2
 shot h
+=== nE
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+shot x
+tapt ^Library$
+sleep 6
+shot b
+tapt ^Filter$
+sleep 2
+shot c
+tapt ^Edit categories$
+sleep 2
+tapt ^New category$
+text Weekly
+sleep 1
+tapt ^Add$
+sleep 1
+shot d0
+text Shows
+tapt ^Add$
+sleep 1
+back
+sleep 1
+shot d
+back
+sleep 2
+hold 197 600 900
+sleep 2
+shot e
+tapt ^Weekly$
+sleep 1
+back
+sleep 2
+shot f
+tapt ^Updates$
+sleep 2
+shot g
+tapt ^History$
+sleep 2
+shot h
