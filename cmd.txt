@@ -39,3 +39,21 @@ sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
 shot a
 === jpE
 host which convert ffmpeg python3; python3 -c "import PIL; print(PIL.__version__)"; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png /tmp/s.png; ls -la /tmp/s.png /tmp/ctlout/out
+=== jpF
+host sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; which ffmpeg
+tap 979 2252
+sleep 4
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 5
+tapt ^More$
+sleep 3
+shot b
+swipe 540 1700 540 900 400
+sleep 2
+shot c
