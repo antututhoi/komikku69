@@ -78,3 +78,16 @@ sleep 2
 text mangadex
 sleep 3
 shot b
+=== hG
+tap 975 812
+sleep 2
+shot a
+tapt ^Trust$
+sleep 4
+back
+sleep 1
+back
+sleep 1
+tapt ^Sources$
+sleep 3
+shot b
