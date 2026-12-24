@@ -505,3 +505,27 @@ sleep 6
 tapt ^Sources$
 sleep 3
 shot 2
+=== V2
+tapt Light Novel Updates
+sleep 45
+shot 1
+back
+sleep 2
+tapt ^Extensions$
+sleep 4
+tap 540 533
+text novel updates
+sleep 3
+key BACK
+sleep 1
+tapt Novel Updates
+tap 960 1540
+sleep 6
+tapt ^Sources$
+sleep 3
+tapt ^Novel Updates$
+sleep 45
+shot 2
+sh cmd statusbar expand-notifications
+sleep 3
+shot 3
