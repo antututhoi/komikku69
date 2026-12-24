@@ -1637,104 +1637,104 @@ private fun Mod69EntryPanelSheet(
     ) {
         BackHandler(enabled = selected.isNotEmpty()) { onAllChapterSelected(false) }
         CompositionLocalProvider(LocalMod69InSheet provides true) {
-        Column(modifier = Modifier.fillMaxHeight(0.92f)) {
-            if (selected.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { onAllChapterSelected(false) }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(MR.strings.action_cancel))
-                    }
-                    Text(
-                        stringResource(KMR.strings.mod69_selected_n, selected.size),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f).padding(start = 4.dp),
-                    )
-                    IconButton(onClick = { onAllChapterSelected(true) }) {
-                        Icon(Icons.Rounded.SelectAll, contentDescription = stringResource(MR.strings.action_select_all))
-                    }
-                    IconButton(onClick = onInvertSelection) {
-                        Icon(Icons.Rounded.FlipToBack, contentDescription = stringResource(MR.strings.action_select_inverse))
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    eu.kanade.tachiyomi.ui.mod69.Mod69Tabs(
-                        options = listOf(
-                            0 to stringResource(KMR.strings.mod69_panel_tab_chapters),
-                            1 to stringResource(KMR.strings.mod69_panel_tab_pages),
-                            2 to stringResource(KMR.strings.mod69_panel_tab_bookmarks),
-                        ),
-                        selected = tab,
-                        onPick = { tab = it },
-                        modifier = Modifier.weight(1f),
-                    )
-                    androidx.compose.material3.IconButton(onClick = onFilterClicked) {
-                        Icon(Icons.Outlined.FilterList, contentDescription = null)
-                    }
-                    androidx.compose.material3.FilledTonalIconButton(
-                        onClick = onContinueReading,
+            Column(modifier = Modifier.fillMaxHeight(0.92f)) {
+                if (selected.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    }
-                }
-            }
-            when (tab) {
-                0 -> LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    item(key = "mod69-panel-search") {
-                        eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
-                    }
-                    groups.forEachIndexed { index, (vol, list) ->
-                        if (vol != null) {
-                            item(key = "mod69-vol-$index-$vol") {
-                                Text(
-                                    text = stringResource(KMR.strings.mod69_panel_volume, vol),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                                )
-                            }
+                        IconButton(onClick = { onAllChapterSelected(false) }) {
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(MR.strings.action_cancel))
                         }
-                        sharedChapterItems(
-                            manga = state.manga,
-                            mergedData = state.mergedData,
-                            chapters = list,
-                            isAnyChapterSelected = selected.isNotEmpty(),
-                            chapterSwipeStartAction = chapterSwipeStartAction,
-                            chapterSwipeEndAction = chapterSwipeEndAction,
-                            alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                            onChapterClicked = onChapterClicked,
-                            onDownloadChapter = onDownloadChapter,
-                            onChapterSelected = onChapterSelected,
-                            onChapterSwipe = onChapterSwipe,
-                            mod69CurrentId = current?.id,
+                        Text(
+                            stringResource(KMR.strings.mod69_selected_n, selected.size),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f).padding(start = 4.dp),
                         )
+                        IconButton(onClick = { onAllChapterSelected(true) }) {
+                            Icon(Icons.Rounded.SelectAll, contentDescription = stringResource(MR.strings.action_select_all))
+                        }
+                        IconButton(onClick = onInvertSelection) {
+                            Icon(Icons.Rounded.FlipToBack, contentDescription = stringResource(MR.strings.action_select_inverse))
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        eu.kanade.tachiyomi.ui.mod69.Mod69Tabs(
+                            options = listOf(
+                                0 to stringResource(KMR.strings.mod69_panel_tab_chapters),
+                                1 to stringResource(KMR.strings.mod69_panel_tab_pages),
+                                2 to stringResource(KMR.strings.mod69_panel_tab_bookmarks),
+                            ),
+                            selected = tab,
+                            onPick = { tab = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                        androidx.compose.material3.IconButton(onClick = onFilterClicked) {
+                            Icon(Icons.Outlined.FilterList, contentDescription = null)
+                        }
+                        androidx.compose.material3.FilledTonalIconButton(
+                            onClick = onContinueReading,
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                        }
                     }
                 }
-                1 -> eu.kanade.presentation.manga.components.Mod69PagesTab(
-                    manga = state.manga,
-                    chapters = remember(items) { items.map { it.chapter } },
-                    isDownloaded = { chapter ->
-                        items.firstOrNull { it.id == chapter.id }?.downloadState == Download.State.DOWNLOADED
-                    },
-                    onOpenPage = { chapter, page -> openPage(chapter.id, page) },
-                )
-                else -> eu.kanade.presentation.manga.components.Mod69BookmarksTab(
-                    mangaId = state.manga.id,
-                    onOpenPage = ::openPage,
-                )
+                when (tab) {
+                    0 -> LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        item(key = "mod69-panel-search") {
+                            eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
+                        }
+                        groups.forEachIndexed { index, (vol, list) ->
+                            if (vol != null) {
+                                item(key = "mod69-vol-$index-$vol") {
+                                    Text(
+                                        text = stringResource(KMR.strings.mod69_panel_volume, vol),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                                    )
+                                }
+                            }
+                            sharedChapterItems(
+                                manga = state.manga,
+                                mergedData = state.mergedData,
+                                chapters = list,
+                                isAnyChapterSelected = selected.isNotEmpty(),
+                                chapterSwipeStartAction = chapterSwipeStartAction,
+                                chapterSwipeEndAction = chapterSwipeEndAction,
+                                alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                                onChapterClicked = onChapterClicked,
+                                onDownloadChapter = onDownloadChapter,
+                                onChapterSelected = onChapterSelected,
+                                onChapterSwipe = onChapterSwipe,
+                                mod69CurrentId = current?.id,
+                            )
+                        }
+                    }
+                    1 -> eu.kanade.presentation.manga.components.Mod69PagesTab(
+                        manga = state.manga,
+                        chapters = remember(items) { items.map { it.chapter } },
+                        isDownloaded = { chapter ->
+                            items.firstOrNull { it.id == chapter.id }?.downloadState == Download.State.DOWNLOADED
+                        },
+                        onOpenPage = { chapter, page -> openPage(chapter.id, page) },
+                    )
+                    else -> eu.kanade.presentation.manga.components.Mod69BookmarksTab(
+                        mangaId = state.manga.id,
+                        onOpenPage = ::openPage,
+                    )
+                }
+                selectionMenu(selected)
             }
-            selectionMenu(selected)
-        }
         }
     }
 }
