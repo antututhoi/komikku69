@@ -12,3 +12,6 @@ host cd .research69/aquarium-src/measure && (nohup sh -c 'python3 -u measure.py 
 === aqN3
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
 host cd .research69/aquarium-src/measure && timeout 700 python3 -u measure.py full3.py > /tmp/ctlout/out/aq_full3.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_full3.txt
+=== aqN4
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
+host cd .research69/aquarium-src/measure && timeout 860 python3 -u measure.py full4.py > /tmp/ctlout/out/aq_full4.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_full4.txt
