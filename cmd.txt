@@ -418,3 +418,14 @@ shot 2
 tapt ^.*allpaper.*$
 sleep 3
 shot 3
+=== T5
+tap 540 1200
+sleep 2
+shot 1
+swipe 900 2084 100 2084 200
+swipe 900 2084 100 2084 200
+sleep 1
+shot 2
+tapt ^.*allpaper.*$
+sleep 3
+shot 3
