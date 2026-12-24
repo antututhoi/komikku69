@@ -300,7 +300,8 @@ class CloudflareInterceptor(
             }
 
             // KMK --> 69 mod: a check that needs a tap is offered as a notification, never opened full screen
-            if (mod69NeedsYou) Mod69CloudflareNotice.needsYou(context, challengeUrl, originalRequest.url.host)
+            // Also when it failed or never finished: without a message the site would just look empty
+            if (mod69NeedsYou || challengeFound) Mod69CloudflareNotice.needsYou(context, challengeUrl, originalRequest.url.host)
             // KMK <--
             throw CloudflareBypassException()
         }
