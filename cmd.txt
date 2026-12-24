@@ -609,3 +609,19 @@ sleep 3
 tap 500 550
 sleep 14
 shot 3
+=== X2
+host mkdir -p Faded/Ch1; convert -size 900x1300 gradient:'rgb(90,85,70)'-'rgb(190,180,150)' Faded/Ch1/1.jpg; convert -size 900x1300 xc:'rgb(190,180,150)' -fill 'rgb(90,85,70)' -draw 'rectangle 100,100 800,400' -pointsize 90 -draw 'text 150,700 "faded page"' Faded/Ch1/2.jpg; adb shell mkdir -p /sdcard/local; adb push Faded /sdcard/local/ | tail -1
+host bash /tmp/setp.sh mod69_levels=s:off mod69_color_on=b:false
+sleep 10
+tap 756 2240
+sleep 3
+tapt ^Local source$
+sleep 6
+shot 0
+tap 200 700
+sleep 6
+tap 600 2230
+sleep 8
+tap 200 1200
+sleep 4
+shot 1
