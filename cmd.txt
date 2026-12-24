@@ -290,3 +290,55 @@ sleep 1
 back
 sleep 1
 shot out
+=== jpR
+tapt ^Chapter 1$
+sleep 6
+swipe 900 1200 200 1200 200
+sleep 2
+swipe 200 1200 900 1200 200
+sleep 2
+hold 540 1200 900
+sleep 3
+tapt ^Translate page$
+sleep 30
+shot tr
+back
+sleep 1
+back
+sleep 1
+back
+sleep 1
+back
+sleep 1
+tapt ^Updates$
+sleep 3
+tapt ^Filter$
+sleep 3
+shot u1
+tapt ^Downloaded$
+tapt ^Unread$
+tapt ^Unread$
+sleep 1
+shot u2
+swipe 540 2000 540 1200 300
+sleep 2
+shot u3
+tapt ^Downloaded$
+back
+sleep 1
+tapt ^History$
+sleep 3
+tapt ^Filter$
+sleep 3
+shot h1
+tapt ^Grid$
+sleep 2
+shot h2
+sh monkey -p com.ichi2.anki -c android.intent.category.LAUNCHER 1
+sleep 5
+tapt ^Manga$
+sleep 3
+shot k0
+tap 540 2250
+sleep 2
+shot k1
