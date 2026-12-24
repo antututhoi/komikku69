@@ -41,3 +41,33 @@ shot 1
 tapt ^Restore backup$
 sleep 5
 shot 2
+=== L3
+tapt ^Download$
+sleep 2
+tapt ^tour$
+sleep 2
+tapt seed2
+sleep 5
+shot 1
+tapt ^Restore$
+sleep 25
+back
+sleep 2
+tap 756 2240
+sleep 3
+tapt ^Extensions$
+sleep 4
+swipe 540 700 540 1500 300
+sleep 2
+tap 943 648
+sleep 2
+tapt (?i)^trust$
+sleep 4
+tap 108 2240
+sleep 3
+shot 2
+tap 324 2240
+sleep 2
+tap 880 212
+sleep 60
+shot 3
