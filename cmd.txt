@@ -648,3 +648,57 @@ sleep 2
 swipe 540 1700 540 600 200
 sleep 2
 shot 4
+=== I1
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk | tail -1; bash /tmp/setp.sh mod69_rest_seconds=i:0
+sh cmd uimode night no
+sleep 8
+tapt ^OK$
+sleep 1
+tap 540 2240
+sleep 2
+tap 500 550
+sleep 8
+tap 540 1200
+sleep 2
+shot 1
+back
+sleep 2
+tap 756 2240
+sleep 2
+tap 1006 212
+sleep 2
+shot 2
+back
+sleep 1
+tapt ^MangaDex
+sleep 9
+tap 960 2220
+sleep 3
+shot 3
+back
+sleep 1
+back
+sleep 2
+tap 972 2240
+sleep 2
+swipe 540 1700 540 1500 300
+sleep 1
+swipe 540 700 540 2100 200
+sleep 2
+tap 780 675
+sleep 1
+shot 4
+tap 780 675
+sleep 1
+tap 400 1245
+sleep 4
+shot 5
+back
+sleep 2
+swipe 540 1700 540 300 200
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+shot 6
