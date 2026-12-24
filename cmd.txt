@@ -206,3 +206,14 @@ sleep 3
 back
 sleep 1
 shot 1
+=== P5
+tap 960 1321
+sleep 8
+tapt ^Sources$
+sleep 3
+tapt Wuxia Space
+sleep 14
+shot 1
+tap 200 800
+sleep 12
+shot 2
