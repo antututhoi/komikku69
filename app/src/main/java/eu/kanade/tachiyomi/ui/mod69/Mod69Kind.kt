@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,6 +59,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.widget.Mod69ShortOptions
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.ui.mod69.anime.AnimeCover
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69Anime
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeCategoriesDialog
@@ -69,10 +71,15 @@ import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesActions
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeUpdatesBody
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69CategoriesDialog
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelBookList
+import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelChapterActivity
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibrary
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelReaderScreen
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69Novels
 import eu.kanade.tachiyomi.ui.mod69.novel.rememberMod69NovelFolderPicker
+import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.launch
+import tachiyomi.core.common.util.lang.withIOContext
+import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -461,7 +468,26 @@ private fun NovelKinds(mode: Int, onPick: (Int) -> Unit) {
 
 @Composable
 private fun NovelUpdates() {
-    KindScaffold(tab = Mod69Kind.Tab.UPDATES) { padding ->
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    KindScaffold(
+        tab = Mod69Kind.Tab.UPDATES,
+        actions = {
+            IconButton(
+                onClick = {
+                    scope.launch {
+                        val ids = withIOContext {
+                            Injekt.get<GetLibraryManga>().await().map { it.manga }
+                                .filter { Mod69NovelChapterActivity.isNovelSource(it.source) }.map { it.id }.distinct()
+                        }
+                        if (ids.isEmpty()) return@launch
+                        val hasStarted = LibraryUpdateJob.startNow(context, mangaIds = ids)
+                        context.toast(if (hasStarted) MR.strings.updating_library else MR.strings.update_already_running)
+                    }
+                },
+            ) { Icon(Icons.Outlined.Refresh, contentDescription = stringResource(MR.strings.action_update_library)) }
+        },
+    ) { padding ->
         eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelUpdates(Modifier.padding(padding))
     }
 }

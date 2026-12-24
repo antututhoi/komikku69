@@ -344,6 +344,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
 
         val restrictions = libraryPreferences.autoUpdateMangaRestrictions.get()
         val skippedUpdates = mutableListOf<Pair<Manga, String?>>()
+        // KMK --> 69 mod: an update you start yourself checks every entry, only finished ones stay out
+        val mod69IsManual = WORK_NAME_MANUAL in tags
+        // KMK <--
         val (_, fetchWindowUpperBound) = fetchInterval.getWindow(ZonedDateTime.now())
 
         mangaToUpdate = listToUpdate
@@ -365,19 +368,19 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                         false
                     }
 
-                    MANGA_HAS_UNREAD in restrictions && it.unreadCount != 0L -> {
+                    /* KMK --> */ !mod69IsManual && /* KMK <-- */ MANGA_HAS_UNREAD in restrictions && it.unreadCount != 0L -> {
                         skippedUpdates.add(it.manga to context.stringResource(MR.strings.skipped_reason_not_caught_up))
                         false
                     }
 
-                    MANGA_NON_READ in restrictions && it.totalChapters > 0L && !it.hasStarted -> {
+                    /* KMK --> */ !mod69IsManual && /* KMK <-- */ MANGA_NON_READ in restrictions && it.totalChapters > 0L && !it.hasStarted -> {
                         skippedUpdates.add(it.manga to context.stringResource(MR.strings.skipped_reason_not_started))
                         false
                     }
 
                     MANGA_OUTSIDE_RELEASE_PERIOD in restrictions && it.manga.nextUpdate > fetchWindowUpperBound &&
-                        // KMK --> 69 mod: an update you start yourself checks entries even when no release is expected
-                        WORK_NAME_MANUAL !in tags
+                        // KMK -->
+                        !mod69IsManual
                     // KMK <--
                     -> {
                         skippedUpdates.add(
