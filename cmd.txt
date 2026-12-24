@@ -145,3 +145,17 @@ shot g
 tapt ^History$
 sleep 2
 shot h
+=== nF
+tapt ^Library$
+sleep 2
+tapt ^Anime$
+sleep 1
+tapt ^Novels$
+sleep 4
+shot a
+tapt ^My books$
+sleep 2
+shot b
+tapt ^Pick my books folder$
+sleep 4
+shot pick
