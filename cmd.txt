@@ -173,3 +173,33 @@ shot b
 tapt ^Deck$
 sleep 2
 shot c
+=== jpM
+tap 540 1366
+sleep 3
+shot a
+tapt ^Deck$
+sleep 2
+shot b
+tapt ^Manga$
+sleep 2
+tapt ^Note type$
+sleep 2
+shot c
+tapt ^Basic$
+sleep 2
+swipe 540 1800 540 700 400
+sleep 2
+shot d
+back
+sleep 2
+tapt ^Add to Anki$
+tap 540 390
+text taberu
+sleep 3
+back
+tapt ^Add to Anki$
+sleep 4
+shot e
+sh monkey -p com.ichi2.anki -c android.intent.category.LAUNCHER 1
+sleep 5
+shot f
