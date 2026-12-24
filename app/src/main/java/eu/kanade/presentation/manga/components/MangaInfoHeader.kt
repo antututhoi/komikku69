@@ -1032,7 +1032,7 @@ private fun MangaSummary(
             },
             {
                 // scrim
-                val colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                val colors = listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
                 Box(
                     modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
                     contentAlignment = Alignment.Center,
@@ -1063,7 +1063,9 @@ private fun MangaSummary(
         val scrimPlaceable = scrim.single()
             .measure(Constraints.fixed(width = constraints.maxWidth, height = scrimHeight))
 
-        val currentHeight = shrunkHeight + ((heightDelta + scrimHeight) * animProgress).roundToInt()
+        // KMK --> 69 mod: the arrow has its own line instead of lying on the words
+        val currentHeight = shrunkHeight + scrimHeight + (heightDelta * animProgress).roundToInt()
+        // KMK <--
         layout(constraints.maxWidth, currentHeight) {
             actualPlaceable.place(0, 0)
 

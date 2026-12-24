@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69ListCard
 
 @Composable
 fun BaseMangaListItem(
@@ -38,6 +39,7 @@ fun BaseMangaListItem(
     Row(
         modifier = modifier
             // KMK -->
+            .mod69ListCard()
             .combinedClickable(
                 // KMK <--
                 onClick = onClickItem,

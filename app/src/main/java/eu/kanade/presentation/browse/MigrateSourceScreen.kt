@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.components.BaseSourceItem
@@ -225,10 +226,13 @@ private fun MigrateSourceList(
                     .background(MaterialTheme.colorScheme.background)
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
+                        // KMK -->
+                        vertical = 4.dp,
+                        // KMK <--
                     )
                     .align(Alignment.TopCenter),
                 onGloballyPositioned = { layoutCoordinates ->
-                    searchBoxHeight = with(density) { layoutCoordinates.size.height.toDp() }
+                    searchBoxHeight = with(density) { layoutCoordinates.size.height.toDp() + 12.dp }
                 },
             )
             // KMK <--
