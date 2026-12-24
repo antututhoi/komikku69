@@ -15,3 +15,5 @@ host cd .research69/aquarium-src/measure && timeout 700 python3 -u measure.py ch
 === aqN4
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
 host cd .research69/aquarium-src/measure && timeout 860 python3 -u measure.py gfx.py > /tmp/ctlout/out/aq_gfx.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_gfx.txt
+=== aqQ
+quit
