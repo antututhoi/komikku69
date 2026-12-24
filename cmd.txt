@@ -64,3 +64,13 @@ shot 2
 tapt ^Trust$
 sleep 4
 shot 3
+=== B2
+tap 324 370
+sleep 5
+shot 1
+tap 218 370
+sleep 3
+shot 2
+tap 133 370
+sleep 2
+tap 540 1500
