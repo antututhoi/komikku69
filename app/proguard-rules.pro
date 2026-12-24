@@ -333,3 +333,9 @@
 -dontwarn org.ietf.jgss.Oid
 -dontwarn com.google.re2j.Matcher
 -dontwarn com.google.re2j.Pattern
+
+# KMK -->
+# 69 mod: ML Kit (reading and translating text) creates its parts by name; without this R8 removes their constructors
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+-keep,allowshrinking interface com.google.firebase.components.ComponentRegistrar
+# KMK <--

@@ -804,9 +804,9 @@
     <string name="mod69_dict_import_text">Any dictionary made for Yomitan or Yomichan (.zip)</string>
     <string name="mod69_dict_delete">Delete this dictionary?</string>
     <string name="mod69_dict_up">Move up</string>
-    <string name="mod69_dict_count_words">%1$d words</string>
-    <string name="mod69_dict_count_freq">%1$d frequencies</string>
-    <string name="mod69_dict_count_pitch">%1$d pitches</string>
+    <string name="mod69_dict_count_words">%1$,d words</string>
+    <string name="mod69_dict_count_freq">%1$,d frequencies</string>
+    <string name="mod69_dict_count_pitch">%1$,d pitches</string>
     <string name="mod69_anki_title">Anki cards</string>
     <string name="mod69_anki_allow_text">AnkiDroid must allow this app to add cards.</string>
     <string name="mod69_anki_allow">Allow</string>

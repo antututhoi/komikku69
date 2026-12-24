@@ -453,6 +453,70 @@ object Mod69Dictionary {
 
     private class Row(val dict: Long, val word: String, val reading: String, val tags: String, val types: String, val text: String, val marks: String)
 
+    /** The short marks of JMdict in plain words; marks of other dictionaries stay as they are. */
+    private fun kinds(tags: String): String = tags.split(' ').filterNot { it.isEmpty() || it.all(Char::isDigit) }
+        .map { tag ->
+            when {
+                tag in kindNames -> kindNames.getValue(tag)
+                tag.startsWith("v1") || tag.startsWith("v5") || tag == "vk" || tag == "vz" -> "verb"
+                else -> tag
+            }
+        }
+        .distinct().joinToString(", ")
+
+    private val kindNames = mapOf(
+        "n" to "noun",
+        "pn" to "pronoun",
+        "vs" to "verb with する",
+        "vs-i" to "verb",
+        "vs-s" to "verb",
+        "vt" to "takes を",
+        "vi" to "without を",
+        "adj-i" to "い adjective",
+        "adj-ix" to "い adjective",
+        "adj-na" to "な adjective",
+        "adj-no" to "with の",
+        "adj-pn" to "before a noun",
+        "adj-t" to "たる adjective",
+        "adj-f" to "before a noun",
+        "adv" to "adverb",
+        "adv-to" to "adverb with と",
+        "aux" to "helper",
+        "aux-v" to "helper verb",
+        "aux-adj" to "helper adjective",
+        "conj" to "conjunction",
+        "cop" to "copula",
+        "ctr" to "counter",
+        "exp" to "expression",
+        "int" to "interjection",
+        "num" to "number",
+        "pref" to "prefix",
+        "prt" to "particle",
+        "suf" to "suffix",
+        "n-suf" to "suffix",
+        "n-pref" to "prefix",
+        "uk" to "mostly in kana",
+        "col" to "casual",
+        "sl" to "slang",
+        "vulg" to "vulgar",
+        "derog" to "insulting",
+        "hon" to "respectful",
+        "hum" to "humble",
+        "pol" to "polite",
+        "arch" to "old",
+        "dated" to "dated",
+        "rare" to "rare",
+        "abbr" to "short form",
+        "id" to "idiom",
+        "on-mim" to "sound word",
+        "fam" to "familiar",
+        "chn" to "children's word",
+        "male" to "male speech",
+        "fem" to "female speech",
+        "form" to "formal",
+        "joc" to "joking",
+    )
+
     private const val COLUMNS = "d, w, r, tags, types, x, marks"
 
     private fun Cursor.toRow() = Row(getLong(0), getString(1), getString(2), getString(3), getString(4), getString(5), getString(6))
@@ -527,9 +591,16 @@ object Mod69Dictionary {
                     "CASE WHEN x LIKE ? OR x LIKE ? OR x LIKE ? OR x LIKE ? THEN 0 ELSE 1 END, marks LIKE '%⭐%' DESC, score DESC LIMIT 200",
                 arrayOf("%$word%", word, "$word;%", "to $word", "to $word;%"),
             ).rows { toRow() }
-            result += entries(rows.map { it to (0 to Mod69Deinflect.Form(it.word, emptySet(), emptyList())) }, dicts).take(60)
+            result += entries(rows.map { it to (0 to Mod69Deinflect.Form(it.word, emptySet(), emptyList())) }, dicts)
+                .sortedWith(compareByDescending<Entry> { it.answers(word) }.thenByDescending { it.isCommon }.thenBy { it.rank })
+                .take(60)
         }
         result.distinctBy { it.word to it.reading }
+    }
+
+    /** Is the English [word] one of the meanings itself, not just part of a longer one? */
+    private fun Entry.answers(word: String) = senses.any { sense ->
+        sense.text.split("; ", "\n").any { it.equals(word, ignoreCase = true) || it.equals("to $word", ignoreCase = true) }
     }
 
     private fun entries(rows: List<Pair<Row, Pair<Int, Mod69Deinflect.Form>>>, dicts: List<Dict>): List<Entry> {
@@ -552,13 +623,15 @@ object Mod69Dictionary {
             val (word, reading) = key
             val (length, form) = list.map { it.second }.maxWith(compareBy({ it.first }, { -it.second.reasons.size }))
             val counts = frequencies[word].orEmpty().filter { it[0] in names && sameReading(it[2], reading) }
+                // how often the word is written in kana says nothing about its kanji form
+                .let { list -> list.filterNot { '㋕' in (it[4] as String) }.ifEmpty { list } }
             Entry(
                 word = word,
                 reading = reading,
                 length = length,
                 reasons = form.reasons,
                 senses = list.sortedBy { place[it.first.dict] }.map { (row, _) ->
-                    Sense(names.getValue(row.dict), row.tags.split(' ').filterNot { t -> t.all(Char::isDigit) }.joinToString(" "), row.text)
+                    Sense(names.getValue(row.dict), kinds(row.tags), row.text)
                 },
                 isCommon = list.any { '⭐' in it.first.marks || "news" in it.first.marks || "ichi" in it.first.marks },
                 frequencies = counts.sortedBy { place[it[0]] }

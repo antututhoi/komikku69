@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -19,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FileOpen
@@ -29,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -238,7 +241,17 @@ class Mod69DictionarySettingsScreen : Screen() {
                         IconButton(onClick = { toDelete = dict }) {
                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(MR.strings.action_delete))
                         }
-                        Switch(checked = dict.isOn, onCheckedChange = { on -> scope.launch { Mod69Dictionary.setOn(dict.id, on) } })
+                        Switch(
+                            checked = dict.isOn,
+                            onCheckedChange = { on -> scope.launch { Mod69Dictionary.setOn(dict.id, on) } },
+                            thumbContent = {
+                                Icon(
+                                    if (dict.isOn) Icons.Rounded.Check else Icons.Rounded.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                            },
+                        )
                     }
                 }
                 item { Header(stringResource(KMR.strings.mod69_dict_free)) }
