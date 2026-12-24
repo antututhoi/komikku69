@@ -152,3 +152,30 @@ sleep 1
 host bash /tmp/setp.sh mod69_entry_panel=b:true
 sleep 4
 shot 4
+=== C2
+tap 756 2240
+sleep 3
+tapt ^MangaDex
+sleep 10
+tap 200 800
+sleep 8
+tap 165 800
+sleep 3
+shot 1
+tap 110 2230
+sleep 3
+shot 2
+swipe 540 1500 540 500 300
+sleep 2
+hold 400 1300 900
+sleep 2
+shot 3
+tap 400 1500
+sleep 2
+shot 4
+back
+sleep 2
+shot 5
+back
+sleep 2
+shot 6
