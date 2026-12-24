@@ -22,7 +22,7 @@ def prefs(kv):
     open("/tmp/p.xml", "w").write(x)
     adb("push", "/tmp/p.xml", "/data/local/tmp/p.xml")
     d = f"/data/data/{PKG}/shared_prefs"
-    sh(f"am force-stop {PKG}")
+    sh(f"am force-stop {PKG}"); time.sleep(2)
     sh(f"mkdir -p {d}; cp /data/local/tmp/p.xml {d}/aquarium69.xml; chown $(stat -c %u:%g /data/data/{PKG}) {d} {d}/aquarium69.xml; chmod 771 {d}; chmod 660 {d}/aquarium69.xml; restorecon -R {d}")
 
 BASE = dict(running=True, popSeed=5, fishSeed=5, plantSeed=5, floorSeed=5, growth=0, visitors=False, rareVisitor=False, koiJump=False)
@@ -40,7 +40,7 @@ def host():
             s = open(f"/proc/{q}/task/{t}/stat").read(); n = s[s.index("(") + 1:s.rindex(")")]; f = s[s.rindex(")") + 2:].split()
             v = (int(f[11]) + int(f[12])) / HZ
         except Exception: continue
-        if "KVM" in n or n.startswith("CPU"): c += v
+        if n.startswith("qemu"): c += v
         else: g += v
     return g, c
 def guest():
