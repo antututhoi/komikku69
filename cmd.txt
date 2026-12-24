@@ -102,3 +102,11 @@ sleep 3
 back
 sleep 1
 shot f
+=== jpI
+sh appops set com.ichi2.anki MANAGE_EXTERNAL_STORAGE allow
+sh monkey -p com.ichi2.anki -c android.intent.category.LAUNCHER 1
+sleep 8
+shot a
+tapt get started
+sleep 5
+shot b
