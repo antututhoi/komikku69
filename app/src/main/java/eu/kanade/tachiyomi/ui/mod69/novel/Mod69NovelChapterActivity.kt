@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,16 +32,15 @@ import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -58,8 +58,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -67,6 +68,11 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.jsplugin.source.JsSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.mod69.Mod69ChapterBar
+import eu.kanade.tachiyomi.ui.mod69.Mod69ChapterSheet
+import eu.kanade.tachiyomi.ui.mod69.Mod69TextLookSheet
+import eu.kanade.tachiyomi.ui.mod69.mod69Font
+import eu.kanade.tachiyomi.ui.mod69.mod69Paper
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
@@ -314,17 +320,8 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
         index = to
     }
 
-    val (bg, fg) = when (theme) {
-        "light" -> Color(0xFFFFFFFF) to Color(0xFF1B1B1B)
-        "dark" -> Color(0xFF1E1E1E) to Color(0xFFDADADA)
-        "black" -> Color(0xFF000000) to Color(0xFFBDBDBD)
-        else -> Color(0xFFF4ECD8) to Color(0xFF3B2F2F)
-    }
-    val family = when (font) {
-        "sans" -> FontFamily.SansSerif
-        "mono" -> FontFamily.Monospace
-        else -> FontFamily.Serif
-    }
+    val (bg, fg) = mod69Paper(theme)
+    val family = mod69Font(font)
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -384,32 +381,26 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                     }
                 }
             } else if (chapters.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { go(index - 1) }, enabled = index > 0) {
-                        Icon(Icons.AutoMirrored.Outlined.NavigateBefore, contentDescription = null)
-                    }
-                    Text("${index + 1} / ${chapters.size}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    IconButton(onClick = { go(index + 1) }, enabled = index < chapters.lastIndex) {
-                        Icon(Icons.AutoMirrored.Outlined.NavigateNext, contentDescription = null)
-                    }
-                }
+                Mod69ChapterBar(index = index, count = chapters.size, onGo = ::go, onList = { showChapters = true })
             }
         },
     ) { padding ->
         val list = paragraphs
         Box(Modifier.fillMaxSize().background(bg)) {
             when {
-                error != null -> Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(KMR.strings.mod69_novels_chapter_error, error!!), color = fg)
-                    TextButton(onClick = { reload++ }) { Text(stringResource(KMR.strings.mod69_novels_retry)) }
+                error != null -> Column(
+                    modifier = Modifier.fillMaxSize().padding(padding).padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = fg.copy(alpha = 0.6f), modifier = Modifier.size(56.dp))
+                    Text(stringResource(KMR.strings.mod69_novels_chapter_error, error!!), color = fg, textAlign = TextAlign.Center)
+                    Button(onClick = { reload++ }) { Text(stringResource(KMR.strings.mod69_novels_retry)) }
                     chapter?.url?.let { url ->
                         val m = manga
                         val source = m?.let { Injekt.get<SourceManager>().get(it.source) as? JsSource }
                         if (source != null) {
-                            TextButton(onClick = {
+                            FilledTonalButton(onClick = {
                                 val base = source.baseUrl.ifBlank { source.plugin.site }
                                 val full = if (url.startsWith("http")) url else base.trimEnd('/') + "/" + url.trimStart('/')
                                 context.startActivity(WebViewActivity.newIntent(context, full, source.id, m.title))
@@ -444,8 +435,8 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                     }
                     if (index < chapters.lastIndex) {
                         item {
-                            TextButton(onClick = { go(index + 1) }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(KMR.strings.mod69_novels_next_chapter, chapters[index + 1].name))
+                            FilledTonalButton(onClick = { go(index + 1) }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                                Text(stringResource(KMR.strings.mod69_novels_next_chapter, chapters[index + 1].name), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -455,48 +446,39 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
     }
 
     if (showChapters) {
-        val chapterListState = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
-        AlertDialog(
-            onDismissRequest = { showChapters = false },
-            title = { Text(stringResource(KMR.strings.mod69_novels_chapters)) },
-            text = {
-                LazyColumn(state = chapterListState) {
-                    itemsIndexed(chapters) { i, c ->
-                        Text(
-                            (if (Mod69NovelDownloads.isDownloaded(context, mangaId, c.id)) "⬇ " else "") + c.name,
-                            color = when {
-                                i == index -> MaterialTheme.colorScheme.primary
-                                c.read -> MaterialTheme.colorScheme.onSurfaceVariant
-                                else -> Color.Unspecified
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    showChapters = false
-                                    go(i)
-                                }
-                                .padding(vertical = 8.dp),
-                        )
-                    }
-                }
+        val saved = remember(downloads, chapters) {
+            chapters.count { Mod69NovelDownloads.isDownloaded(context, mangaId, it.id) }
+        }
+        Mod69ChapterSheet(
+            titles = chapters.map { it.name },
+            current = index,
+            onPick = {
+                showChapters = false
+                go(it)
             },
-            confirmButton = { TextButton(onClick = { showChapters = false }) { Text("OK") } },
-            dismissButton = {
-                val saved = remember(downloads, chapters) {
-                    chapters.count { Mod69NovelDownloads.isDownloaded(context, mangaId, it.id) }
-                }
-                Row {
+            onDismissRequest = { showChapters = false },
+            isRead = { chapters[it].read },
+            isDownloaded = { Mod69NovelDownloads.isDownloaded(context, mangaId, chapters[it].id) },
+            footer = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
+                ) {
                     if (saved < chapters.size) {
-                        TextButton(onClick = {
-                            manga?.let { m -> Mod69NovelDownloads.download(m, chapters.drop(index.coerceAtLeast(0))) }
-                        }) { Text(stringResource(KMR.strings.mod69_novels_download_from_here)) }
+                        FilledTonalButton(
+                            onClick = { manga?.let { m -> Mod69NovelDownloads.download(m, chapters.drop(index.coerceAtLeast(0))) } },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(KMR.strings.mod69_novels_download_from_here), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                     if (saved > 0) {
-                        TextButton(onClick = {
-                            showChapters = false
-                            val name = manga?.title.orEmpty().replace(Regex("""[\\/:*?"<>|]"""), " ").trim().take(100)
-                            epubPicker.launch("$name.epub")
-                        }) { Text(stringResource(KMR.strings.mod69_novels_save_epub, saved)) }
+                        FilledTonalButton(
+                            onClick = {
+                                showChapters = false
+                                val name = manga?.title.orEmpty().replace(Regex("""[\\/:*?"<>|]"""), " ").trim().take(100)
+                                epubPicker.launch("$name.epub")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(KMR.strings.mod69_novels_save_epub, saved), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             },
@@ -504,40 +486,28 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
     }
 
     if (showSettings) {
-        AlertDialog(
-            onDismissRequest = { showSettings = false },
-            title = { Text(stringResource(KMR.strings.mod69_novels_look)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(KMR.strings.mod69_novels_size, fontSize.toInt()))
-                    Slider(value = fontSize, onValueChange = {
-                        fontSize = it
-                        p.edit { putFloat("font_size", it) }
-                    }, valueRange = 12f..32f)
-                    Text(stringResource(KMR.strings.mod69_novels_spacing, "%.1f".format(lineHeight)))
-                    Slider(value = lineHeight, onValueChange = {
-                        lineHeight = it
-                        p.edit { putFloat("line_height", it) }
-                    }, valueRange = 1.1f..2.2f)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("serif" to "Serif", "sans" to "Sans", "mono" to "Mono").forEach { (k, label) ->
-                            FilterChip(selected = font == k, onClick = {
-                                font = k
-                                p.edit { putString("font", k) }
-                            }, label = { Text(label) })
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("light" to "Light", "sepia" to "Sepia", "dark" to "Dark", "black" to "Black").forEach { (k, label) ->
-                            FilterChip(selected = theme == k, onClick = {
-                                theme = k
-                                p.edit { putString("theme", k) }
-                            }, label = { Text(label) })
-                        }
-                    }
-                }
+        Mod69TextLookSheet(
+            size = fontSize,
+            onSize = {
+                fontSize = it
+                p.edit { putFloat("font_size", it) }
             },
-            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("OK") } },
+            spacing = lineHeight,
+            onSpacing = {
+                lineHeight = it
+                p.edit { putFloat("line_height", it) }
+            },
+            font = font,
+            onFont = {
+                font = it
+                p.edit { putString("font", it) }
+            },
+            theme = theme,
+            onTheme = {
+                theme = it
+                p.edit { putString("theme", it) }
+            },
+            onDismissRequest = { showSettings = false },
         )
     }
 }

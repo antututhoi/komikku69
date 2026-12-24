@@ -1,13 +1,10 @@
 package eu.kanade.tachiyomi.ui.mod69.web
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -34,6 +30,8 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.mod69.Mod69Dot
+import eu.kanade.tachiyomi.ui.mod69.Mod69Line
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -76,32 +74,19 @@ class Mod69WebsitesScreen : Screen() {
                         modifier = Modifier.padding(16.dp),
                     )
                 }
-                items(data.sites, key = { it.url }) { site ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                context.startActivity(
-                                    WebViewActivity.newIntent(context, site.url, Mod69WebSource.ID, site.name),
-                                )
+                itemsIndexed(data.sites, key = { _, it -> it.url }) { i, site ->
+                    Mod69Line(
+                        isFirst = i == 0,
+                        isLast = i == data.sites.lastIndex,
+                        title = site.name,
+                        subtitle = site.url,
+                        onClick = { context.startActivity(WebViewActivity.newIntent(context, site.url, Mod69WebSource.ID, site.name)) },
+                        end = {
+                            IconButton(onClick = { Mod69WebStore.removeSite(site) }) {
+                                Icon(Icons.Outlined.Delete, contentDescription = stringResource(MR.strings.action_delete))
                             }
-                            .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-                    ) {
-                        Icon(Icons.Outlined.Public, contentDescription = null)
-                        Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                            Text(site.name)
-                            Text(
-                                site.url,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                        IconButton(onClick = { Mod69WebStore.removeSite(site) }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(MR.strings.action_delete))
-                        }
-                    }
+                        },
+                    ) { Mod69Dot(Icons.Outlined.Public) }
                 }
             }
         }

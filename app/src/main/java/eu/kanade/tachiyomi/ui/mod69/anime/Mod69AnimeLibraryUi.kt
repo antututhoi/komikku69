@@ -1,49 +1,44 @@
 package eu.kanade.tachiyomi.ui.mod69.anime
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,11 +54,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.presentation.more.settings.widget.Mod69ShortOptions
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.ui.mod69.Mod69CoverTile
+import eu.kanade.tachiyomi.ui.mod69.Mod69Empty
+import eu.kanade.tachiyomi.ui.mod69.Mod69Heading
+import eu.kanade.tachiyomi.ui.mod69.Mod69Line
+import eu.kanade.tachiyomi.ui.mod69.Mod69Look
+import eu.kanade.tachiyomi.ui.mod69.Mod69SearchField
+import eu.kanade.tachiyomi.ui.mod69.Mod69Sheet
+import eu.kanade.tachiyomi.ui.mod69.Mod69Tabs
+import eu.kanade.tachiyomi.ui.mod69.Mod69Toggle
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.i18n.stringResource
@@ -109,47 +113,45 @@ internal fun Mod69AnimeLibraryActions(onSearch: () -> Unit, onEditCategories: ()
     var menu by remember { mutableStateOf(false) }
     val check = rememberAnimeCheck()
     IconButton(onClick = onSearch) { Icon(Icons.Outlined.Search, contentDescription = stringResource(MR.strings.action_search)) }
-    Box {
-        IconButton(onClick = { menu = true }) {
-            Icon(Icons.Outlined.FilterList, contentDescription = stringResource(MR.strings.action_filter))
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            Text(
-                stringResource(MR.strings.action_sort),
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    IconButton(onClick = { menu = true }) {
+        Icon(Icons.Outlined.FilterList, contentDescription = stringResource(MR.strings.action_filter))
+    }
+    if (menu) {
+        Mod69Sheet(title = stringResource(MR.strings.action_filter), onDismissRequest = { menu = false }) {
+            Mod69Heading(stringResource(MR.strings.action_sort))
+            Mod69ShortOptions(
+                options = listOf(
+                    Mod69AnimeLibrary.SORT_TITLE to stringResource(KMR.strings.mod69_anime_sort_title),
+                    Mod69AnimeLibrary.SORT_ADDED to stringResource(KMR.strings.mod69_anime_sort_added),
+                    Mod69AnimeLibrary.SORT_UNWATCHED to stringResource(KMR.strings.mod69_anime_sort_unwatched),
+                    Mod69AnimeLibrary.SORT_WATCHED to stringResource(KMR.strings.mod69_anime_sort_watched),
+                ),
+                selected = s.sort,
+                onPick = { Mod69AnimeLibrary.setSort(context, it) },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             )
-            listOf(
-                Mod69AnimeLibrary.SORT_TITLE to KMR.strings.mod69_anime_sort_title,
-                Mod69AnimeLibrary.SORT_ADDED to KMR.strings.mod69_anime_sort_added,
-                Mod69AnimeLibrary.SORT_UNWATCHED to KMR.strings.mod69_anime_sort_unwatched,
-                Mod69AnimeLibrary.SORT_WATCHED to KMR.strings.mod69_anime_sort_watched,
-            ).forEach { (key, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    leadingIcon = { RadioButton(selected = s.sort == key, onClick = null) },
-                    onClick = { Mod69AnimeLibrary.setSort(context, key) },
-                )
-            }
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(KMR.strings.mod69_anime_unwatched_only)) },
-                leadingIcon = { Checkbox(checked = s.unwatchedOnly, onCheckedChange = null) },
-                onClick = { Mod69AnimeLibrary.setUnwatchedOnly(context, !s.unwatchedOnly) },
+            Mod69Toggle(
+                stringResource(KMR.strings.mod69_anime_unwatched_only),
+                s.unwatchedOnly,
+                { Mod69AnimeLibrary.setUnwatchedOnly(context, it) },
+                isLast = false,
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(KMR.strings.mod69_anime_auto_check)) },
-                leadingIcon = { Checkbox(checked = s.autoCheck, onCheckedChange = null) },
-                onClick = { Mod69AnimeLibrary.setAutoCheck(context, !s.autoCheck) },
+            Mod69Toggle(
+                stringResource(KMR.strings.mod69_anime_auto_check),
+                s.autoCheck,
+                { Mod69AnimeLibrary.setAutoCheck(context, it) },
+                isFirst = false,
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(KMR.strings.mod69_anime_edit_categories)) },
-                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+            FilledTonalButton(
                 onClick = {
                     menu = false
                     onEditCategories()
                 },
-            )
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                Text(stringResource(KMR.strings.mod69_anime_edit_categories))
+            }
         }
     }
     IconButton(onClick = check) {
@@ -190,71 +192,40 @@ internal fun Mod69AnimeLibraryBody(padding: PaddingValues, searching: Boolean, o
             LinearProgressIndicator(progress = { if (n == 0) 0f else (i + 1f) / n }, modifier = Modifier.fillMaxWidth())
         }
         if (searching) {
-            OutlinedTextField(
+            Mod69SearchField(
                 value = query,
                 onValueChange = { query = it },
-                singleLine = true,
-                placeholder = { Text(stringResource(MR.strings.action_search_hint)) },
-                trailingIcon = {
-                    IconButton(onClick = {
-                        query = ""
-                        onCloseSearch()
-                    }) { Icon(Icons.Outlined.Close, contentDescription = null) }
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                onClose = onCloseSearch,
             )
         }
         if (s.categories.isNotEmpty()) {
-            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                tabs.forEachIndexed { i, name ->
-                    val count = s.entries.count { name == null || name in it.categories }
-                    Tab(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        text = { Text("${name ?: stringResource(KMR.strings.mod69_anime_all)} ($count)") },
-                    )
-                }
-            }
-        }
-        if (shown.isEmpty()) {
-            Text(
-                stringResource(if (s.entries.isEmpty()) KMR.strings.mod69_anime_my_empty else KMR.strings.mod69_anime_nothing_here),
-                modifier = Modifier.padding(16.dp),
+            val everything = stringResource(KMR.strings.mod69_anime_all)
+            Mod69Tabs(
+                options = tabs.mapIndexed { i, name -> i to (name ?: everything) },
+                selected = tab,
+                onPick = { tab = it },
+                count = { i -> s.entries.count { tabs[i] == null || tabs[i] in it.categories } },
             )
         }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(110.dp),
-            contentPadding = PaddingValues(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(shown, key = { it.key }) { entry ->
-                Column(
-                    Modifier.combinedClickable(
+        if (shown.isEmpty()) {
+            Mod69Empty(
+                if (s.entries.isEmpty()) Icons.Rounded.FavoriteBorder else Icons.Rounded.SearchOff,
+                stringResource(if (s.entries.isEmpty()) KMR.strings.mod69_anime_my_empty else KMR.strings.mod69_anime_nothing_here),
+            )
+        } else {
+            LazyVerticalGrid(
+                columns = Mod69Look.coverCells,
+                contentPadding = Mod69Look.gridPadding,
+                horizontalArrangement = Mod69Look.gap,
+                verticalArrangement = Mod69Look.gap,
+            ) {
+                items(shown, key = { it.key }) { entry ->
+                    Mod69CoverTile(
+                        title = entry.title,
+                        badge = entry.unwatched,
                         onClick = { navigator.push(Mod69AnimeDetailsScreen(entry.sourceId, animeOf(entry))) },
                         onLongClick = { editing = entry },
-                    ),
-                ) {
-                    Box {
-                        AnimeCover(
-                            entry.thumbnail,
-                            entry.sourceId,
-                            Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(6.dp)),
-                        )
-                        if (entry.unwatched > 0) {
-                            Text(
-                                entry.unwatched.toString(),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                            )
-                        }
-                    }
-                    Text(entry.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
+                    ) { AnimeCover(entry.thumbnail, entry.sourceId, it) }
                 }
             }
         }
@@ -267,43 +238,60 @@ internal fun Mod69AnimeLibraryBody(padding: PaddingValues, searching: Boolean, o
 @Composable
 private fun EntryDialog(entry: Mod69AnimeLibrary.Entry, categories: List<String>, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var picked by remember { mutableStateOf(entry.categories.toSet()) }
-    AlertDialog(
+    Mod69Sheet(
+        title = entry.title,
+        subtitle = stringResource(KMR.strings.mod69_anime_counts, entry.episodes, entry.unwatched),
         onDismissRequest = onDismiss,
-        title = { Text(entry.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        text = {
-            Column {
-                if (categories.isEmpty()) {
-                    Text(stringResource(KMR.strings.mod69_anime_no_categories), style = MaterialTheme.typography.bodySmall)
-                }
-                categories.forEach { name ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { picked = if (name in picked) picked - name else picked + name },
-                    ) {
-                        Checkbox(checked = name in picked, onCheckedChange = null)
-                        Text(name, modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-                TextButton(onClick = {
-                    Mod69AnimeLibrary.remove(context, entry)
-                    onDismiss()
-                }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = null)
-                    Text(stringResource(KMR.strings.mod69_anime_remove), modifier = Modifier.padding(start = 6.dp))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                Mod69AnimeLibrary.setCategories(context, entry, categories.filter { it in picked })
+    ) {
+        Mod69CategoryPicker(categories, entry.categories, stringResource(KMR.strings.mod69_anime_no_categories)) {
+            Mod69AnimeLibrary.setCategories(context, entry, it)
+        }
+        TextButton(
+            onClick = {
+                Mod69AnimeLibrary.remove(context, entry)
                 onDismiss()
-            }) { Text(stringResource(MR.strings.action_ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(MR.strings.action_cancel)) } },
-    )
+            },
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.padding(horizontal = 12.dp),
+        ) {
+            Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(KMR.strings.mod69_anime_remove), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** Categories as buttons; every tap is saved at once. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun Mod69CategoryPicker(categories: List<String>, start: List<String>, emptyText: String, onChange: (List<String>) -> Unit) {
+    var picked by remember { mutableStateOf(start.toSet()) }
+    if (categories.isEmpty()) {
+        Text(
+            emptyText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        )
+        return
+    }
+    Mod69Heading(stringResource(MR.strings.categories))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
+        categories.forEach { name ->
+            FilterChip(
+                selected = name in picked,
+                onClick = {
+                    picked = if (name in picked) picked - name else picked + name
+                    onChange(categories.filter { it in picked })
+                },
+                label = { Text(name) },
+                leadingIcon = if (name in picked) {
+                    { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else {
+                    null
+                },
+            )
+        }
+    }
 }
 
 /** Add, rename, delete and reorder the anime categories. */
@@ -334,61 +322,71 @@ internal fun Mod69CategoriesDialog(
     var newName by remember { mutableStateOf("") }
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameText by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(KMR.strings.mod69_anime_edit_categories)) },
-        text = {
-            Column {
-                LazyColumn(Modifier.height((categories.size.coerceAtMost(6) * 48).dp)) {
-                    items(categories, key = { it }) { name ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (renaming == name) {
-                                OutlinedTextField(
-                                    value = renameText,
-                                    onValueChange = { renameText = it },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                IconButton(onClick = {
-                                    onRename(name, renameText)
-                                    renaming = null
-                                }) { Icon(Icons.Outlined.Check, contentDescription = null) }
-                            } else {
-                                Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                IconButton(onClick = { onMove(name, true) }) {
-                                    Icon(Icons.Outlined.ArrowUpward, contentDescription = null)
-                                }
-                                IconButton(onClick = { onMove(name, false) }) {
-                                    Icon(Icons.Outlined.ArrowDownward, contentDescription = null)
+    Mod69Sheet(title = stringResource(KMR.strings.mod69_anime_edit_categories), onDismissRequest = onDismiss, scrolls = false) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false), contentPadding = PaddingValues(vertical = 8.dp)) {
+            itemsIndexed(categories, key = { _, it -> it }) { i, name ->
+                if (renaming == name) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        OutlinedTextField(
+                            value = renameText,
+                            onValueChange = { renameText = it },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = {
+                            onRename(name, renameText)
+                            renaming = null
+                        }) { Icon(Icons.Outlined.Check, contentDescription = stringResource(MR.strings.action_ok)) }
+                    }
+                } else {
+                    Mod69Line(
+                        isFirst = i == 0,
+                        isLast = i == categories.lastIndex,
+                        title = name,
+                        modifier = Modifier.animateItem(),
+                        end = {
+                            Row {
+                                if (i > 0) {
+                                    IconButton(onClick = { onMove(name, true) }) {
+                                        Icon(Icons.Outlined.ArrowUpward, contentDescription = stringResource(KMR.strings.mod69_dict_up))
+                                    }
                                 }
                                 IconButton(onClick = {
                                     renaming = name
                                     renameText = name
-                                }) { Icon(Icons.Outlined.Edit, contentDescription = null) }
+                                }) { Icon(Icons.Outlined.Edit, contentDescription = stringResource(MR.strings.action_edit)) }
                                 IconButton(onClick = { onDelete(name) }) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = null)
+                                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(MR.strings.action_delete))
                                 }
                             }
-                        }
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = newName,
-                        onValueChange = { newName = it },
-                        singleLine = true,
-                        placeholder = { Text(stringResource(KMR.strings.mod69_anime_new_category)) },
-                        modifier = Modifier.weight(1f),
+                        },
                     )
-                    TextButton(onClick = {
-                        onAdd(newName)
-                        newName = ""
-                    }) { Text(stringResource(MR.strings.action_add)) }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(MR.strings.action_close)) } },
-    )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
+        ) {
+            OutlinedTextField(
+                value = newName,
+                onValueChange = { newName = it },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                placeholder = { Text(stringResource(KMR.strings.mod69_anime_new_category)) },
+                modifier = Modifier.weight(1f),
+            )
+            FilledTonalButton(
+                enabled = newName.isNotBlank(),
+                onClick = {
+                    onAdd(newName)
+                    newName = ""
+                },
+            ) { Text(stringResource(MR.strings.action_add)) }
+        }
+    }
 }
 
 private fun formatDate(time: Long): String =
@@ -402,6 +400,7 @@ internal fun Mod69AnimeUpdatesBody(padding: PaddingValues) {
     val store by Mod69AnimeLibrary.state(context).collectAsState()
     val checking by Mod69AnimeLibrary.checking.collectAsState()
     var tick by remember { mutableIntStateOf(0) }
+    val check = rememberAnimeCheck()
     val s = store ?: return
     val shown = remember(s.updates, tick) {
         s.updates.filterNot { Mod69Anime.isWatched(context, it.sourceId, it.episodeUrl) }
@@ -418,20 +417,25 @@ internal fun Mod69AnimeUpdatesBody(padding: PaddingValues) {
         }
         if (shown.isEmpty()) {
             val neverChecked = s.entries.none { it.lastChecked > 0 }
-            Text(
-                stringResource(
-                    if (neverChecked) KMR.strings.mod69_anime_updates_first else KMR.strings.mod69_anime_updates_empty,
-                ),
-                modifier = Modifier.padding(16.dp),
+            Mod69Empty(
+                Icons.Rounded.NewReleases,
+                stringResource(if (neverChecked) KMR.strings.mod69_anime_updates_first else KMR.strings.mod69_anime_updates_empty),
+                action = stringResource(KMR.strings.mod69_anime_check_now).takeIf { checking == null },
+                onAction = check,
             )
+            return@Column
         }
-        LazyColumn {
-            items(shown, key = { "${it.sourceId}|${it.episodeUrl}" }) { item ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
+        LazyColumn(contentPadding = Mod69Look.listPadding) {
+            shown.groupBy { formatDate(it.foundAt) }.forEach { (day, list) ->
+                item(key = "day $day") { Mod69Heading(day) }
+                itemsIndexed(list, key = { _, it -> "${it.sourceId}|${it.episodeUrl}" }) { i, item ->
+                    Mod69Line(
+                        isFirst = i == 0,
+                        isLast = i == list.lastIndex,
+                        title = item.title,
+                        subtitle = item.episodeName,
+                        modifier = Modifier.animateItem(),
+                        onClick = {
                             navigator.push(
                                 Mod69AnimeDetailsScreen(
                                     item.sourceId,
@@ -442,26 +446,17 @@ internal fun Mod69AnimeUpdatesBody(padding: PaddingValues) {
                                     },
                                 ),
                             )
-                        }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    AnimeCover(item.thumbnail, item.sourceId, Modifier.width(44.dp).height(62.dp).clip(RoundedCornerShape(4.dp)))
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                        Text(item.episodeName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            formatDate(item.uploaded.takeIf { it > 0 } ?: item.foundAt),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = {
-                        Mod69AnimeLibrary.onWatched(context, item.sourceId, item.url, item.episodeUrl)
-                        Mod69Anime.setWatched(context, item.sourceId, item.episodeUrl, true)
-                        tick++
-                    }) {
-                        Icon(Icons.Outlined.Check, contentDescription = stringResource(KMR.strings.mod69_anime_mark_watched))
-                    }
+                        },
+                        end = {
+                            FilledTonalIconButton(onClick = {
+                                Mod69AnimeLibrary.onWatched(context, item.sourceId, item.url, item.episodeUrl)
+                                Mod69Anime.setWatched(context, item.sourceId, item.episodeUrl, true)
+                                tick++
+                            }) {
+                                Icon(Icons.Outlined.Check, contentDescription = stringResource(KMR.strings.mod69_anime_mark_watched))
+                            }
+                        },
+                    ) { AnimeCover(item.thumbnail, item.sourceId, Modifier.size(width = 44.dp, height = 62.dp).clip(RoundedCornerShape(10.dp))) }
                 }
             }
         }

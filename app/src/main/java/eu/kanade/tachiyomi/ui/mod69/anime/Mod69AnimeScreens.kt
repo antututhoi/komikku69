@@ -1,39 +1,51 @@
 package eu.kanade.tachiyomi.ui.mod69.anime
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.NavigateNext
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.SmartDisplay
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,9 +73,22 @@ import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
+import eu.kanade.tachiyomi.ui.mod69.Mod69CoverTile
+import eu.kanade.tachiyomi.ui.mod69.Mod69Dot
+import eu.kanade.tachiyomi.ui.mod69.Mod69Empty
+import eu.kanade.tachiyomi.ui.mod69.Mod69Heading
+import eu.kanade.tachiyomi.ui.mod69.Mod69Line
+import eu.kanade.tachiyomi.ui.mod69.Mod69Look
+import eu.kanade.tachiyomi.ui.mod69.Mod69Pill
+import eu.kanade.tachiyomi.ui.mod69.Mod69SearchField
+import eu.kanade.tachiyomi.ui.mod69.Mod69Sheet
+import eu.kanade.tachiyomi.ui.mod69.Mod69Tabs
+import eu.kanade.tachiyomi.ui.mod69.Mod69Toggle
+import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -117,10 +142,15 @@ class Mod69AnimeHomeScreen : Screen() {
             },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text(stringResource(KMR.strings.mod69_anime_my)) })
-                    FilterChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text(stringResource(KMR.strings.mod69_anime_sources)) })
-                }
+                Mod69Tabs(
+                    options = listOf(
+                        0 to stringResource(KMR.strings.mod69_anime_my),
+                        1 to stringResource(KMR.strings.mod69_anime_sources),
+                    ),
+                    selected = tab,
+                    onPick = { tab = it },
+                    icon = { if (it == 0) Icons.Rounded.Favorite else Icons.Rounded.Extension },
+                )
                 if (loading) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     return@Column
@@ -137,58 +167,56 @@ class Mod69AnimeHomeScreen : Screen() {
 
 /** CMP-UI-4: my saved anime as a cover grid (used by More → Anime and the Library tab). */
 @Composable
-internal fun Mod69AnimeSavedGrid(reload: Int, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(8.dp)) {
+internal fun Mod69AnimeSavedGrid(reload: Int, modifier: Modifier = Modifier, contentPadding: PaddingValues = Mod69Look.gridPadding) {
     val navigator = LocalNavigator.currentOrThrow
     val context = LocalContext.current
     val saved = remember(reload) { Mod69Anime.saved(context) }
-    Column(modifier) {
-        if (saved.isEmpty()) {
-            Text(stringResource(KMR.strings.mod69_anime_my_empty), modifier = Modifier.padding(16.dp))
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(110.dp),
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(saved, key = { "${it.sourceId}${it.url}" }) { item ->
-                Column(
-                    Modifier.clickable {
-                        val anime = SAnime.create().apply {
-                            url = item.url
-                            title = item.title
-                            thumbnail_url = item.thumbnail
-                        }
-                        navigator.push(Mod69AnimeDetailsScreen(item.sourceId, anime))
-                    },
-                ) {
-                    AnimeCover(item.thumbnail, item.sourceId, Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(6.dp)))
-                    Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
-                }
-            }
+    if (saved.isEmpty()) {
+        Mod69Empty(Icons.Rounded.FavoriteBorder, stringResource(KMR.strings.mod69_anime_my_empty), modifier)
+        return
+    }
+    LazyVerticalGrid(
+        columns = Mod69Look.coverCells,
+        contentPadding = contentPadding,
+        horizontalArrangement = Mod69Look.gap,
+        verticalArrangement = Mod69Look.gap,
+        modifier = modifier,
+    ) {
+        items(saved, key = { "${it.sourceId}${it.url}" }) { item ->
+            Mod69CoverTile(
+                title = item.title,
+                onClick = {
+                    val anime = SAnime.create().apply {
+                        url = item.url
+                        title = item.title
+                        thumbnail_url = item.thumbnail
+                    }
+                    navigator.push(Mod69AnimeDetailsScreen(item.sourceId, anime))
+                },
+            ) { AnimeCover(item.thumbnail, item.sourceId, it) }
         }
     }
 }
 
 /** CMP-UI-4: the anime sources from installed Aniyomi extensions (used by More → Anime and the Browse tab). */
 @Composable
-internal fun Mod69AnimeSourcesList(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
+internal fun Mod69AnimeSourcesList(modifier: Modifier = Modifier, contentPadding: PaddingValues = Mod69Look.listPadding) {
     val navigator = LocalNavigator.currentOrThrow
     val sources = Mod69Anime.sources()
-    Column(modifier) {
-        if (sources.isEmpty()) {
-            Text(stringResource(KMR.strings.mod69_anime_no_ext), modifier = Modifier.padding(16.dp))
-        }
-        LazyColumn(contentPadding = contentPadding) {
-            items(sources, key = { it.id }) { source ->
-                Text(
-                    "${source.name} (${source.lang})",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { navigator.push(Mod69AnimeBrowseScreen(source.id)) }
-                        .padding(16.dp),
-                )
-            }
+    if (sources.isEmpty()) {
+        Mod69Empty(Icons.Rounded.Extension, stringResource(KMR.strings.mod69_anime_no_ext), modifier)
+        return
+    }
+    LazyColumn(contentPadding = contentPadding, modifier = modifier) {
+        itemsIndexed(sources, key = { _, it -> it.id }) { i, source ->
+            Mod69Line(
+                isFirst = i == 0,
+                isLast = i == sources.lastIndex,
+                title = source.name,
+                subtitle = LocaleHelper.getLocalizedDisplayName(source.lang),
+                onClick = { navigator.push(Mod69AnimeBrowseScreen(source.id)) },
+                end = { Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = null) },
+            ) { Mod69Dot(name = source.name) }
         }
     }
 }
@@ -210,10 +238,12 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
         var loading by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
         var searchText by remember { mutableStateOf("") }
-        LaunchedEffect(mode, query, page) {
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(mode, query, page, attempt) {
             val s = source ?: return@LaunchedEffect
             loading = true
             error = null
+            if (page == 1) items = emptyList()
             runCatching {
                 withIOContext {
                     when {
@@ -223,7 +253,8 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
                     }
                 }
             }.onSuccess {
-                items = if (page == 1) it.animes else items + it.animes
+                // some sites repeat an entry on the next page
+                items = (if (page == 1) it.animes else items + it.animes).distinctBy { anime -> anime.url }
                 hasNext = it.hasNextPage
             }.onFailure { error = it.message ?: it.toString() }
             loading = false
@@ -234,58 +265,81 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
             },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
-                OutlinedTextField(
+                Mod69SearchField(
                     value = searchText,
-                    onValueChange = { searchText = it },
-                    singleLine = true,
-                    label = { Text(stringResource(KMR.strings.mod69_anime_search)) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                    trailingIcon = {
-                        TextButton(onClick = {
+                    onValueChange = {
+                        searchText = it
+                        if (it.isEmpty() && query.isNotEmpty()) {
                             page = 1
-                            query = searchText.trim()
-                        }) { Text("OK") }
+                            query = ""
+                        }
+                    },
+                    placeholder = stringResource(KMR.strings.mod69_anime_search),
+                    onSearch = {
+                        page = 1
+                        query = searchText.trim()
                     },
                 )
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = query.isBlank() && mode == "popular", onClick = {
-                        query = ""
-                        searchText = ""
-                        page = 1
-                        mode = "popular"
-                    }, label = { Text("Popular") })
-                    if (source?.supportsLatest == true) {
-                        FilterChip(selected = query.isBlank() && mode == "latest", onClick = {
-                            query = ""
-                            searchText = ""
+                if (query.isBlank()) {
+                    Mod69Tabs(
+                        options = listOfNotNull(
+                            "popular" to stringResource(MR.strings.popular),
+                            ("latest" to stringResource(MR.strings.latest)).takeIf { source?.supportsLatest == true },
+                        ),
+                        selected = mode,
+                        onPick = {
                             page = 1
-                            mode = "latest"
-                        }, label = { Text("Latest") })
-                    }
+                            mode = it
+                        },
+                        icon = { if (it == "popular") Icons.Rounded.LocalFireDepartment else Icons.Rounded.NewReleases },
+                    )
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(110.dp),
-                    contentPadding = PaddingValues(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(items, key = { it.url }) { anime ->
-                        Column(Modifier.clickable { navigator.push(Mod69AnimeDetailsScreen(sourceId, anime)) }) {
-                            AnimeCover(anime.thumbnail_url, sourceId, Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(6.dp)))
-                            Text(anime.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
+                val problem = error
+                when {
+                    items.isEmpty() && loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    items.isEmpty() && problem != null -> Mod69Empty(
+                        Icons.Rounded.CloudOff,
+                        problem,
+                        action = stringResource(MR.strings.action_retry),
+                        onAction = { attempt++ },
+                    )
+                    items.isEmpty() -> Mod69Empty(Icons.Rounded.SearchOff, stringResource(KMR.strings.mod69_anime_nothing_here))
+                    else -> LazyVerticalGrid(
+                        columns = Mod69Look.coverCells,
+                        contentPadding = Mod69Look.gridPadding,
+                        horizontalArrangement = Mod69Look.gap,
+                        verticalArrangement = Mod69Look.gap,
+                    ) {
+                        items(items, key = { it.url }) { anime ->
+                            Mod69CoverTile(
+                                title = anime.title,
+                                onClick = { navigator.push(Mod69AnimeDetailsScreen(sourceId, anime)) },
+                            ) { AnimeCover(anime.thumbnail_url, sourceId, it) }
+                        }
+                        if (hasNext || loading || problem != null) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                                    when {
+                                        loading -> CircularProgressIndicator()
+                                        problem != null -> FilledTonalButton(onClick = { attempt++ }) { Text(stringResource(MR.strings.action_retry)) }
+                                        else -> FilledTonalButton(onClick = { page++ }) { Text(stringResource(KMR.strings.mod69_anime_more)) }
+                                    }
+                                }
+                            }
                         }
                     }
-                    if (hasNext && !loading) {
-                        item {
-                            TextButton(onClick = { page++ }) { Text(stringResource(KMR.strings.mod69_anime_more)) }
-                        }
-                    }
                 }
-                if (loading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }
     }
+}
+
+private val HALFWAY = 0.01f..0.95f
+
+/** How far an episode was played, 0 to 1. */
+private fun mod69Watched(context: android.content.Context, sourceId: Long, episode: SEpisode): Float {
+    val (at, length) = Mod69Anime.position(context, sourceId, episode.url)
+    return if (length > 0) at.toFloat() / length else 0f
 }
 
 /** Details and episodes of one anime. Tap an episode to pick a video and play it. */
@@ -304,7 +358,8 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
         var error by remember { mutableStateOf<String?>(null) }
         var saved by remember { mutableStateOf(Mod69Anime.isSaved(context, sourceId, start.url)) }
         var videos by remember { mutableStateOf<Pair<SEpisode, List<Video>>?>(null) }
-        var loadingVideos by remember { mutableStateOf(false) }
+        // the address of the episode whose videos are being looked for
+        var loadingVideos by remember { mutableStateOf<String?>(null) }
         var watchedTick by remember { mutableIntStateOf(0) }
         LaunchedEffect(Unit) {
             val s = source ?: run {
@@ -334,143 +389,213 @@ class Mod69AnimeDetailsScreen(private val sourceId: Long, private val start: SAn
                 AppBar(
                     title = anime.title,
                     navigateUp = navigator::pop,
-                    actions = {
-                        IconButton(onClick = {
-                            Mod69Anime.toggleSaved(context, sourceId, anime)
-                            saved = !saved
-                        }) {
-                            Icon(if (saved) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = null)
-                        }
-                    },
                     scrollBehavior = scrollBehavior,
                 )
             },
         ) { padding ->
-            LazyColumn(contentPadding = padding) {
-                item {
-                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AnimeCover(anime.thumbnail_url, sourceId, Modifier.width(110.dp).height(160.dp).clip(RoundedCornerShape(8.dp)))
-                        Column(Modifier.weight(1f)) {
-                            Text(anime.title, style = MaterialTheme.typography.titleMedium)
-                            anime.genre?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                            Text(source?.name.orEmpty(), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                    anime.description?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp))
-                    }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
-                    if (episodes == null || loadingVideos) {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    }
-                }
-                items(episodes.orEmpty(), key = { it.url }) { episode ->
-                    val watched = remember(watchedTick) { Mod69Anime.isWatched(context, sourceId, episode.url) }
-                    Text(
-                        text = episode.name,
-                        color = if (watched) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val s = source ?: return@clickable
-                                loadingVideos = true
-                                scope.launch {
-                                    val list = runCatching { Mod69Anime.videos(s, episode) }.getOrDefault(emptyList())
-                                    loadingVideos = false
-                                    if (list.isEmpty()) {
-                                        context.toast(KMR.strings.mod69_anime_no_video)
-                                    } else {
-                                        videos = episode to list
-                                    }
-                                }
-                            }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
+            val list = episodes
+            // playing marks an episode as watched, so one stopped halfway comes first; else the oldest that isn't watched
+            // (sites list the newest first)
+            val next = remember(list, watchedTick) {
+                list?.firstOrNull { Mod69Anime.isWatched(context, sourceId, it.url) }
+                    ?.takeIf { mod69Watched(context, sourceId, it) in HALFWAY }
+                    ?: list?.lastOrNull { !Mod69Anime.isWatched(context, sourceId, it.url) }
+            }
+            val started = remember(list, watchedTick) { list.orEmpty().any { Mod69Anime.isWatched(context, sourceId, it.url) } }
+
+            fun open(episode: SEpisode) {
+                val s = source ?: return
+                if (loadingVideos != null) return
+                loadingVideos = episode.url
+                scope.launch {
+                    val found = runCatching { Mod69Anime.videos(s, episode) }.getOrDefault(emptyList())
+                    loadingVideos = null
+                    if (found.isEmpty()) context.toast(KMR.strings.mod69_anime_no_video) else videos = episode to found
                 }
             }
-        }
-        videos?.let { (episode, list) ->
-            AlertDialog(
-                onDismissRequest = { videos = null },
-                title = { Text(episode.name) },
-                text = {
-                    // CMP-OT-4: built-in player or a video app; long-press a video for the other one this time
-                    var builtIn by remember { mutableStateOf(Mod69Anime.builtInPlayer(context)) }
-                    fun playVideo(index: Int, useBuiltIn: Boolean) {
-                        videos = null
-                        Mod69Anime.addHistory(context, sourceId, anime, episode)
-                        Mod69Anime.setWatched(context, sourceId, episode.url, true)
-                        watchedTick++
-                        runCatching {
-                            Mod69Anime.playWith(
-                                context,
-                                useBuiltIn,
-                                sourceId,
-                                "${anime.title} - ${episode.name}",
-                                list,
-                                index,
-                                anime,
-                                episode,
-                                episodes.orEmpty(),
-                            )
-                        }.onFailure { context.toast(KMR.strings.mod69_anime_no_player) }
-                    }
-                    Column {
-                        Text(stringResource(KMR.strings.mod69_player_play_in), style = MaterialTheme.typography.labelMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = builtIn,
-                                onClick = {
-                                    builtIn = true
-                                    Mod69Anime.setBuiltInPlayer(context, true)
-                                },
-                                label = { Text(stringResource(KMR.strings.mod69_player_builtin)) },
-                            )
-                            FilterChip(
-                                selected = !builtIn,
-                                onClick = {
-                                    builtIn = false
-                                    Mod69Anime.setBuiltInPlayer(context, false)
-                                },
-                                label = { Text(stringResource(KMR.strings.mod69_player_external)) },
-                            )
-                        }
-                        if (builtIn) {
-                            var autoNext by remember { mutableStateOf(Mod69Anime.autoNext(context)) }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clickable {
-                                    autoNext = !autoNext
-                                    Mod69Anime.setAutoNext(context, autoNext)
-                                },
-                            ) {
-                                Checkbox(checked = autoNext, onCheckedChange = null)
-                                Text(stringResource(KMR.strings.mod69_player_auto_next), modifier = Modifier.padding(start = 8.dp))
-                            }
-                        }
-                        Text(
-                            stringResource(KMR.strings.mod69_player_long_press),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            LazyColumn(contentPadding = padding, modifier = Modifier.fillMaxSize()) {
+                item {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AnimeCover(
+                            anime.thumbnail_url,
+                            sourceId,
+                            Modifier
+                                .size(width = 120.dp, height = 176.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         )
-                        LazyColumn {
-                            itemsIndexed(list) { index, video ->
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(anime.title, style = MaterialTheme.typography.titleLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOfNotNull(source?.name, list?.let { stringResource(KMR.strings.mod69_anime_episode_count, it.size) }).joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                item {
+                    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (next != null) {
+                            Button(onClick = { open(next) }, modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Text(
-                                    video.videoTitle.ifBlank { video.videoUrl.take(50) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = { playVideo(index, builtIn) },
-                                            onLongClick = { playVideo(index, !builtIn) },
-                                        )
-                                        .padding(vertical = 10.dp),
+                                    if (started) {
+                                        stringResource(KMR.strings.mod69_anime_continue, next.name)
+                                    } else {
+                                        stringResource(MR.strings.action_start)
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = 6.dp),
                                 )
                             }
                         }
+                        FilledTonalButton(
+                            onClick = {
+                                Mod69Anime.toggleSaved(context, sourceId, anime)
+                                saved = !saved
+                            },
+                            modifier = if (next == null) Modifier.weight(1f) else Modifier,
+                        ) {
+                            Icon(if (saved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(
+                                stringResource(if (saved) MR.strings.in_library else MR.strings.add_to_library),
+                                maxLines = 1,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
                     }
-                },
-                confirmButton = { TextButton(onClick = { videos = null }) { Text(stringResource(tachiyomi.i18n.MR.strings.action_cancel)) } },
-            )
+                }
+                val genres = anime.genre.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                if (genres.isNotEmpty()) {
+                    item {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                        ) { genres.forEach { Mod69Pill(it) } }
+                    }
+                }
+                anime.description?.takeIf { it.isNotBlank() }?.let { text ->
+                    item {
+                        var isWhole by remember { mutableStateOf(false) }
+                        Text(
+                            text.trim(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = if (isWhole) Int.MAX_VALUE else 4,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp, vertical = 6.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { isWhole = !isWhole }
+                                .animateContentSize()
+                                .padding(8.dp),
+                        )
+                    }
+                }
+                error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) } }
+                if (list == null) {
+                    item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+                } else if (list.isNotEmpty()) {
+                    item { Mod69Heading(stringResource(KMR.strings.mod69_anime_episodes)) }
+                }
+                itemsIndexed(list.orEmpty(), key = { _, it -> it.url }) { i, episode ->
+                    val watched = remember(watchedTick) { Mod69Anime.isWatched(context, sourceId, episode.url) }
+                    val part = remember(watchedTick) { mod69Watched(context, sourceId, episode) }
+                    Mod69Line(
+                        isFirst = i == 0,
+                        isLast = i == list.orEmpty().lastIndex,
+                        title = episode.name,
+                        titleLines = 2,
+                        note = episode.date_upload.takeIf { it > 0 }
+                            ?.let { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(it)) },
+                        isFaded = watched && part !in HALFWAY,
+                        isMarked = episode === next && started,
+                        progress = part.takeIf { it in HALFWAY },
+                        onClick = { open(episode) },
+                        onLongClick = {
+                            Mod69Anime.setWatched(context, sourceId, episode.url, !watched)
+                            watchedTick++
+                        },
+                    ) {
+                        if (loadingVideos == episode.url) {
+                            Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp) }
+                        } else {
+                            Mod69Dot(if (watched) Icons.Rounded.Check else Icons.Rounded.PlayArrow, isStrong = episode === next)
+                        }
+                    }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
+            }
+        }
+        videos?.let { (episode, list) ->
+            // CMP-OT-4: built-in player or a video app; long-press a video for the other one this time
+            var builtIn by remember { mutableStateOf(Mod69Anime.builtInPlayer(context)) }
+
+            fun playVideo(index: Int, useBuiltIn: Boolean) {
+                videos = null
+                Mod69Anime.addHistory(context, sourceId, anime, episode)
+                Mod69Anime.setWatched(context, sourceId, episode.url, true)
+                watchedTick++
+                runCatching {
+                    Mod69Anime.playWith(
+                        context,
+                        useBuiltIn,
+                        sourceId,
+                        "${anime.title} - ${episode.name}",
+                        list,
+                        index,
+                        anime,
+                        episode,
+                        episodes.orEmpty(),
+                    )
+                }.onFailure { context.toast(KMR.strings.mod69_anime_no_player) }
+            }
+            Mod69Sheet(title = episode.name, subtitle = anime.title, onDismissRequest = { videos = null }) {
+                Mod69Heading(stringResource(KMR.strings.mod69_player_play_in))
+                Mod69Tabs(
+                    options = listOf(
+                        true to stringResource(KMR.strings.mod69_player_builtin),
+                        false to stringResource(KMR.strings.mod69_player_external),
+                    ),
+                    selected = builtIn,
+                    onPick = {
+                        builtIn = it
+                        Mod69Anime.setBuiltInPlayer(context, it)
+                    },
+                    icon = { if (it) Icons.Rounded.SmartDisplay else Icons.AutoMirrored.Rounded.OpenInNew },
+                )
+                if (builtIn) {
+                    var autoNext by remember { mutableStateOf(Mod69Anime.autoNext(context)) }
+                    Mod69Toggle(stringResource(KMR.strings.mod69_player_auto_next), autoNext, {
+                        autoNext = it
+                        Mod69Anime.setAutoNext(context, it)
+                    })
+                }
+                Mod69Heading(stringResource(KMR.strings.mod69_player_quality))
+                list.forEachIndexed { index, video ->
+                    Mod69Line(
+                        isFirst = index == 0,
+                        isLast = index == list.lastIndex,
+                        title = video.videoTitle.ifBlank { video.videoUrl.take(50) },
+                        titleLines = 2,
+                        onClick = { playVideo(index, builtIn) },
+                        onLongClick = { playVideo(index, !builtIn) },
+                    ) { Mod69Dot(Icons.Rounded.PlayArrow) }
+                }
+                Text(
+                    stringResource(KMR.strings.mod69_player_long_press),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                )
+            }
         }
     }
 }

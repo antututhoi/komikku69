@@ -832,6 +832,17 @@
     <string name="mod69_pm_first">First page</string>
     <string name="mod69_pm_second">Second page</string>
     <string name="mod69_pm_both">Both together</string>
+    <string name="mod69_look_sample">The rain had stopped. She closed the book, listened, and smiled.</string>
+    <string name="mod69_look_paper">Paper</string>
+    <string name="mod69_look_font">Font</string>
+    <string name="mod69_look_light">Light</string>
+    <string name="mod69_look_sepia">Sepia</string>
+    <string name="mod69_look_dark">Dark</string>
+    <string name="mod69_look_black">Black</string>
+    <string name="mod69_anime_counts">%1$d episodes · %2$d not watched</string>
+    <string name="mod69_anime_episode_count">%1$d episodes</string>
+    <string name="mod69_anime_episodes">Episodes</string>
+    <string name="mod69_anime_continue">Continue: %1$s</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>

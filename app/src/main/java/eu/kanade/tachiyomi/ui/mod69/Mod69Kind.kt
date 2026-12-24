@@ -1,38 +1,39 @@
 package eu.kanade.tachiyomi.ui.mod69
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.more.settings.widget.Mod69ShortOptions
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.ui.mod69.anime.AnimeCover
 import eu.kanade.tachiyomi.ui.mod69.anime.Mod69Anime
@@ -70,11 +72,6 @@ import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibrary
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelReaderScreen
 import eu.kanade.tachiyomi.ui.mod69.novel.Mod69Novels
 import eu.kanade.tachiyomi.ui.mod69.novel.rememberMod69NovelFolderPicker
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -299,33 +296,29 @@ private fun AnimeHistory() {
     ) { padding ->
         WithAnimeSources(0) {
             if (list.isEmpty()) {
-                Text(stringResource(KMR.strings.mod69_history_empty_anime), modifier = Modifier.padding(padding).padding(16.dp))
+                Mod69Empty(Icons.Rounded.History, stringResource(KMR.strings.mod69_history_empty_anime), Modifier.padding(padding))
+                return@WithAnimeSources
             }
-            LazyColumn(contentPadding = padding) {
-                items(list, key = { "${it.sourceId}|${it.url}" }) { item ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
+            LazyColumn(modifier = Modifier.padding(padding).fillMaxSize(), contentPadding = Mod69Look.listPadding) {
+                list.groupBy { formatDate(it.at) }.forEach { (day, group) ->
+                    item(key = "day $day") { Mod69Heading(day) }
+                    itemsIndexed(group, key = { _, it -> "${it.sourceId}|${it.url}" }) { i, item ->
+                        Mod69Line(
+                            isFirst = i == 0,
+                            isLast = i == group.lastIndex,
+                            title = item.title,
+                            subtitle = item.episodeName,
+                            modifier = Modifier.animateItem(),
+                            onClick = {
                                 navigator.push(Mod69AnimeDetailsScreen(item.sourceId, sAnimeOf(item.url, item.title, item.thumbnail)))
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        AnimeCover(item.thumbnail, item.sourceId, Modifier.width(44.dp).height(62.dp).clip(RoundedCornerShape(4.dp)))
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                "${item.episodeName} · ${formatDate(item.at)}",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        IconButton(onClick = {
-                            Mod69Anime.removeHistory(context, item)
-                            tick++
-                        }) { Icon(Icons.Outlined.Close, contentDescription = null) }
+                            },
+                            end = {
+                                IconButton(onClick = {
+                                    Mod69Anime.removeHistory(context, item)
+                                    tick++
+                                }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(MR.strings.action_delete)) }
+                            },
+                        ) { AnimeCover(item.thumbnail, item.sourceId, Modifier.size(width = 44.dp, height = 62.dp).clip(RoundedCornerShape(10.dp))) }
                     }
                 }
             }
@@ -372,46 +365,8 @@ private fun NovelLibrary() {
                 searching = !searching
                 if (!searching) query = ""
             }) { Icon(Icons.Outlined.Search, contentDescription = stringResource(MR.strings.action_search)) }
-            Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(Icons.Outlined.FilterList, contentDescription = stringResource(MR.strings.action_filter))
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    MenuLabel(stringResource(MR.strings.action_sort))
-                    listOf(
-                        Mod69NovelLibrary.SORT_TITLE to KMR.strings.mod69_anime_sort_title,
-                        Mod69NovelLibrary.SORT_RECENT to KMR.strings.mod69_novels_sort_recent,
-                        Mod69NovelLibrary.SORT_PROGRESS to KMR.strings.mod69_novels_sort_progress,
-                    ).forEach { (key, label) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(label)) },
-                            leadingIcon = { RadioButton(selected = s.sort == key, onClick = null) },
-                            onClick = { Mod69NovelLibrary.setSort(context, key) },
-                        )
-                    }
-                    HorizontalDivider()
-                    MenuLabel(stringResource(MR.strings.action_filter))
-                    listOf(
-                        Mod69NovelLibrary.FILTER_ALL to KMR.strings.mod69_anime_all,
-                        Mod69NovelLibrary.FILTER_UNREAD to KMR.strings.mod69_novels_filter_unread,
-                        Mod69NovelLibrary.FILTER_READING to KMR.strings.mod69_novels_filter_reading,
-                        Mod69NovelLibrary.FILTER_FINISHED to KMR.strings.mod69_novels_filter_finished,
-                    ).forEach { (key, label) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(label)) },
-                            leadingIcon = { RadioButton(selected = s.filter == key, onClick = null) },
-                            onClick = { Mod69NovelLibrary.setFilter(context, key) },
-                        )
-                    }
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text(stringResource(KMR.strings.mod69_anime_edit_categories)) },
-                        onClick = {
-                            menu = false
-                            editCategories = true
-                        },
-                    )
-                }
+            IconButton(onClick = { menu = true }) {
+                Icon(Icons.Outlined.FilterList, contentDescription = stringResource(MR.strings.action_filter))
             }
             IconButton(onClick = pick) {
                 Icon(Icons.Outlined.FolderOpen, contentDescription = stringResource(KMR.strings.mod69_novels_pick))
@@ -420,32 +375,60 @@ private fun NovelLibrary() {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (searching) {
-                OutlinedTextField(
+                Mod69SearchField(
                     value = query,
                     onValueChange = { query = it },
-                    singleLine = true,
-                    placeholder = { Text(stringResource(MR.strings.action_search_hint)) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    onClose = { searching = false },
                 )
             }
             // 69 mod CMP-OT-2: online novels (from plugins) and your own books
             var mode by remember { mutableIntStateOf(0) }
-            androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
-                androidx.compose.material3.Tab(
-                    selected = mode == 0,
-                    onClick = { mode = 0 },
-                    text = { Text(stringResource(KMR.strings.mod69_novels_online)) },
-                )
-                androidx.compose.material3.Tab(
-                    selected = mode == 1,
-                    onClick = { mode = 1 },
-                    text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) },
-                )
-            }
+            NovelKinds(mode) { mode = it }
             if (mode == 0) {
                 eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelsGrid(query)
             } else {
                 Mod69NovelBookList(PaddingValues(0.dp), query = query)
+            }
+        }
+    }
+    if (menu) {
+        Mod69Sheet(
+            title = stringResource(MR.strings.action_filter),
+            subtitle = stringResource(KMR.strings.mod69_novels_books_tab),
+            onDismissRequest = { menu = false },
+        ) {
+            Mod69Heading(stringResource(MR.strings.action_sort))
+            Mod69ShortOptions(
+                options = listOf(
+                    Mod69NovelLibrary.SORT_TITLE to stringResource(KMR.strings.mod69_anime_sort_title),
+                    Mod69NovelLibrary.SORT_RECENT to stringResource(KMR.strings.mod69_novels_sort_recent),
+                    Mod69NovelLibrary.SORT_PROGRESS to stringResource(KMR.strings.mod69_novels_sort_progress),
+                ),
+                selected = s.sort,
+                onPick = { Mod69NovelLibrary.setSort(context, it) },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            Mod69Heading(stringResource(MR.strings.action_filter))
+            Mod69ShortOptions(
+                options = listOf(
+                    Mod69NovelLibrary.FILTER_ALL to stringResource(KMR.strings.mod69_anime_all),
+                    Mod69NovelLibrary.FILTER_UNREAD to stringResource(KMR.strings.mod69_novels_filter_unread),
+                    Mod69NovelLibrary.FILTER_READING to stringResource(KMR.strings.mod69_novels_filter_reading),
+                    Mod69NovelLibrary.FILTER_FINISHED to stringResource(KMR.strings.mod69_novels_filter_finished),
+                ),
+                selected = s.filter,
+                onPick = { Mod69NovelLibrary.setFilter(context, it) },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            FilledTonalButton(
+                onClick = {
+                    menu = false
+                    editCategories = true
+                },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                Text(stringResource(KMR.strings.mod69_anime_edit_categories))
             }
         }
     }
@@ -462,11 +445,15 @@ private fun NovelLibrary() {
 }
 
 @Composable
-private fun MenuLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+private fun NovelKinds(mode: Int, onPick: (Int) -> Unit) {
+    Mod69Tabs(
+        options = listOf(
+            0 to stringResource(KMR.strings.mod69_novels_online),
+            1 to stringResource(KMR.strings.mod69_novels_books_tab),
+        ),
+        selected = mode,
+        onPick = onPick,
+        icon = { if (it == 0) Icons.Rounded.Public else Icons.Rounded.Folder },
     )
 }
 
@@ -496,39 +483,37 @@ private fun NovelHistory() {
     ) { padding ->
         var mode by remember { mutableIntStateOf(0) }
         Column(Modifier.padding(padding).fillMaxSize()) {
-            androidx.compose.material3.PrimaryTabRow(selectedTabIndex = mode) {
-                androidx.compose.material3.Tab(selected = mode == 0, onClick = { mode = 0 }, text = { Text(stringResource(KMR.strings.mod69_novels_online)) })
-                androidx.compose.material3.Tab(selected = mode == 1, onClick = { mode = 1 }, text = { Text(stringResource(KMR.strings.mod69_novels_books_tab)) })
-            }
+            NovelKinds(mode) { mode = it }
             if (mode == 0) {
                 eu.kanade.tachiyomi.ui.mod69.novel.Mod69OnlineNovelHistory()
                 return@Column
             }
             if (list.isEmpty()) {
-                Text(stringResource(KMR.strings.mod69_history_empty_novels), modifier = Modifier.padding(16.dp))
+                Mod69Empty(Icons.Rounded.History, stringResource(KMR.strings.mod69_history_empty_novels))
+                return@Column
             }
-            LazyColumn {
-                items(list, key = { it.first }) { (uri, name, at) ->
-                    val progress = Mod69Novels.progress(context, uri)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { navigator.push(Mod69NovelReaderScreen(uri, name)) }
-                            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(name.substringBeforeLast('.'), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                formatDate(at) + if (progress > 0) " · $progress%" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        IconButton(onClick = {
-                            Mod69Novels.removeRecent(context, uri)
-                            tick++
-                        }) { Icon(Icons.Outlined.Close, contentDescription = null) }
+            LazyColumn(contentPadding = Mod69Look.listPadding) {
+                list.groupBy { formatDate(it.third) }.forEach { (day, group) ->
+                    item(key = "day $day") { Mod69Heading(day) }
+                    itemsIndexed(group, key = { _, it -> it.first }) { i, (uri, name) ->
+                        val progress = Mod69Novels.progress(context, uri)
+                        val title = name.substringBeforeLast('.')
+                        Mod69Line(
+                            isFirst = i == 0,
+                            isLast = i == group.lastIndex,
+                            title = title,
+                            titleLines = 2,
+                            note = "$progress%".takeIf { progress > 0 },
+                            progress = progress / 100f,
+                            modifier = Modifier.animateItem(),
+                            onClick = { navigator.push(Mod69NovelReaderScreen(uri, name)) },
+                            end = {
+                                IconButton(onClick = {
+                                    Mod69Novels.removeRecent(context, uri)
+                                    tick++
+                                }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(MR.strings.action_delete)) }
+                            },
+                        ) { Mod69BookPicture(title) }
                     }
                 }
             }

@@ -8,39 +8,29 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
-import androidx.compose.material.icons.automirrored.outlined.NavigateNext
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,9 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,9 +53,20 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.hippo.unifile.UniFile
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.mod69.Mod69BookPicture
+import eu.kanade.tachiyomi.ui.mod69.Mod69ChapterBar
+import eu.kanade.tachiyomi.ui.mod69.Mod69ChapterSheet
+import eu.kanade.tachiyomi.ui.mod69.Mod69Empty
+import eu.kanade.tachiyomi.ui.mod69.Mod69Line
+import eu.kanade.tachiyomi.ui.mod69.Mod69Look
+import eu.kanade.tachiyomi.ui.mod69.Mod69Sheet
+import eu.kanade.tachiyomi.ui.mod69.Mod69Tabs
+import eu.kanade.tachiyomi.ui.mod69.Mod69TextLookSheet
+import eu.kanade.tachiyomi.ui.mod69.anime.Mod69CategoryPicker
+import eu.kanade.tachiyomi.ui.mod69.mod69Font
+import eu.kanade.tachiyomi.ui.mod69.mod69Paper
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -165,16 +164,22 @@ internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifie
     val all = books
     val s = store ?: Mod69NovelLibrary.Store()
     when {
-        folder == null -> Column(modifier.padding(contentPadding).padding(16.dp)) {
-            Text(stringResource(KMR.strings.mod69_novels_intro))
-            TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
-        }
+        folder == null -> Mod69Empty(
+            Icons.Rounded.Folder,
+            stringResource(KMR.strings.mod69_novels_intro),
+            modifier.padding(contentPadding),
+            action = stringResource(KMR.strings.mod69_novels_pick),
+            onAction = pick,
+        )
         all == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         // after a restore or a new install Android forgets the folder permission: offer to pick it again
-        all.isEmpty() -> Column(modifier.padding(contentPadding).padding(16.dp)) {
-            Text(stringResource(KMR.strings.mod69_novels_empty))
-            TextButton(onClick = pick) { Text(stringResource(KMR.strings.mod69_novels_pick)) }
-        }
+        all.isEmpty() -> Mod69Empty(
+            Icons.Rounded.Folder,
+            stringResource(KMR.strings.mod69_novels_empty),
+            modifier.padding(contentPadding),
+            action = stringResource(KMR.strings.mod69_novels_pick),
+            onAction = pick,
+        )
         else -> {
             val tabs = listOf<String?>(null) + s.categories
             if (tab >= tabs.size) tab = 0
@@ -201,86 +206,54 @@ internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifie
                 }
             Column(modifier.padding(contentPadding).fillMaxSize()) {
                 if (s.categories.isNotEmpty()) {
-                    PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                        tabs.forEachIndexed { i, name ->
-                            val count = all.count { name == null || name in s.books[it.second].orEmpty() }
-                            Tab(
-                                selected = tab == i,
-                                onClick = { tab = i },
-                                text = { Text("${name ?: stringResource(KMR.strings.mod69_anime_all)} ($count)") },
-                            )
-                        }
-                    }
+                    val everything = stringResource(KMR.strings.mod69_anime_all)
+                    Mod69Tabs(
+                        options = tabs.mapIndexed { i, name -> i to (name ?: everything) },
+                        selected = tab,
+                        onPick = { tab = it },
+                        count = { i -> all.count { tabs[i] == null || tabs[i] in s.books[it.second].orEmpty() } },
+                    )
                 }
                 if (list.isEmpty()) {
-                    Text(stringResource(KMR.strings.mod69_anime_nothing_here), modifier = Modifier.padding(16.dp))
+                    Mod69Empty(Icons.Rounded.SearchOff, stringResource(KMR.strings.mod69_anime_nothing_here))
+                    return@Column
                 }
-                LazyColumn {
-                    itemsIndexed(list, key = { _, it -> it.second }) { _, (name, uri) ->
+                LazyColumn(contentPadding = Mod69Look.listPadding) {
+                    itemsIndexed(list, key = { _, it -> it.second }) { i, (name, uri) ->
                         val progress = Mod69Novels.progress(context, uri)
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { navigator.push(Mod69NovelReaderScreen(uri, name)) },
-                                    onLongClick = { editing = name to uri },
-                                )
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                        ) {
-                            Row {
-                                Text(name.substringBeforeLast('.'), modifier = Modifier.weight(1f))
-                                if (progress > 0) Text("$progress%", color = MaterialTheme.colorScheme.primary)
-                            }
-                            if (progress > 0) {
-                                LinearProgressIndicator(
-                                    progress = { progress / 100f },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                )
-                            }
-                            s.books[uri]?.takeIf { it.isNotEmpty() }?.let {
-                                Text(
-                                    it.joinToString(" · "),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                        val title = name.substringBeforeLast('.')
+                        Mod69Line(
+                            isFirst = i == 0,
+                            isLast = i == list.lastIndex,
+                            title = title,
+                            titleLines = 2,
+                            subtitle = s.books[uri].orEmpty().joinToString(" · "),
+                            progress = (progress / 100f).takeIf { progress in 1..97 },
+                            onClick = { navigator.push(Mod69NovelReaderScreen(uri, name)) },
+                            onLongClick = { editing = name to uri },
+                            end = {
+                                if (progress >= 98) {
+                                    Icon(
+                                        Icons.Rounded.CheckCircle,
+                                        contentDescription = stringResource(KMR.strings.mod69_novels_filter_finished),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                } else if (progress > 0) {
+                                    Text("$progress%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                }
+                            },
+                        ) { Mod69BookPicture(title) }
                     }
                 }
             }
         }
     }
     editing?.let { (name, uri) ->
-        var picked by remember(uri) { mutableStateOf(s.books[uri].orEmpty().toSet()) }
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(name.substringBeforeLast('.'), maxLines = 2) },
-            text = {
-                Column {
-                    if (s.categories.isEmpty()) {
-                        Text(stringResource(KMR.strings.mod69_novels_no_categories), style = MaterialTheme.typography.bodySmall)
-                    }
-                    s.categories.forEach { cat ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { picked = if (cat in picked) picked - cat else picked + cat },
-                        ) {
-                            Checkbox(checked = cat in picked, onCheckedChange = null)
-                            Text(cat, modifier = Modifier.padding(start = 8.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    Mod69NovelLibrary.setCategories(context, uri, s.categories.filter { it in picked })
-                    editing = null
-                }) { Text(stringResource(MR.strings.action_ok)) }
-            },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text(stringResource(MR.strings.action_cancel)) } },
-        )
+        Mod69Sheet(title = name.substringBeforeLast('.'), onDismissRequest = { editing = null }) {
+            Mod69CategoryPicker(s.categories, s.books[uri].orEmpty(), stringResource(KMR.strings.mod69_novels_no_categories)) {
+                Mod69NovelLibrary.setCategories(context, uri, it)
+            }
+        }
     }
 }
 
@@ -378,17 +351,8 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
             speaking = true
         }
 
-        val (bg, fg) = when (theme) {
-            "light" -> Color(0xFFFFFFFF) to Color(0xFF1B1B1B)
-            "dark" -> Color(0xFF1E1E1E) to Color(0xFFDADADA)
-            "black" -> Color(0xFF000000) to Color(0xFFBDBDBD)
-            else -> Color(0xFFF4ECD8) to Color(0xFF3B2F2F)
-        }
-        val family = when (font) {
-            "sans" -> FontFamily.SansSerif
-            "mono" -> FontFamily.Monospace
-            else -> FontFamily.Serif
-        }
+        val (bg, fg) = mod69Paper(theme)
+        val family = mod69Font(font)
 
         Scaffold(
             topBar = { scrollBehavior ->
@@ -420,22 +384,7 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
             bottomBar = {
                 val b = book
                 if (b != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { if (chapter > 0) chapter-- }, enabled = chapter > 0) {
-                            Icon(Icons.AutoMirrored.Outlined.NavigateBefore, contentDescription = null)
-                        }
-                        Text(
-                            "${chapter + 1} / ${b.chapters.size}",
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        IconButton(onClick = { if (chapter < b.chapters.lastIndex) chapter++ }, enabled = chapter < b.chapters.lastIndex) {
-                            Icon(Icons.AutoMirrored.Outlined.NavigateNext, contentDescription = null)
-                        }
-                    }
+                    Mod69ChapterBar(index = chapter, count = b.chapters.size, onGo = { chapter = it }, onList = { showChapters = true })
                 }
             },
         ) { padding ->
@@ -472,66 +421,41 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
 
         if (showChapters) {
             val b = book
-            AlertDialog(
-                onDismissRequest = { showChapters = false },
-                title = { Text(stringResource(KMR.strings.mod69_novels_chapters)) },
-                text = {
-                    LazyColumn {
-                        itemsIndexed(b?.chapters.orEmpty()) { index, c ->
-                            Text(
-                                c.title,
-                                color = if (index == chapter) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        chapter = index
-                                        showChapters = false
-                                        scope.launch { listState.scrollToItem(0) }
-                                    }
-                                    .padding(vertical = 8.dp),
-                            )
-                        }
-                    }
+            Mod69ChapterSheet(
+                titles = b?.chapters.orEmpty().map { it.title },
+                current = chapter,
+                onPick = {
+                    chapter = it
+                    showChapters = false
+                    scope.launch { listState.scrollToItem(0) }
                 },
-                confirmButton = { TextButton(onClick = { showChapters = false }) { Text("OK") } },
+                onDismissRequest = { showChapters = false },
             )
         }
 
         if (showSettings) {
-            AlertDialog(
-                onDismissRequest = { showSettings = false },
-                title = { Text(stringResource(KMR.strings.mod69_novels_look)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(KMR.strings.mod69_novels_size, fontSize.toInt()))
-                        Slider(value = fontSize, onValueChange = {
-                            fontSize = it
-                            p.edit { putFloat("font_size", it) }
-                        }, valueRange = 12f..32f)
-                        Text(stringResource(KMR.strings.mod69_novels_spacing, "%.1f".format(lineHeight)))
-                        Slider(value = lineHeight, onValueChange = {
-                            lineHeight = it
-                            p.edit { putFloat("line_height", it) }
-                        }, valueRange = 1.1f..2.2f)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("serif" to "Serif", "sans" to "Sans", "mono" to "Mono").forEach { (k, label) ->
-                                FilterChip(selected = font == k, onClick = {
-                                    font = k
-                                    p.edit { putString("font", k) }
-                                }, label = { Text(label) })
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("light" to "Light", "sepia" to "Sepia", "dark" to "Dark", "black" to "Black").forEach { (k, label) ->
-                                FilterChip(selected = theme == k, onClick = {
-                                    theme = k
-                                    p.edit { putString("theme", k) }
-                                }, label = { Text(label) })
-                            }
-                        }
-                    }
+            Mod69TextLookSheet(
+                size = fontSize,
+                onSize = {
+                    fontSize = it
+                    p.edit { putFloat("font_size", it) }
                 },
-                confirmButton = { TextButton(onClick = { showSettings = false }) { Text("OK") } },
+                spacing = lineHeight,
+                onSpacing = {
+                    lineHeight = it
+                    p.edit { putFloat("line_height", it) }
+                },
+                font = font,
+                onFont = {
+                    font = it
+                    p.edit { putString("font", it) }
+                },
+                theme = theme,
+                onTheme = {
+                    theme = it
+                    p.edit { putString("theme", it) }
+                },
+                onDismissRequest = { showSettings = false },
             )
         }
     }
