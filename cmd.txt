@@ -18,3 +18,26 @@ shot 1
 tapt (?i)^select$
 sleep 3
 shot 2
+=== L2
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 5
+sh am start -a android.intent.action.VIEW -d "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb"
+sleep 8
+tap 821 1480
+sleep 5
+back
+sleep 2
+tap 972 2240
+sleep 2
+swipe 540 1700 540 1200 300
+sleep 1
+tapt ^Data and storage$
+sleep 3
+shot 1
+tapt ^Restore backup$
+sleep 5
+shot 2
