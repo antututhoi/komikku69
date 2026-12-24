@@ -570,3 +570,18 @@ sleep 16
 tap 540 1200
 sleep 2
 shot 1
+=== W2
+tap 540 1200
+sleep 2
+shot 1
+tapt ^(Auto|Turn pages).*$
+sleep 1
+tap 540 1000
+sleep 5
+shot 2
+sleep 3
+shot 3
+sleep 3
+shot 4
+sleep 3
+shot 5
