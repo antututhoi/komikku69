@@ -648,3 +648,30 @@ sleep 3
 tap 200 1200
 sleep 3
 shot colour
+=== X4
+host bash /tmp/setp.sh mod69_levels=s:light mod69_color_on=b:true
+sleep 10
+tap 756 2240
+sleep 3
+tapt ^Local source$
+sleep 6
+tap 200 700
+sleep 6
+tap 600 2230
+sleep 8
+tap 200 1200
+sleep 4
+shot light
+host bash /tmp/setp.sh mod69_levels=s:colour mod69_color_on=b:true
+sleep 10
+tap 756 2240
+sleep 3
+tapt ^Local source$
+sleep 6
+tap 200 700
+sleep 6
+tap 600 2230
+sleep 8
+tap 200 1200
+sleep 4
+shot colour
