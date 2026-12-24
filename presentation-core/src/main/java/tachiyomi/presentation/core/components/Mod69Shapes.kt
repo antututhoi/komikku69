@@ -63,7 +63,7 @@ fun Mod69PillTabs(
             modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).selectableGroup(),
         ) {
             titles.forEachIndexed { index, title ->
-                Tab(title, count(index), index == selected, { onPick(index) }, Modifier.weight(1f), index == 0, index == titles.lastIndex)
+                Tab(title, count(index), index == selected, { onPick(index) }, Modifier.weight(1f), index == 0, index == titles.lastIndex, isFilling = true)
             }
         }
         return
@@ -86,7 +86,7 @@ fun Mod69PillTabs(
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp).selectableGroup(),
     ) {
         itemsIndexed(titles) { index, title ->
-            Tab(title, count(index), index == selected, { onPick(index) }, Modifier, index == 0, index == titles.lastIndex)
+            Tab(title, count(index), index == selected, { onPick(index) }, Modifier, index == 0, index == titles.lastIndex, isFilling = false)
         }
     }
 }
@@ -100,6 +100,7 @@ private fun Tab(
     modifier: Modifier,
     isFirst: Boolean,
     isLast: Boolean,
+    isFilling: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(
@@ -129,7 +130,8 @@ private fun Tab(
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            // a scrolling row has no fixed width to share, so a weight would leave no room for the name
+            modifier = if (isFilling) Modifier.weight(1f, fill = false) else Modifier,
         )
         if (count != null) Text("$count", style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = 0.75f), maxLines = 1)
     }
