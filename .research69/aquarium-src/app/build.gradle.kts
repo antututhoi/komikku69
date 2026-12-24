@@ -29,7 +29,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
-            isDebuggable = true // research copy only
+            // (measuring: not debuggable)
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("mod69")
