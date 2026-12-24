@@ -185,11 +185,13 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
     // the accessibility layer is never told about the status bar, so it can't see that an app went
     // full screen. A tiny invisible normal window can.
     private var probe: View? = null
+    // (the accessibility service's own window manager may only add accessibility windows)
+    private val probeWm by lazy { ctx.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager }
 
     private fun syncProbe() {
         val want = !normal && view != null && settings.pauseFullscreen && Build.VERSION.SDK_INT >= 30 && android.provider.Settings.canDrawOverlays(ctx)
         if (want && probe == null) {
-            val w = View(ctx)
+            val w = View(ctx.applicationContext)
             w.setOnApplyWindowInsetsListener { _, ins -> onInsets(ins); ins }
             val lp = WindowManager.LayoutParams(
                 1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -202,9 +204,9 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 title = "69-Aquarium full screen check"
             }
-            if (runCatching { wm.addView(w, lp) }.isSuccess) probe = w
+            if (runCatching { probeWm.addView(w, lp) }.isSuccess) probe = w
         } else if (!want && probe != null) {
-            runCatching { wm.removeView(probe) }
+            runCatching { probeWm.removeView(probe) }
             probe = null
             fullscreen = false
         }
