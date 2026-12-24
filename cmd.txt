@@ -585,3 +585,27 @@ sleep 3
 shot 4
 sleep 3
 shot 5
+=== X1
+host bash /tmp/setp.sh mod69_slide_random=b:false mod69_levels=s:off mod69_color_on=b:false
+sleep 10
+tap 324 2240
+sleep 2
+tap 540 2240
+sleep 3
+tap 500 550
+sleep 14
+shot 1
+host bash /tmp/setp.sh mod69_levels=s:light mod69_color_on=b:true
+sleep 10
+tap 540 2240
+sleep 3
+tap 500 550
+sleep 14
+shot 2
+host bash /tmp/setp.sh mod69_levels=s:colour mod69_color_on=b:true
+sleep 10
+tap 540 2240
+sleep 3
+tap 500 550
+sleep 14
+shot 3
