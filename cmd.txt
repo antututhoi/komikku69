@@ -199,3 +199,10 @@ sleep 4
 tapt LNReader
 sleep 12
 shot 1
+=== P4
+tap 540 533
+text wuxia
+sleep 3
+back
+sleep 1
+shot 1
