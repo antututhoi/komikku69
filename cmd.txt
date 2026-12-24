@@ -541,3 +541,15 @@ sleep 3
 key BACK
 sleep 2
 shot 2
+=== V4
+tap 960 1659
+sleep 6
+tapt ^Sources$
+sleep 3
+tapt ^Novel Updates$
+sleep 50
+shot 1
+sh cmd statusbar expand-notifications
+sleep 3
+shot 2
+host adb logcat -d | grep -i "cloudflare\|turnstile\|novelupdates" | tail -8 | cut -c1-220
