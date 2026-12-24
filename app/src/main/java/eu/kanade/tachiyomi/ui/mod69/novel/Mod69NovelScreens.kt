@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,7 +141,7 @@ internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifie
     val pick = rememberMod69NovelFolderPicker()
     val store by Mod69NovelLibrary.state(context).collectAsState()
     var books by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(folder) {
         val f = folder ?: run {
@@ -410,7 +411,7 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
                                 fontSize = fontSize.sp,
                                 lineHeight = (fontSize * lineHeight).sp,
                                 fontFamily = family,
-                                fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
+                                fontWeight = if (index == 0 && text.length < 90) FontWeight.SemiBold else FontWeight.Normal,
                                 modifier = Modifier.clickable { if (speaking) speakFrom(index) },
                             )
                         }

@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,7 +170,7 @@ internal fun Mod69AnimeLibraryBody(padding: PaddingValues, searching: Boolean, o
     val checking by Mod69AnimeLibrary.checking.collectAsState()
     val s = store ?: return
     var query by remember { mutableStateOf("") }
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Mod69AnimeLibrary.Entry?>(null) }
     LaunchedEffect(Unit) { Mod69AnimeLibrary.schedule(context) }
 

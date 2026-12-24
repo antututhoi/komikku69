@@ -429,7 +429,7 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                             fontSize = fontSize.sp,
                             lineHeight = (fontSize * lineHeight).sp,
                             fontFamily = family,
-                            fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (i == 0 && text.length < 90) FontWeight.SemiBold else FontWeight.Normal,
                             modifier = Modifier.clickable { if (speaking) speakFrom(i) },
                         )
                     }

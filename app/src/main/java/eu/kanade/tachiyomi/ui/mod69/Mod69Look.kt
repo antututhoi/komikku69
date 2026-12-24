@@ -483,7 +483,7 @@ internal fun Mod69TextLookSheet(
 private fun Sample(name: String, isSelected: Boolean, fill: Color, ink: Color, font: FontFamily, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(if (isSelected) 22.dp else 14.dp)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier.clip(shape).selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -491,8 +491,7 @@ private fun Sample(name: String, isSelected: Boolean, fill: Color, ink: Color, f
                 .height(58.dp)
                 .clip(shape)
                 .background(fill)
-                .border(if (isSelected) 2.5.dp else 1.dp, if (isSelected) scheme.primary else scheme.outlineVariant, shape)
-                .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+                .border(if (isSelected) 2.5.dp else 1.dp, if (isSelected) scheme.primary else scheme.outlineVariant, shape),
         ) {
             Text("Aa", color = ink, fontFamily = font, fontSize = 20.sp)
         }

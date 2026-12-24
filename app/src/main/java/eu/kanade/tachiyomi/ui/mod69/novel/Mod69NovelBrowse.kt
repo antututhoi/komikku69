@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,7 +89,7 @@ private const val LNREADER_REPO = "https://raw.githubusercontent.com/LNReader/ln
 
 @Composable
 fun Mod69NovelBrowseBody(padding: PaddingValues) {
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.padding(padding).fillMaxSize()) {
         Mod69Tabs(
             options = listOf(
@@ -236,7 +237,7 @@ private fun ExtensionsList() {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 12.dp)) {
                 Mod69Heading(stringResource(KMR.strings.mod69_novels_repos), Modifier.weight(1f))
                 if (loading) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
                 } else if (repos.isNotEmpty()) {
                     IconButton(onClick = { scope.launch { manager.refreshAvailablePlugins(forceRefresh = true) } }) {
                         Icon(Icons.Outlined.Refresh, contentDescription = stringResource(MR.strings.ext_update))
