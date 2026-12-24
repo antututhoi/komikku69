@@ -309,3 +309,32 @@ shot 3
 tapt ^Create$
 sleep 5
 shot 4
+=== R3
+back
+key HOME
+sleep 1
+sh am force-stop app.komikku.mod69
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+tap 540 700
+sleep 6
+tap 665 865
+sleep 6
+shot 1
+back
+sleep 2
+back
+sleep 2
+tap 972 2240
+sleep 3
+swipe 540 1700 540 1200 300
+sleep 1
+tapt ^Data and storage$
+sleep 3
+shot 2
+tapt ^Create backup$
+sleep 3
+shot 3
+tapt ^Create$
+sleep 6
+shot 4
