@@ -209,3 +209,26 @@ shot b
 tapt ^Sources$
 sleep 2
 shot c
+=== nI
+tapt ^Extensions$
+tapt ^Install$ 1
+sleep 5
+tapt ^Sources$
+sleep 1
+tapt ^Wuxiabox$
+sleep 10
+shot a
+tap 197 700
+sleep 8
+shot b
+tapt ^Add to library$
+sleep 3
+shot c
+swipe 540 1900 540 900 300
+sleep 1
+tap 400 1500
+sleep 9
+shot d
+tap 540 2230
+sleep 3
+shot e
