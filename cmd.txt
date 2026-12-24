@@ -131,3 +131,8 @@ tapt ^Download queue
 sleep 3
 shot b
 host bash /tmp/cpu.sh 40
+=== hJ
+host adb shell 'P=$(pidof app.komikku.mod69); echo pid $P; for i in 1 2; do cat /proc/$P/stat | cut -d" " -f14-15; date +%s; sleep 15; done'
+host adb shell 'P=$(pidof app.komikku.mod69); top -H -b -d 10 -n 2 -p $P -o TID,%CPU,TIME+,CMD -s 2 | tail -n +20 | head -60' | grep -v " 0.0 " | head -30
+host adb shell 'top -b -d 8 -n 2 -o PID,%CPU,NAME -s 2' | tail -n 60 | grep -v " 0.0 " | head -14
+host adb shell 'dumpsys jobscheduler app.komikku.mod69 | grep -i "RUNNING\|SystemForeground" | head; ls /proc | grep -c "[0-9]"; nproc'
