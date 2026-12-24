@@ -151,3 +151,25 @@ tapt ^Translate page$
 sleep 6
 host adb logcat -d | grep -iE "mlkit|MlKit|ComponentDiscovery|zzp" | tail -8 | cut -c1-260
 shot a
+=== jpL
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+tapt ^More$
+sleep 2
+tapt ^69- Dictionary$
+sleep 2
+tap 1006 212
+sleep 3
+tapt ^Allow$
+sleep 3
+shot a
+tapt allow
+sleep 3
+shot b
+tapt ^Deck$
+sleep 2
+shot c
