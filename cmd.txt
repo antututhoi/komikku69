@@ -34,3 +34,6 @@ shot b
 swipe 540 1700 540 900 400
 sleep 2
 shot c
+=== jpD
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+shot a
