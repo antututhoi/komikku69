@@ -749,3 +749,18 @@ back
 sleep 3
 shot 4
 sh logcat -d -b crash -t 30
+=== J5
+tap 540 754
+sleep 9
+tap 540 1780
+sleep 18
+shot 1
+key HOME
+sleep 4
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 4
+shot 2
+back
+sleep 3
+shot 3
+sh logcat -d -b crash -t 30
