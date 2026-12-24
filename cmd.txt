@@ -203,3 +203,29 @@ shot e
 sh monkey -p com.ichi2.anki -c android.intent.category.LAUNCHER 1
 sleep 5
 shot f
+=== jpN
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk; sha256sum k.apk | cut -c1-12
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 22
+tapt ^OK$
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt ^Japan
+sleep 4
+tapt ^Chapter 1$
+sleep 6
+tapt got it
+sleep 3
+hold 540 1200 900
+sleep 3
+tapt ^Japanese words$
+sleep 2
+shot read
+sleep 9
+shot boxes
+tap 900 730
+sleep 3
+shot w1
