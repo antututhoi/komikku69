@@ -196,3 +196,16 @@ shot h
 tapt ^Add the LNReader repo$
 sleep 9
 shot i
+=== nH
+tap 540 533
+text wuxia
+sleep 2
+back
+sleep 1
+shot a
+tapt ^Install$
+sleep 5
+shot b
+tapt ^Sources$
+sleep 2
+shot c
