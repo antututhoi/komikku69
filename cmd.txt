@@ -383,3 +383,30 @@ sleep 3
 shot m4
 sh cmd uimode night no
 sleep 3
+=== jpV
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+host python3 - <<<"import re;s=open('/tmp/pg.py').read();s=s.replace('Japan Story','Kana Story');exec(s)"; adb push "/tmp/l/Kana Story" /sdcard/local/
+host bash /tmp/setp.sh page_layout=i:1
+sleep 22
+tapt ^OK$
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt ^Kana
+sleep 4
+tapt ^Chapter 1$
+sleep 8
+shot d0
+hold 540 1200 900
+sleep 3
+shot d1
+tapt ^Both together$
+sleep 2
+shot d2
+tapt ^First page$
+sleep 1
+tapt ^Translate page$
+sleep 35
+shot tr
