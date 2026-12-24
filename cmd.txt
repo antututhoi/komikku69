@@ -529,3 +529,15 @@ shot 2
 sh cmd statusbar expand-notifications
 sleep 3
 shot 3
+=== V3
+sh cmd statusbar collapse
+sleep 1
+tapt ^Extensions$
+sleep 4
+shot 1
+tap 540 533
+text novel updates
+sleep 3
+key BACK
+sleep 2
+shot 2
