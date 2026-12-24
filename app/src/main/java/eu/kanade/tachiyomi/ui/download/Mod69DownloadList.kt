@@ -122,7 +122,7 @@ fun Mod69DownloadList(
     }
 
     val listState = rememberLazyListState()
-    val reorderState = rememberReorderableLazyListState(listState, contentPadding) { from, to ->
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
         val fromKey = from.key as? String ?: return@rememberReorderableLazyListState
         val toKey = to.key as? String ?: return@rememberReorderableLazyListState
         val fromEntry = order.indexOfFirst { it.manga.id == rowOwner[fromKey] }
@@ -145,7 +145,13 @@ fun Mod69DownloadList(
         dragging = false
     }
 
-    LazyColumn(state = listState, contentPadding = contentPadding, modifier = modifier.fillMaxSize()) {
+    // the title of an open entry stops at the top of the list, so the list itself has to begin below the title bar
+    val listPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
+    LazyColumn(
+        state = listState,
+        contentPadding = listPadding,
+        modifier = modifier.padding(top = contentPadding.calculateTopPadding()).fillMaxSize(),
+    ) {
         item(key = "cool") { Mod69CoolCard(isRunning = isRunning) }
         val show: @Composable LazyItemScope.(QueueRow) -> Unit = { row ->
             ReorderableItem(reorderState, key = row.key) { isDragged ->

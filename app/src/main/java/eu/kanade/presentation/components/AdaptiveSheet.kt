@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -14,6 +15,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.util.ScreenTransition
 import eu.kanade.presentation.util.isTabletUi
+import tachiyomi.presentation.core.components.LocalMod69InSheet
 import tachiyomi.presentation.core.components.AdaptiveSheet as AdaptiveSheetImpl
 
 @OptIn(InternalVoyagerApi::class)
@@ -78,7 +80,11 @@ fun AdaptiveSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
         ) {
-            content()
+            // KMK -->
+            CompositionLocalProvider(LocalMod69InSheet provides true) {
+                content()
+            }
+            // KMK <--
         }
     }
 }

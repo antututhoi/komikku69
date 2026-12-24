@@ -1,28 +1,28 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedSuggestionChip
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.ChipBorder
-import eu.kanade.presentation.components.SuggestionChip
 import eu.kanade.presentation.components.SuggestionChipDefaults
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import exh.metadata.metadata.EHentaiSearchMetadata
@@ -162,69 +162,35 @@ fun TagsChip(
     text: String,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    border: ChipBorder? = SuggestionChipDefaults.suggestionChipBorder(),
+    @Suppress("UNUSED_PARAMETER") border: ChipBorder? = null,
     // KMK -->
     // borderM3: BorderStroke? = SuggestionChipDefaultsM3.suggestionChipBorder(enabled = true),
     borderM3: BorderStroke? = null,
     pureDarkMode: Boolean = false,
     // KMK <--
 ) {
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-        if (onClick != null) {
-            // KMK -->
-            if (borderM3 != null || pureDarkMode) {
-                // KMK <--
-                SuggestionChip(
-                    modifier = modifier,
-                    onClick = onClick,
-                    label = {
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    border = borderM3
-                        // KMK -->
-                        ?: SuggestionChipDefaultsM3.suggestionChipBorder(
-                            enabled = true,
-                            borderColor = MaterialTheme.colorScheme.primary,
-                        ),
-                )
-            } else {
-                ElevatedSuggestionChip(
-                    modifier = modifier,
-                    onClick = onClick,
-                    label = {
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    colors = SuggestionChipDefaultsM3.elevatedSuggestionChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                )
-            }
-            // KMK <--
-        } else {
-            SuggestionChip(
-                modifier = modifier,
-                label = {
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+    // KMK --> 69 mod: filled round tags; a tag that matters more keeps its line
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (onClick == null) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .clip(CircleShape)
+            .background(if (onClick == null) scheme.primaryContainer else scheme.surfaceContainerHigh)
+            .then(
+                if (pureDarkMode || (borderM3 != null && borderM3.width > 1.dp)) {
+                    Modifier.border(borderM3?.width ?: 1.dp, scheme.outlineVariant, CircleShape)
+                } else {
+                    Modifier
                 },
-                border = border,
             )
-        }
-    }
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+    )
+    // KMK <--
 }
 
 @PreviewLightDark

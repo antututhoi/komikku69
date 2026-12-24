@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
@@ -68,8 +69,11 @@ fun SourceFilterDialog(
             ) {
                 Row(
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(8.dp),
+                        // KMK -->
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    // KMK <--
                 ) {
                     TextButton(onClick = onReset) {
                         Text(
@@ -102,7 +106,6 @@ fun SourceFilterDialog(
                         Text(stringResource(MR.strings.action_filter))
                     }
                 }
-                HorizontalDivider()
             }
 
             if (openMangaDexRandom != null && openMangaDexFollows != null) {

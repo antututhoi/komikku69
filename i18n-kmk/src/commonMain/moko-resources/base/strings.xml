@@ -863,6 +863,7 @@
     <string name="mod69_cool_original">As they are (cooler)</string>
     <string name="mod69_cool_smaller">Make smaller (warmer)</string>
     <string name="mod69_cool_help">A low speed limit makes every download take longer, and the phone can\'t sleep all that time. Full speed with a break after each chapter usually keeps it cooler. Charging also warms the phone.</string>
+    <string name="mod69_downloads_title">Downloads</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>

@@ -32,12 +32,12 @@ fun CollapsibleBox(
 ) {
     var expanded by remember { mutableStateOf(/* SY --> */startExpanded/* SY <-- */) }
 
-    Column {
+    Column(modifier = Modifier/* KMK --> */.mod69ListCard()/* KMK <-- */) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 24.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
             Text(
                 text = heading,

@@ -1,13 +1,18 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -21,7 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
@@ -65,12 +72,45 @@ private val iconColors = listOf(
     0xFF7A8694,
 )
 
+/** A big on/off tile, like the ones in Android's quick settings. */
+@Composable
+fun Mod69QuickTile(
+    title: String,
+    icon: Painter,
+    isOn: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (isOn) scheme.primary else scheme.surfaceContainerHigh, label = "fill")
+    val corner by animateDpAsState(if (isOn) 20.dp else 36.dp, label = "corner")
+    val ink = if (isOn) scheme.onPrimary else scheme.onSurface
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(corner))
+            .background(fill)
+            .toggleable(value = isOn, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(40.dp).background(if (isOn) scheme.onPrimary else scheme.surfaceBright, CircleShape),
+        ) {
+            Icon(icon, contentDescription = null, tint = if (isOn) scheme.primary else scheme.onSurface, modifier = Modifier.size(22.dp))
+        }
+        Text(title, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 /** A line of the main settings list with a round coloured icon. */
 @Composable
 fun Mod69SoftSettingsRow(
     index: Int,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     icon: ImageVector,
     isFirst: Boolean,
     isLast: Boolean,
@@ -93,13 +133,15 @@ fun Mod69SoftSettingsRow(
         ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) }
         Column(modifier = Modifier.padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

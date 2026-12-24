@@ -5,8 +5,10 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,13 +37,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
-import eu.kanade.presentation.more.settings.widget.mod69CardRow
+import eu.kanade.presentation.more.settings.widget.Mod69QuickTile
+import eu.kanade.presentation.more.settings.widget.Mod69SoftSettingsRow
+import eu.kanade.presentation.more.settings.widget.mod69IsSoftLook
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -106,52 +110,57 @@ fun MoreScreen(
                 Spacer(Modifier.height(12.dp))
                 // KMK <--
             }
+            // KMK -->
             item {
-                SwitchPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
-                    title = stringResource(MR.strings.label_downloaded_only),
-                    subtitle = stringResource(MR.strings.downloaded_only_summary),
-                    icon = Icons.Outlined.CloudOff,
-                    checked = downloadedOnly,
-                    onCheckedChanged = onDownloadedOnlyChange,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp).height(IntrinsicSize.Min),
+                ) {
+                    Mod69QuickTile(
+                        title = stringResource(MR.strings.label_downloaded_only),
+                        icon = rememberVectorPainter(Icons.Outlined.CloudOff),
+                        isOn = downloadedOnly,
+                        onChange = onDownloadedOnlyChange,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    Mod69QuickTile(
+                        title = stringResource(MR.strings.pref_incognito_mode),
+                        icon = rememberAnimatedVectorPainter(
+                            AnimatedImageVector.animatedVectorResource(R.drawable.anim_incognito),
+                            incognitoMode,
+                        ),
+                        isOn = incognitoMode,
+                        onChange = onIncognitoModeChange,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
             }
-            item {
-                SwitchPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
-                    title = stringResource(MR.strings.pref_incognito_mode),
-                    subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-                    // KMK -->
-                    icon = rememberAnimatedVectorPainter(
-                        AnimatedImageVector.animatedVectorResource(R.drawable.anim_incognito),
-                        incognitoMode,
-                    ),
-                    // KMK <--
-                    checked = incognitoMode,
-                    onCheckedChanged = onIncognitoModeChange,
-                )
-            }
+            // KMK <--
 
             item { Spacer(Modifier.height(16.dp)) }
 
             // SY -->
             if (!showNavUpdates) {
                 item {
-                    TextPreferenceWidget(
-                        modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
+                    Mod69MoreRow(
+                    index = 0,
+                    isFirst = true,
+                    isLast = false,
                         title = stringResource(MR.strings.label_recent_updates),
                         icon = Icons.Outlined.NewReleases,
-                        onPreferenceClick = onClickUpdates,
+                        onClick = onClickUpdates,
                     )
                 }
             }
             if (!showNavHistory) {
                 item {
-                    TextPreferenceWidget(
-                        modifier = Modifier.mod69CardRow(true, isFirst = showNavUpdates, isLast = false),
+                    Mod69MoreRow(
+                    index = 1,
+                    isFirst = showNavUpdates,
+                    isLast = false,
                         title = stringResource(MR.strings.label_recent_manga),
                         icon = Icons.Outlined.History,
-                        onPreferenceClick = onClickHistory,
+                        onClick = onClickHistory,
                     )
                 }
             }
@@ -159,8 +168,10 @@ fun MoreScreen(
 
             item {
                 val downloadQueueState = downloadQueueStateProvider()
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = showNavUpdates && showNavHistory, isLast = false),
+                Mod69MoreRow(
+                    index = 2,
+                    isFirst = showNavUpdates && showNavHistory,
+                    isLast = false,
                     title = stringResource(MR.strings.label_download_queue),
                     subtitle = when (downloadQueueState) {
                         DownloadQueueState.Stopped -> null
@@ -184,33 +195,39 @@ fun MoreScreen(
                         }
                     },
                     icon = Icons.Outlined.GetApp,
-                    onPreferenceClick = onClickDownloadQueue,
+                    onClick = onClickDownloadQueue,
                 )
             }
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 3,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(MR.strings.categories),
                     icon = Icons.AutoMirrored.Outlined.Label,
-                    onPreferenceClick = onClickCategories,
+                    onClick = onClickCategories,
                 )
             }
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 4,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(MR.strings.label_stats),
                     icon = Icons.Outlined.QueryStats,
-                    onPreferenceClick = onClickStats,
+                    onClick = onClickStats,
                 )
             }
             // KMK --> 69 mod O2
             item {
                 val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 5,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(KMR.strings.mod69_anime),
                     icon = Icons.Outlined.Movie,
-                    onPreferenceClick = {
+                    onClick = {
                         navigator?.push(eu.kanade.tachiyomi.ui.mod69.anime.Mod69AnimeHomeScreen())
                     },
                 )
@@ -219,22 +236,26 @@ fun MoreScreen(
             // KMK --> 69 mod O1
             item {
                 val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 6,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(KMR.strings.mod69_novels),
                     icon = Icons.AutoMirrored.Outlined.MenuBook,
-                    onPreferenceClick = {
+                    onClick = {
                         navigator?.push(eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelLibraryScreen())
                     },
                 )
             }
             item {
                 val navigator = cafe.adriel.voyager.navigator.LocalNavigator.current
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 7,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(KMR.strings.mod69_dict_title),
                     icon = Icons.Outlined.School,
-                    onPreferenceClick = {
+                    onClick = {
                         navigator?.push(eu.kanade.tachiyomi.ui.mod69.dict.Mod69DictionaryScreen())
                     },
                 )
@@ -242,20 +263,24 @@ fun MoreScreen(
             // KMK <--
             // KMK -->
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 8,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(KMR.strings.option_label_library_update_errors),
                     icon = Icons.Outlined.NewReleases,
-                    onPreferenceClick = onClickLibraryUpdateErrors,
+                    onClick = onClickLibraryUpdateErrors,
                 )
             }
             // KMK <--
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = !hasBatchAdd),
+                Mod69MoreRow(
+                    index = 9,
+                    isFirst = false,
+                    isLast = !hasBatchAdd,
                     title = stringResource(MR.strings.label_data_storage),
                     icon = Icons.Outlined.Storage,
-                    onPreferenceClick = onClickDataAndStorage,
+                    onClick = onClickDataAndStorage,
                 )
             }
             // SY -->
@@ -263,11 +288,13 @@ fun MoreScreen(
             if (hasBatchAdd) {
                 // KMK <--
                 item {
-                    TextPreferenceWidget(
-                        modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
+                    Mod69MoreRow(
+                    index = 10,
+                    isFirst = false,
+                    isLast = true,
                         title = stringResource(SYMR.strings.eh_batch_add),
                         icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
-                        onPreferenceClick = onClickBatchAdd,
+                        onClick = onClickBatchAdd,
                     )
                 }
             }
@@ -276,27 +303,33 @@ fun MoreScreen(
             item { Spacer(Modifier.height(16.dp)) }
 
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = true, isLast = false),
+                Mod69MoreRow(
+                    index = 11,
+                    isFirst = true,
+                    isLast = false,
                     title = stringResource(MR.strings.label_settings),
                     icon = Icons.Outlined.Settings,
-                    onPreferenceClick = onClickSettings,
+                    onClick = onClickSettings,
                 )
             }
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = false),
+                Mod69MoreRow(
+                    index = 12,
+                    isFirst = false,
+                    isLast = false,
                     title = stringResource(MR.strings.pref_category_about),
                     icon = Icons.Outlined.Info,
-                    onPreferenceClick = onClickAbout,
+                    onClick = onClickAbout,
                 )
             }
             item {
-                TextPreferenceWidget(
-                    modifier = Modifier.mod69CardRow(true, isFirst = false, isLast = true),
+                Mod69MoreRow(
+                    index = 13,
+                    isFirst = false,
+                    isLast = true,
                     title = stringResource(MR.strings.label_help),
                     icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                    onClick = { uriHandler.openUri(Constants.URL_HELP) },
                 )
             }
             // KMK -->
@@ -312,6 +345,26 @@ fun MoreScreen(
 }
 
 // KMK -->
+@Composable
+private fun Mod69MoreRow(
+    index: Int,
+    isFirst: Boolean,
+    isLast: Boolean,
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+) = Mod69SoftSettingsRow(
+    index = index,
+    title = title,
+    subtitle = subtitle,
+    icon = icon,
+    isFirst = isFirst,
+    isLast = isLast,
+    isColourful = mod69IsSoftLook(),
+    onClick = onClick,
+)
+
 @Composable
 fun Sponsor() {
     val context = LocalContext.current
