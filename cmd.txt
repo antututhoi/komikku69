@@ -1,4 +1,8 @@
-=== aqP1
+=== aqM1
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
-host cd .research69/aquarium-src/measure && timeout 1500 python3 -u measure.py top.py 2>&1
+host mkdir -p /tmp/ctlout/out; cd .research69/aquarium-src/measure && (nohup sh -c 'python3 -u measure.py top.py; echo ALLDONE' > /tmp/ctlout/out/aq_top.txt 2>&1 &) ; sleep 45; cat /tmp/ctlout/out/aq_top.txt
+=== aqM2
+host for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_top.txt && break; sleep 5; done; tail -c 1500 /tmp/ctlout/out/aq_top.txt
+=== aqM3
+host for i in $(seq 170); do grep -q ALLDONE /tmp/ctlout/out/aq_top.txt && break; sleep 5; done; tail -c 1500 /tmp/ctlout/out/aq_top.txt
