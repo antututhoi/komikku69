@@ -1,4 +1,4 @@
-=== v12M1
+=== v12F1
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
-host cd .research69/aquarium-src/measure && timeout 880 python3 -u measure.py v12a.py > /tmp/ctlout/out/aq_v12a.txt 2>&1; tail -c 200 /tmp/ctlout/out/aq_v12a.txt
+host cd .research69/aquarium-src/measure && timeout 880 python3 -u measure.py v12c.py > /tmp/ctlout/out/aq_v12c.txt 2>&1
