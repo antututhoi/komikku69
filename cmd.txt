@@ -283,3 +283,29 @@ shot 4
 tapt ^Create$
 sleep 5
 shot 5
+=== R2
+back
+sleep 1
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 4
+shot 0
+tapt ^2 trackers$
+sleep 5
+shot 1
+back
+sleep 2
+back
+sleep 2
+tap 972 2240
+sleep 3
+swipe 540 1700 540 1200 300
+sleep 1
+tapt ^Data and storage$
+sleep 3
+shot 2
+tapt ^Create backup$
+sleep 3
+shot 3
+tapt ^Create$
+sleep 5
+shot 4
