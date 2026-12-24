@@ -702,3 +702,14 @@ sleep 3
 tapt ^Appearance$
 sleep 3
 shot 6
+=== J1
+host curl -sL -o a.apk https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animegg-v16.3.apk; adb install -r a.apk | tail -1
+sh am force-stop app.komikku.mod69
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+tap 142 212
+sleep 2
+shot 1
+tapt ^Anime$
+sleep 4
+shot 2
