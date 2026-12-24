@@ -267,3 +267,26 @@ shot boxes
 tap 840 650
 sleep 3
 shot w1
+=== jpQ
+tap 840 650
+tapt ^Close$
+sleep 1
+tap 780 650
+sleep 3
+shot w2
+tapt ^Add to Anki$
+sleep 5
+shot w3
+tapt ^Translate the sentence$
+sleep 25
+shot w4
+tapt ^Close$
+sleep 1
+tap 700 1700
+sleep 3
+shot w5
+back
+sleep 1
+back
+sleep 1
+shot out
