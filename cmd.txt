@@ -472,3 +472,5 @@ sleep 1
 tapt ^Translate page$
 sleep 30
 shot tr
+=== jqEnd
+quit
