@@ -91,3 +91,37 @@ shot 4
 tap 400 420
 sleep 3
 shot 5
+=== M2
+tap 867 2221
+sleep 3
+shot 1
+tapt ^(Start|Continue|Migrate|Search).*$
+sleep 25
+shot 2
+back
+sleep 2
+tapt ^(OK|Stop|Yes|Exit).*$
+sleep 2
+back
+sleep 1
+back
+sleep 1
+tap 108 2240
+sleep 2
+tap 540 700
+sleep 5
+tapt ^Tracking$
+sleep 3
+shot 3
+back
+sleep 1
+sh am start -a android.settings.SETTINGS
+sh wm size 1600x2560
+sh wm density 240
+sleep 4
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 6
+shot 4
+back
+sleep 3
+shot 5
