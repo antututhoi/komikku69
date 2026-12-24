@@ -91,3 +91,17 @@ sleep 1
 tapt ^Sources$
 sleep 3
 shot b
+=== hH
+host bash /tmp/setp.sh mod69_speed_limit_kb=i:256 mod69_download_delay_ms=i:2000 mod69_page_quality=s:smaller mod69_compress_performance=s:low download_parallel_source_limit=i:1 download_parallel_page_limit=i:1 mod69_entry_panel=b:true
+sleep 14
+tapt ^Browse$
+sleep 3
+tapt ^Sources$
+sleep 2
+shot a
+tapt ^MangaDex$
+sleep 9
+shot b
+tap 200 700
+sleep 9
+shot c
