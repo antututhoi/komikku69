@@ -609,3 +609,42 @@ sleep 8
 tap 540 1200
 sleep 2
 shot 6
+=== H2
+tap 756 2240
+sleep 3
+tapt ^MangaDex
+sleep 10
+tap 720 700
+sleep 9
+tap 110 2230
+sleep 3
+swipe 540 1500 540 500 300
+sleep 2
+hold 400 1300 900
+sleep 2
+tap 835 382
+sleep 2
+shot 1
+tap 865 2232
+sleep 4
+back
+sleep 1
+back
+sleep 1
+back
+sleep 2
+back
+sleep 2
+tap 972 2240
+sleep 3
+tap 400 900
+sleep 4
+shot 2
+tap 990 890
+sleep 2
+shot 3
+swipe 540 1700 540 900 300
+sleep 2
+swipe 540 1700 540 600 200
+sleep 2
+shot 4
