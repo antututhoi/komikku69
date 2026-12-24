@@ -140,7 +140,7 @@ object Mod69Anki {
     private fun addPicture(context: Context, picture: Bitmap): String? {
         val file = File(context.cacheDir, "mod69_anki_${System.currentTimeMillis()}.jpg")
         return try {
-            file.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            file.outputStream().use { withoutBars(picture).compress(Bitmap.CompressFormat.JPEG, 88, it) }
             val uri = file.getUriCompat(context)
             context.grantUriPermission(PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             context.contentResolver.insert(
@@ -153,6 +153,25 @@ object Mod69Anki {
         } finally {
             file.delete()
         }
+    }
+
+    /** Cuts off the plain bars above, below and beside the page. */
+    private fun withoutBars(picture: Bitmap): Bitmap {
+        val w = picture.width
+        val h = picture.height
+        val pixels = IntArray(w * h)
+        picture.getPixels(pixels, 0, w, 0, 0, w, h)
+        val bar = pixels[w / 2]
+
+        // a page number may stand in the bar, so a few other pixels are fine
+        fun rowIsBar(y: Int) = (0 until w step 4).count { pixels[y * w + it] != bar } < w / 40
+        fun columnIsBar(x: Int) = (0 until h step 4).count { pixels[it * w + x] != bar } < h / 40
+        val top = (0 until h).firstOrNull { !rowIsBar(it) } ?: return picture
+        val bottom = (h - 1 downTo top).first { !rowIsBar(it) }
+        val left = (0 until w).firstOrNull { !columnIsBar(it) } ?: return picture
+        val right = (w - 1 downTo left).first { !columnIsBar(it) }
+        if (bottom - top < h / 5 || right - left < w / 5) return picture
+        return Bitmap.createBitmap(picture, left, top, right - left + 1, bottom - top + 1)
     }
 
     private fun escape(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
