@@ -351,3 +351,35 @@ host adb shell dumpsys notification --noredact | grep -A60 "pkg=app.komikku.mod6
 tap 540 2250
 sleep 2
 shot k3
+=== jpU
+host cd /tmp; curl -sSL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r k.apk
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 22
+tapt ^OK$
+sleep 1
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt ^Japan
+sleep 4
+tapt ^Chapter 1$
+sleep 8
+hold 540 1200 900
+sleep 3
+shot m1
+tapt ^Bookmark page$
+sleep 2
+shot m2
+tapt ^Hide this page$
+sleep 3
+hold 540 1200 900
+sleep 3
+shot m3
+sh cmd uimode night yes
+sleep 5
+hold 540 1200 900
+sleep 3
+shot m4
+sh cmd uimode night no
+sleep 3
