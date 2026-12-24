@@ -347,3 +347,31 @@ shot 5
 tap 960 212
 sleep 2
 shot 6
+=== E2
+sh settings put secure immersive_mode_confirmations confirmed
+tapt ^Got it$
+sleep 1
+back
+sleep 2
+shot 1
+back
+sleep 2
+tap 324 2240
+sleep 3
+shot 2
+tap 540 2240
+sleep 3
+shot 3
+tap 756 2240
+sleep 3
+shot 4
+tap 1006 212
+sleep 2
+shot 5
+back
+sleep 1
+tap 108 2240
+sleep 2
+tap 880 212
+sleep 3
+shot 6
