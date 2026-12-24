@@ -57,3 +57,21 @@ shot b
 swipe 540 1700 540 900 400
 sleep 2
 shot c
+=== jpG
+tapt ^69- Dictionary$
+sleep 3
+shot a
+tap 540 330
+text taberu
+sleep 6
+shot b
+back
+sleep 1
+tapt ^Meanings in English$
+sleep 12
+shot c
+sleep 30
+shot d
+sleep 40
+shot e
+sleep 30
