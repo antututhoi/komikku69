@@ -110,3 +110,36 @@ shot a
 tapt get started
 sleep 5
 shot b
+=== jpJ
+tap 922 2176
+sleep 2
+tapt create deck
+sleep 2
+text Manga
+sleep 1
+tapt ^(OK|Create)$
+sleep 3
+shot deck
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 4
+back
+sleep 2
+tapt ^Browse$
+sleep 3
+tapt ^Local source$
+sleep 4
+tapt ^Japan
+sleep 4
+tapt ^Chapter 1$
+sleep 6
+tapt got it
+sleep 1
+shot page
+hold 540 1200 900
+sleep 3
+shot menu
+tapt ^Japanese words$
+sleep 2
+shot read
+sleep 8
+shot boxes
