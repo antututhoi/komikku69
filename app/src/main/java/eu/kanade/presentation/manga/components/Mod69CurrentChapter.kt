@@ -126,8 +126,7 @@ fun Mod69JumpButton(
                     val start = currentAbove()
                     val end = info.viewportEndOffset - info.afterContentPadding - currentBelow().coerceAtLeast(0)
                     val place = start + ((end - start) / 3).coerceAtLeast(0)
-                    // without the space the list itself keeps free at its top
-                    list.animateScrollToItem(currentRow().coerceAtLeast(0), -(place - info.beforeContentPadding))
+                    list.animateScrollToItem(currentRow().coerceAtLeast(0), -place)
                 }
             },
             shape = CircleShape,
