@@ -1,0 +1,33 @@
+# block h3  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:12:20
+! 
+! 
+! 
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! 
+! 
+! 
+[C   ]  540,148  t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  204,185  t='Test' d='' id=
+[    ]  181,248  t='Ch1' d='' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='Bookmark chapter' id=
+[C   ]  540,360  t='' d='' id=
+[C   ]   85,2085 t='' d='' id=
+[    ]   84,2084 t='' d='Next chapter' id=
+[    ]  880,2084 t='3' d='' id=
+[    ]  202,2084 t='3' d='' id=
+[C   ]  997,2085 t='' d='' id=
+[    ]  996,2084 t='' d='Previous chapter' id=
+[C   ]  211,2243 t='' d='' id=
+[    ]  210,2242 t='' d='Chapters' id=
+[C   ]  431,2243 t='' d='' id=
+[    ]  430,2242 t='' d='Crop borders' id=
+[C   ]  651,2243 t='' d='' id=
+[    ]  650,2242 t='' d='Page layout' id=
+[C   ]  871,2243 t='' d='' id=
+[    ]  870,2242 t='' d='Settings' id=
+[S   ]  540,1200 t='' d='' id=reader_pager
+[C   ]  540,1200 t='' d='' id=
