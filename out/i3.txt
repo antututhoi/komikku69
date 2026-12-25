@@ -1,0 +1,93 @@
+# block i3  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:23:04
+! www.mangahere.cc 104.21.68.24
+www.mangahere.cc 172.67.185.118
+newm.mangahere.cc 104.21.68.24
+newm.mangahere.cc 172.67.185.118
+mangahere.cc 104.21.68.24
+mangahere.cc 172.67.185.118
+www.mangatown.com 104.21.58.145
+www.mangatown.com 172.67.160.95
+mangatown.com 104.21.58.145
+mangatown.com 172.67.160.95
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! tapt 'Migrate' at 639,464
+! text="Selected"  bounds="[53,490][196,543]"
+text="Asura Scans"  bounds="[200,619][721,672]"
+text="&#127482;&#127480; (EN)"  bounds="[769,625][885,667]"
+text="Atsumaru"  bounds="[200,772][721,825]"
+text="&#127482;&#127480; (EN)"  bounds="[769,778][885,820]"
+text="Comix"  bounds="[200,925][721,978]"
+text="&#127482;&#127480; (EN)"  bounds="[769,931][885,973]"
+text="MangaDex"  bounds="[200,1078][706,1131]"
+text="&#127482;&#127475; (ALL)"  bounds="[754,1084][885,1126]"
+text="MangaDex"  bounds="[200,1231][721,1284]"
+text="&#127482;&#127480; (EN)"  bounds="[769,1237][885,1279]"
+text="MangaK"  bounds="[200,1384][721,1437]"
+text="&#127482;&#127480; (EN)"  bounds="[769,1390][885,1432]"
+text="MangaKatana"  bounds="[200,1537][721,1590]"
+text="&#127482;&#127480; (EN)"  bounds="[769,1543][885,1585]"
+text="MangaPill"  bounds="[200,1690][721,1743]"
+text="&#127482;&#127480; (EN)"  bounds="[769,1696][885,1738]"
+text="Mangafreak"  bounds="[200,1843][721,1896]"
+text="&#127482;&#127480; (EN)"  bounds="[769,1849][885,1891]"
+text="Mangahere"  bounds="[200,1996][721,2049]"
+text="&#127482;&#127480; (EN)"  bounds="[769,2002][885,2044]"
+text="Search for sources"  bounds="[168,354][482,407]"
+text="Select sources"  bounds="[148,175][527,249]"
+content-desc="Search"  bounds="[74,349][137,412]"
+content-desc="Navigate up"  bounds="[43,181][106,244]"
+content-desc="Select pinned sources"  bounds="[597,181][660,244]"
+content-desc="Select none"  bounds="[723,181][786,244]"
+content-desc="Order of the sources"  bounds="[849,181][912,244]"
+content-desc="More options"  bounds="[975,181][1038,244]"
+
+[S   ]  540,1222 t='' d='' id=
+[    ]  124,516  t='Selected' d='' id=
+[C   ]  540,645  t='' d='' id=
+[    ]  460,645  t='Asura Scans' d='' id=
+[    ]  827,646  t='🇺🇸 (EN)' d='' id=
+[C   ]  540,798  t='' d='' id=
+[    ]  460,798  t='Atsumaru' d='' id=
+[    ]  827,799  t='🇺🇸 (EN)' d='' id=
+[C   ]  540,951  t='' d='' id=
+[    ]  460,951  t='Comix' d='' id=
+[    ]  827,952  t='🇺🇸 (EN)' d='' id=
+[C   ]  540,1104 t='' d='' id=
+[    ]  453,1104 t='MangaDex' d='' id=
+[    ]  819,1105 t='🇺🇳 (ALL)' d='' id=
+[C   ]  540,1257 t='' d='' id=
+[    ]  460,1257 t='MangaDex' d='' id=
+[    ]  827,1258 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,1410 t='' d='' id=
+[    ]  460,1410 t='MangaK' d='' id=
+[    ]  827,1411 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,1563 t='' d='' id=
+[    ]  460,1563 t='MangaKatana' d='' id=
+[    ]  827,1564 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,1716 t='' d='' id=
+[    ]  460,1716 t='MangaPill' d='' id=
+[    ]  827,1717 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,1869 t='' d='' id=
+[    ]  460,1869 t='Mangafreak' d='' id=
+[    ]  827,1870 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,2022 t='' d='' id=
+[    ]  460,2022 t='Mangahere' d='' id=
+[    ]  827,2023 t='🇺🇸 (EN)' d='' id=
+[C   ]  540,2165 t='' d='' id=
+[CL  ]  540,380  t='' d='' id=
+[    ]  105,380  t='' d='Search' id=
+[    ]  325,380  t='Search for sources' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  337,212  t='Select sources' d='' id=
+[CL  ]  629,213  t='' d='' id=
+[    ]  628,212  t='' d='Select pinned sources' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Select none' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Order of the sources' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  867,2221 t='' d='' id=
