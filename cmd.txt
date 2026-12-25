@@ -425,3 +425,24 @@ sleep 12
 sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
 sleep 8
 shot 1
+=== d2
+host bash /tmp/setp.sh mod69_reader_own_window=b:true mod69_floating_nav_bar=b:true pref_theme_dark_amoled_key=b:true pref_theme_mode_key=s:DARK mod69_cover_outline=b:true mod69_badge_style=s:bar
+sleep 2
+shot 1
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 2
+sleep 6
+tap 1008 212
+sleep 2
+shot 2
+key 4
+sleep 1
+tap 600 2230
+sleep 12
+shot 3
+host adb shell dumpsys activity recents | grep -E "Recent #|taskDescription|label=|mActivityComponent|TaskDescription" | head -20; adb shell dumpsys activity activities | grep -iE "taskDescription|label=" | head
+key 187
+sleep 4
+shot 4
+swipe 300 1200 800 1200 300
+sleep 2
+shot 5
