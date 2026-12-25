@@ -418,3 +418,40 @@ shot 4
 swipe 540 2000 540 500 300
 sleep 1
 shot 5
+=== j6
+swipe 540 2000 540 400 600
+sleep 1
+swipe 540 2000 540 400 600
+sleep 2
+swipe 540 2000 540 900 600
+sleep 2
+shot 1
+host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\+"' | head -30 | tr '\n' ' '
+host bash /tmp/setp.sh mod69_entry_panel=b:true mod69_entry_look=s:kaisoku
+sleep 3
+tap 972 2230
+sleep 2
+swipe 540 1700 540 900 400
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt (?i)^Appearance.*
+sleep 3
+swipe 540 2000 540 400 300
+sleep 1
+swipe 540 2000 540 400 300
+sleep 2
+shot 2
+swipe 540 2000 540 800 500
+sleep 2
+shot 3
+host bash /tmp/setp.sh pref_theme_mode_key=s:LIGHT
+sh cmd uimode night no
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 90 2230
+sleep 3
+shot 4
+tap 968 1990
+sleep 3
+shot 5
