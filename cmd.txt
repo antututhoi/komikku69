@@ -236,3 +236,5 @@ sleep 3
 swipe 540 1700 540 700 300
 sleep 2
 shot 2
+=== f4
+quit
