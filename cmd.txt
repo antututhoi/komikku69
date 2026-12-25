@@ -47,3 +47,16 @@ sleep 8
 shot 1
 sh uiautomator dump /sdcard/u.xml
 host adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/resource-id.*bounds/ bounds/' | grep -v 'text=""' | head -40
+=== g4
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sh input keyevent BACK
+sleep 2
+tap 756 2230
+sleep 3
+tapt ^Local source$
+sleep 4
+shot 1
+tapt ^Test$
+sleep 5
+shot 2
+host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/resource-id.*bounds/ bounds/' | grep -v 'text=""' | tail -5; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id,title,source from mangas where title='Test'\""
