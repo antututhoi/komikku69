@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
+import tachiyomi.presentation.core.components.LocalMod69PureBlack
 import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -57,7 +58,8 @@ fun Modifier.mod69CardRow(isSoft: Boolean, isFirst: Boolean, isLast: Boolean): M
     this
 } else {
     this
-        .padding(horizontal = 12.dp, vertical = 1.dp)
+        // two outlines need more air between them than two filled cards
+        .padding(horizontal = 12.dp, vertical = if (LocalMod69PureBlack.current) 2.dp else 1.dp)
         .clip(mod69CardShape(isFirst, isLast))
         .mod69Fill(MaterialTheme.colorScheme.surfaceContainer, mod69CardShape(isFirst, isLast))
 }

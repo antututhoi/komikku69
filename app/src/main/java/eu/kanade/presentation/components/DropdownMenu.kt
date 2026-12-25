@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.mod69OutlineOnBlack
+import tachiyomi.presentation.core.components.mod69WindowColor
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
@@ -54,7 +55,7 @@ fun DropdownMenu(
         properties = properties,
         // KMK -->
         shape = RoundedCornerShape(20.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = mod69WindowColor(),
         border = mod69OutlineOnBlack(),
         // KMK <--
         content = content,

@@ -95,8 +95,8 @@ fun AdaptiveSheet(
                     .padding(vertical = 16.dp)
                     .then(modifier),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 // KMK -->
+                color = mod69WindowColor(),
                 border = mod69OutlineOnBlack(),
                 // KMK <--
                 content = {
@@ -183,8 +183,8 @@ fun AdaptiveSheet(
                     .navigationBarsPadding()
                     .statusBarsPadding(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 // KMK -->
+                color = mod69WindowColor(),
                 border = mod69OutlineOnBlack(),
                 // KMK <--
                 content = {

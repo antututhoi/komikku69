@@ -53,6 +53,11 @@ val Mod69FrameLine = Color(0xFFA6A6A6)
 fun Modifier.mod69Fill(fill: Color, shape: Shape, isPlain: Boolean = true): Modifier =
     if (LocalMod69PureBlack.current && isPlain) border(1.dp, Mod69FrameLine, shape) else background(fill)
 
+/** Colour of windows, panels and menus: nearly black on pure black, whatever the theme of the entry is. */
+@Composable
+fun mod69WindowColor(): Color =
+    if (LocalMod69PureBlack.current) Color(0xFF101010) else MaterialTheme.colorScheme.surfaceContainerHigh
+
 /** Same for a [androidx.compose.material3.Surface] or a menu: its outline on pure black, else none. */
 @Composable
 fun mod69OutlineOnBlack(isPlain: Boolean = true): BorderStroke? =
