@@ -151,3 +151,7 @@ shot 5
 host adb shell "input tap 540 1200; input tap 540 1200"
 sleep 2
 shot 6
+=== h4
+host mkdir -p L/Test/Ch3; convert -size 400x500 xc:'#fde' -fill '#334' -pointsize 120 -gravity center -annotate 0 "small" L/Test/Ch3/1.jpg; convert -size 2000x1200 xc:'#def' -fill '#334' -pointsize 300 -gravity center -annotate 0 "wide" L/Test/Ch3/2.jpg; convert -size 800x3000 gradient:'#fc8'-'#48c' -fill '#334' -pointsize 200 -gravity center -annotate 0 "tall" L/Test/Ch3/3.jpg; convert -delay 20 -size 300x300 xc:red xc:blue -loop 0 L/Test/Ch3/4.gif; adb push L/Test/Ch3 /sdcard/local/Test/ | tail -1
+host for v in 3 1 5; do bash /tmp/setp.sh pref_default_reading_mode_key=i:4 mod69_strip_fit=i:$v > /dev/null; sleep 3; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 23 > /dev/null; sleep 6; adb shell input swipe 540 700 540 1500 200; sleep 6; C=$(adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id from chapters where manga_id=23 and url like '%Ch3%'\""); echo ch $C; adb shell "su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity --el manga 23 --el chapter $C" | tail -1; sleep 7; adb shell input tap 540 1200; sleep 1; adb exec-out screencap -p > s_$v.png; adb shell input swipe 540 1800 540 600 300; sleep 2; adb exec-out screencap -p > t_$v.png; adb shell input keyevent BACK; done; convert s_3.png t_3.png s_1.png t_1.png s_5.png t_5.png -resize 30% +append all.png; adb push all.png /sdcard/all.png | tail -1
+shot 1
