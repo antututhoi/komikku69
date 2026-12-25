@@ -1,0 +1,47 @@
+# block h4  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:14:32
+! 
+! ch
+ch 1709
+Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+ch 1709
+Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+
+[C   ]  186,545  t='' d='' id=
+[CL  ]  435,370  t='Test' d='' id=
+[C   ]  538,498  t='' d='' id=
+[    ]  569,497  t='Favorite this' d='' id=
+[C   ]  291,869  t='' d='' id=
+[    ]  176,842  t='Source' d='' id=
+[    ]  234,889  t='Local source' d='' id=
+[    ]  703,842  t='Translation' d='' id=
+[    ]  669,889  t='other' d='' id=
+[    ]  174,981  t='Author' d='' id=
+[    ]  263,1028 t='Unknown author' d='' id=
+[    ]  661,981  t='State' d='' id=
+[    ]  702,1028 t='Unknown' d='' id=
+[    ]  189,1120 t='Chapters' d='' id=
+[    ]  242,1167 t='3 (≈ 0 h 12 m)' d='' id=
+[    ]  111,1258 t='Progress' d='' id=
+[    ] 1002,1258 t='0 / 3' d='' id=
+[C   ]  283,1384 t='' d='' id=
+[    ]  283,1419 t='6 days' d='' id=
+[C   ]  796,1384 t='' d='' id=
+[    ]  797,1419 t='Tracking' d='' id=
+[C   ]  540,1561 t='' d='' id=
+[    ]  166,1531 t='No description' d='' id=
+[    ]  540,1589 t='' d='Less' id=
+[C   ]  540,1706 t='' d='' id=
+[    ]  503,1705 t='See Recommendations' d='' id=
+[    ]  733,1705 t='' d='Arrow' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  103,2232 t='' d='' id=
+[    ]  103,2211 t='' d='Chapters (3)' id=
+[    ]  103,2261 t='3' d='' id=
+[C   ]  621,2232 t='' d='' id=
+[    ]  497,2213 t='Continue reading' d='' id=
+[    ]  388,2258 t='Ch1' d='' id=
