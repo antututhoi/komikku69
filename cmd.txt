@@ -286,3 +286,31 @@ shot 3
 tapt (?i)^mangadex.*
 sleep 4
 shot 4
+=== b6
+hold 700 1005 900
+sleep 1
+tap 540 2240
+sleep 4
+shot 1
+tapt (?i)order of the sources
+sleep 3
+shot 2
+tapt (?i)most entries.*
+sleep 3
+shot 3
+key 4
+sleep 2
+key 4
+sleep 2
+key 4
+sleep 1
+tap 108 2240
+sleep 3
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 2
+sleep 5
+swipe 540 800 540 1900 400
+sleep 14
+shot 4
+tapt ^Keep$
+sleep 3
+shot 5
