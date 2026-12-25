@@ -123,3 +123,57 @@ shot 6
 sh input motionevent UP 650 1200
 sleep 3
 shot 7
+=== a7
+key 4
+sleep 1
+key 4
+sleep 1
+key 4
+host bash /tmp/setp.sh mod69_save_ask=b:true crop_borders=b:false
+tap 756 2240
+sleep 2
+tapt (?i)local source
+sleep 5
+tap 150 650
+sleep 5
+tap 600 2230
+sleep 7
+hold 540 1200 900
+sleep 3
+tap 156 1450
+sleep 4
+tapt ^Movies$
+sleep 2
+tapt (?i)^use this folder$
+sleep 3
+shot 1
+tapt (?i)^allow$
+sleep 4
+shot 2
+host adb shell "find /sdcard/Movies /sdcard/Pictures -name '*.*' | head"
+host bash /tmp/setp.sh mod69_save_ask=b:false crop_borders=b:true mod69_crop_offset=i:0
+tap 756 2240
+sleep 2
+tapt (?i)local source
+sleep 5
+tap 150 650
+sleep 5
+tap 600 2230
+sleep 7
+shot 3
+host bash /tmp/setp.sh mod69_crop_offset=i:5
+tap 756 2240
+sleep 2
+tapt (?i)local source
+sleep 5
+tap 150 650
+sleep 5
+tap 600 2230
+sleep 7
+shot 4
+sh input motionevent DOWN 150 1200; for x in 250 350 500 650; do input motionevent MOVE $x 1200; done
+sleep 1
+shot 5
+sh input motionevent UP 650 1200
+sleep 3
+shot 6
