@@ -242,6 +242,16 @@ class MigrationListScreenModel(
         }
     }
 
+    /** "Title" and "Title: Side Story" are different entries, though a search for one often finds only the other. */
+    private fun mod69IsOtherStory(wanted: String, found: String): Boolean {
+        fun String.plain() = lowercase().filter { it.isLetterOrDigit() }
+        val a = wanted.plain()
+        val b = found.plain()
+        val short = if (a.length <= b.length) a else b
+        val long = if (a.length <= b.length) b else a
+        return short.length >= 4 && long.length > short.length + 3 && long.startsWith(short)
+    }
+
     /** Asks up to six sources at the same time. */
     private suspend fun mod69Find(item: MigratingManga, sources: List<Source>): Pair<Manga, ChapterInfo>? = coroutineScope {
         val found = arrayOfNulls<Pair<Manga, ChapterInfo>>(sources.size)
@@ -252,6 +262,8 @@ class MigrationListScreenModel(
         val jobs = sources.mapIndexed { index, source ->
             launch { slots.withPermit { answers.send(index to mod69SearchSource(item.manga, source)) } }
         }
+        fun isGood(result: Pair<Manga, ChapterInfo>) =
+            result.second.chapterCount > 0 && !mod69IsOtherStory(item.manga.title, result.first.title)
         var latest = Long.MAX_VALUE
         while (isDone.any { !it }) {
             val left = latest - System.currentTimeMillis()
@@ -263,13 +275,14 @@ class MigrationListScreenModel(
             if (prioritizeByChapters) continue
             // the first source of your order that has the entry wins: once a later one has it, the sources before it
             // get a few more seconds
-            val first = found.indexOfFirst { it != null && it.second.chapterCount > 0 }
+            val first = found.indexOfFirst { it != null && isGood(it) }
             if (first < 0) continue
             if ((0 until first).all { isDone[it] }) break
             if (latest == Long.MAX_VALUE) latest = System.currentTimeMillis() + 6_000
         }
         jobs.forEach { it.cancel() }
-        val withChapters = found.filterNotNull().filter { it.second.chapterCount > 0 }
+        val good = found.filterNotNull().filter(::isGood)
+        val withChapters = good.ifEmpty { found.filterNotNull().filter { it.second.chapterCount > 0 } }
         if (prioritizeByChapters) {
             withChapters.maxByOrNull { it.second.latestChapter ?: 0.0 }
         } else {
