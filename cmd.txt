@@ -408,3 +408,14 @@ sleep 1
 shot 3
 sleep 3
 shot 4
+=== c4
+swipe 540 1700 540 700 300
+sleep 2
+shot 1
+tapt (?i)collect tags.*
+sleep 1
+shot 2
+sleep 3
+swipe 540 700 540 1300 300
+sleep 1
+shot 3
