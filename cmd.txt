@@ -371,3 +371,24 @@ sleep 1
 tap 540 700
 sleep 2
 shot 2
+=== c2
+tap 921 2232
+sleep 2
+shot 1
+tapt ^Merge$
+sleep 8
+shot 2
+host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'select merge_id,manga_id from merged'"
+tap 1008 212
+sleep 2
+tapt ^Edit info$
+sleep 4
+shot 3
+swipe 540 1700 540 700 300
+sleep 2
+shot 4
+tapt (?i)collect tags.*
+sleep 1
+shot 5
+sleep 2
+shot 6
