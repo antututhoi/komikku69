@@ -1698,150 +1698,150 @@ private fun Mod69EntryPanelSheet(
                         below = (place.positionInWindow().y + place.size.height - root.rootView.height).toInt()
                     },
             ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (selected.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(MaterialTheme.colorScheme.secondaryContainer)
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { onAllChapterSelected(false) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(MR.strings.action_cancel))
-                        }
-                        Text(
-                            stringResource(KMR.strings.mod69_selected_n, selected.size),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f).padding(start = 4.dp),
-                        )
-                        IconButton(onClick = { onAllChapterSelected(true) }) {
-                            Icon(Icons.Rounded.SelectAll, contentDescription = stringResource(MR.strings.action_select_all))
-                        }
-                        IconButton(onClick = onInvertSelection) {
-                            Icon(Icons.Rounded.FlipToBack, contentDescription = stringResource(MR.strings.action_select_inverse))
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        eu.kanade.tachiyomi.ui.mod69.Mod69Tabs(
-                            options = listOf(
-                                0 to stringResource(KMR.strings.mod69_panel_tab_chapters),
-                                1 to stringResource(KMR.strings.mod69_panel_tab_pages),
-                                2 to stringResource(KMR.strings.mod69_panel_tab_bookmarks),
-                            ),
-                            selected = tab,
-                            onPick = { tab = it },
-                            modifier = Modifier.weight(1f),
-                        )
-                        androidx.compose.material3.IconButton(onClick = onFilterClicked) {
-                            Icon(Icons.Outlined.FilterList, contentDescription = null)
-                        }
-                    }
-                }
-                when (tab) {
-                    0 -> Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = PaddingValues(bottom = barSpace),
-                            modifier = Modifier.fillMaxSize(),
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (selected.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                        item(key = "mod69-panel-search") {
-                            eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
+                            IconButton(onClick = { onAllChapterSelected(false) }) {
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(MR.strings.action_cancel))
+                            }
+                            Text(
+                                stringResource(KMR.strings.mod69_selected_n, selected.size),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f).padding(start = 4.dp),
+                            )
+                            IconButton(onClick = { onAllChapterSelected(true) }) {
+                                Icon(Icons.Rounded.SelectAll, contentDescription = stringResource(MR.strings.action_select_all))
+                            }
+                            IconButton(onClick = onInvertSelection) {
+                                Icon(Icons.Rounded.FlipToBack, contentDescription = stringResource(MR.strings.action_select_inverse))
+                            }
                         }
-                        groups.forEachIndexed { index, (vol, list) ->
-                            if (vol != null) {
-                                item(key = "mod69-vol-$index-$vol") {
-                                    Text(
-                                        text = stringResource(KMR.strings.mod69_panel_volume, vol),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                    } else {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            eu.kanade.tachiyomi.ui.mod69.Mod69Tabs(
+                                options = listOf(
+                                    0 to stringResource(KMR.strings.mod69_panel_tab_chapters),
+                                    1 to stringResource(KMR.strings.mod69_panel_tab_pages),
+                                    2 to stringResource(KMR.strings.mod69_panel_tab_bookmarks),
+                                ),
+                                selected = tab,
+                                onPick = { tab = it },
+                                modifier = Modifier.weight(1f),
+                            )
+                            androidx.compose.material3.IconButton(onClick = onFilterClicked) {
+                                Icon(Icons.Outlined.FilterList, contentDescription = null)
+                            }
+                        }
+                    }
+                    when (tab) {
+                        0 -> Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(bottom = barSpace),
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                item(key = "mod69-panel-search") {
+                                    eu.kanade.presentation.manga.components.Mod69ChapterSearchField()
+                                }
+                                groups.forEachIndexed { index, (vol, list) ->
+                                    if (vol != null) {
+                                        item(key = "mod69-vol-$index-$vol") {
+                                            Text(
+                                                text = stringResource(KMR.strings.mod69_panel_volume, vol),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                                            )
+                                        }
+                                    }
+                                    sharedChapterItems(
+                                        manga = state.manga,
+                                        mergedData = state.mergedData,
+                                        chapters = list,
+                                        isAnyChapterSelected = selected.isNotEmpty(),
+                                        chapterSwipeStartAction = chapterSwipeStartAction,
+                                        chapterSwipeEndAction = chapterSwipeEndAction,
+                                        alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                                        onChapterClicked = onChapterClicked,
+                                        onDownloadChapter = onDownloadChapter,
+                                        onChapterSelected = onChapterSelected,
+                                        onChapterSwipe = onChapterSwipe,
+                                        mod69CurrentId = currentId,
                                     )
                                 }
                             }
-                            sharedChapterItems(
-                                manga = state.manga,
-                                mergedData = state.mergedData,
-                                chapters = list,
-                                isAnyChapterSelected = selected.isNotEmpty(),
-                                chapterSwipeStartAction = chapterSwipeStartAction,
-                                chapterSwipeEndAction = chapterSwipeEndAction,
-                                alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                                onChapterClicked = onChapterClicked,
-                                onDownloadChapter = onDownloadChapter,
-                                onChapterSelected = onChapterSelected,
-                                onChapterSwipe = onChapterSwipe,
-                                mod69CurrentId = currentId,
-                            )
-                        }
-                        }
-                        if (selected.isEmpty()) {
-                            Mod69JumpButton(
-                                list = listState,
-                                row = {
-                                    // the search box, then every volume with its title
-                                    var before = 1
-                                    var found = -1
-                                    for ((vol, list) in groups) {
-                                        if (vol != null) before++
-                                        val (row, rows) = mod69RowOf(list, currentId)
-                                        if (row >= 0) {
-                                            found = before + row
-                                            break
+                            if (selected.isEmpty()) {
+                                Mod69JumpButton(
+                                    list = listState,
+                                    row = {
+                                        // the search box, then every volume with its title
+                                        var before = 1
+                                        var found = -1
+                                        for ((vol, list) in groups) {
+                                            if (vol != null) before++
+                                            val (row, rows) = mod69RowOf(list, currentId)
+                                            if (row >= 0) {
+                                                found = before + row
+                                                break
+                                            }
+                                            before += rows
                                         }
-                                        before += rows
-                                    }
-                                    found
+                                        found
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
+                                        .padding(end = 16.dp, bottom = barSpace + 12.dp),
+                                )
+                            }
+                        }
+                        1 -> Box(modifier = Modifier.weight(1f).padding(bottom = barSpace)) {
+                            eu.kanade.presentation.manga.components.Mod69PagesTab(
+                                manga = state.manga,
+                                chapters = remember(items) { items.map { it.chapter } },
+                                isDownloaded = { chapter ->
+                                    items.firstOrNull { it.id == chapter.id }?.downloadState == Download.State.DOWNLOADED
                                 },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
-                                    .padding(end = 16.dp, bottom = barSpace + 12.dp),
+                                onOpenPage = { chapter, page -> openPage(chapter.id, page) },
+                            )
+                        }
+                        else -> Box(modifier = Modifier.weight(1f).padding(bottom = barSpace)) {
+                            eu.kanade.presentation.manga.components.Mod69BookmarksTab(
+                                mangaId = state.manga.id,
+                                onOpenPage = ::openPage,
                             )
                         }
                     }
-                    1 -> Box(modifier = Modifier.weight(1f).padding(bottom = barSpace)) {
-                        eu.kanade.presentation.manga.components.Mod69PagesTab(
-                        manga = state.manga,
-                        chapters = remember(items) { items.map { it.chapter } },
-                        isDownloaded = { chapter ->
-                            items.firstOrNull { it.id == chapter.id }?.downloadState == Download.State.DOWNLOADED
-                        },
-                        onOpenPage = { chapter, page -> openPage(chapter.id, page) },
-                    )
-                    }
-                    else -> Box(modifier = Modifier.weight(1f).padding(bottom = barSpace)) {
-                        eu.kanade.presentation.manga.components.Mod69BookmarksTab(
-                        mangaId = state.manga.id,
-                        onOpenPage = ::openPage,
-                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
+                        .fillMaxWidth()
+                        .onSizeChanged { barHeight = it.height },
+                ) {
+                    if (selected.isEmpty()) {
+                        Mod69ReadBar(
+                            manga = state.manga,
+                            chapters = items,
+                            onRead = onContinueReading,
+                            onReadChapter = onChapterClicked,
+                        )
+                    } else {
+                        selectionMenu(selected)
                     }
                 }
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
-                    .fillMaxWidth()
-                    .onSizeChanged { barHeight = it.height },
-            ) {
-                if (selected.isEmpty()) {
-                    Mod69ReadBar(
-                        manga = state.manga,
-                        chapters = items,
-                        onRead = onContinueReading,
-                        onReadChapter = onChapterClicked,
-                    )
-                } else {
-                    selectionMenu(selected)
-                }
-            }
             }
         }
     }
