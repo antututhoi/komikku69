@@ -319,3 +319,18 @@ host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db
 swipe 540 1700 540 500 300
 sleep 2
 shot 1
+=== b8
+host adb shell am force-stop app.komikku.mod69; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"update chapters set name='Gone chapter one', scanlator=null, url='/chapter/gone1' where _id=1709; update chapters set name='Gone chapter two', scanlator=null, url='/chapter/gone2' where _id=1710\""; adb shell "su 0 sh -c 'rm -f /data/data/app.komikku.mod69/cache/dl_index*'"; adb shell su 0 ls /data/data/app.komikku.mod69/cache | tr '\n' ' '
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 12
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 2
+sleep 5
+swipe 540 800 540 1900 400
+sleep 14
+shot 1
+tapt ^Keep$
+sleep 3
+swipe 540 1700 540 500 300
+sleep 2
+shot 2
+host adb shell "su 0 grep -A5 'mod69_removed' /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml"
