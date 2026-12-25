@@ -29,6 +29,12 @@ class WebtoonSubsamplingImageView @JvmOverloads constructor(
             setMeasuredDimension(size.width, size.height)
         }
     }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // the zoom of the size before would be kept, and a small page would be cut off
+        if (mod69Fit != null && isReady) resetScaleAndCenter()
+    }
     // KMK <--
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
