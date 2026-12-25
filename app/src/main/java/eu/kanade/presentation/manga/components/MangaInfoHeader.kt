@@ -73,8 +73,12 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -115,6 +119,7 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
@@ -993,6 +998,9 @@ private fun MangaSummary(
         label = "summary",
     )
     var infoHeight by remember { mutableIntStateOf(0) }
+    // KMK -->
+    var mod69TextHeight by remember { mutableIntStateOf(0) }
+    // KMK <--
     Layout(
         modifier = modifier.clipToBounds(),
         contents = listOf(
@@ -1010,7 +1018,21 @@ private fun MangaSummary(
                 Column(
                     modifier = Modifier.onSizeChanged { size ->
                         infoHeight = size.height
-                    },
+                    }
+                        // KMK --> 69 mod: the folded text fades out by itself, also over a picture
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            val end = mod69TextHeight.toFloat()
+                            clipRect(bottom = end) { this@drawWithContent.drawContent() }
+                            val fade = if (infoHeight > mod69TextHeight) 28.dp.toPx() else 0f
+                            if (fade > 0f) {
+                                drawRect(
+                                    brush = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = end - fade, endY = end),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
+                        },
+                    // KMK <--
                 ) {
                     MangaNotesSection(
                         content = notes,
@@ -1031,12 +1053,9 @@ private fun MangaSummary(
                 }
             },
             {
-                // scrim
-                val colors = listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
-                Box(
-                    modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
-                    contentAlignment = Alignment.Center,
-                ) {
+                // KMK --> 69 mod: only the arrow, no box behind it
+                Box(contentAlignment = Alignment.Center) {
+                    // KMK <--
                     val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_caret_down)
                     Icon(
                         painter = rememberAnimatedVectorPainter(image, !expanded),
@@ -1046,7 +1065,6 @@ private fun MangaSummary(
                         // KMK -->
                         tint = MaterialTheme.colorScheme.primary, // KMK: onBackground
                         // KMK <--
-                        modifier = Modifier.background(Brush.radialGradient(colors = colors.asReversed())),
                     )
                 }
             },
@@ -1064,7 +1082,8 @@ private fun MangaSummary(
             .measure(Constraints.fixed(width = constraints.maxWidth, height = scrimHeight))
 
         // KMK --> 69 mod: the arrow has its own line instead of lying on the words
-        val currentHeight = shrunkHeight + scrimHeight + (heightDelta * animProgress).roundToInt()
+        mod69TextHeight = shrunkHeight + (heightDelta * animProgress).roundToInt()
+        val currentHeight = mod69TextHeight + scrimHeight
         // KMK <--
         layout(constraints.maxWidth, currentHeight) {
             actualPlaceable.place(0, 0)
@@ -1097,7 +1116,7 @@ private fun RowScope.MangaActionButton(
             .weight(1f)
             .fillMaxHeight()
             .clip(RoundedCornerShape(if (isOn) 24.dp else 16.dp))
-            .background(fill)
+            .mod69Fill(fill, RoundedCornerShape(if (isOn) 24.dp else 16.dp), isPlain = !isOn)
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .heightIn(min = 64.dp)
             .padding(horizontal = 6.dp, vertical = 8.dp),

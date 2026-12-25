@@ -49,6 +49,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalMod69PureBlack
+import tachiyomi.presentation.core.components.mod69Fill
+import tachiyomi.presentation.core.components.mod69OutlineOnBlack
 import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
@@ -95,7 +98,7 @@ fun <T> Mod69PictureOptions(
 @Composable
 internal fun mod69PictureColours(): Mod69Picture.Colours {
     val scheme = MaterialTheme.colorScheme
-    val frame = scheme.surfaceContainerHighest
+    val frame = if (LocalMod69PureBlack.current) Color.Black else scheme.surfaceContainerHighest
     return Mod69Picture.Colours(
         frame = frame,
         line = scheme.onSurfaceVariant,
@@ -159,7 +162,7 @@ private fun <T> PictureOption(
                 .aspectRatio(if (isLow) 1f else 0.78f)
                 .clip(shape)
                 .background(colours.frame)
-                .border(2.dp, line, shape)
+                .then(mod69OutlineOnBlack(isPlain = !isSelected)?.let { Modifier.border(it, shape) } ?: Modifier.border(2.dp, line, shape))
                 .padding(10.dp),
         ) {
             Canvas(modifier = Modifier.fillMaxHeight().aspectRatio(0.7f, matchHeightConstraintsFirst = true).clipToBounds()) {
@@ -218,7 +221,7 @@ fun <T> Mod69ShortOptions(options: List<Pair<T, String>>, selected: T, onPick: (
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
-                    .background(colour)
+                    .mod69Fill(colour, RoundedCornerShape(corner.coerceAtLeast(0.dp)), isPlain = !isSelected)
                     .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onPick(value) })
                     .heightIn(min = 40.dp)
                     .padding(horizontal = 14.dp, vertical = 8.dp),

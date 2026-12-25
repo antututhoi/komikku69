@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -75,7 +76,7 @@ fun Mod69CoolCard(isRunning: Boolean, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(if (now == null) scheme.surfaceContainer else scheme.tertiaryContainer)
+            .mod69Fill(if (now == null) scheme.surfaceContainer else scheme.tertiaryContainer, RoundedCornerShape(20.dp), isPlain = now == null)
             .clickable { isOpen = true }
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {

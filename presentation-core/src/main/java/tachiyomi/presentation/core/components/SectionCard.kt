@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.presentation.core.components.material.padding
@@ -34,7 +35,10 @@ fun LazyItemScope.SectionCard(
 
     // KMK --> 69 mod: flat like the other cards
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(
+            containerColor = if (LocalMod69PureBlack.current) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        border = mod69OutlineOnBlack(),
         // KMK <--
         modifier = Modifier
             .fillMaxWidth()

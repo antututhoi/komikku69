@@ -83,6 +83,7 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.FlagEmoji
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -371,7 +372,7 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                     .animateItem()
                     .padding(horizontal = 12.dp, vertical = 1.dp)
                     .clip(mod69CardShape(firstItem, lastItem))
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                    .mod69Fill(MaterialTheme.colorScheme.surfaceContainer, mod69CardShape(firstItem, lastItem)),
                 // KMK <--
             ) {
                 SourceItem(

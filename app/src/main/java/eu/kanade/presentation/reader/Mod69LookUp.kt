@@ -80,6 +80,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.mod69OutlineOnBlack
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.hypot
 
@@ -241,6 +242,7 @@ private fun Hint(isReading: Boolean, onClose: () -> Unit, modifier: Modifier) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = mod69OutlineOnBlack(),
         shadowElevation = 6.dp,
         modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(20.dp),
     ) {
@@ -296,6 +298,7 @@ private fun Card(
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = mod69OutlineOnBlack(),
         shadowElevation = 8.dp,
         modifier = modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)

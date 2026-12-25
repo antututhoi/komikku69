@@ -164,6 +164,9 @@ fun MangaCompactGridItem(
                         onClick = onClickContinueReading,
                         modifier = Modifier
                             .padding(ContinueReadingButtonGridPadding)
+                            // KMK -->
+                            .padding(bottom = mod69BarRoom())
+                            // KMK <--
                             .align(Alignment.BottomEnd),
                     )
                 }
@@ -210,7 +213,7 @@ private fun BoxScope.CoverTextOverlay(
             .align(Alignment.BottomCenter),
     )
     Row(
-        modifier = Modifier.align(Alignment.BottomStart),
+        modifier = Modifier.align(Alignment.BottomStart)/* KMK --> */.padding(bottom = mod69BarRoom())/* KMK <-- */,
         verticalAlignment = Alignment.Bottom,
     ) {
         GridItemTitle(
@@ -356,6 +359,9 @@ fun MangaComfortableGridItem(
                             onClick = onClickContinueReading,
                             modifier = Modifier
                                 .padding(ContinueReadingButtonGridPadding)
+                                // KMK -->
+                                .padding(bottom = mod69BarRoom())
+                                // KMK <--
                                 .align(Alignment.BottomEnd),
                         )
                     }

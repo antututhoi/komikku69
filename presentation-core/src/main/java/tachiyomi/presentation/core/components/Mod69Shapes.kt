@@ -2,7 +2,9 @@ package tachiyomi.presentation.core.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -21,9 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -33,6 +38,26 @@ import androidx.compose.ui.unit.dp
 /** True inside a panel, whose own colour is darker: cards are brighter there. */
 val LocalMod69InSheet = compositionLocalOf { false }
 
+/** True with "Pure black dark mode": frames are an outline there, because a dark grey can't be told from black. */
+val LocalMod69PureBlack = staticCompositionLocalOf { false }
+
+/** The outline of a frame on pure black. */
+val Mod69FrameLine = Color(0xFFA6A6A6)
+
+/**
+ * 69 mod: the inside of a frame. On pure black it stays empty and gets a thin outline instead.
+ *
+ * @param isPlain false for a chosen or coloured frame, which always keeps its colour
+ */
+@Composable
+fun Modifier.mod69Fill(fill: Color, shape: Shape, isPlain: Boolean = true): Modifier =
+    if (LocalMod69PureBlack.current && isPlain) border(1.dp, Mod69FrameLine, shape) else background(fill)
+
+/** Same for a [androidx.compose.material3.Surface] or a menu: its outline on pure black, else none. */
+@Composable
+fun mod69OutlineOnBlack(isPlain: Boolean = true): BorderStroke? =
+    if (LocalMod69PureBlack.current && isPlain) BorderStroke(1.dp, Mod69FrameLine) else null
+
 /** 69 mod: every line of a list is a soft rounded card. */
 @Composable
 fun Modifier.mod69ListCard(side: Dp = 12.dp, corner: Dp = 16.dp): Modifier {
@@ -40,7 +65,7 @@ fun Modifier.mod69ListCard(side: Dp = 12.dp, corner: Dp = 16.dp): Modifier {
     return this
         .padding(horizontal = side, vertical = 2.dp)
         .clip(RoundedCornerShape(corner))
-        .background(if (LocalMod69InSheet.current) scheme.surfaceBright else scheme.surfaceContainer)
+        .mod69Fill(if (LocalMod69InSheet.current) scheme.surfaceBright else scheme.surfaceContainer, RoundedCornerShape(corner))
 }
 
 /**
@@ -114,12 +139,13 @@ private fun Tab(
     val ink by animateColorAsState(if (isSelected) scheme.onPrimary else scheme.onSurfaceVariant, label = "ink")
     val start by animateDpAsState(if (isSelected || isFirst) 20.dp else 8.dp, label = "start")
     val end by animateDpAsState(if (isSelected || isLast) 20.dp else 8.dp, label = "end")
+    val shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         modifier = modifier
-            .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end))
-            .background(fill)
+            .clip(shape)
+            .mod69Fill(fill, shape, isPlain = !isSelected)
             .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .heightIn(min = 40.dp)
             .padding(horizontal = 14.dp),

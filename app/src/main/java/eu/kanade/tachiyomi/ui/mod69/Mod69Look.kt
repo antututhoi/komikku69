@@ -55,6 +55,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,16 +76,24 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.LocalMod69InSheet
 import tachiyomi.presentation.core.components.Mod69Switch
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
 /** 69 mod: the parts the anime and novel screens share, so they all look alike. */
+/** Room that lists leave at their end, see [Mod69Look.listPadding]. */
+internal val LocalMod69ListEnd = compositionLocalOf { 0.dp }
+
 internal object Mod69Look {
     val side = 16.dp
     val coverShape = RoundedCornerShape(14.dp)
     val coverCells = GridCells.Adaptive(104.dp)
-    val gridPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp)
-    val listPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
+
+    // lists run on under the floating bottom bar: their last line needs room above it
+    val gridPadding: PaddingValues
+        @Composable get() = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + LocalMod69ListEnd.current)
+    val listPadding: PaddingValues
+        @Composable get() = PaddingValues(top = 4.dp, bottom = 24.dp + LocalMod69ListEnd.current)
     val gap = Arrangement.spacedBy(12.dp)
 }
 
@@ -186,7 +195,7 @@ internal fun <T> Mod69Tabs(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(if (isSelected) 20.dp else 12.dp))
-                    .background(fill)
+                    .mod69Fill(fill, RoundedCornerShape(if (isSelected) 20.dp else 12.dp), isPlain = !isSelected)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onPick(value) })
                     .heightIn(min = 40.dp)
                     .padding(horizontal = 14.dp),
@@ -266,7 +275,7 @@ internal fun Mod69Line(
             .padding(horizontal = 12.dp, vertical = 1.dp)
             .fillMaxWidth()
             .clip(mod69CardShape(isFirst, isLast))
-            .background(
+            .mod69Fill(
                 if (isMarked) {
                     scheme.secondaryContainer
                 } else if (LocalMod69InSheet.current) {
@@ -274,6 +283,8 @@ internal fun Mod69Line(
                 } else {
                     scheme.surfaceContainer
                 },
+                mod69CardShape(isFirst, isLast),
+                isPlain = !isMarked,
             )
             .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick) else Modifier)
             .heightIn(min = 60.dp)
@@ -371,7 +382,7 @@ internal fun Mod69Toggle(label: String, isOn: Boolean, onChange: (Boolean) -> Un
             .padding(horizontal = 16.dp, vertical = 1.dp)
             .fillMaxWidth()
             .clip(mod69CardShape(isFirst, isLast))
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .mod69Fill(MaterialTheme.colorScheme.surfaceBright, mod69CardShape(isFirst, isLast))
             .toggleable(value = isOn, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = 56.dp)
             .padding(start = 16.dp, end = 12.dp),

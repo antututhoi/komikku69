@@ -31,6 +31,7 @@ import exh.metadata.metadata.base.RaisedTag
 import exh.source.EXH_SOURCE_ID
 import exh.source.eHentaiSourceIds
 import exh.util.SourceTagsUtil
+import tachiyomi.presentation.core.components.mod69Fill
 import androidx.compose.material3.SuggestionChipDefaults as SuggestionChipDefaultsM3
 
 @Immutable
@@ -179,9 +180,9 @@ fun TagsChip(
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(CircleShape)
-            .background(if (onClick == null) scheme.primaryContainer else scheme.surfaceContainerHigh)
+            .mod69Fill(if (onClick == null) scheme.primaryContainer else scheme.surfaceContainerHigh, CircleShape, isPlain = onClick != null)
             .then(
-                if (pureDarkMode || (borderM3 != null && borderM3.width > 1.dp)) {
+                if (borderM3 != null && borderM3.width > 1.dp) {
                     Modifier.border(borderM3?.width ?: 1.dp, scheme.outlineVariant, CircleShape)
                 } else {
                     Modifier

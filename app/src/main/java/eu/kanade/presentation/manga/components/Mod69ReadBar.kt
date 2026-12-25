@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +36,8 @@ import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.LocalMod69PureBlack
+import tachiyomi.presentation.core.components.mod69OutlineOnBlack
 import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
@@ -66,7 +69,8 @@ fun Mod69ReadBar(
     val drag = rememberDraggableState { if (it < -6f) onOpenPanel?.invoke() }
 
     Surface(
-        color = scheme.surfaceContainer,
+        color = if (LocalMod69PureBlack.current) Color.Black else scheme.surfaceContainer,
+        border = mod69OutlineOnBlack(),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         shadowElevation = 6.dp,
         modifier = Modifier.draggable(drag, Orientation.Vertical, enabled = onOpenPanel != null),

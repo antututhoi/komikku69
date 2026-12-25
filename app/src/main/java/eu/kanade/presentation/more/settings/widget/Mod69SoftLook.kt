@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -58,7 +59,7 @@ fun Modifier.mod69CardRow(isSoft: Boolean, isFirst: Boolean, isLast: Boolean): M
     this
         .padding(horizontal = 12.dp, vertical = 1.dp)
         .clip(mod69CardShape(isFirst, isLast))
-        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .mod69Fill(MaterialTheme.colorScheme.surfaceContainer, mod69CardShape(isFirst, isLast))
 }
 
 private val iconColors = listOf(
@@ -90,7 +91,7 @@ fun Mod69QuickTile(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier
             .clip(RoundedCornerShape(corner))
-            .background(fill)
+            .mod69Fill(fill, RoundedCornerShape(corner), isPlain = !isOn)
             .toggleable(value = isOn, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = 72.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),

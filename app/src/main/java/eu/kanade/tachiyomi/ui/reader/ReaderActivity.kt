@@ -737,6 +737,16 @@ open class ReaderActivity : BaseActivity() {
         readingModeToast?.cancel()
     }
 
+    // KMK --> 69 mod: the name of this window on its picture in the recent apps
+    private var mod69Strip: View? = null
+
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        val isPicked = readerPreferences.mod69ReaderOwnWindow().get()
+        mod69Strip?.visibility = if (!isTopResumedActivity && isPicked && !isFinishing) View.VISIBLE else View.INVISIBLE
+    }
+    // KMK <--
+
     override fun onPause() {
         lifecycleScope.launchNonCancellable {
             viewModel.updateHistory()
@@ -755,6 +765,9 @@ open class ReaderActivity : BaseActivity() {
      */
     override fun onResume() {
         super.onResume()
+        // KMK -->
+        mod69Strip?.visibility = View.INVISIBLE
+        // KMK <--
         viewModel.restartReadTimer()
 
         // AM (DISCORD) -->
@@ -1389,6 +1402,8 @@ open class ReaderActivity : BaseActivity() {
                 mod69NamedChapter = chapter.id
                 val label = Mod69Windows.chapterLabel(this, chapter.name, chapter.chapter_number.toDouble(), manga.title)
                 lifecycleScope.launch { Mod69Windows.name(this@ReaderActivity, label, manga) }
+                val strip = mod69Strip ?: Mod69Windows.strip(this, label).also { mod69Strip = it }
+                (strip as? android.widget.TextView)?.text = label
             }
         }
         // KMK <--

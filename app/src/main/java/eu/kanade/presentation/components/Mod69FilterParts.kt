@@ -35,6 +35,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.Mod69Switch
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -138,7 +139,7 @@ fun Mod69SwitchGroup(items: List<Pair<String, Preference<Boolean>>>) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .mod69Fill(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
                     .toggleable(value = isOn, role = Role.Switch) { preference.set(it) }
                     .heightIn(min = 52.dp)
                     .padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),

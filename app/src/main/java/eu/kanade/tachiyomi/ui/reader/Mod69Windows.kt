@@ -4,6 +4,14 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.content.getSystemService
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -45,6 +53,37 @@ object Mod69Windows {
         val request = ImageRequest.Builder(activity).data(manga).size(192).allowHardware(false).build()
         val cover = runCatching { activity.imageLoader.execute(request).image?.toBitmap() }.getOrNull() ?: return
         set(activity, label, square(cover))
+    }
+
+    /**
+     * A strip with [label] at the top of [activity]. It is only shown while you leave the window, so it ends up on
+     * the small picture in the recent apps: some phones (Samsung) always write the app's own name there.
+     */
+    fun strip(activity: Activity, label: String): View {
+        val density = activity.resources.displayMetrics.density
+        val pad = (14 * density).toInt()
+        val text = TextView(activity).apply {
+            text = label
+            textSize = 20f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(pad, pad * 2 / 3, pad, pad * 2 / 3)
+            background = GradientDrawable().apply {
+                cornerRadius = 20 * density
+                setColor(0xE6101010.toInt())
+                setStroke(density.toInt().coerceAtLeast(1), 0xFFA6A6A6.toInt())
+            }
+            visibility = View.INVISIBLE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val place = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+        place.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        place.setMargins(pad, (56 * density).toInt(), pad, 0)
+        activity.addContentView(text, place)
+        return text
     }
 
     fun clear(activity: Activity) = set(activity, null, null)

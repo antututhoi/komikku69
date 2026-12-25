@@ -62,6 +62,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
@@ -176,7 +177,11 @@ fun Mod69DownloadList(
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = if (row.isOpen) 0.dp else 2.dp)
                                 .clip(if (row.isOpen) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp) else RoundedCornerShape(20.dp))
-                                .background(if (row.isOpen) MaterialTheme.colorScheme.surfaceContainerHigh else background)
+                                .mod69Fill(
+                                    if (row.isOpen) MaterialTheme.colorScheme.surfaceContainerHigh else background,
+                                    RoundedCornerShape(20.dp),
+                                    isPlain = !row.isOpen && !isDragged,
+                                )
                                 .longPressDraggableHandle(
                                     enabled = !row.isOpen,
                                     onDragStarted = { dragging = true },

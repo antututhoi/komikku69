@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.Mod69ShortOptions
+import tachiyomi.presentation.core.components.mod69Fill
 
 // KMK -->
 class Mod69PageMenuItem(
@@ -160,7 +161,7 @@ private fun MenuTile(item: Mod69PageMenuItem, shape: RoundedCornerShape, modifie
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .clip(shape)
-            .background(scheme.surfaceBright)
+            .mod69Fill(scheme.surfaceBright, shape)
             .clickable(role = Role.Button, onClick = item.onClick)
             .heightIn(min = 60.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),

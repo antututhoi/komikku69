@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -105,6 +108,10 @@ fun Mod69CoverProgress(libraryItem: LibraryItem, content: @Composable () -> Unit
     CompositionLocalProvider(LocalMod69CoverProgress provides progress, content = content)
 }
 
+/** What lies at the bottom of a cover moves up by this, so the bar never touches it. */
+@Composable
+internal fun mod69BarRoom(): Dp = if (LocalMod69CoverProgress.current != null) 5.dp else 0.dp
+
 /** The bar itself, at the bottom of a cover box. Uses the app theme colour. */
 @Composable
 fun BoxScope.Mod69CoverProgressBar(progress: Float?) {
@@ -112,15 +119,18 @@ fun BoxScope.Mod69CoverProgressBar(progress: Float?) {
     Box(
         modifier = Modifier
             .align(Alignment.BottomCenter)
+            // inside the outline of the cover and clear of its round corners
+            .padding(start = 10.dp, end = 10.dp, bottom = 4.dp)
             .fillMaxWidth()
             .height(4.dp)
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.6f)),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(progress)
                 .fillMaxHeight()
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),
         )
     }

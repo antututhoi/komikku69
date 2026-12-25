@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.data.mod69.dict.Mod69Dictionary
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.toast
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
 
@@ -124,7 +125,7 @@ fun Mod69WordCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(colours.surfaceContainerHighest)
+            .mod69Fill(colours.surfaceContainerHighest, RoundedCornerShape(20.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

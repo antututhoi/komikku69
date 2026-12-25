@@ -37,6 +37,7 @@ import androidx.compose.ui.zIndex
 import eu.kanade.presentation.category.visualName
 import tachiyomi.domain.category.model.Category
 import tachiyomi.presentation.core.components.Mod69PillTabs
+import tachiyomi.presentation.core.components.mod69OutlineOnBlack
 
 @Composable
 internal fun LibraryTabs(
@@ -93,6 +94,7 @@ internal fun Mod69CategoryPanel(
             .graphicsLayer { translationY = dragY.coerceAtLeast(0f) },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = mod69OutlineOnBlack(),
         tonalElevation = 3.dp,
         shadowElevation = 8.dp,
     ) {

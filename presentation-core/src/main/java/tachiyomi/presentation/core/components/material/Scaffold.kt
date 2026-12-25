@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.MutableWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -39,7 +40,9 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -107,6 +110,14 @@ import kotlin.math.max
  * properly offset top and bottom bars. If using [Modifier.verticalScroll], apply this modifier to
  * the child of the scroll, and not on the scroll itself.
  */
+// KMK -->
+/**
+ * 69 mod U2: height of the floating bottom bar that lies over this page. The first [Scaffold] below it keeps that
+ * room free at the end of its content.
+ */
+val LocalMod69FloatingBar = compositionLocalOf { 0.dp }
+// KMK <--
+
 @ExperimentalMaterial3Api
 @Composable
 fun Scaffold(
@@ -167,15 +178,17 @@ fun Scaffold(
                 }
             },
             content = { padding ->
-                if (frosted > 0) {
-                    Box(Modifier.hazeSource(state = hazeState)) { content(padding) }
-                } else {
-                    content(padding)
+                CompositionLocalProvider(LocalMod69FloatingBar provides 0.dp) {
+                    if (frosted > 0) {
+                        Box(Modifier.hazeSource(state = hazeState)) { content(padding) }
+                    } else {
+                        content(padding)
+                    }
                 }
             },
             // KMK <--
             snackbar = snackbarHost,
-            contentWindowInsets = remainingWindowInsets,
+            contentWindowInsets = remainingWindowInsets/* KMK --> */.add(WindowInsets(bottom = LocalMod69FloatingBar.current))/* KMK <-- */,
             fab = floatingActionButton,
         )
     }

@@ -516,7 +516,7 @@ private fun Modifier.mod69Option(color: Color?): Modifier {
     return this
         .padding(horizontal = 12.dp, vertical = 2.dp)
         .clip(RoundedCornerShape(corner))
-        .background(fill)
+        .mod69Fill(fill, RoundedCornerShape(corner), isPlain = color == null)
 }
 // KMK <--
 

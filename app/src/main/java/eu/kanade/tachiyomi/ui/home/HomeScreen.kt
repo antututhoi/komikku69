@@ -6,10 +6,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -33,6 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,9 +82,12 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalMod69PureBlack
+import tachiyomi.presentation.core.components.material.LocalMod69FloatingBar
 import tachiyomi.presentation.core.components.material.NavigationBar
 import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.mod69OutlineOnBlack
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -171,14 +180,22 @@ object HomeScreen : Screen() {
                                 val mod69Height by remember {
                                     Injekt.get<UiPreferences>().mod69NavBarHeight()
                                 }.collectAsState()
+                                val mod69BarShape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+                                val mod69Black = LocalMod69PureBlack.current
                                 NavigationBar(
+                                    containerColor = when {
+                                        !mod69Floating -> NavigationBarDefaults.containerColor
+                                        mod69Black -> Color.Black
+                                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                    },
                                     modifier = Modifier
                                         .then(
                                             if (mod69Floating) {
                                                 Modifier
                                                     .navigationBarsPadding()
                                                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+                                                    .shadow(8.dp, mod69BarShape)
+                                                    .then(mod69OutlineOnBlack()?.let { Modifier.border(it, mod69BarShape) } ?: Modifier)
                                             } else {
                                                 Modifier
                                             },
@@ -213,9 +230,20 @@ object HomeScreen : Screen() {
                     },
                     contentWindowInsets = WindowInsets(0),
                 ) { contentPadding ->
+                    // KMK --> 69 mod U2: the page runs on under a floating bar
+                    val mod69Floats by remember { Injekt.get<UiPreferences>().mod69FloatingNavBar() }.collectAsState()
+                    val mod69BarHeight = if (mod69Floats) contentPadding.calculateBottomPadding() else 0.dp
+                    val mod69Direction = LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalMod69FloatingBar provides mod69BarHeight) {
                     Box(
                         modifier = Modifier
-                            .padding(contentPadding)
+                            .padding(
+                                start = contentPadding.calculateStartPadding(mod69Direction),
+                                top = contentPadding.calculateTopPadding(),
+                                end = contentPadding.calculateEndPadding(mod69Direction),
+                                bottom = contentPadding.calculateBottomPadding() - mod69BarHeight,
+                            )
+                            // KMK <--
                             .consumeWindowInsets(contentPadding),
                     ) {
                         AnimatedContent(
@@ -231,6 +259,7 @@ object HomeScreen : Screen() {
                                 it.Content()
                             }
                         }
+                    }
                     }
                 }
             }

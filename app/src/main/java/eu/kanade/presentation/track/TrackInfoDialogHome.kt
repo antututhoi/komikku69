@@ -65,6 +65,7 @@ import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 
@@ -290,7 +291,7 @@ private fun TrackDetailsItem(
         modifier = modifier
             .fillMaxHeight()
             .clip(RoundedCornerShape(16.dp))
-            .background(scheme.surfaceBright)
+            .mod69Fill(scheme.surfaceBright, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(horizontal = 8.dp, vertical = 10.dp),
