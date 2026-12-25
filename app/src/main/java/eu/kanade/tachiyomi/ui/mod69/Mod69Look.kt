@@ -80,10 +80,10 @@ import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 
 // KMK -->
-/** 69 mod: the parts the anime and novel screens share, so they all look alike. */
 /** Room that lists leave at their end, see [Mod69Look.listPadding]. */
 internal val LocalMod69ListEnd = compositionLocalOf { 0.dp }
 
+/** 69 mod: the parts the anime and novel screens share, so they all look alike. */
 internal object Mod69Look {
     val side = 16.dp
     val coverShape = RoundedCornerShape(14.dp)
