@@ -252,3 +252,13 @@ sleep 3
 tapt ^Extensions$
 sleep 6
 shot 1
+=== i3
+host for h in www.mangahere.cc newm.mangahere.cc mangahere.cc www.mangatown.com mangatown.com; do for ip in $(getent ahostsv4 $h | awk '{print $1}' | sort -u); do echo $h $ip; adb shell su 0 iptables -I OUTPUT -d $ip -j DROP; done; done
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 1006 213
+sleep 2
+tapt ^Migrate$
+sleep 4
+shot 1
+host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/resource-id.*bounds/ bounds/' | grep -v 'text=""' | head -40; adb shell cat /sdcard/u.xml | grep -o 'content-desc="[^"]\+"[^>]*bounds="[^"]*"' | sed 's/checkable.*bounds/ bounds/' | head
