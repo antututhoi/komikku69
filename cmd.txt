@@ -476,3 +476,5 @@ sleep 8
 tap 968 2016
 sleep 3
 shot 3
+=== k2
+quit
