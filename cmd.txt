@@ -316,3 +316,18 @@ sleep 7
 host adb shell "input motionevent DOWN 540 1200; input motionevent UP 540 1200; input motionevent DOWN 540 1200; input motionevent UP 540 1200"
 sleep 2
 shot 3
+=== i7
+sh input keyevent HOME
+sh am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity
+sleep 4
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+shot 1
+swipe 540 1700 540 900 400
+sleep 2
+shot 2
+swipe 540 1700 540 900 400
+sleep 2
+shot 3
