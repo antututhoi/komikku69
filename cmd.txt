@@ -55,3 +55,8 @@ shot 4
 tap 972 2230
 sleep 2
 shot 5
+=== e3
+host bash /tmp/setp.sh mod69_entry_look=s:kaisoku mod69_entry_panel=b:true
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+shot 1
