@@ -1,0 +1,162 @@
+# block i2  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:22:28
+! -rw-r--r-- 1 runner runner 132046 Dec 25 16:22 idx.pb
+1778 [b'https://01.apk', b'https://github.com/keiyoushi/extensions/releases/download/0866b9c/tachiyomi-zh.yibenmanhua-v1.6.0.apk']
+mangapill wnload/0a06b5f-1/tachiyomi-en.mangapill-v1.6.1.apk Performing Streamed Install
+Success
+weebcentral oad/9b6656f-1/tachiyomi-en.weebcentral-v1.6.29.apk Performing Streamed Install
+Success
+mangakatana load/9b6656f-0/tachiyomi-en.mangakatana-v1.6.4.apk Performing Streamed Install
+Success
+mangahere wnload/9b6656f-0/tachiyomi-en.mangahere-v1.6.5.apk Performing Streamed Install
+Success
+mangatown wnload/0a06b5f-1/tachiyomi-en.mangatown-v1.6.3.apk Performing Streamed Install
+Success
+mangafreak nload/0a06b5f-1/tachiyomi-en.mangafreak-v1.6.2.apk Performing Streamed Install
+Success
+mangabuddy load/9b6656f-0/tachiyomi-en.mangabuddy-v1.6.46.apk Performing Streamed Install
+Success
+comix /download/9b6656f-0/tachiyomi-en.comix-v1.6.72.apk Performing Streamed Install
+Success
+atsumaru wnload/9b6656f-0/tachiyomi-en.atsumaru-v1.6.31.apk Performing Streamed Install
+Success
+mangakakalot ad/9b6656f-0/tachiyomi-en.mangakakalot-v1.6.33.apk Performing Streamed Install
+Success
+asurascans load/9b6656f-0/tachiyomi-en.asurascans-v1.6.73.apk Performing Streamed Install
+Success
+
+! 
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity }
+
+! 
+! tapt 'Extensions' at 544,369
+[S   ]  540,1421 t='' d='' id=
+[S   ]  540,1421 t='' d='' id=
+[    ]  529,511  t='Installed' d='' id=
+[CL  ]  540,653  t='' d='' id=
+[    ]  325,611  t='Asura Scans' d='' id=
+[    ]  300,659  t='🇺🇸 English' d='' id=
+[    ]  396,659  t='•' d='' id=
+[    ]  460,659  t='1.6.73' d='' id=
+[    ]  603,659  t='@Keiyoushi' d='' id=
+[    ]  707,659  t='•' d='' id=
+[    ]  307,701  t='ORPHANED' d='' id=
+[C   ]  944,655  t='' d='' id=
+[    ]  943,654  t='' d='Settings' id=
+[CL  ]  540,842  t='' d='' id=
+[    ]  302,800  t='Atsumaru' d='' id=
+[    ]  300,848  t='🇺🇸 English' d='' id=
+[    ]  396,848  t='•' d='' id=
+[    ]  460,848  t='1.6.31' d='' id=
+[    ]  603,848  t='@Keiyoushi' d='' id=
+[    ]  707,848  t='•' d='' id=
+[    ]  307,890  t='ORPHANED' d='' id=
+[C   ]  944,844  t='' d='' id=
+[    ]  943,843  t='' d='Settings' id=
+[CL  ]  540,1031 t='' d='' id=
+[    ]  274,989  t='Comix' d='' id=
+[    ]  300,1037 t='🇺🇸 English' d='' id=
+[    ]  396,1037 t='•' d='' id=
+[    ]  460,1037 t='1.6.72' d='' id=
+[    ]  603,1037 t='@Keiyoushi' d='' id=
+[    ]  707,1037 t='•' d='' id=
+[    ]  307,1079 t='ORPHANED' d='' id=
+[C   ]  944,1033 t='' d='' id=
+[    ]  943,1032 t='' d='Settings' id=
+[CL  ]  540,1215 t='' d='' id=
+[    ]  310,1194 t='MangaDex' d='' id=
+[    ]  283,1242 t='🇺🇳 Multi' d='' id=
+[    ]  363,1242 t='•' d='' id=
+[    ]  418,1242 t='1.6.8' d='' id=
+[    ]  552,1242 t='@Keiyoushi' d='' id=
+[    ]  656,1242 t='•' d='' id=
+[    ]  760,1242 t='ORPHANED' d='' id=
+[C   ]  944,1216 t='' d='' id=
+[    ]  943,1215 t='' d='Settings' id=
+[CL  ]  540,1393 t='' d='' id=
+[    ]  320,1372 t='Mangafreak' d='' id=
+[    ]  300,1420 t='🇺🇸 English' d='' id=
+[    ]  396,1420 t='•' d='' id=
+[    ]  451,1420 t='1.6.2' d='' id=
+[    ]  585,1420 t='@Keiyoushi' d='' id=
+[    ]  689,1420 t='•' d='' id=
+[    ]  793,1420 t='ORPHANED' d='' id=
+[C   ]  944,1394 t='' d='' id=
+[    ]  943,1393 t='' d='Settings' id=
+[CL  ]  540,1571 t='' d='' id=
+[    ]  314,1550 t='Mangahere' d='' id=
+[    ]  300,1598 t='🇺🇸 English' d='' id=
+[    ]  396,1598 t='•' d='' id=
+[    ]  451,1598 t='1.6.5' d='' id=
+[    ]  585,1598 t='@Keiyoushi' d='' id=
+[    ]  689,1598 t='•' d='' id=
+[    ]  793,1598 t='ORPHANED' d='' id=
+[C   ]  944,1572 t='' d='' id=
+[    ]  943,1571 t='' d='Settings' id=
+[CL  ]  540,1754 t='' d='' id=
+[    ]  290,1712 t='MangaK' d='' id=
+[    ]  300,1760 t='🇺🇸 English' d='' id=
+[    ]  396,1760 t='•' d='' id=
+[    ]  460,1760 t='1.6.46' d='' id=
+[    ]  603,1760 t='@Keiyoushi' d='' id=
+[    ]  707,1760 t='•' d='' id=
+[    ]  307,1802 t='ORPHANED' d='' id=
+[C   ]  944,1756 t='' d='' id=
+[    ]  943,1755 t='' d='Settings' id=
+[CL  ]  540,1943 t='' d='' id=
+[    ]  339,1901 t='Mangakakalot' d='' id=
+[    ]  300,1949 t='🇺🇸 English' d='' id=
+[    ]  396,1949 t='•' d='' id=
+[    ]  460,1949 t='1.6.33' d='' id=
+[    ]  603,1949 t='@Keiyoushi' d='' id=
+[    ]  707,1949 t='•' d='' id=
+[    ]  307,1991 t='ORPHANED' d='' id=
+[C   ]  944,1945 t='' d='' id=
+[    ]  943,1944 t='' d='Settings' id=
+[CL  ]  540,2127 t='' d='' id=
+[    ]  337,2106 t='MangaKatana' d='' id=
+[    ]  300,2135 t='🇺🇸 English' d='' id=
+[    ]  396,2135 t='•' d='' id=
+[    ]  451,2135 t='1.6.4' d='' id=
+[    ]  585,2135 t='@Keiyoushi' d='' id=
+[    ]  689,2135 t='•' d='' id=
+[    ]  793,2135 t='ORPHANED' d='' id=
+[C   ]  944,2101 t='' d='' id=
+[    ]  943,2116 t='' d='Settings' id=
+[CL  ]  540,2305 t='' d='' id=
+[    ]  300,2334 t='🇺🇸 English' d='' id=
+[    ]  396,2334 t='•' d='' id=
+[    ]  451,2334 t='1.6.1' d='' id=
+[    ]  585,2334 t='@Keiyoushi' d='' id=
+[    ]  689,2334 t='•' d='' id=
+[    ]  793,2334 t='ORPHANED' d='' id=
+[C   ]  944,2342 t='' d='' id=
+[    ]  943,2326 t='' d='Settings' id=
+[CL  ]  540,2397 t='' d='' id=
+[C   ]  136,370  t='' d='' id=
+[    ]  136,369  t='Sources' d='' id=
+[C   ]  329,370  t='' d='' id=
+[    ]  329,369  t='Feed' d='' id=
+[    ]  544,369  t='Extensions' d='' id=
+[C   ]  782,370  t='' d='' id=
+[    ]  782,369  t='Migrate' d='' id=
+[    ]  138,212  t='Browse' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Search' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Toggle NSFW only' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  142,2227 t='' d='' id=
+[    ]  142,2274 t='Library' d='' id=
+[    ]  141,2200 t='' d='Library' id=
+[C   ]  341,2227 t='' d='' id=
+[    ]  341,2274 t='Updates' d='' id=
+[    ]  341,2200 t='' d='Updates' id=
+[C   ]  540,2227 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  540,2200 t='' d='History' id=
+[    ]  739,2274 t='Browse' d='' id=
+[    ]  739,2200 t='' d='Browse' id=
+[C   ]  938,2227 t='' d='' id=
+[    ]  938,2274 t='More' d='' id=
+[    ]  938,2200 t='' d='More' id=
