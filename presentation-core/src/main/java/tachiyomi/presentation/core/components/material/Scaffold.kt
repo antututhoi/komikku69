@@ -64,6 +64,14 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import kotlin.math.max
 
+// KMK -->
+/**
+ * 69 mod U2: height of the floating bottom bar that lies over this page. The first [Scaffold] below it keeps that
+ * room free at the end of its content.
+ */
+val LocalMod69FloatingBar = compositionLocalOf { 0.dp }
+// KMK <--
+
 /**
  * <a href="https://material.io/design/layout/understanding-layout.html" class="external" target="_blank">Material Design layout</a>.
  *
@@ -110,14 +118,6 @@ import kotlin.math.max
  * properly offset top and bottom bars. If using [Modifier.verticalScroll], apply this modifier to
  * the child of the scroll, and not on the scroll itself.
  */
-// KMK -->
-/**
- * 69 mod U2: height of the floating bottom bar that lies over this page. The first [Scaffold] below it keeps that
- * room free at the end of its content.
- */
-val LocalMod69FloatingBar = compositionLocalOf { 0.dp }
-// KMK <--
-
 @ExperimentalMaterial3Api
 @Composable
 fun Scaffold(
