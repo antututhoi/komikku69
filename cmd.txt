@@ -297,3 +297,22 @@ sleep 8
 shot 4
 sleep 12
 shot 5
+=== i6
+sh input keyevent HOME
+host bash /tmp/setp.sh mod69_reader_own_window=b:false pref_default_reading_mode_key=i:2 mod69_touch_functions="s:s3.double.1=invert"
+sleep 3
+tap 972 2230
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+shot 1
+swipe 540 1700 540 900 400
+sleep 2
+shot 2
+host adb shell "su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity --el manga 23 --el chapter 1709" | tail -1
+sleep 7
+host adb shell "input motionevent DOWN 540 1200; input motionevent UP 540 1200; input motionevent DOWN 540 1200; input motionevent UP 540 1200"
+sleep 2
+shot 3
