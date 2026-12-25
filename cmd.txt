@@ -262,3 +262,16 @@ tapt ^Migrate$
 sleep 4
 shot 1
 host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/resource-id.*bounds/ bounds/' | grep -v 'text=""' | head -40; adb shell cat /sdcard/u.xml | grep -o 'content-desc="[^"]\+"[^>]*bounds="[^"]*"' | sed 's/checkable.*bounds/ bounds/' | head
+=== i4
+tap 860 2220
+sleep 3
+shot 1
+sleep 3
+shot 2
+sleep 5
+shot 3
+sleep 12
+shot 4
+sleep 15
+shot 5
+host adb shell su 0 cat /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml | grep -A1 'migration_\(sources\|prior\|deep\)' | head
