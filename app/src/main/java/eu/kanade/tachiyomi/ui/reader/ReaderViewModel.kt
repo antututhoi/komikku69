@@ -1242,10 +1242,6 @@ class ReaderViewModel @JvmOverloads constructor(
         mutableState.update { it.copy(brightnessOverlayValue = value) }
     }
 
-    /**
-     * Saves the image of the selected page on the pictures directory and notifies the UI of the result.
-     * There's also a notification to allow sharing the image somewhere else or deleting it.
-     */
     // KMK -->
     /** 69 mod: runs [block] as if [dialog] was still open; the save functions read their page from it. */
     fun mod69WithDialog(dialog: Dialog?, block: () -> Unit) {
@@ -1259,6 +1255,10 @@ class ReaderViewModel @JvmOverloads constructor(
     }
     // KMK <--
 
+    /**
+     * Saves the image of the selected page on the pictures directory and notifies the UI of the result.
+     * There's also a notification to allow sharing the image somewhere else or deleting it.
+     */
     fun saveImage(useExtraPage: Boolean) {
         // SY -->
         val page = if (useExtraPage) {

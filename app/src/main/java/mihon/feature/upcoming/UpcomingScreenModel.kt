@@ -58,15 +58,15 @@ class UpcomingScreenModel(
         screenModelScope.launch {
             // 69 mod U4
             mod69HiddenMangaIds(mod69Hidden).collectLatest { hidden ->
-            val updatingItems = getUpcomingManga.updatingMangas().filterNot { it.id in hidden }.toUpcomingUIModels()
-            mutableState.update { state ->
-                state.copy(
-                    isLoadingUpdating = false,
-                    updatingItems = updatingItems,
-                    updatingEvents = updatingItems.toEvents(),
-                    updatingHeaderIndexes = updatingItems.getHeaderIndexes(),
-                )
-            }
+                val updatingItems = getUpcomingManga.updatingMangas().filterNot { it.id in hidden }.toUpcomingUIModels()
+                mutableState.update { state ->
+                    state.copy(
+                        isLoadingUpdating = false,
+                        updatingItems = updatingItems,
+                        updatingEvents = updatingItems.toEvents(),
+                        updatingHeaderIndexes = updatingItems.getHeaderIndexes(),
+                    )
+                }
             }
         }
         // KMK <--
