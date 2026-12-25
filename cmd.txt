@@ -446,3 +446,5 @@ shot 4
 swipe 300 1200 800 1200 300
 sleep 2
 shot 5
+=== d3
+quit
