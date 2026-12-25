@@ -302,6 +302,7 @@ object SettingsReaderScreen : SearchableSettings {
                         "cube" to stringResource(KMR.strings.mod69_turn_cube),
                         "zoom" to stringResource(KMR.strings.mod69_turn_zoom),
                         "flip" to stringResource(KMR.strings.mod69_turn_flip),
+                        "curl" to stringResource(KMR.strings.mod69_turn_curl),
                     ),
                     title = stringResource(KMR.strings.mod69_page_turn),
                 ),
@@ -547,6 +548,14 @@ object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.cropBorders,
                     title = stringResource(MR.strings.pref_crop_borders),
                 ),
+                // KMK -->
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.mod69CropOffset(),
+                    entries = persistentMapOf(0 to "0 %", 1 to "1 %", 2 to "2 %", 3 to "3 %", 5 to "5 %", 8 to "8 %"),
+                    title = stringResource(KMR.strings.mod69_crop_offset),
+                    subtitle = stringResource(KMR.strings.mod69_crop_offset_summary),
+                ),
+                // KMK <--
                 // SY -->
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.pageTransitionsPager,
@@ -795,6 +804,11 @@ object SettingsReaderScreen : SearchableSettings {
                     subtitle = stringResource(MR.strings.pref_create_folder_per_manga_summary),
                 ),
                 // KMK --> 69 mod D1: where saved pages go
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.mod69SaveAsk(),
+                    title = stringResource(KMR.strings.mod69_save_ask),
+                    subtitle = stringResource(KMR.strings.mod69_save_ask_summary),
+                ),
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(KMR.strings.mod69_save_folder),
                 ) {

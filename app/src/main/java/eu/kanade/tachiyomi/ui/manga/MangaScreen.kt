@@ -118,6 +118,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -284,6 +285,21 @@ class MangaScreen(
                 onNumber = screenModel::mod69DownloadNext,
                 onGroup = screenModel::mod69DownloadGroup,
                 onDismissRequest = { mod69DownloadAsk = null },
+            )
+        }
+        // 69 mod D5
+        val mod69ToAsk by remember {
+            Injekt.get<tachiyomi.domain.download.service.DownloadPreferences>().mod69RemovedToAsk()
+        }.collectAsState()
+        val mod69Removed = remember(mod69ToAsk, successState.chapters) {
+            if (mod69ToAsk.isEmpty()) emptyList() else successState.chapters.map { it.chapter }.filter { it.id.toString() in mod69ToAsk }
+        }
+        var mod69AskLater by remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (mod69Removed.isNotEmpty() && !mod69AskLater) {
+            eu.kanade.presentation.manga.components.Mod69RemovedChaptersDialog(
+                chapters = mod69Removed,
+                onAnswer = { keep -> screenModel.mod69AnswerRemoved(mod69Removed, keep) },
+                onDismissRequest = { mod69AskLater = true },
             )
         }
         val coverRatio = remember { mutableFloatStateOf(1f) }

@@ -51,8 +51,16 @@ object Mod69PageAdjust {
         preferences.mod69ManualCrop().set((others + own).joinToString(";"))
     }
 
+    /** True when the borders are cut here (leaving a margin) and not by the picture view. */
+    val cropsHere get() = preferences.mod69CropOffset().get() > 0
+
     /** Applies the crop and the rotation. Moving pictures are left alone. */
-    fun apply(page: ReaderPage, source: BufferedSource): BufferedSource {
+    fun apply(page: ReaderPage, original: BufferedSource, autoCrop: Boolean = false): BufferedSource {
+        val source = if (autoCrop && cropsHere && !ImageUtil.isAnimatedAndSupported(original)) {
+            cropBorders(original, preferences.mod69CropOffset().get()) ?: original
+        } else {
+            original
+        }
         val crop = page.chapter.chapter.manga_id?.let(::cropOf) ?: listOf(0, 0, 0, 0)
         val degrees = turns[key(page)]?.degrees ?: 0
         if ((degrees == 0 && crop.all { it == 0 }) || ImageUtil.isAnimatedAndSupported(source)) return source
@@ -60,7 +68,68 @@ object Mod69PageAdjust {
         return if (degrees != 0) ImageUtil.rotateImage(cropped, degrees.toFloat()) else cropped
     }
 
+    /** Cuts even borders of any colour, but leaves [margin] percent of the page around what was found. */
+    private fun cropBorders(source: BufferedSource, margin: Int): BufferedSource? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeStream(source.peek().inputStream(), null, bounds)
+        val sample = Integer.highestOneBit((maxOf(bounds.outWidth, bounds.outHeight) / 700).coerceAtLeast(1))
+        val small = BitmapFactory.decodeStream(
+            source.peek().inputStream(),
+            null,
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            },
+        ) ?: return null
+        val w = small.width
+        val h = small.height
+        val light = IntArray(w * h)
+        small.getPixels(light, 0, w, 0, 0, w, h)
+        small.recycle()
+        for (i in light.indices) {
+            val p = light[i]
+            light[i] = ((p shr 16 and 255) * 299 + (p shr 8 and 255) * 587 + (p and 255) * 114) / 1000
+        }
+
+        /** How many lines from this side are nothing but border. */
+        fun border(lines: Int, length: Int, at: (line: Int, i: Int) -> Int): Int {
+            val outer = IntArray(length) { light[at(0, it)] }.apply { sort() }
+            val colour = outer[length / 2]
+            val allowed = length / 150
+            for (line in 0 until lines) {
+                var other = 0
+                for (i in 0 until length) if (kotlin.math.abs(light[at(line, i)] - colour) > 40 && ++other > allowed) return line
+            }
+            return lines
+        }
+        val left = border(w, h) { x, y -> y * w + x }
+        val top = border(h, w) { y, x -> y * w + x }
+        // an empty page stays as it is
+        if (left >= w || top >= h) return null
+        val right = border(w, h) { x, y -> y * w + (w - 1 - x) }
+        val bottom = border(h, w) { y, x -> (h - 1 - y) * w + x }
+        val keep = maxOf(w, h) * margin / 100
+
+        /** In real pixels, never less than nothing. */
+        fun cut(found: Int, size: Int, small: Int) = ((found - keep).coerceAtLeast(0).toLong() * size / small).toInt()
+        val rect = Rect(
+            cut(left, bounds.outWidth, w),
+            cut(top, bounds.outHeight, h),
+            bounds.outWidth - cut(right, bounds.outWidth, w),
+            bounds.outHeight - cut(bottom, bounds.outHeight, h),
+        )
+        if (rect.width() < bounds.outWidth / 10 || rect.height() < bounds.outHeight / 10) return null
+        if (rect.width() == bounds.outWidth && rect.height() == bounds.outHeight) return null
+        cutOut(source) { _, _ -> rect }
+    }.getOrNull()
+
     private fun cropPicture(source: BufferedSource, crop: List<Int>): BufferedSource? = runCatching {
+        cutOut(source) { w, h ->
+            Rect(w * crop[0] / 100, h * crop[1] / 100, w - w * crop[2] / 100, h - h * crop[3] / 100)
+        }
+    }.getOrNull()
+
+    private fun cutOut(source: BufferedSource, part: (w: Int, h: Int) -> Rect): BufferedSource? {
         val input = source.peek().inputStream()
         val decoder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             BitmapRegionDecoder.newInstance(input)
@@ -68,13 +137,10 @@ object Mod69PageAdjust {
             @Suppress("DEPRECATION")
             BitmapRegionDecoder.newInstance(input, false)
         } ?: return null
-        val w = decoder.width
-        val h = decoder.height
-        val rect = Rect(w * crop[0] / 100, h * crop[1] / 100, w - w * crop[2] / 100, h - h * crop[3] / 100)
-        val part = decoder.decodeRegion(rect, null)
+        val picture = decoder.decodeRegion(part(decoder.width, decoder.height), null)
         decoder.recycle()
-        Buffer().also { part.compress(Bitmap.CompressFormat.JPEG, 97, it.outputStream()) }
-    }.getOrNull()
+        return Buffer().also { picture.compress(Bitmap.CompressFormat.JPEG, 97, it.outputStream()) }
+    }
 
     // ---- automatic correction
     /** Scale and offset for red, green and blue, or null to leave the page as it is. */

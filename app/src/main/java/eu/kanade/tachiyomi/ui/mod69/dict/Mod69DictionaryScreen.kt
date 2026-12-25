@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
@@ -85,6 +87,7 @@ class Mod69DictionaryScreen : Screen() {
         val hasWords = dictionaries?.any { it.isOn && it.terms > 0 }
         val voice = rememberMod69Voice()
         val anki = rememberMod69AnkiButton()
+        val scan = rememberMod69Scan { navigator.push(Mod69ScanScreen(it)) }
         var query by rememberSaveable { mutableStateOf("") }
         var results by remember { mutableStateOf<List<Mod69Dictionary.Entry>?>(null) }
 
@@ -109,6 +112,16 @@ class Mod69DictionaryScreen : Screen() {
                     actions = {
                         AppBarActions(
                             persistentListOf(
+                                AppBar.Action(
+                                    title = stringResource(KMR.strings.mod69_scan_camera),
+                                    icon = Icons.Outlined.PhotoCamera,
+                                    onClick = scan.takePhoto,
+                                ),
+                                AppBar.Action(
+                                    title = stringResource(KMR.strings.mod69_scan_picture),
+                                    icon = Icons.Outlined.Image,
+                                    onClick = scan.pickPicture,
+                                ),
                                 AppBar.Action(
                                     title = stringResource(KMR.strings.mod69_dict_settings),
                                     icon = Icons.Outlined.Settings,

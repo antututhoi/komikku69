@@ -214,7 +214,7 @@ class WebtoonPageHolder(
             val (source, isAnimated) = withIOContext {
                 val source = streamFn().use { process(Buffer().readFrom(it)) }
                     // KMK --> 69 mod P8
-                    .let { source -> page?.let { Mod69PageAdjust.apply(it, source) } ?: source }
+                    .let { source -> page?.let { Mod69PageAdjust.apply(it, source, mod69Crops) } ?: source }
                 levels = Mod69PageAdjust.levels(source)
                 // KMK <--
                 val isAnimated = ImageUtil.isAnimatedAndSupported(source)
@@ -231,9 +231,9 @@ class WebtoonPageHolder(
                         } else {
                             SubsamplingScaleImageView.SCALE_TYPE_FIT_WIDTH
                         },
-                        cropBorders =
-                        (viewer.config.imageCropBorders && viewer.isContinuous) ||
-                            (viewer.config.continuousCropBorders && !viewer.isContinuous),
+                        // KMK -->
+                        cropBorders = mod69Crops && !Mod69PageAdjust.cropsHere,
+                        // KMK <--
                     ),
                 )
                 // KMK -->
@@ -358,4 +358,10 @@ class WebtoonPageHolder(
             errorLayout = null
         }
     }
+
+    // KMK -->
+    private val mod69Crops
+        get() = (viewer.config.imageCropBorders && viewer.isContinuous) ||
+            (viewer.config.continuousCropBorders && !viewer.isContinuous)
+    // KMK <--
 }

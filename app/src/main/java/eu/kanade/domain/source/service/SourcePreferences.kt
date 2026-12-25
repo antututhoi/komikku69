@@ -77,6 +77,9 @@ class SourcePreferences(
     /** SR-5: saved sets of switched-on sources, as JSON {"name": [source ids]}. */
     fun mod69SourcePresets() = preferenceStore.getString("mod69_source_presets", "{}")
 
+    /** Order of the sources to pick from in migrate: "name", "count" (most entries first) or "lang". */
+    fun mod69MigrateSourceOrder() = preferenceStore.getString("mod69_migrate_source_order", "name")
+
     fun mod69AutoUpdateExtensions() = preferenceStore.getBoolean("mod69_auto_update_extensions", false)
     // KMK <--
 

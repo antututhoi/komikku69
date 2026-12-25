@@ -569,6 +569,13 @@ class Mod69Picture(
                         side(Offset(r.left, r.top + near * t), Offset(edge, r.top), Offset(edge, r.bottom), Offset(r.left, r.bottom - near * t), old)
                         side(Offset(edge, r.top), Offset(r.right, r.top + near * (1 - t)), Offset(r.right, r.bottom - near * (1 - t)), Offset(edge, r.bottom), new)
                     }
+                    "curl" -> {
+                        page(r, c, new)
+                        val fold = r.right - r.width * t
+                        clipRect(r.left, r.top, fold, r.bottom) { page(r, c, old) }
+                        val edge = (fold - r.width * t).coerceAtLeast(r.left)
+                        drawRect(c.line, Offset(edge, r.top), Size((fold - edge).coerceAtLeast(0f), r.height))
+                    }
                     "flip" -> {
                         val turn = abs(1f - 2f * t).coerceAtLeast(0.06f)
                         val w = r.width * turn

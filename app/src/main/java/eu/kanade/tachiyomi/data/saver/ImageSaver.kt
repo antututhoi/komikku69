@@ -30,6 +30,12 @@ import java.time.Instant
 class ImageSaver(
     val context: Context,
 ) {
+    // KMK -->
+    companion object {
+        /** 69 mod D1: folder for the next saved page only. */
+        val mod69OnceFolder = java.util.concurrent.atomic.AtomicReference<String?>(null)
+    }
+    // KMK <--
 
     fun save(image: Image): Uri {
         val data = image.data
@@ -41,6 +47,11 @@ class ImageSaver(
         val mod69Folder = runCatching {
             uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69SaveFolder().get()
         }.getOrDefault("")
+        // "ask every time": the folder you just picked, for this one picture
+        val mod69Picked = mod69OnceFolder.getAndSet(null)
+        if (mod69Picked != null && image.location is Location.Pictures) {
+            return mod69SaveToFolder(mod69Picked, (image.location as Location.Pictures).relativePath, filename, data)
+        }
         if (mod69Folder.isNotBlank() && image.location is Location.Pictures) {
             runCatching {
                 return mod69SaveToFolder(mod69Folder, (image.location as Location.Pictures).relativePath, filename, data)

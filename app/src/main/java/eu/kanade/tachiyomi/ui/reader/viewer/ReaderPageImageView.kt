@@ -92,6 +92,15 @@ open class ReaderPageImageView @JvmOverloads constructor(
         pageView?.scaleY = if (flipped) -1f else 1f
     }
 
+    /** Where the picture is on this view, without the empty space around it. */
+    fun mod69PictureBox(): android.graphics.RectF? {
+        val view = pageView as? SubsamplingScaleImageView ?: return null
+        if (!view.isReady) return null
+        val start = view.sourceToViewCoord(0f, 0f) ?: return null
+        val end = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat()) ?: return null
+        return android.graphics.RectF(start.x, start.y, end.x, end.y)
+    }
+
     // a zoomed page that only moves sideways or only up and down
     private var mod69Down: PointF? = null
 

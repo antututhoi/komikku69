@@ -2043,6 +2043,23 @@ class MangaScreenModel(
         data object FullCover : Dialog
     }
 
+    // KMK -->
+    /** 69 mod D5: your answer about downloaded chapters the source removed. */
+    fun mod69AnswerRemoved(chapters: List<Chapter>, keep: Boolean) {
+        val prefs = Injekt.get<tachiyomi.domain.download.service.DownloadPreferences>()
+        val ids = chapters.map { it.id.toString() }.toSet()
+        prefs.mod69RemovedToAsk().set(prefs.mod69RemovedToAsk().get() - ids)
+        if (keep) {
+            prefs.mod69RemovedKept().set(prefs.mod69RemovedKept().get() + ids)
+            return
+        }
+        deleteChapters(chapters)
+        screenModelScope.launchNonCancellable {
+            Injekt.get<tachiyomi.domain.chapter.repository.ChapterRepository>().removeChaptersWithIds(chapters.map { it.id })
+        }
+    }
+    // KMK <--
+
     fun dismissDialog() {
         updateSuccessState { it.copy(dialog = null) }
     }

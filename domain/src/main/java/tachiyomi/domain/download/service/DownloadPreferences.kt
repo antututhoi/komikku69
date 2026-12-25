@@ -81,6 +81,12 @@ class DownloadPreferences(
     /** D5: downloaded chapters that the source removed: "keep" (stay in the list, readable) or "delete". */
     fun mod69RemovedChapters() = preferenceStore.getString("mod69_removed_chapters", "keep")
 
+    /** "ask": ids of downloaded chapters the source removed and you were not asked about yet. */
+    fun mod69RemovedToAsk() = preferenceStore.getStringSet("mod69_removed_to_ask", emptySet())
+
+    /** "ask": ids of the ones you decided to keep. */
+    fun mod69RemovedKept() = preferenceStore.getStringSet("mod69_removed_kept", emptySet())
+
     /** WebP quality 1..100. */
     fun mod69PageWebpQuality(): Int = mod69PageWebpQualityText().get().trim().toIntOrNull()?.coerceIn(1, 100) ?: 80
     // KMK <--

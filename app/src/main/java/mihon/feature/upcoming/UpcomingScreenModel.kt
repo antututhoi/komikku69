@@ -5,6 +5,7 @@ import androidx.compose.ui.util.fastMapIndexedNotNull
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import eu.kanade.core.util.insertSeparatorsReversed
+import eu.kanade.tachiyomi.ui.updates.mod69HiddenMangaIds
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -13,11 +14,13 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.domain.upcoming.interactor.GetUpcomingManga
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.updates.service.UpdatesPreferences
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.LocalDate
@@ -28,11 +31,16 @@ class UpcomingScreenModel(
 ) : StateScreenModel<UpcomingScreenModel.State>(State()) {
     // KMK -->
     private val libraryPreferences: LibraryPreferences = Injekt.get()
+    private val mod69Hidden = Injekt.get<UpdatesPreferences>().mod69UpcomingHiddenCategories()
     // KMK <--
 
     init {
         screenModelScope.launch {
-            getUpcomingManga.subscribe().collectLatest {
+            // KMK --> 69 mod U4: without the hidden categories
+            combine(getUpcomingManga.subscribe(), mod69HiddenMangaIds(mod69Hidden)) { all, hidden ->
+                all.filterNot { it.id in hidden }
+            }.collectLatest {
+                // KMK <--
                 mutableState.update { state ->
                     val upcomingItems = it.toUpcomingUIModels()
                     state.copy(
@@ -48,14 +56,17 @@ class UpcomingScreenModel(
         }
         // KMK -->
         screenModelScope.launch {
+            // 69 mod U4
+            mod69HiddenMangaIds(mod69Hidden).collectLatest { hidden ->
+            val updatingItems = getUpcomingManga.updatingMangas().filterNot { it.id in hidden }.toUpcomingUIModels()
             mutableState.update { state ->
-                val updatingItems = getUpcomingManga.updatingMangas().toUpcomingUIModels()
                 state.copy(
                     isLoadingUpdating = false,
                     updatingItems = updatingItems,
                     updatingEvents = updatingItems.toEvents(),
                     updatingHeaderIndexes = updatingItems.getHeaderIndexes(),
                 )
+            }
             }
         }
         // KMK <--

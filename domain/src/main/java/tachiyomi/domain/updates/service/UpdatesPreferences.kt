@@ -43,6 +43,9 @@ class UpdatesPreferences(
     )
 
     /** U4: category ids whose entries are hidden in Updates. */
+    /** Same for the Upcoming calendar. */
+    fun mod69UpcomingHiddenCategories() = preferenceStore.getStringSet("mod69_upcoming_hidden_categories", emptySet())
+
     fun mod69HiddenCategories() = preferenceStore.getStringSet("mod69_updates_hidden_categories", emptySet())
 
     /** VIS-11: one simple row per title, a row of covers, and quick filters. */

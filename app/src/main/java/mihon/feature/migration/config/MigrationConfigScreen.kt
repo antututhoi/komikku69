@@ -17,9 +17,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Deselect
 import androidx.compose.material.icons.outlined.DragHandle
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -41,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.times
 import androidx.compose.ui.util.fastForEachIndexed
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -57,6 +60,9 @@ import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
 import eu.kanade.presentation.more.settings.widget.mod69CardShape
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.mod69.Mod69Dot
+import eu.kanade.tachiyomi.ui.mod69.Mod69Line
+import eu.kanade.tachiyomi.ui.mod69.Mod69Sheet
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.update
@@ -66,6 +72,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
@@ -79,6 +86,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.FlagEmoji
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -156,6 +164,35 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
         }
 
         val lazyListState = rememberLazyListState()
+        // KMK --> 69 mod L1
+        var mod69OrderOpen by remember { mutableStateOf(false) }
+        if (mod69OrderOpen) {
+            val order by screenModel.sourcePreferences.mod69MigrateSourceOrder().collectAsState()
+            Mod69Sheet(
+                title = stringResource(KMR.strings.mod69_source_order),
+                subtitle = stringResource(KMR.strings.mod69_source_order_summary),
+                onDismissRequest = { mod69OrderOpen = false },
+            ) {
+                listOf(
+                    Triple("name", KMR.strings.mod69_source_order_name, Icons.Outlined.SortByAlpha),
+                    Triple("count", KMR.strings.mod69_source_order_count, Icons.Outlined.CollectionsBookmark),
+                    Triple("lang", KMR.strings.mod69_source_order_lang, Icons.Outlined.Language),
+                ).forEachIndexed { i, (key, name, icon) ->
+                    Mod69Line(
+                        isFirst = i == 0,
+                        isLast = i == 2,
+                        title = stringResource(name),
+                        isMarked = key == order,
+                        start = { Mod69Dot(icon, isStrong = key == order) },
+                        onClick = {
+                            screenModel.mod69SetOrder(key)
+                            mod69OrderOpen = false
+                        },
+                    )
+                }
+            }
+        }
+        // KMK <--
         Scaffold(
             topBar = {
                 AppBar(
@@ -175,6 +212,13 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                                     icon = Icons.Outlined.Deselect,
                                     onClick = { screenModel.toggleSelection(ScreenModel.SelectionConfig.None) },
                                 ),
+                                // KMK --> 69 mod L1
+                                AppBar.Action(
+                                    title = stringResource(KMR.strings.mod69_source_order),
+                                    icon = Icons.AutoMirrored.Outlined.Sort,
+                                    onClick = { mod69OrderOpen = true },
+                                ),
+                                // KMK <--
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.migrationConfigScreen_selectEnabledLabel),
                                     onClick = { screenModel.toggleSelection(ScreenModel.SelectionConfig.Enabled) },
@@ -407,13 +451,35 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                 // KMK -->
                 // { !it.isSelected },
                 { includedSources[it.source.id] ?: Int.MAX_VALUE },
+                { source ->
+                    when (mod69Order.get()) {
+                        "count" -> "%09d".format(999_999_999 - (mod69Counts[source.id] ?: 0))
+                        "lang" -> source.shortLanguage
+                        else -> ""
+                    }
+                },
                 // KMK <--
                 { with(it) { "$name ($shortLanguage)" } },
             )
         }
 
+        // KMK --> 69 mod L1
+        private val mod69Order = sourcePreferences.mod69MigrateSourceOrder()
+
+        /** Entries of your library per source. */
+        private var mod69Counts = emptyMap<Long, Int>()
+
+        /** Puts the chosen sources in this order too; you can still drag them afterwards. */
+        fun mod69SetOrder(key: String) {
+            mod69Order.set(key)
+            updateSources { it.sortedWith(sourcesComparator(emptyMap())) }
+        }
+
         init {
             screenModelScope.launchIO {
+                // KMK -->
+                mod69Counts = Injekt.get<GetLibraryManga>().await().distinctBy { it.manga.id }.groupingBy { it.manga.source }.eachCount()
+                // KMK <--
                 initSources()
                 mutableState.update { it.copy(isLoading = false) }
             }

@@ -135,6 +135,19 @@ internal fun Mod69QuickPage(
         }
         Mod69SwitchTile(Icons.Outlined.Brightness6, MR.strings.pref_custom_brightness, prefs.customBrightness)
     }
+    val isCropping by crop.collectAsState()
+    if (isCropping) {
+        val offset by prefs.mod69CropOffset().collectAsState()
+        SliderItem(
+            value = offset,
+            valueRange = 0..10,
+            steps = 0,
+            valueString = "$offset %",
+            label = stringResource(KMR.strings.mod69_crop_offset),
+            onChange = { prefs.mod69CropOffset().set(it) },
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
     val customBrightness by prefs.customBrightness.collectAsState()
     if (customBrightness) {
         val brightness by prefs.customBrightnessValue.collectAsState()

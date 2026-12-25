@@ -597,7 +597,9 @@ open class ReaderActivity : BaseActivity() {
                                 permissionRequester.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                             } else {
                                 // KMK <--
-                                viewModel.saveImage(extra)
+                                // KMK -->
+                                mod69Save { viewModel.saveImage(extra) }
+                                // KMK <--
                             }
                         },
                         onShareCombined = viewModel::shareImages,
@@ -607,7 +609,9 @@ open class ReaderActivity : BaseActivity() {
                                 permissionRequester.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                             } else {
                                 // KMK <--
-                                viewModel.saveImages()
+                                // KMK -->
+                                mod69Save { viewModel.saveImages() }
+                                // KMK <--
                             }
                         },
                         hasExtraPage = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.extraPage != null,
@@ -1442,6 +1446,30 @@ open class ReaderActivity : BaseActivity() {
         viewer.moveToPage(page)
     }
 
+    // KMK --> 69 mod D1: "ask every time" for saved pages
+    private var mod69SaveThen: (() -> Unit)? = null
+    private val mod69SavePicker = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        val save = mod69SaveThen
+        mod69SaveThen = null
+        if (uri != null && save != null) {
+            eu.kanade.tachiyomi.data.saver.ImageSaver.mod69OnceFolder.set(uri.toString())
+            save()
+        }
+    }
+
+    private fun mod69Save(save: () -> Unit) {
+        if (!readerPreferences.mod69SaveAsk().get()) return save()
+        // saving needs the page this window was opened for, which is gone once the window closes
+        val dialog = viewModel.state.value.dialog
+        mod69SaveThen = {
+            viewModel.mod69WithDialog(dialog, save)
+        }
+        mod69SavePicker.launch(null)
+    }
+    // KMK <--
+
     // KMK --> 69 mod P1 / P2
     private var mod69ReturnTo: Pair<Long?, Int>? = null
     private var mod69LastJumpAt = 0L
@@ -1533,6 +1561,7 @@ open class ReaderActivity : BaseActivity() {
             p.mod69FilterStrength().changes().drop(1),
             p.mod69Levels().changes().drop(1),
             p.mod69ManualCrop().changes().drop(1),
+            p.mod69CropOffset().changes().drop(1),
             p.mod69TurnSpeed().changes().drop(1),
             p.mod69WalkDistance().changes().drop(1),
             p.mod69StripGap().changes().drop(1),
@@ -1743,7 +1772,7 @@ open class ReaderActivity : BaseActivity() {
                 mod69Say(name, filter.get() != "none")
             }
             Mod69ReaderFunction.BOOKMARK_PAGE -> bookmarkPage(onlyAdd = false)
-            Mod69ReaderFunction.SAVE_PAGE -> onPage { viewModel.saveImage(false) }
+            Mod69ReaderFunction.SAVE_PAGE -> onPage { mod69Save { viewModel.saveImage(false) } }
             Mod69ReaderFunction.SHARE_PAGE -> onPage { viewModel.shareImage(false, false) }
             Mod69ReaderFunction.COPY_PAGE -> onPage { viewModel.shareImage(true, false) }
             Mod69ReaderFunction.COVER -> onPage { viewModel.setAsCover(false) }

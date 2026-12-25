@@ -10,7 +10,7 @@ import kotlin.math.max
 object Mod69PageTransformers {
 
     /** Returns (draw in reverse order, transformer) or null for the normal slide. */
-    fun create(mode: String, horizontal: Boolean): Pair<Boolean, ViewPager.PageTransformer>? = when (mode) {
+    fun create(mode: String, horizontal: Boolean, isRtl: Boolean = false): Pair<Boolean, ViewPager.PageTransformer>? = when (mode) {
         "fade" -> false to ViewPager.PageTransformer { page, position ->
             reset(page)
             hold(page, position, horizontal)
@@ -71,6 +71,12 @@ object Mod69PageTransformers {
             } else {
                 page.rotationX = 180f * position
             }
+        }
+        // the page that turns lies on top; right to left it is the other one of the two
+        "curl" -> !isRtl to ViewPager.PageTransformer { page, position ->
+            hold(page, position, horizontal)
+            val turned = if (isRtl) position else -position
+            Mod69PageCurl.of(page).show(turned, horizontal, isRtl)
         }
         else -> null
     }

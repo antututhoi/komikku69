@@ -5,6 +5,7 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,7 +73,6 @@ import eu.kanade.presentation.dict.rememberMod69Voice
 import eu.kanade.tachiyomi.data.mod69.dict.Mod69Deinflect
 import eu.kanade.tachiyomi.data.mod69.dict.Mod69Dictionary
 import eu.kanade.tachiyomi.data.mod69.dict.Mod69PageText
-import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
@@ -86,7 +85,7 @@ import kotlin.math.hypot
 
 // KMK -->
 /** 69 mod, Japanese study: reads what is on the screen, so it works in every reading mode and at every zoom. */
-class Mod69LookUpState(private val activity: ReaderActivity) {
+class Mod69LookUpState(private val activity: ComponentActivity) {
     var isOpen by mutableStateOf(false)
         private set
     var picture by mutableStateOf<Bitmap?>(null)
@@ -97,15 +96,24 @@ class Mod69LookUpState(private val activity: ReaderActivity) {
         private set
     private var job: Job? = null
 
+    /** True from the tap until the picture of the screen is taken: buttons must not be on it. */
+    var isWorking by mutableStateOf(false)
+        private set
+
     fun open() {
         if (isOpen || job?.isActive == true) return
+        isWorking = true
         job = activity.lifecycleScope.launch {
             // the menu or window that started this must be gone from the picture
             delay(450)
             val root = activity.window.decorView
-            if (root.width <= 0 || root.height <= 0) return@launch
+            if (root.width <= 0 || root.height <= 0) {
+                isWorking = false
+                return@launch
+            }
             val shot = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
             PixelCopy.request(activity.window, shot, { result ->
+                isWorking = false
                 if (result == PixelCopy.SUCCESS) read(shot) else activity.toast(KMR.strings.mod69_jp_none)
             }, Handler(Looper.getMainLooper()))
         }

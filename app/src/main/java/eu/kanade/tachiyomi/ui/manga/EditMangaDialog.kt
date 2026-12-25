@@ -398,6 +398,25 @@ private fun onViewCreated(
     binding.resetInfo.setBackgroundColor(colorScheme.btnBgColor)
     // KMK <--
 
+    // KMK --> 69 mod L4: tags of every source of a merged entry
+    if (manga.source == exh.source.MERGED_SOURCE_ID) {
+        binding.mod69CollectTags.visibility = View.VISIBLE
+        binding.mod69CollectTags.text = context.stringResource(KMR.strings.mod69_collect_tags)
+        binding.mod69CollectTags.setTextColor(colorScheme.btnTextColor)
+        binding.mod69CollectTags.setBackgroundColor(colorScheme.btnBgColor)
+        binding.mod69CollectTags.setOnClickListener {
+            scope.launch {
+                val all = Injekt.get<tachiyomi.domain.manga.interactor.GetMergedMangaById>().await(manga.id)
+                    .flatMap { it.genre.orEmpty() }
+                val now = binding.mangaGenresTags.getTextStrings()
+                val tags = (now + all).map(String::trim).filter(String::isNotEmpty).distinctBy { it.lowercase() }
+                binding.mangaGenresTags.setChips(tags, scope, colorScheme)
+                context.toast(context.stringResource(KMR.strings.mod69_collect_tags_done, tags.size - now.size))
+            }
+        }
+    }
+    // KMK <--
+
     binding.resetTags.setOnClickListener { resetTags(manga, binding, scope, colorScheme) }
     binding.resetInfo.setOnClickListener { resetInfo(manga, binding, scope, colorScheme) }
     binding.autofillFromTracker.setOnClickListener {

@@ -119,7 +119,7 @@ class UpdatesScreenModel(
                     old.filterDownloaded == new.filterDownloaded
                 },
                 // KMK --> 69 mod U4: entries of hidden categories
-                mod69HiddenMangaIds(),
+                mod69HiddenMangaIds(Injekt.get<UpdatesPreferences>().mod69HiddenCategories()),
                 // KMK <--
             ) { updates, _, _, itemPreferences, /* KMK --> */ hiddenIds /* KMK <-- */ ->
                 updates
@@ -181,26 +181,6 @@ class UpdatesScreenModel(
             }
             .launchIn(screenModelScope)
     }
-
-    // KMK --> 69 mod U4
-    private fun mod69HiddenMangaIds(): kotlinx.coroutines.flow.Flow<Set<Long>> {
-        val prefs = Injekt.get<UpdatesPreferences>()
-        return combine(
-            prefs.mod69HiddenCategories().changes(),
-            Injekt.get<tachiyomi.domain.manga.interactor.GetLibraryManga>().subscribe(),
-        ) { hidden, library ->
-            if (hidden.isEmpty()) {
-                emptySet()
-            } else {
-                val ids = hidden.mapNotNull { it.toLongOrNull() }.toSet()
-                library.filter { lm ->
-                    val cats = lm.categories.ifEmpty { listOf(0L) }
-                    cats.all { it in ids }
-                }.map { it.manga.id }.toSet()
-            }
-        }.distinctUntilChanged()
-    }
-    // KMK <--
 
     private fun List<UpdatesItem>.applyFilters(
         preferences: ItemPreferences,

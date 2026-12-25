@@ -130,6 +130,7 @@ abstract class PagerViewer(
             uy.kohesive.injekt.Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>()
                 .mod69PageTransition().get(),
             horizontal = this !is VerticalPagerViewer,
+            isRtl = this is R2LPagerViewer,
         )?.let { (reverse, transformer) -> pager.setPageTransformer(reverse, transformer) }
         // KMK <--
         pager.addOnPageChangeListener(pagerListener)

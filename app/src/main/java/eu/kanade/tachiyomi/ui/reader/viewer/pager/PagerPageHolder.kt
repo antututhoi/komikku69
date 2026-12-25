@@ -275,7 +275,7 @@ class PagerPageHolder(
                             mergePages(Buffer().readFrom(source), source2?.let { Buffer().readFrom(it) })
                         }
                             // KMK --> 69 mod P5 / P8
-                            .let { Mod69PageAdjust.apply(page, it) }
+                            .let { Mod69PageAdjust.apply(page, it, viewer.config.imageCropBorders) }
                         levels = Mod69PageAdjust.levels(itemSource)
                         // KMK <--
                         // SY <--
@@ -296,7 +296,7 @@ class PagerPageHolder(
                     Config(
                         zoomDuration = viewer.config.doubleTapAnimDuration,
                         minimumScaleType = viewer.config.imageScaleType,
-                        cropBorders = viewer.config.imageCropBorders,
+                        cropBorders = viewer.config.imageCropBorders/* KMK --> */ && !Mod69PageAdjust.cropsHere/* KMK <-- */,
                         zoomStartPosition = viewer.config.imageZoomType,
                         landscapeZoom = viewer.config.landscapeZoom,
                         // KMK -->

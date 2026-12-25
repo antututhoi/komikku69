@@ -181,6 +181,7 @@ object SettingsDownloadScreen : SearchableSettings {
                 entries = persistentMapOf(
                     "keep" to stringResource(KMR.strings.mod69_removed_chapters_keep),
                     "delete" to stringResource(KMR.strings.mod69_removed_chapters_delete),
+                    "ask" to stringResource(KMR.strings.mod69_removed_chapters_ask),
                 ),
                 title = stringResource(KMR.strings.mod69_removed_chapters),
             ),

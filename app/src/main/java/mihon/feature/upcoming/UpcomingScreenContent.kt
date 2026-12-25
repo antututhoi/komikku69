@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -17,16 +18,23 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.util.isTabletUi
+import eu.kanade.tachiyomi.ui.mod69.Mod69Sheet
+import eu.kanade.tachiyomi.ui.updates.Mod69HiddenCategoryChips
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.coroutines.launch
@@ -34,6 +42,7 @@ import mihon.feature.upcoming.components.UpcomingItem
 import mihon.feature.upcoming.components.calendar.Calendar
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.updates.service.UpdatesPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -42,6 +51,9 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.collectAsState
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -147,6 +159,25 @@ private fun UpcomingToolbar(
         navigateUp = navigator::pop,
         actions = {
             // KMK -->
+            val hidden = remember { Injekt.get<UpdatesPreferences>().mod69UpcomingHiddenCategories() }
+            val hiddenNow by hidden.collectAsState()
+            var isFilterOpen by remember { mutableStateOf(false) }
+            IconButton(onClick = { isFilterOpen = true }) {
+                Icon(
+                    imageVector = Icons.Outlined.FilterList,
+                    contentDescription = stringResource(MR.strings.action_filter),
+                    tint = if (hiddenNow.isEmpty()) LocalContentColor.current else MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (isFilterOpen) {
+                Mod69Sheet(
+                    title = stringResource(MR.strings.action_filter),
+                    subtitle = stringResource(KMR.strings.mod69_updates_hide_categories),
+                    onDismissRequest = { isFilterOpen = false },
+                ) {
+                    Mod69HiddenCategoryChips(hidden, modifier = Modifier.padding(vertical = 12.dp))
+                }
+            }
             if (isPredictReleaseDate) {
                 IconButton(
                     onClick = {

@@ -318,6 +318,9 @@ class ReaderPreferences(
     /** D1: folder (picked with the phone's picker) where saved pages go. Empty = Pictures/69-Komikku. */
     fun mod69SaveFolder() = preferenceStore.getString("mod69_save_folder", "")
 
+    /** Asks for the folder every time a page is saved. */
+    fun mod69SaveAsk() = preferenceStore.getBoolean("mod69_save_ask", false)
+
     /** N23: show a small picture of the page while dragging the page slider. */
     fun mod69SliderPreview() = preferenceStore.getBoolean("mod69_slider_preview", true)
 
@@ -412,6 +415,9 @@ class ReaderPreferences(
     fun mod69ManualCrop() = preferenceStore.getString("mod69_manual_crop", "")
 
     fun mod69Presets() = preferenceStore.getString("mod69_reader_presets", "{}")
+
+    /** Automatic border crop leaves this much of the border, in percent of the page. */
+    fun mod69CropOffset() = preferenceStore.getInt("mod69_crop_offset", 0)
 
     fun mod69PageShadow() = preferenceStore.getBoolean("mod69_page_shadow", false)
 
@@ -546,6 +552,7 @@ class ReaderPreferences(
         mod69ColorKeep(),
         mod69FilterStrength(),
         mod69Levels(),
+        mod69CropOffset(),
         mod69PageShadow(),
     ) + listOf("tl", "tc", "tr", "bl", "bc", "br").map(::mod69Slot) +
         eu.kanade.tachiyomi.ui.reader.viewer.Mod69ColorTools.all.map(::mod69Color)

@@ -245,8 +245,15 @@ class SyncChaptersWithSource(
             if (mod69Mode == "delete" && mod69Downloaded.isNotEmpty()) {
                 downloadManager.deleteChapters(mod69Downloaded.toList(), manga, source, ignoreCategoryExclusion = true)
             }
+            if (mod69Mode == "ask" && mod69Downloaded.isNotEmpty()) {
+                // the entry page asks, see Mod69RemovedChaptersDialog
+                val prefs = uy.kohesive.injekt.Injekt.get<tachiyomi.domain.download.service.DownloadPreferences>()
+                val ids = mod69Downloaded.map { it.id.toString() }.toSet() - prefs.mod69RemovedKept().get()
+                val waiting = prefs.mod69RemovedToAsk().get()
+                if (!waiting.containsAll(ids)) prefs.mod69RemovedToAsk().set(waiting + ids)
+            }
             val toDeleteIds = removedChapters
-                .filterNot { mod69Mode == "keep" && it in mod69Downloaded }
+                .filterNot { mod69Mode != "delete" && it in mod69Downloaded }
                 .map { it.id }
             // KMK <--
             if (toDeleteIds.isNotEmpty()) chapterRepository.removeChaptersWithIds(toDeleteIds)
