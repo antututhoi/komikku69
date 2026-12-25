@@ -1,0 +1,44 @@
+# block j5  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:48:28
+[S   ]  540,1200 t='' d='' id=
+[C   ]  253,297  t='' d='' id=
+[    ]  253,386  t='Assassin de Aru Ore no Sutetasu ga Yuusha Yori mo Akiraka ni Tsuyoi Nodaga' d='' id=
+[    ]  151,486  t='MangaDex' d='' id=
+[    ]  147,544  t='Latest: 32' d='' id=
+[C   ]  762,297  t='' d='' id=
+[    ]  762,387  t='My Status as an Assassin Obviously Exceeds the Hero’s' d='' id=
+[    ]  652,487  t='Atsumaru' d='' id=
+[    ]  655,545  t='Latest: 38' d='' id=
+[C   ] 1017,216  t='' d='' id=
+[C   ]  253,973  t='' d='' id=
+[    ]  149,1165 t='Blue Lock' d='' id=
+[    ]   82,639  t='0' d='' id=
+[    ]  151,1244 t='MangaDex' d='' id=
+[    ]  202,1302 t='Latest: Unknown' d='' id=
+[C   ]  762,973  t='' d='' id=
+[    ]  657,1166 t='Blue Lock' d='' id=
+[    ]  609,639  t='825' d='' id=
+[    ]  652,1245 t='Atsumaru' d='' id=
+[    ]  665,1303 t='Latest: 372' d='' id=
+[C   ] 1017,974  t='' d='' id=
+[C   ]  253,1731 t='' d='' id=
+[    ]  253,1902 t='Chiyu Mahou no Machigatta Tsukaikata ~Senjou wo Kakeru Kaifuku Youin~' d='' id=
+[    ]   92,1397 t='97' d='' id=
+[    ]  151,2002 t='MangaDex' d='' id=
+[    ]  162,2060 t='Latest: 86.2' d='' id=
+[C   ]  762,1731 t='' d='' id=
+[    ]  762,1903 t='The Wrong Way to Use Healing Magic' d='' id=
+[    ]  609,1397 t='329' d='' id=
+[    ]  652,2003 t='Atsumaru' d='' id=
+[    ]  655,2061 t='Latest: 94' d='' id=
+[C   ] 1017,1732 t='' d='' id=
+[C   ]  253,2255 t='' d='' id=
+[    ]  101,2155 t='140' d='' id=
+[C   ]  762,2255 t='' d='' id=
+[    ]  609,2155 t='196' d='' id=
+[    ]  270,212  t='Migration (20/20)' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Settings' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Copy' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='Migrate' id=
