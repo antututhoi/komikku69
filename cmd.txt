@@ -348,3 +348,21 @@ shot 1
 swipe 540 1700 540 900 400
 sleep 2
 shot 2
+=== j1
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1; bash /tmp/setp.sh pref_default_reading_mode_key=i:4 mod69_strip_fit=i:5 mod69_touch_functions="s:s3.double.1=invert"; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'update mangas set viewer=0 where _id=23; update chapters set last_page_read=0,read=0 where _id=1709'"
+sleep 14
+tapt ^OK$
+sleep 1
+host adb shell "su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity --el manga 23 --el chapter 1709" | tail -1
+sleep 8
+shot 1
+sh input swipe 540 2000 540 300 300
+sh input swipe 540 2000 540 300 300
+sleep 3
+shot 2
+sleep 0.3
+shot 3
+host bash /tmp/setp.sh pref_default_reading_mode_key=i:2; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'update chapters set last_page_read=0,read=0 where _id=1709'"; sleep 2; adb shell "su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity --el manga 23 --el chapter 1709" | tail -1; sleep 8; adb shell "input motionevent DOWN 540 1200; input motionevent UP 540 1200; input motionevent DOWN 540 1200; input motionevent UP 540 1200"
+sleep 2
+shot 4
+sh input keyevent BACK
