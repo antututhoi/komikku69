@@ -73,7 +73,8 @@ class Mod69DoubleTapCatcher(
                     return true
                 }
                 if (isTap && ev.eventTime - ev.downTime < longPressTime) {
-                    lastTapTime = ev.eventTime
+                    // like Android: counted from the first touch, else a slow double tap is a single tap as well
+                    lastTapTime = ev.downTime
                     lastTapX = ev.x
                     lastTapY = ev.y
                 }
