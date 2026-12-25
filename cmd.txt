@@ -269,3 +269,20 @@ sleep 3
 tapt (?i)words with the camera
 sleep 8
 shot 3
+=== b5
+host adb shell am force-stop app.komikku.mod69; Q="su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db"; adb shell "$Q \"select _id,name,scanlator,url from chapters where manga_id=2 order by source_order limit 4; update chapters set name='Gone chapter one', scanlator=null, url='/chapter/gone1' where _id=(select _id from chapters where manga_id=2 order by source_order limit 1); update chapters set name='Gone chapter two', scanlator=null, url='/chapter/gone2' where _id=(select _id from chapters where manga_id=2 order by source_order limit 1 offset 1)\""; adb shell "find /sdcard/downloads | head; D='/sdcard/downloads/MangaDex (EN)/Tensei Shitara Slime datta Ken'; mkdir -p \"\$D/Gone chapter one\" \"\$D/Gone chapter two\"; cp /sdcard/local/Test/Ch1/*.jpg \"\$D/Gone chapter one/\"; cp /sdcard/local/Test/Ch1/*.jpg \"\$D/Gone chapter two/\"; find /sdcard/downloads | head"
+host bash /tmp/setp.sh mod69_removed_chapters=s:ask
+tap 756 2240
+sleep 2
+tapt ^Extensions$
+sleep 4
+shot 1
+tapt (?i)^trust$
+sleep 3
+shot 2
+tapt ^Migrate$
+sleep 3
+shot 3
+tapt (?i)^mangadex.*
+sleep 4
+shot 4
