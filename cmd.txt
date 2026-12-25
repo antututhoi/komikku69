@@ -131,3 +131,37 @@ host bash /tmp/setp.sh pref_theme_mode_key=s:LIGHT
 swipe 540 1700 540 1200 300
 sleep 2
 shot 7
+=== e6
+host bash /tmp/setp.sh pref_theme_mode_key=s:DARK
+hold 180 800 900
+sleep 2
+shot 1
+key 4
+sleep 1
+tap 880 212
+sleep 3
+shot 2
+key 4
+sleep 2
+tap 972 2230
+sleep 2
+swipe 540 1700 540 500 300
+sleep 2
+swipe 540 1700 540 500 300
+sleep 2
+shot 3
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+swipe 540 1700 540 700 300
+sleep 2
+shot 4
+key 4
+sleep 1
+tapt ^Library$
+sleep 3
+shot 5
+tapt (?i)^Categories$
+sleep 2
+shot 6
