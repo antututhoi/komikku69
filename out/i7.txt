@@ -1,0 +1,56 @@
+# block i7  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:33:54
+! 
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity }
+
+! tapt 'Settings' at 870,2242
+! NOT FOUND: ^Appearance$
+[C   ]  540,1264 t='' d='' id=
+[C   ]  540,1680 t='' d='' id=
+[S   ]  540,1054 t='' d='' id=
+[    ]  116,1054 t='Quick' d='' id=
+[C   ]  366,1055 t='' d='' id=
+[    ]  366,1054 t='Reading mode' d='' id=
+[C   ]  631,1055 t='' d='' id=
+[    ]  631,1054 t='General' d='' id=
+[C   ]  886,1055 t='' d='' id=
+[    ]  886,1054 t='Custom filter' d='' id=
+[C   ] 1060,1055 t='' d='' id=
+[    ] 1079,1054 t='All settings' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[Ck  ]  170,1132 t='' d='' id=
+[    ]  170,1164 t='Original size' d='' id=
+[Ck  ]  416,1132 t='' d='' id=
+[    ]  416,1164 t='Smart fit' d='' id=
+[    ]  540,1257 t='Switches' d='' id=
+[C   ]  156,1420 t='' d='' id=
+[    ]  157,1452 t='Crop borders' d='' id=
+[C   ]  406,1420 t='' d='' id=
+[    ]  407,1452 t='Grey' d='' id=
+[C   ]  656,1420 t='' d='' id=
+[    ]  656,1452 t='Invert colours' d='' id=
+[C   ]  906,1420 t='' d='' id=
+[    ]  907,1452 t='Colour filter' d='' id=
+[C   ]  156,1640 t='' d='' id=
+[    ]  157,1672 t='Full screen' d='' id=
+[C   ]  406,1640 t='' d='' id=
+[    ]  406,1672 t='Keep screen on' d='' id=
+[C   ]  656,1640 t='' d='' id=
+[    ]  656,1672 t='Show page number' d='' id=
+[C   ]  906,1640 t='' d='' id=
+[    ]  906,1672 t='Info line in the reader' d='' id=
+[C   ]  156,1860 t='' d='' id=
+[    ]  156,1892 t='Volume keys' d='' id=
+[C   ]  406,1860 t='' d='' id=
+[    ]  406,1892 t='Panel by panel' d='' id=
+[C   ]  656,1860 t='' d='' id=
+[    ]  656,1892 t='Animate page transitions' d='' id=
+[C   ]  906,1860 t='' d='' id=
+[    ]  906,1892 t='Automatically zoom into wide images' d='' id=
+[C   ]  156,2080 t='' d='' id=
+[    ]  156,2112 t='Custom brightness' d='' id=
+[    ]  540,2243 t='Do now' d='' id=
+[C   ]  156,2353 t='' d='' id=
+[C   ]  406,2353 t='' d='' id=
+[C   ]  656,2353 t='' d='' id=
+[C   ]  906,2353 t='' d='' id=
