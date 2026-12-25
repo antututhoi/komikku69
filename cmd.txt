@@ -252,3 +252,20 @@ shot 4
 host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'select _id,source,title from mangas where favorite=1 limit 20; select count(*) from chapters'" ; adb shell "su 0 ls /data/data/app.komikku.mod69/databases"; adb shell ls /sdcard/ | tr '\n' ' '
 === b3
 host adb logcat -d | grep -A14 "FATAL EXCEPTION\|ActivityTaskManager: START.*IMAGE_CAPTURE\|Force finishing" | cut -c1-220 | tail -45; adb shell pm list packages | grep -i cam; adb shell cmd package query-activities -a android.media.action.IMAGE_CAPTURE --brief
+=== b4
+host adb logcat -d | grep -A4 "FATAL EXCEPTION" | cut -c1-260 | tail -6; adb logcat -d | grep "Caused by" | tail -3; adb shell dumpsys media.camera | grep -i "number of camera"; for p in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_IMAGES; do adb shell pm grant com.android.camera2 android.permission.$p; done 2>&1 | head -3
+sh monkey -p com.android.camera2 -c android.intent.category.LAUNCHER 1
+sleep 6
+shot 1
+tapt (?i)^(next|skip|got it)$
+sleep 2
+shot 2
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 4
+tap 972 2240
+sleep 2
+tapt (?i)69- dictionary
+sleep 3
+tapt (?i)words with the camera
+sleep 8
+shot 3
