@@ -1,0 +1,62 @@
+# block h2  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:11:25
+! 28
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! 
+[C   ]  540,91   t='' d='Close sheet' id=
+[CL  ]  540,245  t='' d='' id=
+[    ]  540,245  t='' d='Drag handle' id=
+[    ]  175,377  t='Chapters' d='' id=
+[C   ]  396,378  t='' d='' id=
+[    ]  396,377  t='Pages' d='' id=
+[C   ]  636,378  t='' d='' id=
+[    ]  636,377  t='Bookmarks' d='' id=
+[C   ]  997,379  t='' d='' id=
+[S   ]  540,1286 t='' d='' id=
+[CL  ]  540,538  t='' d='' id=
+[    ]  180,509  t='Vol.14 Ch.54' d='' id=
+[    ]  125,573  t='7/2/23' d='' id=
+[CL  ]  975,536  t='' d='' id=
+[    ]  975,536  t='' d='Download' id=
+[    ]  129,689  t='Volume 13' d='' id=
+[CL  ]  540,819  t='' d='' id=
+[    ]  180,790  t='Vol.13 Ch.53' d='' id=
+[    ]  134,854  t='5/31/23' d='' id=
+[CL  ]  975,817  t='' d='' id=
+[    ]  975,817  t='' d='Download' id=
+[CL  ]  540,1004 t='' d='' id=
+[    ]  180,975  t='Vol.13 Ch.52' d='' id=
+[    ]  125,1039 t='5/2/23' d='' id=
+[CL  ]  975,1002 t='' d='' id=
+[    ]  975,1002 t='' d='Download' id=
+[CL  ]  540,1189 t='' d='' id=
+[    ]  241,1160 t='Vol.13 Ch.51' d='' id=
+[    ]  134,1224 t='3/26/23' d='' id=
+[CL  ]  975,1187 t='' d='' id=
+[    ]  975,1187 t='' d='Download' id=
+[CL  ]  540,1374 t='' d='' id=
+[    ]  180,1345 t='Vol.13 Ch.50' d='' id=
+[    ]  134,1409 t='2/26/23' d='' id=
+[CL  ]  975,1372 t='' d='' id=
+[    ]  975,1372 t='' d='Download' id=
+[CL  ]  540,1559 t='' d='' id=
+[    ]  180,1530 t='Vol.13 Ch.50' d='' id=
+[    ]  125,1594 t='3/1/23' d='' id=
+[CL  ]  975,1557 t='' d='' id=
+[    ]  975,1557 t='' d='Download' id=
+[    ]  129,1710 t='Volume 12' d='' id=
+[CL  ]  540,1840 t='' d='' id=
+[    ]  180,1811 t='Vol.12 Ch.49' d='' id=
+[    ]  125,1875 t='2/5/23' d='' id=
+[CL  ]  975,1838 t='' d='' id=
+[    ]  975,1838 t='' d='Download' id=
+[CL  ]  540,2025 t='' d='' id=
+[    ]  180,1996 t='Vol.12 Ch.48' d='' id=
+[    ]  125,2060 t='1/4/23' d='' id=
+[CL  ]  975,2023 t='' d='' id=
+[    ]  975,2023 t='' d='Download' id=
+[CL  ]  540,2125 t='' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  334,2213 t='Continue reading' d='' id=
+[    ]  308,2258 t='Vol.15 Ch.60.2' d='' id=
