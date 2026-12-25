@@ -196,3 +196,23 @@ shot 2
 tapt (?i)^filter$
 sleep 3
 shot 3
+=== a9
+tapt ^Reading$
+sleep 3
+shot 1
+key 4
+sleep 2
+shot 2
+key 4
+sleep 2
+tap 972 2240
+sleep 3
+tapt (?i)dictionary
+sleep 4
+shot 3
+tapt (?i)words in a picture
+sleep 5
+shot 4
+tap 180 1000
+sleep 4
+shot 5
