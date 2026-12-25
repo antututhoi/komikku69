@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -41,8 +42,9 @@ val LocalMod69InSheet = compositionLocalOf { false }
 /** True with "Pure black dark mode": frames are an outline there, because a dark grey can't be told from black. */
 val LocalMod69PureBlack = staticCompositionLocalOf { false }
 
-/** The outline of a frame on pure black. */
-val Mod69FrameLine = Color(0xFFA6A6A6)
+/** The outline of a frame on pure black: the accent colour of the theme, but dark, so it does not shout. */
+@Composable
+fun mod69FrameLine(): Color = lerp(Color.Black, MaterialTheme.colorScheme.primary, 0.4f)
 
 /**
  * 69 mod: the inside of a frame. On pure black it stays empty and gets a thin outline instead.
@@ -51,7 +53,7 @@ val Mod69FrameLine = Color(0xFFA6A6A6)
  */
 @Composable
 fun Modifier.mod69Fill(fill: Color, shape: Shape, isPlain: Boolean = true): Modifier =
-    if (LocalMod69PureBlack.current && isPlain) border(1.dp, Mod69FrameLine, shape) else background(fill)
+    if (LocalMod69PureBlack.current && isPlain) border(1.dp, mod69FrameLine(), shape) else background(fill)
 
 /** Colour of windows, panels and menus: nearly black on pure black, whatever the theme of the entry is. */
 @Composable
@@ -61,7 +63,7 @@ fun mod69WindowColor(): Color =
 /** Same for a [androidx.compose.material3.Surface] or a menu: its outline on pure black, else none. */
 @Composable
 fun mod69OutlineOnBlack(isPlain: Boolean = true): BorderStroke? =
-    if (LocalMod69PureBlack.current && isPlain) BorderStroke(1.dp, Mod69FrameLine) else null
+    if (LocalMod69PureBlack.current && isPlain) BorderStroke(1.dp, mod69FrameLine()) else null
 
 /** 69 mod: every line of a list is a soft rounded card. */
 @Composable
