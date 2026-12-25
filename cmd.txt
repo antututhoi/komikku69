@@ -216,3 +216,21 @@ shot 4
 tap 180 1000
 sleep 4
 shot 5
+=== b1
+tap 530 1600
+sleep 12
+shot 1
+tap 560 1080
+sleep 6
+shot 2
+key 4
+sleep 2
+shot 3
+key 4
+sleep 2
+shot 4
+key 4
+sleep 2
+tapt (?i)words with the camera
+sleep 7
+shot 5
