@@ -250,3 +250,5 @@ tapt (?i)^(done|ok)$
 sleep 8
 shot 4
 host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'select _id,source,title from mangas where favorite=1 limit 20; select count(*) from chapters'" ; adb shell "su 0 ls /data/data/app.komikku.mod69/databases"; adb shell ls /sdcard/ | tr '\n' ' '
+=== b3
+host adb logcat -d | grep -A14 "FATAL EXCEPTION\|ActivityTaskManager: START.*IMAGE_CAPTURE\|Force finishing" | cut -c1-220 | tail -45; adb shell pm list packages | grep -i cam; adb shell cmd package query-activities -a android.media.action.IMAGE_CAPTURE --brief
