@@ -331,3 +331,20 @@ shot 2
 swipe 540 1700 540 900 400
 sleep 2
 shot 3
+=== i8
+host bash /tmp/setp.sh pref_grayscale=b:false pref_inverted_colors=b:false
+sleep 3
+tap 972 2230
+sleep 2
+swipe 540 1700 540 900 400
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt (?i)^Appearance.*
+sleep 3
+swipe 540 1700 540 900 400
+sleep 2
+shot 1
+swipe 540 1700 540 900 400
+sleep 2
+shot 2
