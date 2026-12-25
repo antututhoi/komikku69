@@ -1,0 +1,40 @@
+# block i4  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:24:03
+!     <string name="migration_sources">6247824327199706550,2327480808438768017,7537715367149829912,6404943692147160087,2499283573021220255,5020395055978987501,3170561626848540385,8448310129093543312,1201694572804778862,2,2528986671771677900,2703831045012166262,6900001,2131019126180322627</string>
+    <boolean name="mod69_floating_nav_bar" value="true" />
+
+[C   ]  540,1232 t='' d='' id=
+[C   ]  540,1232 t='' d='' id=
+[S   ]  540,1148 t='' d='' id=
+[    ]  540,207  t='Data to migrate' d='' id=
+[Cxk ]  190,308  t='' d='' id=
+[    ]  222,308  t='Chapters' d='' id=
+[Cxk ]  522,308  t='' d='' id=
+[    ]  554,308  t='Categories' d='' id=
+[Cxk ]  851,308  t='' d='' id=
+[    ]  882,308  t='Tracking' d='' id=
+[Cxk ]  229,434  t='' d='' id=
+[    ]  261,434  t='Custom cover' d='' id=
+[Cxk ]  561,434  t='' d='' id=
+[    ]  592,434  t='Notes' d='' id=
+[Cxk ]  820,434  t='' d='' id=
+[    ]  852,434  t='Extra' d='' id=
+[C   ]  540,597  t='' d='' id=
+[    ]  450,597  t='Delete downloads of current entry after migration' d='' id=
+[CL  ]  540,860  t='' d='' id=
+[    ]  388,823  t='Additional keywords (optional)' d='' id=
+[    ]  540,950  t='Helps narrow down search results by adding additional keywords' d='' id=
+[C   ]  540,1081 t='' d='' id=
+[    ]  360,1081 t='Hide entries without a match' d='' id=
+[C   ]  540,1281 t='' d='' id=
+[    ]  432,1228 t='Hide entries without newer chapters' d='' id=
+[    ]  450,1313 t='Only show entry if the match has additional chapters' d='' id=
+[C   ]  540,1581 t='' d='' id=
+[    ]  249,1502 t='Use smart search' d='' id=
+[    ]  450,1613 t='If enabled, automatically picks the best match result. Otherwise, shows all sear' d='' id=
+[    ]  592,1813 t='These options are slow and dangerous and may lead to restrictions from sources' d='' id=
+[C   ]  540,2018 t='' d='' id=
+[    ]  306,1965 t='Advanced search mode' d='' id=
+[    ]  450,2050 t='Breaks down the title into keywords for a wider search' d='' id=
+[C   ]  540,2202 t='' d='' id=
+[C   ]  540,2254 t='' d='' id=
+[    ]  540,2253 t='Continue' d='' id=
