@@ -1,0 +1,45 @@
+# block j6  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:50:19
+! text="Jeonjijeok Dokja Sijeom" text="MangaDex" text="Latest: Unknown" text="Omniscient Reader’s Viewpoint" text="Asura Scans" text="Latest: 321" text="Kage no Jitsuryokusha ni Naritakute!" text="94" text="MangaDex" text="Latest: 81" text="Kage no Jitsuryokusha ni Naritakute!" text="858" text="MangaDex (&#127482;&#127475;)" text="Latest: 87" text="Kaoru Hana wa Rin to Saku" text="2" text="MangaDex" text="Latest: 124.5" text="The Fragrant Flower Blooms with Dignity" text="483" text="Atsumaru" text="Latest: 209" text="207" text="242" text="Migration (20/20)" 
+! 34
+
+! tapt 'Settings' at 292,1878
+! tapt 'Appearance' at 328,449
+! 34
+
+! Night mode: no
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+[C   ]  540,600  t='' d='Close sheet' id=
+[CL  ]  540,1263 t='' d='' id=
+[    ]  540,1263 t='' d='Drag handle' id=
+[    ]  175,1395 t='Chapters' d='' id=
+[C   ]  396,1396 t='' d='' id=
+[    ]  396,1395 t='Pages' d='' id=
+[C   ]  636,1396 t='' d='' id=
+[    ]  636,1395 t='Bookmarks' d='' id=
+[C   ]  997,1397 t='' d='' id=
+[S   ]  540,1795 t='' d='' id=
+[CL  ]  540,1556 t='' d='' id=
+[    ]   84,1527 t='' d='Unread' id=
+[    ]  217,1527 t='Vol.16 Ch.63' d='' id=
+[    ]  134,1591 t='4/30/24' d='' id=
+[CL  ]  975,1554 t='' d='' id=
+[    ]  975,1554 t='' d='Download' id=
+[CL  ]  540,1741 t='' d='' id=
+[    ]   84,1712 t='' d='Unread' id=
+[    ]  217,1712 t='Vol.16 Ch.62' d='' id=
+[    ]  125,1776 t='4/3/24' d='' id=
+[CL  ]  975,1739 t='' d='' id=
+[    ]  975,1739 t='' d='Download' id=
+[    ]  129,1892 t='Volume 15' d='' id=
+[CL  ]  540,2022 t='' d='' id=
+[    ]   84,1993 t='' d='Unread' id=
+[    ]  217,1993 t='Vol.15 Ch.61' d='' id=
+[    ]  125,2057 t='3/5/24' d='' id=
+[CL  ]  975,2020 t='' d='' id=
+[    ]  975,2020 t='' d='Download' id=
+[CL  ]  540,2123 t='' d='' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  334,2213 t='Continue reading' d='' id=
+[    ]  308,2258 t='Vol.15 Ch.60.2' d='' id=
