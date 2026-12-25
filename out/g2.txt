@@ -1,0 +1,84 @@
+# block g2  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 15:39:00
+! Success
+
+! 
+! 
+! 
+! 
+! 
+!   bash arg: -p
+  bash arg: app.komikku.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=18ms (0ms mobile, 0ms wifi, 18ms not connected)
+
+! tapt 'OK' at 768,1353
+! tapt 'Next' at 540,2253
+! tapt 'SELECT' at 962,2145
+! tapt 'Next' at 540,2253
+! tapt 'Next' at 540,2253
+! tapt 'Get started' at 540,2253
+! tapt 'Data and storage' at 376,2123
+! tapt 'Restore backup' at 778,1891
+! tapt 'Download' at 540,1207
+! tapt 'tour' at 540,373
+! tapt 'seed2.tachibk' at 540,546
+! tapt 'Restore' at 540,2253
+! 18
+
+[S   ]  540,1421 t='' d='' id=
+[S   ]  540,1421 t='' d='' id=
+[CL  ]  190,713  t='' d='' id=
+[    ]  190,882  t='Tensei Shitara Slime datta Ken' d='' id=
+[CL  ]  540,713  t='' d='' id=
+[    ]  540,906  t='SPY×FAMILY' d='' id=
+[CL  ]  890,712  t='' d='' id=
+[    ]  890,867  t='Osoraku Kanojo wa Ore no Aniki o Neratteru' d='' id=
+[CL  ]  190,1222 t='' d='' id=
+[    ]  190,1402 t='Mieruko-chan' d='' id=
+[CL  ]  540,1222 t='' d='' id=
+[    ]  540,1378 t='Maou no Ore ga Dorei Elf o Yome ni Shitanda ga, Dou Medereba ii?' d='' id=
+[CL  ]  890,1221 t='' d='' id=
+[    ]  890,1376 t='Mairimashita! Iruma-kun' d='' id=
+[CL  ]  190,1731 t='' d='' id=
+[    ]  190,1887 t='Kumo desu ga, Nani ka?' d='' id=
+[CL  ]  540,1731 t='' d='' id=
+[    ]  540,1887 t='Ki ni Natteru Hito ga Otoko ja Nakatta' d='' id=
+[CL  ]  890,1730 t='' d='' id=
+[    ]  890,1885 t='Kaoru Hana wa Rin to Saku' d='' id=
+[CL  ]  190,2195 t='' d='' id=
+[    ]  190,2374 t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  540,2195 t='' d='' id=
+[    ]  540,2374 t='Haimiya-senpai wa Kowakute Kawaii' d='' id=
+[CL  ]  890,2195 t='' d='' id=
+[    ]  890,2373 t='Akuyaku Reijou Level 99 ~Watashi wa Ura Boss desuga Maou de wa Arimasen~' d='' id=
+[    ]  135,369  t='Reading' d='' id=
+[C   ]  385,370  t='' d='' id=
+[    ]  385,369  t='Plan to read' d='' id=
+[C   ]  279,212  t='' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Manga' d='' id=
+[    ]  314,212  t='·' d='' id=
+[    ]  425,212  t='Library' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Search' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[    ]  142,2274 t='Library' d='' id=
+[    ]  141,2200 t='' d='Library' id=
+[C   ]  341,2227 t='' d='' id=
+[    ]  341,2274 t='Updates' d='' id=
+[    ]  341,2200 t='' d='Updates' id=
+[C   ]  540,2227 t='' d='' id=
+[    ]  540,2274 t='History' d='' id=
+[    ]  540,2200 t='' d='History' id=
+[C   ]  739,2227 t='' d='' id=
+[    ]  739,2274 t='Browse' d='' id=
+[    ]  739,2200 t='' d='Browse' id=
+[C   ]  938,2227 t='' d='' id=
+[    ]  938,2274 t='More' d='' id=
+[    ]  938,2200 t='' d='More' id=
