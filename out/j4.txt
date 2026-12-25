@@ -1,0 +1,63 @@
+# block j4  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:46:23
+! 34
+
+! tapt 'Migrate' at 782,369
+! tapt 'MangaDex' at 310,784
+! 
+! content-desc="Cancel"  bounds="[43,181][106,244]"
+content-desc="Select all"  bounds="[849,181][912,244]"
+content-desc="Select inverse"  bounds="[975,181][1038,244]"
+content-desc="Scroll to top"  bounds="[163,2211][226,2274]"
+content-desc="Migrate"  bounds="[509,2211][572,2274]"
+content-desc="Scroll to bottom"  bounds="[855,2211][918,2274]"
+
+[S   ]  540,1073 t='' d='' id=
+[CL  ]  540,374  t='' d='' id=
+[C   ]  127,375  t='' d='' id=
+[    ]  613,374  t='Akuyaku Reijou Level 99 ~Watashi wa Ura Boss desuga Maou de wa Arimasen~' d='' id=
+[CL  ]  540,531  t='' d='' id=
+[C   ]  127,532  t='' d='' id=
+[    ]  613,531  t='Assassin de Aru Ore no Sutetasu ga Yuusha Yori mo Akiraka ni Tsuyoi Nodaga' d='' id=
+[CL  ]  540,688  t='' d='' id=
+[C   ]  127,689  t='' d='' id=
+[    ]  302,688  t='Blue Lock' d='' id=
+[CL  ]  540,845  t='' d='' id=
+[C   ]  127,846  t='' d='' id=
+[    ]  613,845  t='Chiyu Mahou no Machigatta Tsukaikata ~Senjou wo Kakeru Kaifuku Youin~' d='' id=
+[CL  ]  540,1002 t='' d='' id=
+[C   ]  127,1003 t='' d='' id=
+[    ]  526,1002 t='Haimiya-senpai wa Kowakute Kawaii' d='' id=
+[CL  ]  540,1159 t='' d='' id=
+[C   ]  127,1160 t='' d='' id=
+[    ]  613,1159 t='Henkyou Mob Kizoku no Uchi ni Totsuidekita Akuyaku Reijou ga, Mechakucha Dekiru ' d='' id=
+[CL  ]  540,1316 t='' d='' id=
+[C   ]  127,1317 t='' d='' id=
+[    ]  420,1316 t='Jeonjijeok Dokja Sijeom' d='' id=
+[CL  ]  540,1473 t='' d='' id=
+[C   ]  127,1474 t='' d='' id=
+[    ]  527,1473 t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  540,1630 t='' d='' id=
+[C   ]  127,1631 t='' d='' id=
+[    ]  446,1630 t='Kaoru Hana wa Rin to Saku' d='' id=
+[CL  ]  540,1787 t='' d='' id=
+[C   ]  127,1788 t='' d='' id=
+[    ]  534,1787 t='Ki ni Natteru Hito ga Otoko ja Nakatta' d='' id=
+[CL  ]  540,1944 t='' d='' id=
+[C   ]  127,1945 t='' d='' id=
+[    ]  420,1944 t='Kumo desu ga, Nani ka?' d='' id=
+[CL  ]  540,2087 t='' d='' id=
+[C   ]  127,2093 t='' d='' id=
+[    ]  424,2101 t='Mairimashita! Iruma-kun' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Cancel' id=
+[    ]  164,212  t='1' d='' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Select all' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='Select inverse' id=
+[CL  ]  194,2242 t='' d='' id=
+[    ]  194,2242 t='' d='Scroll to top' id=
+[CL  ]  540,2242 t='' d='' id=
+[    ]  540,2242 t='' d='Migrate' id=
+[CL  ]  886,2242 t='' d='' id=
+[    ]  886,2242 t='' d='Scroll to bottom' id=
