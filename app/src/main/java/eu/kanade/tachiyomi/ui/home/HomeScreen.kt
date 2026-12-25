@@ -235,31 +235,31 @@ object HomeScreen : Screen() {
                     val mod69BarHeight = if (mod69Floats) contentPadding.calculateBottomPadding() else 0.dp
                     val mod69Direction = LocalLayoutDirection.current
                     CompositionLocalProvider(LocalMod69FloatingBar provides mod69BarHeight) {
-                    Box(
-                        modifier = Modifier
-                            .padding(
-                                start = contentPadding.calculateStartPadding(mod69Direction),
-                                top = contentPadding.calculateTopPadding(),
-                                end = contentPadding.calculateEndPadding(mod69Direction),
-                                bottom = contentPadding.calculateBottomPadding() - mod69BarHeight,
-                            )
-                            // KMK <--
-                            .consumeWindowInsets(contentPadding),
-                    ) {
-                        AnimatedContent(
-                            targetState = tabNavigator.current,
-                            transitionSpec = {
-                                materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
-                                    materialFadeThroughOut(durationMillis = TabFadeDuration)
-                            },
-                            label = "tabContent",
-                            contentKey = { it.key },
+                        Box(
+                            modifier = Modifier
+                                .padding(
+                                    start = contentPadding.calculateStartPadding(mod69Direction),
+                                    top = contentPadding.calculateTopPadding(),
+                                    end = contentPadding.calculateEndPadding(mod69Direction),
+                                    bottom = contentPadding.calculateBottomPadding() - mod69BarHeight,
+                                )
+                                // KMK <--
+                                .consumeWindowInsets(contentPadding),
                         ) {
-                            tabNavigator.saveableState(key = "currentTab", it) {
-                                it.Content()
+                            AnimatedContent(
+                                targetState = tabNavigator.current,
+                                transitionSpec = {
+                                    materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
+                                        materialFadeThroughOut(durationMillis = TabFadeDuration)
+                                },
+                                label = "tabContent",
+                                contentKey = { it.key },
+                            ) {
+                                tabNavigator.saveableState(key = "currentTab", it) {
+                                    it.Content()
+                                }
                             }
                         }
-                    }
                     }
                 }
             }
