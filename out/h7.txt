@@ -1,0 +1,11 @@
+# block h7  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:19:05
+! 001.webp (800, 1133) pictures 16 of 16 KB 24731 -> 1752 time 1440 loop 0 mean difference [4.3, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2]
+002.webp (800, 1133) pictures 16 of 16 KB 1701 -> 501 time 1440 loop 0 mean difference [4.0, 4.0, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9]
+003.webp (800, 1133) pictures 16 of 16 KB 1224 -> 436 time 1440 loop 0 mean difference [3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8]
+004.webp (800, 1133) pictures 1 of 1 KB 2389 -> 113 time 0 loop 1 mean difference [4.1]
+
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+
+[    ]  540,2381 t='32 / 32' d='' id=
+[S   ]  540,1200 t='' d='' id=reader_pager
+[C   ]  540,1200 t='' d='' id=
