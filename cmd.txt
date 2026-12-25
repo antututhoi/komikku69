@@ -221,3 +221,18 @@ sleep 3
 swipe 540 1700 540 700 300
 sleep 2
 shot 2
+=== f3
+tap 972 2230
+sleep 3
+shot 1
+swipe 540 1700 540 500 300
+sleep 2
+swipe 540 1700 540 500 300
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+swipe 540 1700 540 700 300
+sleep 2
+shot 2
