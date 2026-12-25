@@ -1,0 +1,71 @@
+# block h6  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:18:13
+! 31
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! tapt '69- Make downloaded chapters smaller (on the phone)' at 801,1815
+! 446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+446880 003.webp 115928 004.webp 
+12-25 16:16:46.140 10938 10945 I p.komikku.mod69: NativeAlloc concurrent copying GC freed 83090(5336KB) AllocSpace objects, 26(1960KB) LOS objects, 49% free, 8572KB/16MB, paused 33us,19us total 686.452ms
+12-25 16:16:48.462 10938 10945 I p.komikku.mod69: Background young concurrent copying GC freed 175794(8487KB) AllocSpace objects, 0(0B) LOS objects, 0% free, 18MB/18MB, paused 77us,616us total 190.312ms
+12-25 16:16:56.726   517  2293 I ImeTracker: app.komikku.mod69:289e6124: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 16:16:56.726   517  2293 I ImeTracker: app.komikku.mod69:289e6124: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 16:17:04.800   517  2293 I ImeTracker: app.komikku.mod69:adbc0c9f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 16:17:04.800   517  2293 I ImeTracker: app.komikku.mod69:adbc0c9f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 16:17:04.871 10938 10945 I p.komikku.mod69: Background concurrent copying GC freed 99127(3932KB) AllocSpace objects, 2(24MB) LOS objects, 32% free, 49MB/73MB, paused 45us,57us total 309.727ms
+
+[S   ]  540,1063 t='' d='' id=
+[C   ]  173,535  t='' d='' id=
+[    ]  173,535  t='' d='Cover' id=
+[CL  ]  692,439  t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  636,555  t='Sakano Anri, Aizawa Daisuke' d='' id=
+[CL  ]  499,602  t='Sakano Anri' d='' id=
+[    ]  470,680  t='Ongoing' d='' id=
+[    ]  556,680  t='•' d='' id=
+[CL  ]  662,681  t='MangaDex' d='' id=
+[CL  ]  154,838  t='' d='' id=
+[    ]  154,873  t='Reading' d='' id=
+[C   ]  411,838  t='' d='' id=
+[    ]  411,873  t='25 days' d='' id=
+[C   ]  668,838  t='' d='' id=
+[    ]  668,873  t='Tracking' d='' id=
+[CL  ]  925,838  t='' d='' id=
+[    ]  925,873  t='WebView' d='' id=
+[L   ]  455,980  t='9.19 - Amazing' d='' id=rating
+[C   ]  899,980  t='More info' d='' id=more_info
+[C   ]  540,1160 t='' d='' id=
+[    ]  540,1162 t='Just like how everyone adored heroes in their childhood, a certain young man ado' d='' id=
+[    ]  540,1239 t='' d='More' id=
+[S   ]  540,1379 t='' d='' id=
+[C   ]  269,1380 t='Demographic: Shounen' d='' id=
+[C   ]  706,1380 t='Tags: Reincarnation' d='' id=
+[C   ]  998,1380 t='Tags: Action' d='' id=
+[C   ]  540,1539 t='' d='' id=
+[    ]  163,1543 t='Suggestions' d='' id=
+[CL  ]  147,1867 t='' d='' id=
+[    ]  147,2046 t='The Eminence in Shadow: Master of Garden: Seven Shadows Chronicles' d='' id=
+[CL  ]  410,1867 t='' d='' id=
+[    ]  410,2046 t='The Eminence in Shadow: Shadow Side Story' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  334,2213 t='Continue reading' d='' id=
+[    ]  308,2258 t='Vol.15 Ch.60.2' d='' id=
+[C   ]  969,2016 t='' d='' id=
+[    ]  969,2016 t='' d='Go to the chapter you read last' id=
