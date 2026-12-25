@@ -9,8 +9,17 @@ import kotlin.math.hypot
 /**
  * 69 mod P2: finds the second tap of a double tap before the page gets it. When [functionFor] has an action for that
  * place, the whole second tap is kept away from the page and the action runs when the finger leaves the screen.
+ * When the finger moves instead (tap, then hold and drag), the page zooms with it and no action runs.
+ *
+ * @param zoomStart called where the drag began; false when the page can't be zoomed
+ * @param zoomBy called with how far the finger is below that place
  */
-class Mod69DoubleTapCatcher(context: Context, private val functionFor: (MotionEvent) -> (() -> Unit)?) {
+class Mod69DoubleTapCatcher(
+    context: Context,
+    private val zoomStart: (x: Float, y: Float) -> Boolean,
+    private val zoomBy: (dy: Float) -> Unit,
+    private val functionFor: (MotionEvent) -> (() -> Unit)?,
+) {
 
     private val configuration = ViewConfiguration.get(context)
     private val slop = configuration.scaledTouchSlop
@@ -25,6 +34,7 @@ class Mod69DoubleTapCatcher(context: Context, private val functionFor: (MotionEv
     private var lastTapX = 0f
     private var lastTapY = 0f
     private var action: (() -> Unit)? = null
+    private var isZooming = false
 
     /** Returns true while the touch belongs to a caught double tap. */
     fun onTouch(ev: MotionEvent): Boolean {
@@ -37,9 +47,18 @@ class Mod69DoubleTapCatcher(context: Context, private val functionFor: (MotionEv
                     hypot(ev.x - lastTapX, ev.y - lastTapY) <= doubleTapSlop
                 lastTapTime = 0L
                 action = if (second) functionFor(ev) else null
+                isZooming = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> isTap = false
-            MotionEvent.ACTION_MOVE -> if (hypot(ev.x - downX, ev.y - downY) > slop) isTap = false
+            MotionEvent.ACTION_MOVE -> {
+                if (isTap && hypot(ev.x - downX, ev.y - downY) > slop) {
+                    isTap = false
+                    // from here on, so the page does not jump by the first bit of the way
+                    downY = ev.y
+                    isZooming = action != null && zoomStart(downX, downY)
+                }
+                if (isZooming && ev.pointerCount == 1) zoomBy(ev.y - downY)
+            }
             MotionEvent.ACTION_CANCEL -> {
                 val caught = action != null
                 action = null

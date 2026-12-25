@@ -20,6 +20,9 @@ class MigratingManga(
 
     // KMK -->
     var searchingJob: Deferred<Pair<Manga, ChapterInfo>?>? = null
+
+    /** 69 mod: how many sources have answered, and how many are asked. */
+    val mod69Progress = MutableStateFlow(0 to 0)
     // KMK <--
 
     val searchResult = MutableStateFlow<SearchResult>(SearchResult.Searching)

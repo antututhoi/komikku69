@@ -245,6 +245,22 @@ object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
+                // KMK --> 69 mod: the frames of this screen show it at once
+                *listOfNotNull(
+                    if (amoled && themeMode != ThemeMode.LIGHT) {
+                        val strength by uiPreferences.mod69OutlineStrength().collectAsState()
+                        Preference.PreferenceItem.SliderPreference(
+                            value = strength,
+                            valueRange = 10..100 step 5,
+                            title = stringResource(KMR.strings.mod69_outline_strength),
+                            valueString = "$strength %",
+                            onValueChanged = { uiPreferences.mod69OutlineStrength().set(it) },
+                        )
+                    } else {
+                        null
+                    },
+                ).toTypedArray(),
+                // KMK <--
             ),
         )
     }

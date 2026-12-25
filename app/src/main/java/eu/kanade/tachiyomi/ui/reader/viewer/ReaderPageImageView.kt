@@ -38,6 +38,8 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.data.coil.cropBorders
 import eu.kanade.tachiyomi.data.coil.customDecoder
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
+import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.Mod69StripFit
+import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.Mod69StripImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonSubsamplingImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
@@ -384,6 +386,46 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
+    /** Zoom of the page, the point of the picture under the finger, and the finger, when a drag began. */
+    private class DragZoom(val scale: Float, val source: PointF?, val finger: PointF)
+    private var mod69Drag: DragZoom? = null
+
+    /** Tap, then hold and drag: call this first, then [mod69DragZoom] with every move. */
+    fun mod69DragZoomStart(x: Float, y: Float): Boolean {
+        mod69Drag = null
+        if (config?.disableZoomIn == true) return false
+        mod69Drag = when (val view = pageView) {
+            is SubsamplingScaleImageView -> if (view.isReady) DragZoom(view.scale, view.viewToSourceCoord(x, y), PointF(x, y)) else null
+            is PhotoView -> DragZoom(view.scale, null, PointF(x, y))
+            else -> null
+        }
+        return mod69Drag != null
+    }
+
+    /** Down = bigger, up = smaller; a quarter of the screen doubles or halves it. */
+    fun mod69DragZoom(dy: Float) {
+        val drag = mod69Drag ?: return
+        val factor = Math.pow(2.0, dy / (height.coerceAtLeast(1) / 4.0)).toFloat()
+        when (val view = pageView) {
+            is SubsamplingScaleImageView -> {
+                val point = drag.source ?: return
+                val target = (drag.scale * factor).coerceIn(view.minScale, view.maxScale.coerceAtLeast(view.minScale))
+                // the same point of the picture stays under the finger
+                val center = PointF(
+                    point.x + (view.width / 2f - drag.finger.x) / target,
+                    point.y + (view.height / 2f - drag.finger.y) / target,
+                )
+                view.setScaleAndCenter(target, center)
+                mod69ZoomFactor = target / view.minScale
+                onScaleChanged(target)
+            }
+            is PhotoView -> {
+                val target = (drag.scale * factor).coerceIn(view.minimumScale, view.maximumScale)
+                view.setScale(target, drag.finger.x, drag.finger.y, false)
+            }
+        }
+    }
+
     fun mod69ZoomBy(factor: Float) {
         (pageView as? SubsamplingScaleImageView)?.let { view ->
             val center = view.center ?: return
@@ -418,7 +460,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         removeView(pageView)
 
         pageView = if (isWebtoon) {
-            WebtoonSubsamplingImageView(context)
+            WebtoonSubsamplingImageView(context) // KMK: its size is set in setNonAnimatedImage
         } else {
             SubsamplingScaleImageView(context)
         }.apply {
@@ -486,6 +528,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
         data: Any,
         config: Config,
     ) = (pageView as? SubsamplingScaleImageView)?.apply {
+        // KMK -->
+        (this as? WebtoonSubsamplingImageView)?.mod69Fit = config.mod69StripFit
+        // KMK <--
         setDoubleTapZoomDuration(config.zoomDuration.getSystemScaledDuration())
         setMinimumScaleType(config.minimumScaleType)
         setMinimumDpi(1) // Just so that very small image will be fit for initial load
@@ -548,11 +593,16 @@ open class ReaderPageImageView @JvmOverloads constructor(
     }
 
     private fun prepareAnimatedImageView() {
-        if (pageView is AppCompatImageView) return
+        // KMK --> a strip with another size of page needs its own view
+        val mod69Fit = config?.mod69StripFit
+        if (pageView is AppCompatImageView && mod69Fit == null && pageView !is Mod69StripImageView) return
+        // KMK <--
         removeView(pageView)
 
         pageView = if (isWebtoon) {
-            AppCompatImageView(context)
+            // KMK -->
+            mod69Fit?.let { Mod69StripImageView(context, it) } ?: AppCompatImageView(context)
+            // KMK <--
         } else {
             PhotoView(context)
         }.apply {
@@ -638,6 +688,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val doubleTapZoom: Boolean = true,
         val landscapeZoomScaleType: LandscapeZoomScaleType = LandscapeZoomScaleType.FIT,
         val mod69RightToLeft: Boolean = false,
+        val mod69StripFit: Mod69StripFit? = null,
         // KMK <--
     )
 

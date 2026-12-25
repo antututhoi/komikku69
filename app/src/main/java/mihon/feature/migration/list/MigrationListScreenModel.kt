@@ -14,18 +14,24 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.domain.migration.usecases.MigrateMangaUseCase
 import mihon.domain.source.interactor.UpdateMangaFromRemote
@@ -42,6 +48,8 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.seconds
 
 class MigrationListScreenModel(
     mangaIds: Collection<Long>,
@@ -147,72 +155,128 @@ class MigrationListScreenModel(
         val sources = preferences.migrationSources.get()
             .mapNotNull { sourceManager.get(it) }
 
-        for (manga in mangas) {
-            if (!currentCoroutineContext().isActive) break
-            if (manga.manga.id !in state.value.mangaIds) continue
-            if (manga.searchResult.value != SearchResult.Searching) continue
-            if (!manga.migrationScope.isActive) continue
-
-            val result = try {
-                // KMK -->
-                manga.searchingJob = manga.migrationScope.async {
-                    // KMK <--
-                    if (prioritizeByChapters) {
-                        val sourceSemaphore = Semaphore(5)
-                        sources.map { source ->
-                            async innerAsync@{
-                                sourceSemaphore.withPermit {
-                                    val result = searchSource(manga.manga, source, deepSearchMode)
-                                    if (result == null || result.second.chapterCount == 0) return@innerAsync null
-                                    result
-                                }
-                            }
-                        }
-                            .mapNotNull { it.await() }
-                            .maxByOrNull { it.second.latestChapter ?: 0.0 }
-                    } else {
-                        sources.forEach { source ->
-                            val result = searchSource(manga.manga, source, deepSearchMode)
-                            if (result != null) return@async result
-                        }
-                        null
-                    }
-                }
-                // KMK -->
-                manga.searchingJob?.await()
-                // KMK <--
-            } catch (_: CancellationException) {
-                continue
-            }
-
-            if (result != null && result.first.thumbnailUrl == null) {
-                try {
-                    updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow().manga
-                } catch (e: CancellationException) {
-                    throw e
-                    // KMK -->
-                    // Throwable, not Exception: getOrThrow() rethrows an Error from the extension (TODO(), a class
-                    // missing from the app), which would crash the app instead of leaving the cover out
-                } catch (_: Throwable) {
-                    // KMK <--
-                }
-            }
-
-            manga.searchResult.value = result?.first?.toSuccessSearchResult() ?: SearchResult.NotFound
-
-            if (result == null && hideUnmatched) {
-                removeManga(manga)
-            }
-            if (result != null &&
-                hideWithoutUpdates &&
-                (result.second.latestChapter ?: 0.0) <= (manga.latestChapter ?: 0.0)
-            ) {
-                removeManga(manga)
-            }
-
-            updateMigrationProgress()
+        // KMK --> 69 mod: a few entries at once, so one slow website does not hold up the others
+        coroutineScope {
+            val slots = Semaphore(3)
+            mangas.forEach { manga -> launch { slots.withPermit { mod69RunMigration(manga, sources) } } }
         }
     }
+
+    private suspend fun mod69RunMigration(manga: MigratingManga, sources: List<Source>) {
+        if (manga.manga.id !in state.value.mangaIds) return
+        if (manga.searchResult.value != SearchResult.Searching) return
+        if (!manga.migrationScope.isActive) return
+
+        val result = try {
+            val job = manga.migrationScope.async { mod69Find(manga, sources) }
+            manga.searchingJob = job
+            job.await()
+        } catch (_: CancellationException) {
+            // the search of this entry was stopped, unless the whole screen is closed
+            currentCoroutineContext().ensureActive()
+            return
+        }
+
+        if (result != null && result.first.thumbnailUrl == null) {
+            // Without an answer only the cover is missing
+            mod69Limited {
+                updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow().manga
+            }
+        }
+
+        // you may have picked another entry by hand in the meantime
+        if (manga.searchResult.value != SearchResult.Searching) return
+        manga.searchResult.value = result?.first?.toSuccessSearchResult() ?: SearchResult.NotFound
+
+        if (result == null && hideUnmatched) {
+            removeManga(manga)
+        }
+        if (result != null &&
+            hideWithoutUpdates &&
+            (result.second.latestChapter ?: 0.0) <= (manga.latestChapter ?: 0.0)
+        ) {
+            removeManga(manga)
+        }
+
+        updateMigrationProgress()
+    }
+
+    /** How often a source did not answer in time. After two times it is left out for the rest of this screen. */
+    private val mod69Silent = ConcurrentHashMap<Long, Int>()
+
+    /** Not more than two searches at a time for one website. */
+    private val mod69SourceSlots = ConcurrentHashMap<Long, Semaphore>()
+
+    /**
+     * Runs [block] for at most [MOD69_TIME_LIMIT]; null when it takes longer or fails. An extension that waits for a dead
+     * website often can't be stopped, so it is left behind and ends by itself.
+     */
+    private suspend fun <T> mod69Limited(onLate: () -> Unit = {}, block: suspend () -> T): T? {
+        val job = screenModelScope.async(Dispatchers.IO) {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+                // Throwable, not Exception: an Error from an extension would crash the app
+            } catch (e: Throwable) {
+                logcat(LogPriority.ERROR, e)
+                null
+            }
+        }
+        try {
+            return withTimeout(MOD69_TIME_LIMIT) { job.await() }
+        } catch (_: TimeoutCancellationException) {
+            onLate()
+            return null
+        } finally {
+            job.cancel()
+        }
+    }
+
+    private suspend fun mod69SearchSource(manga: Manga, source: Source): Pair<Manga, ChapterInfo>? {
+        return mod69SourceSlots.getOrPut(source.id) { Semaphore(2) }.withPermit {
+            if ((mod69Silent[source.id] ?: 0) >= 2) return@withPermit null
+            mod69Limited(onLate = { mod69Silent.merge(source.id, 1, Int::plus) }) {
+                searchSource(manga, source, deepSearchMode)
+            }
+        }
+    }
+
+    /** Asks up to six sources at the same time. */
+    private suspend fun mod69Find(item: MigratingManga, sources: List<Source>): Pair<Manga, ChapterInfo>? = coroutineScope {
+        val found = arrayOfNulls<Pair<Manga, ChapterInfo>>(sources.size)
+        val isDone = BooleanArray(sources.size)
+        val answers = Channel<Pair<Int, Pair<Manga, ChapterInfo>?>>(Channel.UNLIMITED)
+        val slots = Semaphore(6)
+        item.mod69Progress.value = 0 to sources.size
+        val jobs = sources.mapIndexed { index, source ->
+            launch { slots.withPermit { answers.send(index to mod69SearchSource(item.manga, source)) } }
+        }
+        var latest = Long.MAX_VALUE
+        while (isDone.any { !it }) {
+            val left = latest - System.currentTimeMillis()
+            if (left <= 0) break
+            val (index, answer) = withTimeoutOrNull(left) { answers.receive() } ?: break
+            isDone[index] = true
+            found[index] = answer
+            item.mod69Progress.value = isDone.count { it } to sources.size
+            if (prioritizeByChapters) continue
+            // the first source of your order that has the entry wins: once a later one has it, the sources before it
+            // get a few more seconds
+            val first = found.indexOfFirst { it != null && it.second.chapterCount > 0 }
+            if (first < 0) continue
+            if ((0 until first).all { isDone[it] }) break
+            if (latest == Long.MAX_VALUE) latest = System.currentTimeMillis() + 6_000
+        }
+        jobs.forEach { it.cancel() }
+        val withChapters = found.filterNotNull().filter { it.second.chapterCount > 0 }
+        if (prioritizeByChapters) {
+            withChapters.maxByOrNull { it.second.latestChapter ?: 0.0 }
+        } else {
+            withChapters.firstOrNull() ?: found.firstNotNullOfOrNull { it }
+        }
+    }
+    // KMK <--
 
     private suspend fun searchSource(
         manga: Manga,
@@ -455,6 +519,12 @@ class MigrationListScreenModel(
         hideWithoutUpdates = preferences.migrationHideWithoutUpdates.get()
         prioritizeByChapters = preferences.migrationPrioritizeByChapters.get()
         deepSearchMode = preferences.migrationDeepSearchMode.get()
+    }
+    // KMK <--
+
+    // KMK -->
+    private companion object {
+        val MOD69_TIME_LIMIT = 25.seconds
     }
     // KMK <--
 

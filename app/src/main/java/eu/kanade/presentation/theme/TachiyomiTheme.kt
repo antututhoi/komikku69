@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +40,7 @@ import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -117,10 +119,12 @@ private fun BaseTachiyomiTheme(
         // KMK <--
         // KMK --> 69 mod U1: frosted glass bars
         content = {
+            val outline by remember { Injekt.get<UiPreferences>().mod69OutlineStrength() }.collectAsState()
             val frosted = remember { Injekt.get<UiPreferences>().mod69Frosted().get() }
             androidx.compose.runtime.CompositionLocalProvider(
                 tachiyomi.presentation.core.components.material.LocalMod69Frosted provides frosted,
                 tachiyomi.presentation.core.components.LocalMod69PureBlack provides (isDark && isAmoled),
+                tachiyomi.presentation.core.components.LocalMod69OutlineStrength provides outline,
             ) {
                 eu.kanade.presentation.util.Mod69Haptics(content)
             }

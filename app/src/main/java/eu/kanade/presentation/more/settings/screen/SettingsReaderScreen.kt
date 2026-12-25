@@ -664,6 +664,14 @@ object SettingsReaderScreen : SearchableSettings {
                 ),
                 // KMK -->
                 Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.mod69StripFit(),
+                    entries = ReaderPreferences.Mod69StripFits
+                        .associate { it.first to stringResource(it.second) }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.mod69_strip_fit),
+                    subtitle = stringResource(KMR.strings.mod69_strip_fit_note),
+                ),
+                Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.webtoonScaleType,
                     entries = WebtoonScaleType.entries
                         .associateWith { stringResource(it.titleRes) }

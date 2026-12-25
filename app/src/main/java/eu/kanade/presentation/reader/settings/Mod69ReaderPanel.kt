@@ -110,6 +110,15 @@ internal fun Mod69QuickPage(
             selected = scale,
             onPick = prefs.imageScaleType::set,
         )
+    } else {
+        val fit by prefs.mod69StripFit().collectAsState()
+        Mod69PictureRow(
+            title = KMR.strings.mod69_strip_fit,
+            key = "mod69_strip_fit",
+            options = ReaderPreferences.Mod69StripFits,
+            selected = fit,
+            onPick = prefs.mod69StripFit()::set,
+        )
     }
 
     HeadingItem(KMR.strings.mod69_panel_switches)

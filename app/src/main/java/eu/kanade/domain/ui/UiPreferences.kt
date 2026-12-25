@@ -87,6 +87,9 @@ class UiPreferences(
     /** CMP-UI-6: "off", "normal" (long presses only) or "more" (also switches and bottom tabs). */
     fun mod69Haptics() = preferenceStore.getString("mod69_haptics", "normal")
 
+    /** Pure black: how strong the outlines are, in percent of the accent colour. */
+    fun mod69OutlineStrength() = preferenceStore.getInt("mod69_outline_strength", 25)
+
     /** CMP-UI-6: a tap on a title in the library opens the reader. */
     fun mod69TitleReads() = preferenceStore.getBoolean("mod69_title_reads", false)
 

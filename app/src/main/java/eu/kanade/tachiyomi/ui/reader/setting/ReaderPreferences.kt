@@ -352,6 +352,9 @@ class ReaderPreferences(
 
     fun mod69SwipeDistance() = preferenceStore.getInt("mod69_swipe_distance", 15)
 
+    /** Size of a page in long strip, with the numbers of [imageScaleType]: 3 fit width, 1 fit screen, 5 original. */
+    fun mod69StripFit() = preferenceStore.getInt("mod69_strip_fit", 3)
+
     // P5: moving over a zoomed page
     fun mod69Walk() = preferenceStore.getString("mod69_walk", "off")
 
@@ -442,6 +445,7 @@ class ReaderPreferences(
         webtoonPinchToZoomEnabled,
         imageScaleType,
         webtoonScaleType,
+        mod69StripFit(),
         longStripGapSmartScale,
         zoomStart,
         readerTheme,
@@ -672,6 +676,13 @@ class ReaderPreferences(
         )
 
         // KMK -->
+        /** The sizes that differ in a long strip. */
+        val Mod69StripFits = listOf(
+            3 to MR.strings.scale_type_fit_width,
+            1 to MR.strings.scale_type_fit_screen,
+            5 to MR.strings.scale_type_original_size,
+        )
+
         val zoomWideImagesAllowedList = listOf(
             SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE,
             SubsamplingScaleImageView.SCALE_TYPE_ORIGINAL_SIZE,

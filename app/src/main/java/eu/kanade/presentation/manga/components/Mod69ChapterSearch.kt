@@ -1,6 +1,7 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,7 @@ fun Mod69ChapterGridRow(
     label: (ChapterList.Item) -> String,
     onClick: (ChapterList.Item) -> Unit,
     onLongClick: (ChapterList.Item) -> Unit,
+    currentId: Long? = null,
 ) {
     Row(
         modifier = Modifier
@@ -93,6 +95,14 @@ fun Mod69ChapterGridRow(
                     .aspectRatio(1.4f)
                     .clip(RoundedCornerShape(8.dp))
                     .background(container)
+                    .then(
+                        // the chapter you are on
+                        if (item.id == currentId) {
+                            Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                        } else {
+                            Modifier
+                        },
+                    )
                     .combinedClickable(onClick = { onClick(item) }, onLongClick = { onLongClick(item) }),
                 contentAlignment = Alignment.Center,
             ) {

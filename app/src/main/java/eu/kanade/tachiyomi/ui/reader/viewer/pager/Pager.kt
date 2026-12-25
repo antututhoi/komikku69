@@ -7,6 +7,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.viewpager.widget.DirectionalViewPager
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
+import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import uy.kohesive.injekt.api.get
 
 /**
@@ -92,7 +93,14 @@ open class Pager(
         }
     }
 
-    private val mod69DoubleTap = Mod69DoubleTapCatcher(context) { mod69DoubleTapFunction?.invoke(it) }
+    /** The page to zoom when a second tap turns into a drag. */
+    var mod69ZoomPage: (() -> ReaderPageImageView?)? = null
+
+    private val mod69DoubleTap = Mod69DoubleTapCatcher(
+        context,
+        zoomStart = { x, y -> mod69ZoomPage?.invoke()?.mod69DragZoomStart(x, y) == true },
+        zoomBy = { dy -> mod69ZoomPage?.invoke()?.mod69DragZoom(dy) },
+    ) { mod69DoubleTapFunction?.invoke(it) }
     // KMK <--
 
     // SY -->

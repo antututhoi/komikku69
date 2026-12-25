@@ -2,14 +2,17 @@ package eu.kanade.tachiyomi.ui.reader
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.inspector.WindowInspector
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.getSystemService
@@ -98,15 +101,38 @@ object Mod69Windows {
         return Bitmap.createBitmap(cover, (cover.width - side) / 2, 0, side, side)
     }
 
+    /** Whether [task] is a reader window, opened by its own name or by one of the numbered ones. */
+    private fun isReader(task: ActivityManager.AppTask): Boolean {
+        val info = task.taskInfo ?: return false
+        val name = Mod69ReaderWindowActivity::class.java.name
+        val component = info.baseIntent.component?.className
+        return info.baseActivity?.className == name || component == name || component?.startsWith(NUMBERED) == true
+    }
+
+    /**
+     * The first of the names "Reader 1" to "Reader 10" that no open window has. Some home screens write the name from
+     * the app's manifest above a window, which can't be changed while the app runs.
+     */
+    fun freeReader(context: Context): ComponentName {
+        val used = runCatching {
+            context.getSystemService<ActivityManager>()!!.appTasks.mapNotNull { it.taskInfo?.baseIntent?.component?.className }
+        }.getOrDefault(emptyList())
+        val number = (1..10).firstOrNull { "$NUMBERED$it" !in used } ?: 10
+        return ComponentName(context, "$NUMBERED$number")
+    }
+
+    private const val NUMBERED = "eu.kanade.tachiyomi.ui.reader.Mod69Reader_"
+
+    /** Whether one of the app's own windows (a dialog, a menu) has the focus now. */
+    fun hasOwnFocus(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && WindowInspector.getGlobalWindowViews().any { it.hasWindowFocus() }
+
     /** Closes the oldest reader windows until only [limit] are left. */
     fun closeOldest(context: Context, limit: Int) {
         runCatching {
             // the list starts with the window used last
             context.getSystemService<ActivityManager>()!!.appTasks
-                .filter {
-                    it.taskInfo?.baseActivity?.className == Mod69ReaderWindowActivity::class.java.name ||
-                        it.taskInfo?.baseIntent?.component?.className == Mod69ReaderWindowActivity::class.java.name
-                }
+                .filter { isReader(it) }
                 .drop(limit.coerceAtLeast(1))
                 .forEach { it.finishAndRemoveTask() }
         }

@@ -165,6 +165,7 @@ abstract class PagerViewer(
         }
         // KMK <--
         // KMK --> 69 mod P2
+        pager.mod69ZoomPage = { (currentPage as? ReaderPage)?.let(::getPageHolder) }
         pager.mod69DoubleTapFunction = { event ->
             config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)?.let { function ->
                 { activity.mod69RunFunction(function) }

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material.icons.outlined.Delete
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -69,6 +72,9 @@ fun MangaChapterListItem(
     onDownloadClick: ((ChapterDownloadAction) -> Unit)?,
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     modifier: Modifier = Modifier,
+    // KMK --> 69 mod: the chapter you are on has a ▶ and its own colour
+    mod69IsCurrent: Boolean = false,
+    // KMK <--
 ) {
     // KMK -->
     val swipeBackground = MaterialTheme.colorScheme.primaryContainer
@@ -105,6 +111,15 @@ fun MangaChapterListItem(
     ) {
         Row(
             modifier = Modifier
+                // KMK -->
+                .then(
+                    if (mod69IsCurrent) {
+                        Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                    } else {
+                        Modifier
+                    },
+                )
+                // KMK <--
                 .selectedBackground(selected)
                 .combinedClickable(
                     onClick = onClick,
@@ -121,7 +136,16 @@ fun MangaChapterListItem(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     var textHeight by remember { mutableIntStateOf(0) }
-                    if (!read) {
+                    // KMK -->
+                    if (mod69IsCurrent) {
+                        Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.height(20.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else if (!read) {
+                        // KMK <--
                         Icon(
                             imageVector = Icons.Filled.Circle,
                             contentDescription = stringResource(MR.strings.unread),
@@ -146,7 +170,14 @@ fun MangaChapterListItem(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
-                        color = LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f),
+                        // KMK -->
+                        fontWeight = if (mod69IsCurrent) FontWeight.Bold else null,
+                        color = if (mod69IsCurrent) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f)
+                        },
+                        // KMK <--
                     )
                 }
 

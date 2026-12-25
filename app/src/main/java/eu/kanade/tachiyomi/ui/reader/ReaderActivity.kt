@@ -188,6 +188,7 @@ open class ReaderActivity : BaseActivity() {
                 // KMK -->
                 // R20: the reader as its own window in the recent apps list
                 if (mod69OwnWindow) {
+                    component = Mod69Windows.freeReader(context)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                 } else {
                     // KMK <--
@@ -740,10 +741,16 @@ open class ReaderActivity : BaseActivity() {
     // KMK --> 69 mod: the name of this window on its picture in the recent apps
     private var mod69Strip: View? = null
 
+    // next to another app on the screen the reader stays visible, so it never gets the name there
+    private fun mod69ShowStrip(isLeaving: Boolean) {
+        val isPicked = readerPreferences.mod69ReaderOwnWindow().get()
+        val isShown = isLeaving && isPicked && !isFinishing && !isInMultiWindowMode && !isInPictureInPictureMode
+        mod69Strip?.visibility = if (isShown) View.VISIBLE else View.INVISIBLE
+    }
+
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
-        val isPicked = readerPreferences.mod69ReaderOwnWindow().get()
-        mod69Strip?.visibility = if (!isTopResumedActivity && isPicked && !isFinishing) View.VISIBLE else View.INVISIBLE
+        mod69ShowStrip(!isTopResumedActivity)
     }
     // KMK <--
 
@@ -751,6 +758,9 @@ open class ReaderActivity : BaseActivity() {
         lifecycleScope.launchNonCancellable {
             viewModel.updateHistory()
         }
+        // KMK -->
+        mod69ShowStrip(true)
+        // KMK <--
 
         // AM (DISCORD) -->
         updateDiscordRPC(exitingReader = true)
@@ -786,6 +796,14 @@ open class ReaderActivity : BaseActivity() {
         if (hasFocus) {
             setMenuVisibility(viewModel.state.value.menuVisible)
         }
+        // KMK --> 69 mod: some phones take the picture for the recent apps before they say that you left the reader,
+        // but the focus is always gone by then. A dialog of the reader itself takes the focus too.
+        if (hasFocus) {
+            mod69ShowStrip(false)
+        } else {
+            window.decorView.post { if (!Mod69Windows.hasOwnFocus()) mod69ShowStrip(true) }
+        }
+        // KMK <--
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {
@@ -1640,7 +1658,15 @@ open class ReaderActivity : BaseActivity() {
         }
         fun scale(value: Int) {
             if (pager == null) {
-                toast(KMR.strings.mod69_only_paged)
+                // in a strip, "fit height" and "fit screen" are the same, and so are the other two with "fit width"
+                val fit = when (value) {
+                    1, 4 -> 1
+                    5 -> 5
+                    else -> 3
+                }
+                readerPreferences.mod69StripFit().set(fit)
+                menuToggleToast?.cancel()
+                menuToggleToast = toast(ReaderPreferences.Mod69StripFits.first { it.first == fit }.second)
             } else {
                 readerPreferences.imageScaleType.set(value)
                 menuToggleToast?.cancel()

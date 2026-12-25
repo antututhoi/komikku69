@@ -331,6 +331,57 @@
             android:documentLaunchMode="always"
             android:launchMode="standard"
             android:taskAffinity="${applicationId}.reader" />
+        <!-- KMK: 69 mod, numbered names for home screens that only show the name from this file -->
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_1"
+            android:exported="false"
+            android:label="@string/mod69_reader_1"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_2"
+            android:exported="false"
+            android:label="@string/mod69_reader_2"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_3"
+            android:exported="false"
+            android:label="@string/mod69_reader_3"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_4"
+            android:exported="false"
+            android:label="@string/mod69_reader_4"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_5"
+            android:exported="false"
+            android:label="@string/mod69_reader_5"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_6"
+            android:exported="false"
+            android:label="@string/mod69_reader_6"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_7"
+            android:exported="false"
+            android:label="@string/mod69_reader_7"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_8"
+            android:exported="false"
+            android:label="@string/mod69_reader_8"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_9"
+            android:exported="false"
+            android:label="@string/mod69_reader_9"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
+        <activity-alias
+            android:name="eu.kanade.tachiyomi.ui.reader.Mod69Reader_10"
+            android:exported="false"
+            android:label="@string/mod69_reader_10"
+            android:targetActivity=".ui.reader.Mod69ReaderWindowActivity" />
         <!-- KMK: 69 mod CMP-OT-2, novel chapter reader -->
         <activity
             android:name=".ui.mod69.novel.Mod69NovelChapterActivity"

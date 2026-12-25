@@ -245,6 +245,15 @@ private fun WebtoonViewerSettings(
     )
 
     // KMK -->
+    val mod69StripFit by screenModel.preferences.mod69StripFit().collectAsState()
+    Mod69PictureRow(
+        title = KMR.strings.mod69_strip_fit,
+        key = "mod69_strip_fit",
+        options = ReaderPreferences.Mod69StripFits,
+        selected = mod69StripFit,
+        onPick = screenModel.preferences.mod69StripFit()::set,
+    )
+
     val webtoonScaleTypePref = screenModel.preferences.webtoonScaleType
     val webtoonScaleType by webtoonScaleTypePref.collectAsState()
     val webtoonSmartScaleLongStripGap = screenModel.preferences.longStripGapSmartScale.get()

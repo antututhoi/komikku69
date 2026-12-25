@@ -63,6 +63,12 @@ class WebtoonConfig(
         private set
 
     // SY <--
+    // KMK -->
+    /** 3 = as wide as the strip, 1 = whole page on the screen, 5 = original size. */
+    var mod69StripFit = 3
+        private set
+
+    // KMK <--
     init {
         readerPreferences.cropBordersWebtoon
             .register({ imageCropBorders = it }, { imagePropertyChangedListener?.invoke() })
@@ -123,6 +129,9 @@ class WebtoonConfig(
                 { pinchToZoom = it },
                 { pinchToZoomChangedListener?.invoke(it) },
             )
+
+        readerPreferences.mod69StripFit()
+            .register({ mod69StripFit = it }, { imagePropertyChangedListener?.invoke() })
 
         readerPreferences.webtoonScaleType
             .register(

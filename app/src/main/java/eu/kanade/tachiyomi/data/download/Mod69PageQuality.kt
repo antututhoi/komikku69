@@ -62,6 +62,7 @@ object Mod69PageQuality {
     private fun isShrinkable(name: String): Boolean {
         val n = name.lowercase()
         return n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp") || n.endsWith(".bmp") ||
+            n.endsWith(".gif") ||
             // also AVIF / HEIF / JPEG XL (read with the reader's own decoder when Android can't)
             n.endsWith(".avif") || n.endsWith(".heif") || n.endsWith(".heic") || n.endsWith(".jxl")
     }
@@ -76,7 +77,6 @@ object Mod69PageQuality {
     private var effortRunning = 0
 
     private fun shrinkBytes(bytes: ByteArray): ByteArray? {
-        if (isAnimated(bytes)) return null
         val effort = prefs.mod69CompressPerformance().get()
         val maxAtOnce = when (effort) {
             "low" -> 1
@@ -98,7 +98,7 @@ object Mod69PageQuality {
             runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
         }
         try {
-            return shrinkBytesNow(bytes)
+            return if (isAnimated(bytes)) shrinkMoving(bytes, effort) else shrinkBytesNow(bytes)
         } finally {
             if (effort != "default") runCatching { android.os.Process.setThreadPriority(oldPriority) }
             // rest at least as long as the work took (three times for "low"), so big pages get longer breaks
@@ -113,9 +113,34 @@ object Mod69PageQuality {
         }
     }
 
+    /** GIF, moving WebP and moving AVIF become a smaller moving WebP. Other moving pictures (PNG) are kept as they are. */
+    private fun shrinkMoving(bytes: ByteArray, effort: String): ByteArray? = Mod69MovingPages.shrink(
+        bytes,
+        quality = prefs.mod69PageWebpQuality(),
+        size = ::targetSize,
+        rest = { work ->
+            when (effort) {
+                "low" -> Thread.sleep((work * 3).coerceIn(20, 1500))
+                "medium" -> Thread.sleep(work.coerceIn(10, 500))
+            }
+        },
+    )
+
+    /**
+     * The size a page gets: inside max width x max height (0 = no limit), never bigger than it is, with its shape.
+     * Null when it is left alone.
+     */
+    private fun targetSize(width: Int, height: Int): Pair<Int, Int>? {
+        // long webtoon strips (much taller than wide, or much wider than tall) are left as they are
+        val long = height > width * 2.5 || width > height * 2.5
+        if (prefs.mod69KeepTallPages().get() && long) return null
+        val maxW = prefs.mod69PageMaxWidth().let { if (it == 0) Int.MAX_VALUE else it.coerceAtLeast(100) }
+        val maxH = prefs.mod69PageMaxHeight().let { if (it == 0) Int.MAX_VALUE else it.coerceAtLeast(100) }
+        val scale = minOf(1.0, maxW.toDouble() / width, maxH.toDouble() / height)
+        return (width * scale).toInt().coerceAtLeast(1) to (height * scale).toInt().coerceAtLeast(1)
+    }
+
     private fun shrinkBytesNow(bytes: ByteArray): ByteArray? {
-        // moving pictures (GIF, animated WebP / PNG) are kept as they are: shrinking keeps only the first frame
-        if (isAnimated(bytes)) return null
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
         // Android can't read it (e.g. AVIF on older phones, JPEG XL): use the reader's decoder
@@ -129,18 +154,10 @@ object Mod69PageQuality {
             other?.recycle()
             return null
         }
-        // fit inside max width x max height (0 = no limit), keeping the page's shape
-        // long webtoon strips (much taller than wide, or much wider than tall) are left as they are
-        val long = opts.outHeight > opts.outWidth * 2.5 || opts.outWidth > opts.outHeight * 2.5
-        if (prefs.mod69KeepTallPages().get() && long) {
+        val (targetW, targetH) = targetSize(opts.outWidth, opts.outHeight) ?: run {
             other?.recycle()
             return null
         }
-        val maxW = prefs.mod69PageMaxWidth().let { if (it == 0) Int.MAX_VALUE else it.coerceAtLeast(100) }
-        val maxH = prefs.mod69PageMaxHeight().let { if (it == 0) Int.MAX_VALUE else it.coerceAtLeast(100) }
-        val scale = minOf(1.0, maxW.toDouble() / opts.outWidth, maxH.toDouble() / opts.outHeight)
-        val targetW = (opts.outWidth * scale).toInt().coerceAtLeast(1)
-        val targetH = (opts.outHeight * scale).toInt().coerceAtLeast(1)
         var sample = 1
         while (opts.outWidth / (sample * 2) >= targetW && opts.outHeight / (sample * 2) >= targetH) sample *= 2
         val decoded = if (other != null) {
@@ -162,11 +179,16 @@ object Mod69PageQuality {
         return if (out.size() <= 0 || out.size() >= bytes.size) null else out.toByteArray()
     }
 
-    /** True for GIFs and for animated WebP / PNG pictures, read from the file's first bytes. */
+    /** True for GIFs and for animated WebP / PNG / AVIF pictures, read from the file's first bytes. */
     fun isAnimated(bytes: ByteArray): Boolean {
         fun at(i: Int, text: String) = bytes.size >= i + text.length &&
             text.indices.all { bytes[i + it] == text[it].code.toByte() }
         if (at(0, "GIF8")) return true
+        // AVIF / HEIF: a list of short names after "ftyp"; these mean "a row of pictures"
+        if (at(4, "ftyp")) {
+            val end = minOf(bytes.size, ((bytes[2].toInt() and 0xFF) shl 8) or (bytes[3].toInt() and 0xFF))
+            return (8 until end - 3 step 4).any { i -> i != 12 && (at(i, "avis") || at(i, "hevc") || at(i, "msf1")) }
+        }
         // WebP: "RIFF....WEBPVP8X" with the animation flag
         if (at(0, "RIFF") && at(8, "WEBPVP8X") && bytes.size > 20) return (bytes[20].toInt() and 0x02) != 0
         // PNG: an "acTL" block before the picture data means animated PNG

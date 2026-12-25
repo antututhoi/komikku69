@@ -201,6 +201,7 @@ class Mod69Picture(
         private val fixed: Map<String, Mod69Picture> = mapOf(
             "pref_default_reading_mode_key" to Mod69Picture { value, c, _ -> readingMode(value as Int, c) },
             "pref_image_scale_type_key" to Mod69Picture { value, c, _ -> scaleType(value as Int, c) },
+            "mod69_strip_fit" to Mod69Picture { value, c, _ -> scaleType(value as Int, c) },
             "pref_zoom_start_key" to Mod69Picture { value, c, _ -> zoomStart(value as Int, c) },
             "pref_default_orientation_type_key" to Mod69Picture { value, c, _ -> orientation(value as Int, c) },
             "page_layout" to Mod69Picture { value, c, _ -> pageLayout(value as Int, c) },

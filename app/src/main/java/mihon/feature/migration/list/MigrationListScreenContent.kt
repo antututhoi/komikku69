@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -61,6 +62,7 @@ import kotlinx.collections.immutable.persistentListOf
 import mihon.feature.migration.list.models.MigratingManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -68,7 +70,6 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun MigrationListScreenContent(
@@ -156,6 +157,9 @@ fun MigrationListScreenContent(
                     )
 
                     val result by item.searchResult.collectAsState()
+                    // KMK -->
+                    val mod69Progress by item.mod69Progress.collectAsState()
+                    // KMK <--
                     MigrationListItemResult(
                         modifier = Modifier
                             .weight(1f)
@@ -163,6 +167,9 @@ fun MigrationListScreenContent(
                             .fillMaxHeight(),
                         result = result,
                         onItemClick = onItemClick,
+                        // KMK -->
+                        mod69Progress = mod69Progress,
+                        // KMK <--
                     )
 
                     MigrationListItemAction(
@@ -267,6 +274,9 @@ fun MigrationListItemResult(
     modifier: Modifier,
     result: MigratingManga.SearchResult,
     onItemClick: (Manga) -> Unit,
+    // KMK -->
+    mod69Progress: Pair<Int, Int> = 0 to 0,
+    // KMK <--
 ) {
     Box(modifier.height(IntrinsicSize.Min)) {
         when (result) {
@@ -278,7 +288,22 @@ fun MigrationListItemResult(
                         .aspectRatio(MangaCover.Book.ratio),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    // KMK -->
+                    val (done, all) = mod69Progress
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        CircularProgressIndicator()
+                        if (all > 0) {
+                            Text(
+                                text = stringResource(KMR.strings.mod69_migrate_searching, (done + 1).coerceAtMost(all), all),
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                    // KMK <--
                 }
             }
             MigratingManga.SearchResult.NotFound -> {

@@ -226,13 +226,24 @@ class WebtoonPageHolder(
                     isAnimated,
                     ReaderPageImageView.Config(
                         zoomDuration = viewer.config.doubleTapAnimDuration,
-                        minimumScaleType = if (viewer.mod69IsSideways) {
+                        minimumScaleType = /* KMK --> */ if (viewer.config.mod69StripFit != 3) {
+                            SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE
+                        } else /* KMK <-- */ if (viewer.mod69IsSideways) {
                             SubsamplingScaleImageView.SCALE_TYPE_FIT_HEIGHT
                         } else {
                             SubsamplingScaleImageView.SCALE_TYPE_FIT_WIDTH
                         },
                         // KMK -->
                         cropBorders = mod69Crops && !Mod69PageAdjust.cropsHere,
+                        mod69StripFit = if (viewer.config.mod69StripFit != 3) {
+                            Mod69StripFit(
+                                isOriginal = viewer.config.mod69StripFit == 5,
+                                room = if (viewer.mod69IsSideways) viewer.recycler.width else viewer.recycler.originalHeight,
+                                isSideways = viewer.mod69IsSideways,
+                            )
+                        } else {
+                            null
+                        },
                         // KMK <--
                     ),
                 )

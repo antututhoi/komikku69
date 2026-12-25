@@ -24,6 +24,8 @@ interface HistoryRepository {
     suspend fun getHistoryByMangaId(mangaId: Long): List<History>
 
     // KMK -->
+    fun mod69SubscribeByMangaId(mangaId: Long): Flow<List<History>>
+
     suspend fun resetHistory(historyIds: List<Long>)
 
     suspend fun resetHistoryByMangaIds(mangaIds: List<Long>)

@@ -42,9 +42,15 @@ val LocalMod69InSheet = compositionLocalOf { false }
 /** True with "Pure black dark mode": frames are an outline there, because a dark grey can't be told from black. */
 val LocalMod69PureBlack = staticCompositionLocalOf { false }
 
+/** How much of the accent colour is left in those outlines, in percent. Settings → Appearance. */
+val LocalMod69OutlineStrength = compositionLocalOf { 25 }
+
 /** The outline of a frame on pure black: the accent colour of the theme, but dark, so it does not shout. */
 @Composable
-fun mod69FrameLine(): Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f).compositeOver(Color.Black)
+fun mod69FrameLine(): Color {
+    val strength = LocalMod69OutlineStrength.current.coerceIn(5, 100) / 100f
+    return MaterialTheme.colorScheme.primary.copy(alpha = strength).compositeOver(Color.Black)
+}
 
 /**
  * 69 mod: the inside of a frame. On pure black it stays empty and gets a thin outline instead.

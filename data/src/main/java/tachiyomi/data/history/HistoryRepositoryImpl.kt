@@ -59,6 +59,10 @@ class HistoryRepositoryImpl(
     }
 
     // KMK -->
+    override fun mod69SubscribeByMangaId(mangaId: Long): Flow<List<History>> {
+        return handler.subscribeToList { historyQueries.getHistoryByMangaId(mangaId, HistoryMapper::mapHistory) }
+    }
+
     override suspend fun resetHistory(historyIds: List<Long>) {
         try {
             handler.await { historyQueries.resetHistoryByIds(historyIds) }
