@@ -1,0 +1,50 @@
+# block g7  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 15:56:20
+! 001.gif 25325208
+002.webp 1742720
+003.avif 1253966
+004.png 2447153
+
+! /sdcard:
+Alarms
+Android
+Audiobooks
+DCIM
+Documents
+Download
+Movies
+Music
+Notifications
+Pictures
+Podcasts
+Recordings
+Ringtones
+autobackup
+downloads
+local
+logs
+u.xml
+
+/sdcard/downloads:
+
+! 1|Ch.81||1|0|0|/chapter/4248a2ab-a03d-4241-82e3-29afd608945e
+2|Ch.80||1|0|1|/chapter/7c003170-9273-4b27-8b9d-fd62f70dcadf
+3|Ch.79.2||1|0|2|/chapter/c484d893-d292-4f3a-b6a1-6ebce31f40f9
+4|Ch.79.2||1|0|3|/chapter/c2a2558a-680e-475b-abc8-5bc1be0b9463
+5|Ch.79.1||1|0|4|/chapter/60588930-7fda-4ad7-a2b4-01bf04f74c29
+6|Ch.78||1|0|5|/chapter/9f2d81e5-de4d-4277-bff7-e3c1e8ba4958
+94
+5|Mairimashita! Iruma-kun|560
+4|Ki ni Natteru Hito ga Otoko ja Nakatta|207
+17|The New Gate|146
+12|Haimiya-senpai wa Kowakute Kawaii|140
+6|Mieruko-chan|99
+
+! name="__APP_STATE_storage_dir">file:///storage/emulated/0<
+
+[S   ]  540,1200 t='' d='' id=overview_panel
+[C   ]   65,1106 t='' d='' id=
+[C   ]  540,1106 t='' d='' id=
+[CL  ]  540,270  t='' d='' id=icon
+[    ]  540,1232 t='' d='Home' id=
+[C   ]  373,2132 t='Screenshot' d='' id=action_screenshot
+[C   ]  748,2132 t='Select' d='' id=action_select
