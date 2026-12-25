@@ -177,3 +177,22 @@ shot 5
 sh input motionevent UP 650 1200
 sleep 3
 shot 6
+=== a8
+host adb shell "ls -R /sdcard/Movies; ls -R /sdcard/Pictures" | tr '\n' ' '
+key 4
+sleep 2
+key 4
+sleep 2
+key 4
+sleep 1
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 3
+tap 324 2240
+sleep 3
+shot 1
+tapt (?i)upcoming|calendar
+sleep 4
+shot 2
+tapt (?i)^filter$
+sleep 3
+shot 3
