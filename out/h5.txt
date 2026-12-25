@@ -1,0 +1,17 @@
+# block h5  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:16:08
+! 31
+
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+
+! 31
+
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+
+! 31
+
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity (has extras) }
+
+[    ]  540,2381 t='2 / 4' d='' id=
+[S   ]  540,1200 t='' d='' id=
+[C   ]  540,29   t='' d='' id=
+[C   ]  540,1229 t='' d='' id=
