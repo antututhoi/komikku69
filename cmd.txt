@@ -90,3 +90,18 @@ host pip install -q pillow numpy 2>&1 | tail -1; echo ZnJvbSBQSUwgaW1wb3J0IEltYW
 sh ls /sdcard/ /sdcard/downloads
 sh su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db "select c._id,c.name,c.scanlator,c.read,c.last_page_read,c.source_order,c.url from chapters c where manga_id=1 order by source_order limit 6; select count(*) from chapters where manga_id=1; select m._id,m.title,(select count(*) from chapters where manga_id=m._id) n from mangas m where favorite=1 order by n desc limit 5"
 host adb shell su 0 cat /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml | grep -o 'name="[^"]*storage[^"]*"[^<]*<\|name="mod69_page[^/]*' | head
+=== h1
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1
+host P="/sdcard/downloads/MangaDex (EN)/Kage no Jitsuryokusha ni Naritakute!/Ch.81"; adb shell "mkdir -p '$P'"; for f in mv/*; do adb push $f "$P/" | tail -1; done; adb shell rm -f "/data/data/app.komikku.mod69/cache/dl_index_cache_v3"; adb shell su 0 rm -f /data/data/app.komikku.mod69/cache/dl_index_cache_v3
+host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"insert or replace into history(chapter_id,last_read,time_read) values(40,1798200000000,60000); update chapters set read=0 where manga_id=1 and source_order<30;\""; bash /tmp/setp.sh mod69_reader_own_window=b:false reader_navigation_mode_pager=i:9 mod69_touch_functions="s:s3.double.1=grey" mod69_page_max_width_txt=s:800 mod69_entry_look=s:default mod69_entry_panel=b:false
+sleep 12
+tapt ^OK$
+sleep 2
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+shot 1
+swipe 540 1800 540 300 300
+sleep 1
+swipe 540 1800 540 300 300
+sleep 2
+shot 2
