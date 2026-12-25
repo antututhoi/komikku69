@@ -386,3 +386,16 @@ sleep 4
 tap 540 1200
 sleep 2
 shot 3
+=== j4
+host bash /tmp/setp.sh pref_inverted_colors=b:false "migration_sources=s:2,6247824327199706550,2327480808438768017,7537715367149829912,6404943692147160087,2499283573021220255,5020395055978987501,3170561626848540385,8448310129093543312,1201694572804778862,2528986671771677900,2703831045012166262,2131019126180322627"
+sleep 3
+tap 756 2230
+sleep 2
+tapt ^Migrate$
+sleep 3
+tapt (?i)^MangaDex.*
+sleep 4
+sh input swipe 500 500 500 500 900
+sleep 2
+shot 1
+host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'content-desc="[^"]\+"[^>]*bounds="[^"]*"' | sed 's/checkable.*bounds/ bounds/' | head -20
