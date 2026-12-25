@@ -1,0 +1,72 @@
+# block g3  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 15:39:15
+! 34
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! UI hierchary dumped to: /sdcard/u.xml
+
+! text="Kage no Jitsuryokusha ni Naritakute!"  bounds="[347,365][1038,513]"
+text="Sakano Anri, Aizawa Daisuke"  bounds="[400,492][873,618]"
+text="Sakano Anri"  bounds="[400,550][598,654]"
+text="Ongoing"  bounds="[400,654][540,707]"
+text=" • "  bounds="[540,654][573,707]"
+text="MangaDex"  bounds="[573,618][751,744]"
+text="Reading"  bounds="[92,852][217,894]"
+text="25 days"  bounds="[352,852][471,894]"
+text="Tracking"  bounds="[602,852][734,894]"
+text="WebView"  bounds="[856,852][995,894]"
+text="9.19 - Amazing"  bounds="[328,955][583,1006]"
+text="More info"  bounds="[760,933][1038,1028]"
+text="Just like how everyone adored heroes in their childhood, a certain young man adored those powers hidden in shadows. Ninjas, rogues, shadowy mentor types, that sort of deal.&#10;After hiding his strength and living the mediocre life of a NPC by day while undergoing frenzied training by night, he finally reincarnates into a different world and gains ultimate power.&#10;The young man who is only pretending to be a power in the shadows… his subordinates who took him more seriously than he expected… and a giant organization in the shadows that gets accidentally trampled…&#10;This is the story of a young boy who had adored powers in shadows possibly eventually reigning over the world of shadows in another world."  bounds="[42,1054][1038,1271]"
+text="Demographic: Shounen"  bounds="[42,1317][496,1443]"
+text="Tags: Reincarnation"  bounds="[507,1317][906,1443]"
+text="Tags: Action"  bounds="[917,1317][1080,1443]"
+text="Suggestions"  bounds="[42,1512][284,1575]"
+text="The Eminence in Shadow: Master of Garden: Seven Shadows Chronicles"  bounds="[43,1974][251,2118]"
+text="The Eminence in Shadow: Shadow Side Story"  bounds="[306,1974][514,2118]"
+text="Read again"  bounds="[195,2187][376,2240]"
+text="Vol.1 Ch.1"  bounds="[195,2240][354,2277]"
+
+[S   ]  540,1063 t='' d='' id=
+[C   ]  173,535  t='' d='' id=
+[    ]  173,535  t='' d='Cover' id=
+[CL  ]  692,439  t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  636,555  t='Sakano Anri, Aizawa Daisuke' d='' id=
+[CL  ]  499,602  t='Sakano Anri' d='' id=
+[    ]  470,680  t='Ongoing' d='' id=
+[    ]  556,680  t='•' d='' id=
+[CL  ]  662,681  t='MangaDex' d='' id=
+[CL  ]  154,838  t='' d='' id=
+[    ]  154,873  t='Reading' d='' id=
+[C   ]  411,838  t='' d='' id=
+[    ]  411,873  t='25 days' d='' id=
+[C   ]  668,838  t='' d='' id=
+[    ]  668,873  t='Tracking' d='' id=
+[CL  ]  925,838  t='' d='' id=
+[    ]  925,873  t='WebView' d='' id=
+[L   ]  455,980  t='9.19 - Amazing' d='' id=rating
+[C   ]  899,980  t='More info' d='' id=more_info
+[C   ]  540,1160 t='' d='' id=
+[    ]  540,1162 t='Just like how everyone adored heroes in their childhood, a certain young man ado' d='' id=
+[    ]  540,1239 t='' d='More' id=
+[S   ]  540,1379 t='' d='' id=
+[C   ]  269,1380 t='Demographic: Shounen' d='' id=
+[C   ]  706,1380 t='Tags: Reincarnation' d='' id=
+[C   ]  998,1380 t='Tags: Action' d='' id=
+[C   ]  540,1539 t='' d='' id=
+[    ]  163,1543 t='Suggestions' d='' id=
+[CL  ]  147,1867 t='' d='' id=
+[    ]  147,2046 t='The Eminence in Shadow: Master of Garden: Seven Shadows Chronicles' d='' id=
+[CL  ]  410,1867 t='' d='' id=
+[    ]  410,2046 t='The Eminence in Shadow: Shadow Side Story' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  285,2213 t='Read again' d='' id=
+[    ]  274,2258 t='Vol.1 Ch.1' d='' id=
