@@ -90,16 +90,31 @@ internal fun mod69RowOf(chapters: List<ChapterList>, id: Long?): Pair<Int, Int> 
  * 69 mod: round button that brings the chapter you are on back to the middle. Only there when it is out of sight.
  *
  * @param row its place in the list, -1 when it is not in the list
+ * @param above how much of the top of the list is covered by a title bar
+ * @param below how much of its end is below the screen
  */
 @Composable
-fun Mod69JumpButton(list: LazyListState, row: () -> Int, modifier: Modifier = Modifier) {
+fun Mod69JumpButton(
+    list: LazyListState,
+    row: () -> Int,
+    modifier: Modifier = Modifier,
+    above: () -> Int = { 0 },
+    below: () -> Int = { 0 },
+) {
     val scope = rememberCoroutineScope()
     val currentRow by rememberUpdatedState(row)
+    val currentAbove by rememberUpdatedState(above)
+    val currentBelow by rememberUpdatedState(below)
     val isAway by remember(list) {
         derivedStateOf {
             val target = currentRow()
-            val seen = list.layoutInfo.visibleItemsInfo
-            target >= 0 && seen.isNotEmpty() && seen.none { it.index == target }
+            val info = list.layoutInfo
+            val end = info.viewportEndOffset - info.afterContentPadding - currentBelow().coerceAtLeast(0)
+            val start = currentAbove()
+            target >= 0 && info.visibleItemsInfo.isNotEmpty() && info.visibleItemsInfo.none {
+                // at least half of it can be seen
+                it.index == target && it.offset + it.size / 2 in start..end
+            }
         }
     }
     AnimatedVisibility(isAway, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut(), modifier = modifier) {
@@ -107,8 +122,12 @@ fun Mod69JumpButton(list: LazyListState, row: () -> Int, modifier: Modifier = Mo
         Surface(
             onClick = {
                 scope.launch {
-                    val height = list.layoutInfo.viewportSize.height
-                    list.animateScrollToItem(currentRow().coerceAtLeast(0), -height / 3)
+                    val info = list.layoutInfo
+                    val start = currentAbove()
+                    val end = info.viewportEndOffset - info.afterContentPadding - currentBelow().coerceAtLeast(0)
+                    val place = start + ((end - start) / 3).coerceAtLeast(0)
+                    // without the space the list itself keeps free at its top
+                    list.animateScrollToItem(currentRow().coerceAtLeast(0), -(place - info.beforeContentPadding))
                 }
             },
             shape = CircleShape,

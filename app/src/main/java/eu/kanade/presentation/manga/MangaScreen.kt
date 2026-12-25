@@ -462,6 +462,7 @@ private fun MangaScreenSmallImpl(
     // saved, so the panel is still open after coming back from the reader
     var mod69PanelOpen by rememberSaveable { mutableStateOf(false) }
     val mod69CurrentId = rememberMod69CurrentChapter(state.chapters, chapters)
+    val mod69Density = LocalDensity.current
     // KMK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -569,6 +570,7 @@ private fun MangaScreenSmallImpl(
                         val (row, rows) = mod69RowOf(listItem, mod69CurrentId)
                         if (row < 0) -1 else chapterListState.layoutInfo.totalItemsCount - rows + row
                     },
+                    above = { with(mod69Density) { 100.dp.roundToPx() } },
                 )
             }
         },
@@ -1799,6 +1801,7 @@ private fun Mod69EntryPanelSheet(
                                         }
                                         found
                                     },
+                                    below = { below },
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
                                         .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
