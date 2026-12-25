@@ -105,3 +105,24 @@ sleep 1
 swipe 540 1800 540 300 300
 sleep 2
 shot 2
+=== h2
+tap 968 2016
+sleep 3
+shot 1
+host bash /tmp/setp.sh mod69_entry_look=s:kaisoku mod69_entry_panel=b:true
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 90 2230
+sleep 3
+shot 2
+swipe 540 1300 540 500 400
+sleep 2
+swipe 540 1700 540 700 200
+sleep 2
+shot 3
+tap 968 1990
+sleep 3
+shot 4
+sh input swipe 400 1100 400 1101 900
+sleep 2
+shot 5
