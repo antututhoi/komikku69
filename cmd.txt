@@ -75,3 +75,13 @@ sleep 3
 sh input keyevent APP_SWITCH
 sleep 3
 shot 3
+=== g6
+host adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
+sleep 2
+tap 640 900
+sleep 4
+host adb shell "input swipe 540 2399 540 2100 80; sleep 0.6; input motionevent DOWN 540 2398; for y in 2350 2280 2200 2100 2000 1900 1800 1700 1650; do input motionevent MOVE 540 \$y; done; sleep 0.7; input motionevent MOVE 540 1648; input motionevent UP 540 1648"
+shot 1
+sleep 2
+shot 2
+sh dumpsys window | grep -E "mCurrentFocus"
