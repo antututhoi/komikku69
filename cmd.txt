@@ -60,3 +60,18 @@ tapt ^Test$
 sleep 5
 shot 2
 host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/resource-id.*bounds/ bounds/' | grep -v 'text=""' | tail -5; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id,title,source from mangas where title='Test'\""
+=== g5
+tap 600 2230
+sleep 6
+shot 1
+host adb shell "input motionevent DOWN 540 2395; input motionevent MOVE 540 2300; input motionevent MOVE 540 2150; input motionevent MOVE 540 1950; input motionevent MOVE 540 1750; input motionevent MOVE 540 1600; sleep 1.2; input motionevent MOVE 540 1598; input motionevent UP 540 1598"
+sleep 3
+shot 2
+sh dumpsys activity recents | grep -m12 -E "taskDescription|realActivity|label=|baseIntent|Recent #"
+sh input keyevent HOME
+sleep 1
+host adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+sleep 3
+sh input keyevent APP_SWITCH
+sleep 3
+shot 3
