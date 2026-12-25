@@ -344,7 +344,10 @@ fun AppBarActions(
                             it.onClick()
                             showMenu = false
                         },
-                        text = { Text(it.title, fontWeight = FontWeight.Normal) },
+                        // long names run over several lines: keep them apart
+                        text = {
+                            Text(it.title, fontWeight = FontWeight.Normal, modifier = Modifier.padding(vertical = 8.dp))
+                        },
                     )
                 }
             }
