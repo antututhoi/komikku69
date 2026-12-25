@@ -1,0 +1,16 @@
+# block h9  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:20:54
+! no index Extra data: line 1 column 4 (char 3) b'404: Not Found'
+
+! package:eu.kanade.tachiyomi.extension.all.mangadex
+
+[S   ]  540,1200 t='' d='' id=overview_panel
+[C   ]   65,1106 t='' d='' id=
+[C   ]  540,1106 t='' d='' id=
+[CL  ]  540,270  t='' d='' id=icon
+[CL  ]  812,470  t='' d='Selectable URL' id=url_indicator
+[C   ]  268,1911 t='' d='Selectable image' id=
+[CL  ]  538,502  t='' d='' id=
+[CL  ]  540,1301 t='' d='' id=
+[    ]  540,1232 t='' d='Home' id=
+[C   ]  373,2132 t='Screenshot' d='' id=action_screenshot
+[C   ]  748,2132 t='Select' d='' id=action_select
