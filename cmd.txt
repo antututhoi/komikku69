@@ -62,3 +62,25 @@ shot 1
 tapt (?i)local source
 sleep 5
 shot 2
+=== a5
+tap 150 650
+sleep 6
+shot 0
+tap 600 2230
+sleep 7
+shot 1
+sh input motionevent DOWN 950 1200; for x in 900 800 700; do input motionevent MOVE $x 1200; done
+sleep 1
+shot 2
+sh for x in 600 500 400; do input motionevent MOVE $x 1200; done
+sleep 1
+shot 3
+sh for x in 300 150 60; do input motionevent MOVE $x 1200; done
+sleep 1
+shot 4
+sh input motionevent UP 60 1200
+sleep 3
+shot 5
+hold 540 1200 900
+sleep 3
+shot 6
