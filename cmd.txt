@@ -1,2 +1,57 @@
 === e1
 host sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg imagemagick > /dev/null; echo ok
+=== e2
+host echo Rj0vZGF0YS9kYXRhL2FwcC5rb21pa2t1Lm1vZDY5L3NoYXJlZF9wcmVmcy9hcHAua29taWtrdS5tb2Q2OV9wcmVmZXJlbmNlcy54bWwKYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgYXBwLmtvbWlra3UubW9kNjk7IHNsZWVwIDEKYWRiIHNoZWxsIHN1IDAgY2F0ICRGID4gL3RtcC9wLnhtbApweXRob24zIC0gIiRAIiA8PCdZJwppbXBvcnQgc3lzLHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFCnQ9RS5wYXJzZSgnL3RtcC9wLnhtbCcpOyByPXQuZ2V0cm9vdCgpCmZvciBhIGluIHN5cy5hcmd2WzE6XToKICAgIGssdj1hLnNwbGl0KCc9JywxKTsgdHksdj12LnNwbGl0KCc6JywxKQogICAgZm9yIGUgaW4gbGlzdChyKToKICAgICAgICBpZiBlLmdldCgnbmFtZScpPT1rOiByLnJlbW92ZShlKQogICAgaWYgdHk9PSctJzogY29udGludWUKICAgIGU9RS5TdWJFbGVtZW50KHIseydiJzonYm9vbGVhbicsJ2knOidpbnQnLCdzJzonc3RyaW5nJ31bdHldLG5hbWU9aykKICAgIGlmIHR5PT0ncyc6IGUudGV4dD12CiAgICBlbHNlOiBlLnNldCgndmFsdWUnLHYpCnQud3JpdGUoJy90bXAvcC54bWwnLGVuY29kaW5nPSd1dGYtOCcseG1sX2RlY2xhcmF0aW9uPVRydWUpOyBwcmludChsZW4ocikpClkKYWRiIHB1c2ggL3RtcC9wLnhtbCAvZGF0YS9sb2NhbC90bXAvcC54bWwgPi9kZXYvbnVsbDsgYWRiIHNoZWxsICJzdSAwIHNoIC1jICdjYXQgL2RhdGEvbG9jYWwvdG1wL3AueG1sID4gJEYnIgphZGIgc2hlbGwgbW9ua2V5IC1wIGFwcC5rb21pa2t1Lm1vZDY5IC1jIGFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIDEgPi9kZXYvbnVsbCAyPiYxOyBzbGVlcCA2Cg== | base64 -d > /tmp/setp.sh; curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1
+sh appops set app.komikku.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh appops set app.komikku.mod69 REQUEST_INSTALL_PACKAGES allow
+sh appops set me.zhanghai.android.files.mod69 MANAGE_EXTERNAL_STORAGE allow
+sh settings put secure immersive_mode_confirmations confirmed
+host mkdir -p L/Test/Ch1 L/Test/Ch2; for i in 1 2 3; do convert -size 900x1300 xc:white -fill '#334' -draw "rectangle 180,260 720,980" -fill white -pointsize 200 -gravity center -annotate 0 "$i" L/Test/Ch1/$i.jpg; done; cp L/Test/Ch1/* L/Test/Ch2/; adb shell mkdir -p /sdcard/local; adb push L/Test /sdcard/local/ | tail -1
+sleep 8
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 14
+tapt ^OK$
+sleep 2
+tapt ^Next$
+sleep 2
+tap 540 1053
+sleep 4
+tapt (?i)^select$
+sleep 3
+tapt ^Next$
+sleep 2
+tapt ^Next$
+sleep 2
+tapt ^Get started$
+sleep 6
+tap 972 2240
+sleep 2
+tapt (?i)^Data and storage$
+sleep 2
+tapt (?i)^Restore backup$
+sleep 4
+tapt ^Download$
+sleep 2
+tapt ^tour$
+sleep 2
+tapt seed2
+sleep 5
+tapt ^Restore$
+sleep 25
+host adb shell am force-stop app.komikku.mod69; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'update chapters set read=1 where _id%3<>0'"; bash /tmp/setp.sh mod69_floating_nav_bar=b:true pref_theme_dark_amoled_key=b:true pref_theme_mode_key=s:DARK mod69_cover_outline=b:true mod69_badge_style=s:bar mod69_reader_own_window=b:true
+sleep 4
+shot 1
+swipe 540 1900 540 300 300
+sleep 1
+swipe 540 1900 540 300 300
+sleep 2
+shot 2
+tap 324 2230
+sleep 2
+shot 3
+tap 756 2230
+sleep 3
+shot 4
+tap 972 2230
+sleep 2
+shot 5
