@@ -399,3 +399,22 @@ sh input swipe 500 500 500 500 900
 sleep 2
 shot 1
 host adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -o 'content-desc="[^"]\+"[^>]*bounds="[^"]*"' | sed 's/checkable.*bounds/ bounds/' | head -20
+=== j5
+tap 880 212
+sleep 1
+tap 540 2242
+sleep 4
+tap 860 2220
+sleep 3
+tap 540 2250
+sleep 10
+shot 1
+sleep 15
+shot 2
+sleep 30
+shot 3
+sleep 30
+shot 4
+swipe 540 2000 540 500 300
+sleep 1
+shot 5
