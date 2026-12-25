@@ -234,3 +234,19 @@ sleep 2
 tapt (?i)words with the camera
 sleep 7
 shot 5
+=== b2
+tapt (?i)69- dictionary
+sleep 3
+tapt (?i)words with the camera
+sleep 8
+shot 1
+tapt (?i)^(next|got it|ok|while using the app|deny|don.t allow)$
+sleep 3
+shot 2
+key 27
+sleep 5
+shot 3
+tapt (?i)^(done|ok)$
+sleep 8
+shot 4
+host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'select _id,source,title from mangas where favorite=1 limit 20; select count(*) from chapters'" ; adb shell "su 0 ls /data/data/app.komikku.mod69/databases"; adb shell ls /sdcard/ | tr '\n' ' '
