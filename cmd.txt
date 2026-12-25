@@ -211,3 +211,27 @@ sleep 3
 shot 5
 sleep 0.4
 shot 6
+=== h8
+host bash /tmp/setp.sh mod69_reader_own_window=b:true pref_default_reading_mode_key=i:2; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'update chapters set last_page_read=0,read=0 where manga_id=23'"
+sleep 3
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 23
+sleep 7
+tap 640 2230
+sleep 7
+sh input keyevent APP_SWITCH
+sleep 3
+shot 1
+sh input keyevent HOME
+sleep 1
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 7
+tap 640 2230
+sleep 9
+sh input keyevent HOME
+sleep 2
+sh input keyevent APP_SWITCH
+sleep 3
+shot 2
+sh dumpsys activity recents | grep -E "baseIntent" | head -4
+host curl -sL https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json -o idx.json; ls -la idx.json; python3 -c "
+import json;d=json.load(open('idx.json'));en=[x for x in d if x['lang'] in('en','all') and not x['nsfw']];print(len(d),len(en));print([x['pkg'].split('.')[-1] for x in en][:150])" | cut -c1-2500
