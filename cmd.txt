@@ -42,3 +42,23 @@ sleep 2
 tapt (?i)^Restore backup$
 sleep 4
 shot 3
+=== a4
+tapt ^Download$
+sleep 2
+tapt ^tour$
+sleep 2
+tapt seed2
+sleep 5
+tapt ^Restore$
+sleep 25
+key 4
+sleep 2
+key 4
+sleep 2
+host bash /tmp/setp.sh mod69_page_transition=s:curl mod69_turn_speed=i:900 pref_default_reading_mode_key=i:1 mod69_save_ask=b:true mod69_crop_offset=i:0
+tap 756 2240
+sleep 3
+shot 1
+tapt (?i)local source
+sleep 5
+shot 2
