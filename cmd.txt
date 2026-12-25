@@ -334,3 +334,31 @@ swipe 540 1700 540 500 300
 sleep 2
 shot 2
 host adb shell "su 0 grep -A5 'mod69_removed' /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml"
+=== b9
+host bash /tmp/setp.sh mod69_removed_kept=-:
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 2
+sleep 5
+swipe 540 800 540 1900 400
+sleep 14
+tapt ^Delete$
+sleep 5
+swipe 540 1700 540 500 300
+sleep 2
+shot 1
+host adb shell "find '/sdcard/downloads/MangaDex (EN)'; su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select count(*) from chapters where name like 'Gone%'; select * from merged; select sql from sqlite_master where name='merged'; select _id,source,genre from mangas where _id in (1,3)\""
+swipe 540 600 540 1900 300
+sleep 2
+tap 1008 212
+sleep 2
+shot 2
+key 4
+sleep 1
+key 4
+sleep 2
+tap 108 2240
+sleep 2
+hold 180 900 900
+sleep 1
+tap 540 900
+sleep 1
+shot 3
