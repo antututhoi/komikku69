@@ -180,3 +180,17 @@ shot 5a
 swipe 540 1900 540 600 400
 sleep 2
 shot 5b
+=== h6
+host bash /tmp/setp.sh mod69_entry_panel=b:false mod69_entry_look=s:default pref_default_reading_mode_key=i:2; adb logcat -c
+sleep 3
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 1006 213
+sleep 2
+shot 1
+swipe 700 1900 700 700 300
+sleep 1
+tapt (?i)^69- Make downloaded chapters smaller.*
+sleep 3
+shot 2
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 5; adb shell ls -la "'/sdcard/downloads/MangaDex (EN)/Kage no Jitsuryokusha ni Naritakute!/Ch.81/'" | tail -n +4 | awk '{print $5,$8}' | tr '\n' ' '; echo; done; adb logcat -d | grep -i "69:\|moving\|MetadataRetr\|MPEG4Ext" | tail -8
