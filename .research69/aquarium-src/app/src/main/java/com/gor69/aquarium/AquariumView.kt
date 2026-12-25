@@ -32,12 +32,15 @@ import kotlin.math.max
  * where it was ([world] turns it), only the shadow direction follows the screen.
  *
  * [preview] = the tank inside the app: a small copy of the screen; touch the fish, tap to feed.
+ * It shows the very same pond as the overlay ([SharedPond]): same fish, same places.
  */
-class AquariumView(context: Context, private val preview: Boolean = false) : View(context) {
+class AquariumView(context: Context, private val preview: Boolean = false, shared: Boolean = preview) : View(context) {
 
-    val pond = Pond(context)
+    val pond = if (shared) SharedPond.pond(context) else Pond(context)
     /** the side view (tank), made when first needed */
-    val tank by lazy { Tank(pond) }
+    val tank by lazy { if (shared) SharedPond.tank(context) else Tank(pond) }
+    /** preview: how small the picture is (1 = the real size) */
+    private var zoom = 1f
     private var fishNode: Any? = null
     private var fishFxKey = ""
     /** cuts away what is under an object, so a see-through object never shows other objects through it */
@@ -79,7 +82,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     var settings: AquaSettings
         get() = pond.settings
         set(value) {
-            pond.setSettings(value)
+            // while the overlay is there, it decides (it also knows about the low battery look)
+            if (!preview || SharedPond.overlay == null) pond.setSettings(value)
             if (Build.VERSION.SDK_INT >= 35) runCatching { requestedFrameRate = value.fps.toFloat() }
             updateBounds()
             invalidate()
@@ -104,6 +108,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         SystemClock.uptimeMillis() - lastTouch > CALM_AFTER && !pond.busy()
     private val fps: Int
         get() {
+            // the preview shows the overlay's own pond: no more frames than it makes
+            if (preview) SharedPond.running?.let { return it.fps }
             val f = pond.settings.fps
             return if (ambient) minOf(10, f) else if (calm) minOf(f, max(10, f * 6 / 10)) else f
         }
@@ -129,7 +135,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             lastStep = now
             lastFrameUptime = now
             if (width > 0) {
-                step(dt)
+                // one pond, one clock: the preview only moves it while the overlay doesn't
+                if (!preview || SharedPond.running == null) step(dt)
                 invalidate()
             }
             postDelayed(this, (1000L / fps).coerceAtLeast(8L))
@@ -148,7 +155,10 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     private val area = FloatArray(4)
     private var ringPx = 0f
     private var areaSet = false
-    /** preview: how big the real screen is (the preview is a small copy of it) */
+    private var natW0 = 1
+    private var natH0 = 1
+    /** preview: how big the real screen is, held upright (the preview is a small copy of it) */
+    var screenW = 1
     var screenH = 1
 
     /**
@@ -171,6 +181,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             Surface.ROTATION_270 -> (-Math.PI / 2).toFloat()
             else -> 0f
         }
+        natW0 = natW; natH0 = natH
         area[0] = l; area[1] = t; area[2] = r; area[3] = b
         ringPx = ring
         areaSet = true
@@ -185,11 +196,19 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         val s = pond.settings
         val d = resources.displayMetrics.density
         if (preview) {
-            // a small copy of the screen: everything shrinks the same way
-            pond.setScale((h / screenH).coerceIn(0.1f, 1f))
-            pond.slack = OverlayController.margin(d, s) * pond.scale
-            if (s.frame) pond.setBounds(0f, 0f, w, h, s.edgeThick / 100f * w)
-            else pond.setBounds(w * s.areaLeft, h * s.areaTop, w * (1f - s.areaRight), h * (1f - s.areaBottom))
+            // the pond has the size of the real screen, here it is only drawn smaller
+            val o = SharedPond.overlay
+            val sw = (if (o != null && o.areaSet) o.natW0 else screenW).toFloat()
+            val sh = (if (o != null && o.areaSet) o.natH0 else screenH).toFloat()
+            zoom = minOf(w / sw, h / sh).coerceIn(0.05f, 2f)
+            world.reset()
+            world.setScale(zoom, zoom)
+            if (o != null) return
+            pond.shadowTurn = 0f
+            pond.slack = OverlayController.margin(d, s)
+            if (s.frame) pond.setBounds(0f, 0f, sw, sh, s.edgeThick / 100f * minOf(sw, sh))
+            else if (s.fullArea) pond.setBounds(0f, 0f, sw, sh)
+            else pond.setBounds(sw * s.areaLeft, sh * s.areaTop, max(sw * (1f - s.areaRight), sw * s.areaLeft + 48f), max(sh * (1f - s.areaBottom), sh * s.areaTop + 48f))
         } else if (areaSet) {
             pond.slack = OverlayController.margin(d, s)
             pond.setBounds(area[0], area[1], area[2], area[3], ringPx)
@@ -233,14 +252,17 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         if (pond.fish.isEmpty()) return
         val s = pond.settings
         if (s.side) { tank.prepare(); SideArt.pond_night = pond.night } else pond.prepare()
+        if (preview) updateBounds()
         val px = s.pixel
         if (px > 1) {
             // pixel filter: a smooth picture made blocky; pixel art: hard pixels, outlines, flat colors
             pond.pixel = true
             pond.art = s.pixelMode == 1
             pond.artPx = px.toFloat()
-            val bw = max(1, width / px)
-            val bh = max(1, height / px)
+            // (the preview has as many blocks as the real screen, only smaller ones)
+            val block = px * zoom
+            val bw = max(1, (width / block).toInt())
+            val bh = max(1, (height / block).toInt())
             var bmp = pixelBmp
             if (bmp == null || bmp.width != bw || bmp.height != bh) {
                 bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
@@ -250,10 +272,10 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             bmp.eraseColor(Color.TRANSPARENT)
             val c = pixelCanvas!!
             c.save()
-            c.scale(1f / px, 1f / px)
+            c.scale(1f / block, 1f / block)
             drawScene(c, false)
             c.restore()
-            dst.set(0, 0, bw * px, bh * px)
+            dst.set(0, 0, (bw * block).toInt(), (bh * block).toInt())
             canvas.drawBitmap(bmp, null, dst, pixelPaint)
         } else {
             pond.pixel = false
@@ -264,8 +286,9 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             drawScene(canvas, canvas.isHardwareAccelerated)
         }
         if (preview && !s.fullArea && !s.side) {
-            canvas.drawRect(pond.left, pond.top, pond.right, pond.bottom, areaPaint)
-            if (pond.isRing) canvas.drawRect(pond.holeL, pond.holeT, pond.holeR, pond.holeB, areaPaint)
+            val z = zoom
+            canvas.drawRect(pond.left * z, pond.top * z, pond.right * z, pond.bottom * z, areaPaint)
+            if (pond.isRing) canvas.drawRect(pond.holeL * z, pond.holeT * z, pond.holeR * z, pond.holeB * z, areaPaint)
         }
     }
 
@@ -375,7 +398,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         val s = pond.settings
         // the fish's own deep water look, or (linked) a lighter copy of the floor's
         val tint = if (!s.fishFx) 0f else if (s.fishLink) s.floorTint / 10f * 0.35f else s.fishTint / 10f * 0.6f
-        val blur = if (!s.fishFx || pond.pixel || s.fishLink) 0f else s.fishBlur * 0.45f * pond.density
+        val blur = if (!s.fishFx || pond.pixel || s.fishLink) 0f else s.fishBlur * 0.45f * pond.density * zoom
         val light = if (!s.fishFx || pond.art) 0 else if (s.fishLink) s.caustics * 4 else s.fishLight * 6
         val water = if (s.fishLink) s.waterColor else s.fishWater
         val op = s.fishOpacity
@@ -399,7 +422,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             if (light > 0) rc.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
             rc.concat(world)
             draw(rc)
-            if (light > 0) { pond.light(rc, -width.toFloat(), -height.toFloat(), width * 2f, height * 2f, light); rc.restore() }
+            if (light > 0) { pond.light(rc, -width / zoom, -height / zoom, width * 2f / zoom, height * 2f / zoom, light); rc.restore() }
             node.endRecording()
             solid(c, op) { it.drawRenderNode(node) }
         }
@@ -421,7 +444,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
     private inline fun shadowPass(c: Canvas, hw: Boolean, slot: Int, fresh: Boolean = true, draw: (Canvas) -> Unit) {
         val s = pond.settings
         if (hw && Build.VERSION.SDK_INT >= 31 && s.shadowBlur >= 0.5f && !pond.pixel) {
-            val blurPx = s.shadowBlur * pond.density
+            val blurPx = s.shadowBlur * pond.density * zoom
             // a soft shadow needs few pixels: a wide blur can be drawn even smaller
             val q = if (blurPx >= 9f) 6f else 4f
             val node = (shadowNodes[slot] as? RenderNode) ?: RenderNode("shadow$slot").also { shadowNodes[slot] = it }
@@ -473,7 +496,9 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             return false
         }
         if (e.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
-        handle(e.actionMasked, e.x, e.y, true)
+        SharedPond.lastPreviewTouch = SystemClock.uptimeMillis()
+        SharedPond.overlay?.wake()
+        handle(e.actionMasked, e.x / zoom, e.y / zoom, true)
         return true
     }
 
@@ -484,7 +509,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
                 MotionEvent.ACTION_MOVE -> tank.touchMove(x, y)
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     tank.touchUp()
-                    val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(x - downX, y - downY) < 24 * pond.density
+                    val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(x - downX, y - downY) < 24 * pond.density / zoom
                     if (feed && tap && action == MotionEvent.ACTION_UP && x > pond.left && x < pond.right && y > pond.top && y < pond.bottom) tank.dropFood(x)
                 }
             }
@@ -498,7 +523,7 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
             MotionEvent.ACTION_MOVE -> pond.touchMove(x, y)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 pond.touchUp()
-                val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(x - downX, y - downY) < 24 * pond.density
+                val tap = SystemClock.uptimeMillis() - downT < 300 && hypot(x - downX, y - downY) < 24 * pond.density / zoom
                 if (feed && tap && action == MotionEvent.ACTION_UP && pond.inside(x, y)) pond.dropFood(x, y)
             }
         }
@@ -510,6 +535,8 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
      */
     fun externalTouch(action: Int, sx: Float, sy: Float, feed: Boolean) {
         wake()
+        // the finger is on the preview: it already touches this same pond there
+        if (SharedPond.previewTouched()) return
         // screen -> this window -> upright pond pixels
         pt[0] = sx - winX; pt[1] = sy - winY
         inverse.mapPoints(pt)
@@ -537,6 +564,26 @@ class AquariumView(context: Context, private val preview: Boolean = false) : Vie
         /** smart speed: slow down this long (ms) after your last touch */
         const val CALM_AFTER = 10_000L
     }
+}
+
+/**
+ * The one pond of the app. The overlay and the preview in the app both show it, so the preview is
+ * exactly what swims on your screen. (The live wallpaper and the screen saver have their own.)
+ */
+object SharedPond {
+    private var pond: Pond? = null
+    private var tank: Tank? = null
+
+    fun pond(c: Context): Pond = pond ?: Pond(c.applicationContext).also { pond = it }
+    fun tank(c: Context): Tank = tank ?: Tank(pond(c)).also { tank = it }
+
+    /** the overlay's view while the aquarium is on (also while it is paused or hidden) */
+    var overlay: AquariumView? = null
+    /** the overlay, only while it really swims */
+    val running get() = overlay?.takeIf { it.isRunning }
+
+    var lastPreviewTouch = 0L
+    fun previewTouched() = SystemClock.uptimeMillis() - lastPreviewTouch < 150
 }
 
 object Palettes {

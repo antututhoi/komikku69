@@ -224,7 +224,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     /** a new fish view with its listeners */
     private fun newView(): AquariumView {
-        val v = AquariumView(ctx)
+        val v = AquariumView(ctx, shared = true)
+        SharedPond.overlay = v
         v.settings = settings
         v.setOnApplyWindowInsetsListener { _, ins ->
             if (normal) onInsets(ins)
@@ -409,6 +410,9 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
             it.stop()
             runCatching { wm.removeView(it) }
         }
+        if (SharedPond.overlay === view) SharedPond.overlay = null
+        // the simple low battery look ends with the overlay
+        if (power == 1) view?.settings = AquaSettings.load(ctx)
         view = null
         syncProbe()
         setTouchMode(false)
@@ -470,7 +474,8 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
         val now = SystemClock.uptimeMillis()
         if (now - lastTap < 60) return
         lastTap = now
-        if (reader?.isRunning != true && catchers.isEmpty()) view?.tapAnywhere()
+        // (a moment later: a finger on the app's preview is a real touch there, it must not scare all fish)
+        main.postDelayed({ if (reader?.isRunning != true && catchers.isEmpty() && !SharedPond.previewTouched()) view?.tapAnywhere() }, 60)
     }
 
     private fun watchTaps(want: Boolean) {

@@ -37,7 +37,7 @@ class AquaAccessibilityService : AccessibilityService(), SharedPreferences.OnSha
 
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
         if (key == "running" || key == "fullMode") sync()
-        if (key == "touchMode" && overlay != null) Notif.post(this)
+        if ((key == "touchMode" || key == "paused") && overlay != null) Notif.post(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}

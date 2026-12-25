@@ -260,8 +260,13 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         val s = AquaSettings.load(this)
         val full = s.fullMode
         val dm = resources.displayMetrics
-        screenW = minOf(dm.widthPixels, dm.heightPixels)
-        screenH = maxOf(dm.widthPixels, dm.heightPixels)
+        // the whole screen with its bars, like the overlay uses
+        val real = android.graphics.Point()
+        @Suppress("DEPRECATION")
+        (getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY)?.getRealSize(real)
+        if (real.x <= 0) real.set(dm.widthPixels, dm.heightPixels)
+        screenW = minOf(real.x, real.y)
+        screenH = maxOf(real.x, real.y)
 
         // ---- live preview: a small copy of the screen (same shape), drag the handle to resize
         tank = FrameLayout(this).apply {
@@ -269,6 +274,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             clipToOutline = true
         }
         preview = AquariumView(this, preview = true)
+        preview.screenW = screenW
         preview.screenH = screenH
         preview.settings = s
         preview.alpha = s.opacity
@@ -1337,6 +1343,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             on && !paused && OverlayController.powerState == 2 -> "Resting · battery under 15%, charge to bring the fish back"
             on && paused -> "Paused · tap ▶ to bring the fish back"
             on && st.touchMode -> "Touch mode on · hold 2 s on the water to leave"
+            on && OverlayController.powerState == 1 -> "Battery under 30%: simple look until you charge"
             on -> "Swimming over your apps · touches go through"
             !can && st.fullMode -> "Needs 69-Aquarium turned on in Accessibility"
             !can -> "Needs the \"Display over other apps\" permission"
