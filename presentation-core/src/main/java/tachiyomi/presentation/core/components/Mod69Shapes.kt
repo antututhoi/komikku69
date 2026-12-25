@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -44,7 +44,7 @@ val LocalMod69PureBlack = staticCompositionLocalOf { false }
 
 /** The outline of a frame on pure black: the accent colour of the theme, but dark, so it does not shout. */
 @Composable
-fun mod69FrameLine(): Color = lerp(Color.Black, MaterialTheme.colorScheme.primary, 0.4f)
+fun mod69FrameLine(): Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f).compositeOver(Color.Black)
 
 /**
  * 69 mod: the inside of a frame. On pure black it stays empty and gets a thin outline instead.
