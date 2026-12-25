@@ -455,3 +455,24 @@ shot 4
 tap 968 1990
 sleep 3
 shot 5
+=== k1
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1; adb shell dumpsys package app.komikku.mod69 | grep -m2 version; bash /tmp/setp.sh pref_theme_mode_key=s:DARK mod69_entry_panel=b:true mod69_entry_look=s:kaisoku
+sleep 12
+tapt ^OK$
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 90 2230
+sleep 3
+tap 968 1990
+sleep 3
+shot 1
+sh input swipe 400 1700 400 1700 1000
+sleep 2
+shot 2
+host bash /tmp/setp.sh mod69_entry_panel=b:false mod69_entry_look=s:default
+sleep 3
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 1
+sleep 8
+tap 968 2016
+sleep 3
+shot 3
