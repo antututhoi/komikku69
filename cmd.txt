@@ -366,3 +366,11 @@ host bash /tmp/setp.sh pref_default_reading_mode_key=i:2; adb shell "su 0 sqlite
 sleep 2
 shot 4
 sh input keyevent BACK
+=== j2
+host printf 'type= user\ncount= 1\nspeed= 1.0\nstart data >>\nDispatchPointer(0,0,0,540,1200,0,0,0,0,0,0,0)\nUserWait(40)\nDispatchPointer(0,0,1,540,1200,0,0,0,0,0,0,0)\nUserWait(90)\nDispatchPointer(0,0,0,540,1200,0,0,0,0,0,0,0)\nUserWait(40)\nDispatchPointer(0,0,1,540,1200,0,0,0,0,0,0,0)\n' > dt.txt; adb push dt.txt /data/local/tmp/ | tail -1; adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db 'update chapters set last_page_read=0,read=0 where _id=1709'"; adb shell am force-stop app.komikku.mod69; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; adb shell "su 0 am start -n app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity --el manga 23 --el chapter 1709" | tail -1; sleep 9; adb shell monkey -f /data/local/tmp/dt.txt 1 2>&1 | tail -3
+sleep 1
+shot 1
+sleep 5
+host adb shell monkey -f /data/local/tmp/dt.txt 1 2>&1 | tail -1
+sleep 1
+shot 2
