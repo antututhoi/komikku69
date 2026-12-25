@@ -374,3 +374,15 @@ sleep 5
 host adb shell monkey -f /data/local/tmp/dt.txt 1 2>&1 | tail -1
 sleep 1
 shot 2
+=== j3
+host printf 'type= user\ncount= 1\nspeed= 1.0\nstart data >>\nTap(540,1200,40)\nUserWait(80)\nTap(540,1200,40)\n' > dt.txt; adb push dt.txt /data/local/tmp/ | tail -1; adb shell monkey -f /data/local/tmp/dt.txt 1 2>&1 | grep -i "inject\|time"
+sleep 1
+shot 1
+sleep 5
+host adb shell monkey -f /data/local/tmp/dt.txt 1 2>&1 | grep -i "inject\|time"
+sleep 1
+shot 2
+sleep 4
+tap 540 1200
+sleep 2
+shot 3
