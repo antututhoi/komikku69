@@ -1,0 +1,28 @@
+# block h8  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:20:23
+! 31
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! 
+! 
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! 
+! 
+!     baseIntent=Intent { flg=0x18080000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.Mod69Reader_2 }
+    baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconDefault }
+    baseIntent=Intent { flg=0x18080000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.Mod69Reader_1 }
+
+! 
+! UNKNOWN: import json;d=json.load(open('idx.json'));en=[x for x in d if x['lang'] in('en','all') and not x['nsfw']];print(len(d),len(en));print([x['pkg'].split('.')[-1] for x in en][:150])" | cut -c1-2500
+[S   ]  540,1200 t='' d='' id=overview_panel
+[C   ]   65,1106 t='' d='' id=
+[C   ]  540,1106 t='' d='' id=
+[CL  ]  540,270  t='' d='' id=icon
+[CL  ]  812,470  t='' d='Selectable URL' id=url_indicator
+[C   ]  268,1911 t='' d='Selectable image' id=
+[CL  ]  538,502  t='' d='' id=
+[CL  ]  540,1301 t='' d='' id=
+[    ]  540,1232 t='' d='Home' id=
+[C   ]  373,2132 t='Screenshot' d='' id=action_screenshot
+[C   ]  748,2132 t='Select' d='' id=action_select
