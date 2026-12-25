@@ -1,0 +1,79 @@
+# block k2  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 17:12:53
+! quit
+[S   ]  540,1063 t='' d='' id=
+[CL  ]  540,39   t='' d='' id=
+[    ]  125,26   t='7/5/24' d='' id=
+[CL  ]  975,26   t='' d='' id=
+[    ]  975,11   t='' d='Download' id=
+[CL  ]  540,176  t='' d='' id=
+[    ]   84,143  t='' d='Unread' id=
+[    ]  217,147  t='Vol.16 Ch.64' d='' id=
+[    ]  143,211  t='6/1/24' d='' id=
+[CL  ]  975,130  t='' d='' id=
+[    ]  975,144  t='' d='Download' id=
+[CL  ]  540,361  t='' d='' id=
+[    ]   84,332  t='' d='Unread' id=
+[    ]  217,332  t='Vol.16 Ch.63' d='' id=
+[    ]  134,396  t='4/30/24' d='' id=
+[CL  ]  975,359  t='' d='' id=
+[    ]  975,359  t='' d='Download' id=
+[CL  ]  540,546  t='' d='' id=
+[    ]   84,517  t='' d='Unread' id=
+[    ]  217,517  t='Vol.16 Ch.62' d='' id=
+[    ]  125,581  t='4/3/24' d='' id=
+[CL  ]  975,544  t='' d='' id=
+[    ]  975,544  t='' d='Download' id=
+[CL  ]  540,731  t='' d='' id=
+[    ]   84,702  t='' d='Unread' id=
+[    ]  217,702  t='Vol.15 Ch.61' d='' id=
+[    ]  125,766  t='3/5/24' d='' id=
+[CL  ]  975,729  t='' d='' id=
+[    ]  975,729  t='' d='Download' id=
+[CL  ]  540,916  t='' d='' id=
+[    ]  257,887  t='Vol.15 Ch.60.2' d='' id=
+[    ]  134,951  t='1/31/24' d='' id=
+[CL  ]  975,914  t='' d='' id=
+[    ]  975,914  t='' d='Download' id=
+[CL  ]  540,1101 t='' d='' id=
+[    ]  195,1072 t='Vol.15 Ch.60.1' d='' id=
+[    ]  125,1136 t='1/7/24' d='' id=
+[CL  ]  975,1099 t='' d='' id=
+[    ]  975,1099 t='' d='Download' id=
+[CL  ]  540,1286 t='' d='' id=
+[    ]  180,1257 t='Vol.15 Ch.59' d='' id=
+[    ]  134,1321 t='12/3/23' d='' id=
+[CL  ]  975,1284 t='' d='' id=
+[    ]  975,1284 t='' d='Download' id=
+[CL  ]  540,1471 t='' d='' id=
+[    ]  180,1442 t='Vol.15 Ch.58' d='' id=
+[    ]  134,1506 t='11/1/23' d='' id=
+[CL  ]  975,1469 t='' d='' id=
+[    ]  975,1469 t='' d='Download' id=
+[CL  ]  540,1656 t='' d='' id=
+[    ]  180,1627 t='Vol.14 Ch.57' d='' id=
+[    ]  134,1691 t='10/5/23' d='' id=
+[CL  ]  975,1654 t='' d='' id=
+[    ]  975,1654 t='' d='Download' id=
+[CL  ]  540,1841 t='' d='' id=
+[    ]  180,1812 t='Vol.14 Ch.56' d='' id=
+[    ]  134,1876 t='8/30/23' d='' id=
+[CL  ]  975,1839 t='' d='' id=
+[    ]  975,1839 t='' d='Download' id=
+[CL  ]  540,2026 t='' d='' id=
+[    ]  180,1997 t='Vol.14 Ch.55' d='' id=
+[    ]  125,2061 t='8/2/23' d='' id=
+[CL  ]  975,2024 t='' d='' id=
+[    ]  975,2024 t='' d='Download' id=
+[CL  ]  540,2125 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  414,212  t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  334,2213 t='Continue reading' d='' id=
+[    ]  308,2258 t='Vol.15 Ch.60.2' d='' id=
