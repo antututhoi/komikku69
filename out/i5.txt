@@ -1,0 +1,24 @@
+# block i5  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:25:33
+! 32
+
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! tapt 'Migrate' at 639,464
+[C   ]  253,696  t='' d='' id=
+[    ]  253,867  t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[    ]   92,362  t='94' d='' id=
+[    ]  151,967  t='MangaDex' d='' id=
+[    ]  147,1025 t='Latest: 81' d='' id=
+[C   ]  762,696  t='' d='' id=
+[    ]  762,868  t='Kage no Jitsuryokusha ni Naritakute! Master of Garden: Shichikage Retsuden' d='' id=
+[    ]  600,362  t='87' d='' id=
+[    ]  652,968  t='Atsumaru' d='' id=
+[    ]  670,1026 t='Latest: 24.3' d='' id=
+[C   ] 1017,697  t='' d='' id=
+[    ]  237,212  t='Migration (1/1)' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Settings' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Copy' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='Migrate' id=
