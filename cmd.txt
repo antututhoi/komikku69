@@ -126,3 +126,28 @@ shot 4
 sh input swipe 400 1100 400 1101 900
 sleep 2
 shot 5
+=== h3
+sh input swipe 400 1190 400 1190 1000
+sleep 2
+shot 1
+sh input keyevent BACK
+sleep 1
+tap 390 378
+sleep 6
+shot 2
+sh input keyevent BACK
+sleep 2
+sh am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 23
+sleep 6
+tap 640 2230
+sleep 7
+shot 3
+host adb shell "input tap 540 1200; input motionevent DOWN 540 1200; input motionevent MOVE 540 1240; input motionevent MOVE 540 1300; input motionevent MOVE 540 1400; input motionevent MOVE 540 1500; input motionevent MOVE 540 1600; input motionevent MOVE 540 1700; input motionevent UP 540 1700"
+sleep 2
+shot 4
+host adb shell "input tap 540 1200; input motionevent DOWN 540 1200; input motionevent MOVE 540 1100; input motionevent MOVE 540 1000; input motionevent MOVE 540 900;  input motionevent UP 540 900"
+sleep 2
+shot 5
+host adb shell "input tap 540 1200; input tap 540 1200"
+sleep 2
+shot 6
