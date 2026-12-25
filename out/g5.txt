@@ -1,0 +1,17 @@
+# block g5  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 15:40:35
+! 
+!   * Recent #0: Task{1bb5e64 #10 type=standard A=10194:app.komikku.mod69.reader}
+  * Recent #1: Task{f7b675b #9 type=standard A=10194:app.komikku.mod69}
+  * Recent #2: Task{ae95cb2 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+  * Recent #3: Task{9c14b44 #5 type=home A=1000:com.android.settings.FallbackHome}
+    baseIntent=Intent { flg=0x18080000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.Mod69ReaderWindowActivity }
+    realActivity={app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.Mod69ReaderWindowActivity}
+    taskDescription { colorBackground=#ff000000 colorPrimary=#0 iconRes=/0 iconBitmap=true resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION minWidth=-1 minHeight=-1 colorBackgroundFloating=#ff424242 }
+    baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconDefault }
+    realActivity={app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity}
+    taskDescription { colorBackground=#ff000000 colorPrimary=#0 iconRes=/0 iconBitmap=false resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION minWidth=-1 minHeight=-1 colorBackgroundFloating=#ff424242 }
+
+! 
+! 
+! 
+[    ]  540,1917 t='Select text and images to copy, share, and more' d='' id=text
