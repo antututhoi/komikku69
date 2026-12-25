@@ -392,3 +392,19 @@ sleep 1
 shot 5
 sleep 2
 shot 6
+=== c3
+tap 540 713
+sleep 6
+tap 1008 212
+sleep 2
+tapt ^Edit info$
+sleep 4
+shot 1
+swipe 540 1700 540 700 300
+sleep 2
+shot 2
+tapt (?i)collect tags.*
+sleep 1
+shot 3
+sleep 3
+shot 4
