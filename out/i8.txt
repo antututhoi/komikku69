@@ -1,0 +1,62 @@
+# block i8  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:34:48
+! 34
+
+! tapt 'Settings' at 292,1936
+! tapt 'Appearance' at 328,449
+[S   ]  540,1200 t='' d='' id=
+[    ]  540,9    t='Pick a main and a second color, then save it with a name. Tap a saved theme to u' d='' id=
+[C   ]  250,125  t='' d='' id=
+[    ]  276,124  t='Main color' d='' id=
+[C   ]  625,125  t='' d='' id=
+[    ]  633,124  t='Second color' d='' id=
+[C   ]  271,251  t='' d='' id=
+[    ]  271,250  t='Save as a theme' d='' id=
+[C   ]  297,398  t='' d='' id=
+[    ]  297,397  t='Save theme to a file' d='' id=
+[C   ]  773,408  t='' d='' id=
+[    ]  773,408  t='Load theme from a file' d='' id=
+[C   ]  540,977  t='' d='' id=
+[    ]  189,612  t='69- App font' d='' id=
+[xk  ]  178,846  t='' d='' id=
+[    ]  178,991  t='Default' d='' id=
+[Ck  ]  419,846  t='' d='' id=
+[    ]  419,991  t='Serif' d='' id=
+[Ck  ]  660,846  t='' d='' id=
+[    ]  660,991  t='Monospace' d='' id=
+[Ck  ]  901,846  t='' d='' id=
+[    ]  901,991  t='Cursive' d='' id=
+[Ck  ]  178,1214 t='' d='' id=
+[    ]  178,1359 t='Condensed' d='' id=
+[Ck  ]  419,1214 t='' d='' id=
+[    ]  419,1359 t='Light' d='' id=
+[Ck  ]  660,1214 t='' d='' id=
+[    ]  660,1359 t='Medium' d='' id=
+[Ck  ]  901,1214 t='' d='' id=
+[    ]  901,1359 t='Casual' d='' id=
+[C   ]  540,1579 t='' d='' id=
+[    ]  335,1511 t='69- Display size (whole app)' d='' id=
+[Ck  ]  145,1633 t='' d='' id=
+[    ]  145,1632 t='80%' d='' id=
+[Ck  ]  304,1633 t='' d='' id=
+[    ]  304,1632 t='90%' d='' id=
+[xk  ]  489,1633 t='' d='' id=
+[    ]  489,1632 t='Normal' d='' id=
+[Ck  ]  685,1633 t='' d='' id=
+[    ]  685,1632 t='110%' d='' id=
+[Ck  ]  865,1633 t='' d='' id=
+[    ]  865,1632 t='120%' d='' id=
+[C   ]  540,1816 t='' d='' id=
+[    ]  390,1816 t='69- Floating bottom bar (rounded)' d='' id=
+[C   ]  540,2152 t='' d='' id=
+[    ]  277,1984 t='69- Bottom bar height' d='' id=
+[xk  ]  178,2218 t='' d='' id=
+[    ]  178,2363 t='Normal' d='' id=
+[Ck  ]  419,2218 t='' d='' id=
+[    ]  419,2363 t='56 dp' d='' id=
+[Ck  ]  660,2218 t='' d='' id=
+[    ]  660,2363 t='64 dp' d='' id=
+[Ck  ]  901,2218 t='' d='' id=
+[    ]  901,2363 t='72 dp' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  302,212  t='Appearance' d='' id=
