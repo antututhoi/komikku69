@@ -419,3 +419,9 @@ sleep 3
 swipe 540 700 540 1300 300
 sleep 1
 shot 3
+=== d1
+host curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1; adb shell dumpsys package app.komikku.mod69 | grep versionName
+sleep 12
+sh monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1
+sleep 8
+shot 1
