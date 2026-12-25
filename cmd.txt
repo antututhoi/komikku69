@@ -314,3 +314,8 @@ shot 4
 tapt ^Keep$
 sleep 3
 shot 5
+=== b7
+host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id,name,scanlator,url,source_order from chapters where manga_id=2 order by source_order limit 4; select count(*) from chapters where manga_id=2; select _id,name,manga_id from chapters where name like 'Gone%'\""; adb shell "su 0 grep -A4 'removed' /data/data/app.komikku.mod69/shared_prefs/app.komikku.mod69_preferences.xml"; adb shell "find '/sdcard/downloads/MangaDex (EN)' | head"
+swipe 540 1700 540 500 300
+sleep 2
+shot 1
