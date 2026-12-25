@@ -1,0 +1,26 @@
+# block i1  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:21:36
+! -rw-r--r-- 1 runner runner 132046 Dec 25 16:21 idx.pb
+1780 [b'_https://github.com/keiyoushi/extensions/releases/download/0a06b5f-2/tachiyomi-ja.dmm-v1.6.2.apk', b'_https://github.com/keiyoushi/extensions/releases/download/0a06b5f-3/tachiyomi-zh.bh3-v1.6.1.apk']
+mangapill ons/raw/repo/apk/tachiyomi-en.mangapill-v1.6.1.apk Performing Streamed Install
+weebcentral /raw/repo/apk/tachiyomi-en.weebcentral-v1.6.29.apk Performing Streamed Install
+mangakatana s/raw/repo/apk/tachiyomi-en.mangakatana-v1.6.4.apk Performing Streamed Install
+mangahere ons/raw/repo/apk/tachiyomi-en.mangahere-v1.6.5.apk Performing Streamed Install
+mangatown ons/raw/repo/apk/tachiyomi-en.mangatown-v1.6.3.apk Performing Streamed Install
+mangafreak ns/raw/repo/apk/tachiyomi-en.mangafreak-v1.6.2.apk Performing Streamed Install
+mangabuddy s/raw/repo/apk/tachiyomi-en.mangabuddy-v1.6.46.apk Performing Streamed Install
+comix nsions/raw/repo/apk/tachiyomi-en.comix-v1.6.72.apk Performing Streamed Install
+atsumaru ons/raw/repo/apk/tachiyomi-en.atsumaru-v1.6.31.apk Performing Streamed Install
+mangakakalot raw/repo/apk/tachiyomi-en.mangakakalot-v1.6.33.apk Performing Streamed Install
+asurascans s/raw/repo/apk/tachiyomi-en.asurascans-v1.6.73.apk Performing Streamed Install
+
+[S   ]  540,1200 t='' d='' id=overview_panel
+[C   ]   65,1106 t='' d='' id=
+[C   ]  540,1106 t='' d='' id=
+[CL  ]  540,270  t='' d='' id=icon
+[CL  ]  812,470  t='' d='Selectable URL' id=url_indicator
+[C   ]  268,1911 t='' d='Selectable image' id=
+[CL  ]  538,502  t='' d='' id=
+[CL  ]  540,1301 t='' d='' id=
+[    ]  540,1232 t='' d='Home' id=
+[C   ]  373,2132 t='Screenshot' d='' id=action_screenshot
+[C   ]  748,2132 t='Select' d='' id=action_select
