@@ -961,6 +961,9 @@ private fun MangaScreenLargeImpl(
             third = state.isAnySelected,
         )
     }
+    // KMK -->
+    val mod69CurrentId = rememberMod69CurrentChapter(state.chapters, chapters)
+    // KMK <--
 
     // SY -->
     val metadataDescription = metadataDescription(state.source)

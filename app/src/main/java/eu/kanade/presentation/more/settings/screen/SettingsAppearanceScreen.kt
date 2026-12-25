@@ -251,7 +251,8 @@ object SettingsAppearanceScreen : SearchableSettings {
                         val strength by uiPreferences.mod69OutlineStrength().collectAsState()
                         Preference.PreferenceItem.SliderPreference(
                             value = strength,
-                            valueRange = 10..100 step 5,
+                            valueRange = 10..100,
+                            steps = 17,
                             title = stringResource(KMR.strings.mod69_outline_strength),
                             valueString = "$strength %",
                             onValueChanged = { uiPreferences.mod69OutlineStrength().set(it) },
