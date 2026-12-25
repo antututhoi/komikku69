@@ -1,0 +1,53 @@
+# block g4  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 15:40:00
+! Starting: Intent { cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity }
+
+! 
+! tapt 'Local source' at 328,1320
+! tapt 'Test' at 74,879
+! text="Today"  bounds="[74,1434][165,1476]"
+text="Ch1"  bounds="[111,1550][177,1603]"
+text="Today"  bounds="[74,1619][165,1661]"
+text="Start reading"  bounds="[195,2187][407,2240]"
+text="Ch1"  bounds="[195,2240][255,2277]"
+23|Test|0
+
+[C   ]  173,535  t='' d='' id=
+[    ]  173,535  t='' d='Cover' id=
+[CL  ]  402,468  t='Test' d='' id=
+[CL  ]  534,536  t='Unknown author' d='' id=
+[    ]  477,614  t='Unknown' d='' id=
+[    ]  570,614  t='•' d='' id=
+[CL  ]  694,615  t='Local source' d='' id=
+[C   ]  198,838  t='' d='' id=
+[    ]  198,873  t='Add to library' d='' id=
+[C   ]  540,838  t='' d='' id=
+[    ]  541,873  t='6 days' d='' id=
+[C   ]  882,838  t='' d='' id=
+[    ]  883,873  t='Tracking' d='' id=
+[C   ]  540,1015 t='' d='' id=
+[    ]  166,985  t='No description' d='' id=
+[    ]  540,1043 t='' d='Less' id=
+[C   ]  540,1160 t='' d='' id=
+[    ]  503,1159 t='See Recommendations' d='' id=
+[    ]  733,1159 t='' d='Arrow' id=
+[C   ]  540,1286 t='' d='' id=
+[    ]  145,1285 t='2 chapters' d='' id=
+[CL  ]  540,1420 t='' d='' id=
+[    ]   84,1391 t='' d='Unread' id=
+[    ]  144,1391 t='Ch2' d='' id=
+[    ]  119,1455 t='Today' d='' id=
+[CL  ]  975,1418 t='' d='' id=
+[CL  ]  540,1605 t='' d='' id=
+[    ]   84,1576 t='' d='Unread' id=
+[    ]  144,1576 t='Ch1' d='' id=
+[    ]  119,1640 t='Today' d='' id=
+[CL  ]  975,1603 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  301,2213 t='Start reading' d='' id=
+[    ]  225,2258 t='Ch1' d='' id=
