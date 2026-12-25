@@ -1,0 +1,92 @@
+# block h1  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 16:10:19
+! Success
+
+! 
+! 28
+
+! tapt 'OK' at 768,1353
+! Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+[S   ]  540,1063 t='' d='' id=
+[CL  ]  540,23   t='' d='' id=
+[    ]  524,2    t='Search chapters (number or name)' d='' id=
+[CL  ]  540,155  t='' d='' id=
+[    ]   84,126  t='' d='Unread' id=
+[    ]  159,126  t='Ch.81' d='' id=
+[    ]  166,190  t='5/15/26' d='' id=
+[CL  ]  975,119  t='' d='' id=
+[CL  ]  540,340  t='' d='' id=
+[    ]   84,311  t='' d='Unread' id=
+[    ]  159,311  t='Ch.80' d='' id=
+[    ]  125,375  t='4/1/26' d='' id=
+[CL  ]  975,338  t='' d='' id=
+[    ]  975,338  t='' d='Download' id=
+[CL  ]  540,525  t='' d='' id=
+[    ]   84,496  t='' d='Unread' id=
+[    ]  175,496  t='Ch.79.2' d='' id=
+[    ]  134,560  t='3/30/26' d='' id=
+[CL  ]  975,523  t='' d='' id=
+[    ]  975,523  t='' d='Download' id=
+[CL  ]  540,710  t='' d='' id=
+[    ]   84,681  t='' d='Unread' id=
+[    ]  175,681  t='Ch.79.2' d='' id=
+[    ]  134,745  t='3/27/26' d='' id=
+[CL  ]  975,708  t='' d='' id=
+[    ]  975,708  t='' d='Download' id=
+[CL  ]  540,895  t='' d='' id=
+[    ]   84,866  t='' d='Unread' id=
+[    ]  175,866  t='Ch.79.1' d='' id=
+[    ]  125,930  t='2/7/26' d='' id=
+[CL  ]  975,893  t='' d='' id=
+[    ]  975,893  t='' d='Download' id=
+[CL  ]  540,1080 t='' d='' id=
+[    ]   84,1051 t='' d='Unread' id=
+[    ]  159,1051 t='Ch.78' d='' id=
+[    ]  134,1115 t='1/12/26' d='' id=
+[CL  ]  975,1078 t='' d='' id=
+[    ]  975,1078 t='' d='Download' id=
+[CL  ]  540,1265 t='' d='' id=
+[    ]   84,1236 t='' d='Unread' id=
+[    ]  159,1236 t='Ch.77' d='' id=
+[    ]  143,1300 t='12/10/25' d='' id=
+[CL  ]  975,1263 t='' d='' id=
+[    ]  975,1263 t='' d='Download' id=
+[CL  ]  540,1450 t='' d='' id=
+[    ]   84,1421 t='' d='Unread' id=
+[    ]  175,1421 t='Ch.76.2' d='' id=
+[    ]  143,1485 t='12/10/25' d='' id=
+[CL  ]  975,1448 t='' d='' id=
+[    ]  975,1448 t='' d='Download' id=
+[CL  ]  540,1635 t='' d='' id=
+[    ]   84,1606 t='' d='Unread' id=
+[    ]  175,1606 t='Ch.76.1' d='' id=
+[    ]  143,1670 t='12/10/25' d='' id=
+[CL  ]  975,1633 t='' d='' id=
+[    ]  975,1633 t='' d='Download' id=
+[CL  ]  540,1820 t='' d='' id=
+[    ]   84,1791 t='' d='Unread' id=
+[    ]  159,1791 t='Ch.75' d='' id=
+[    ]  134,1855 t='12/8/25' d='' id=
+[CL  ]  975,1818 t='' d='' id=
+[    ]  975,1818 t='' d='Download' id=
+[CL  ]  540,2005 t='' d='' id=
+[    ]   84,1976 t='' d='Unread' id=
+[    ]  159,1976 t='Ch.74' d='' id=
+[    ]  134,2040 t='12/8/25' d='' id=
+[CL  ]  975,1944 t='' d='' id=
+[CL  ]  540,2115 t='' d='' id=
+[CL  ]  975,2126 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  414,212  t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,2232 t='' d='' id=
+[    ]  334,2213 t='Continue reading' d='' id=
+[    ]  308,2258 t='Vol.15 Ch.60.2' d='' id=
+[C   ]  969,2016 t='' d='' id=
+[    ]  969,2016 t='' d='Go to the chapter you read last' id=
