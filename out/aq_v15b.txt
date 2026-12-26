@@ -1,0 +1,10 @@
+adbd is already running as root  uid=0(root) gid=0(root) groups
+host cpus 4 | dumpable: flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+in app, every 3 s for 60 s: [[], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started'], ['started']]
+search True
+weather group None
+False
+left: "weather" value="5" "wind" value="9"
+tile tap True
+ping 
+crashes: 
