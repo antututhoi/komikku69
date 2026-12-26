@@ -122,7 +122,7 @@ class Lab {
     }
     // ---- v14
     fun LOG(t: String) { File("/tmp/lab").mkdirs(); File("/tmp/lab/log.txt").appendText(t + "\n") }
-    fun pixBase() = base().copy(pixel = 4, pixelMode = 1, count = 10, plantCount = 9, schools = 3, schoolSize = 20, growth = 0, decorCount = 6, rays = 0, glints = false,
+    fun pixBase() = base().copy(touchCooldown = 0, pixel = 4, pixelMode = 1, count = 10, plantCount = 9, schools = 3, schoolSize = 20, growth = 0, decorCount = 6, rays = 0, glints = false,
         plantTypes = listOf(PlantType.LILY, PlantType.BUDS, PlantType.LOTUS, PlantType.DUCKWEED, PlantType.LILY, PlantType.DUCKWEED))
     fun on(v: AquariumView, bg: Int): Bitmap { val b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(bg); v.draw(c); return b }
     fun small(b: Bitmap, k: Float): Bitmap = Bitmap.createScaledBitmap(b, (b.width * k).toInt(), (b.height * k).toInt(), false)
@@ -130,11 +130,11 @@ class Lab {
         val koi = listOf("koi_kohaku", "koi_sanke", "koi_showa", "koi_ogon", "koi_tancho", "neon", "gold_common").map { Fishes.byId(it)!! }
         for ((n, col) in listOf("green" to 0xFF3E8268.toInt(), "white" to 0xFFF4F6F8.toInt())) {
             val v = view(pixBase().copy(species = koi)); repeat(240) { v.step(0.05f) }
-            v.pond.touchDown(W * 0.5f, H * 0.45f); repeat(14) { v.step(0.05f) }
+            v.pond.touchDown(W * 0.5f, H * 0.45f); v.step(0.05f); v.pond.touchUp(); repeat(14) { v.step(0.05f) }
             save(on(v, col), "p1_$n")
         }
         val v = view(pixBase().copy(species = koi, pixel = 0)); repeat(240) { v.step(0.05f) }
-        v.pond.touchDown(W * 0.5f, H * 0.45f); repeat(14) { v.step(0.05f) }
+        v.pond.touchDown(W * 0.5f, H * 0.45f); v.step(0.05f); v.pond.touchUp(); repeat(14) { v.step(0.05f) }
         save(on(v, 0xFF3E8268.toInt()), "p1_smooth")
     }
     @Test fun p2_species() {
@@ -193,7 +193,7 @@ class Lab {
             repeat(6000) { v.step(0.05f); for (f in v.pond.fish) { h[f.mode]++; sp += f.speed / f.length; n++ } }
             LOG("LABTIME lively=$l modes=" + h.map { (it * 1000L / n) / 10f } + " speed=%.2f".format(sp / n))
         }
-        val v = view(pixBase().copy(count = 8, touchStyle = 2)); repeat(200) { v.step(0.05f) }; v.pond.touchDown(W / 2f, H / 2f)
+        val v = view(pixBase().copy(count = 8, touchStyle = 2)); repeat(200) { v.step(0.05f) }; v.pond.touchDown(W / 2f, H / 2f); v.step(0.05f); v.pond.touchUp()
         for (k in 0 until 12) { repeat(8) { v.step(0.05f) }; LOG("LABTIME call t=%.1f ".format(k * 0.4f + 0.4f) + v.pond.fish.map { "%d:%.1f".format(it.mode, Math.hypot((it.x - W / 2f).toDouble(), (it.y - H / 2f).toDouble()) / it.length) }) }
     }
     @Test fun p7_time() {
