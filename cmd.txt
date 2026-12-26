@@ -1,12 +1,3 @@
-=== v13A
+=== v14A
 host test -x /tmp/gradle-8.11.1/bin/gradle || (curl -sL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip && unzip -q -o /tmp/g.zip -d /tmp)
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
-host cd .research69/aquarium-src/measure && timeout 800 python3 -u measure.py v13.py > /tmp/ctlout/out/aq_v13.txt 2>&1
-=== v13C
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
-host cd .research69/aquarium-src/measure && timeout 500 python3 -u measure.py v13b.py > /tmp/ctlout/out/aq_v13b.txt 2>&1
-=== v13D
-host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
-host cd .research69/aquarium-src/measure && timeout 300 python3 -u measure.py v13d.py > /tmp/ctlout/out/aq_v13d.txt 2>&1
-=== v13Q
-quit
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/ctlout/out/; ls -la /tmp/lab
