@@ -8,6 +8,7 @@ import java.util.Calendar
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -95,6 +96,14 @@ class Pond(private val ctx: Context) {
     var art = false
     /** one art pixel, in normal screen pixels */
     var artPx = 1f
+    /** the real pixel look (top view): flat solid shapes made for dots */
+    val pix get() = art && !settings.side
+    /** the side view's pixel art still has a one dot outline */
+    val artLine get() = if (art && settings.side) artPx else 0f
+    /** a line in the pixel look is never thinner than one dot */
+    fun thick(w: Float) = if (pix) max(w, artPx) else w
+    /** ripples move the fish's body points (the smooth look; the pixel looks bend the dots instead) */
+    val bendsPoints get() = settings.rippleBend && !pixel
     var time = 0f
         private set
     var now = System.currentTimeMillis()
@@ -636,17 +645,34 @@ class Pond(private val ctx: Context) {
         return true
     }
 
-    fun touchDown(x: Float, y: Float) {
+    private var lastCall = 0L
+
+    /**
+     * A tap calls the fish. Each one answers after its own moment: near and bold fish first, far and
+     * shy ones later. While you only use your phone ([play] = false) they come at most every 6 s.
+     * (The delays are adapted from Nagomi by Mayank Kadam, see Schools.kt.)
+     */
+    private fun call(x: Float, y: Float, play: Boolean) {
+        val t = android.os.SystemClock.uptimeMillis()
+        if (!play && t - lastCall < 6000) return
+        lastCall = t
+        val far = hypot(width, height) * 0.65f
+        for (f in fish) f.call(x, y, far, settings.touchStyle == 2)
+    }
+
+    fun touchDown(x: Float, y: Float, play: Boolean = true) {
         val s = settings
         fingerX = x; fingerY = y
         fingerDown = s.reactTouch
         if (!inside(x, y) && !nearArea(x, y)) return
         if (!fxReady()) return
+        if (s.reactTouch) schools.scare(x, y)
         if (s.reactTouch && s.touchStyle != 2) {
             // a tap scares the fish that are very close (all of them further away in "flee")
             for (f in fish) if (hypot(f.x - x, f.y - y) < f.length * (if (s.touchStyle == 1) 3.5f else 1.6f)) f.startle(x, y, true, this)
         }
-        if (s.touchRipple) ripple(x, y, density * 32f, attract = s.touchStyle != 1)
+        if (s.reactTouch && s.tapCall && s.touchStyle != 1) call(x, y, play)
+        if (s.touchRipple) ripple(x, y, density * 32f, attract = s.touchStyle != 1 && !s.tapCall)
         if (s.plantPush) for (p in plants) p.push(x, y, s.plantPushPower, density)
     }
 
@@ -670,8 +696,9 @@ class Pond(private val ctx: Context) {
 
     // ================================================================ ripples / particles / food
 
-    private val rpX = FloatArray(24); private val rpY = FloatArray(24); private val rpAge = FloatArray(24)
-    private val rpMax = FloatArray(24); private val rpOn = BooleanArray(24)
+    private val RP = 40
+    private val rpX = FloatArray(RP); private val rpY = FloatArray(RP); private val rpAge = FloatArray(RP)
+    private val rpMax = FloatArray(RP); private val rpOn = BooleanArray(RP)
 
     private val rippleLife get() = 2.4f * (1.6f - settings.rippleSpeed * 0.11f)
 
@@ -705,6 +732,7 @@ class Pond(private val ctx: Context) {
     /** a body goes through the surface: rings and drops flying off in small arcs */
     fun splash(x: Float, y: Float, len: Float, dir: Float, power: Float) {
         ripple(x, y, len * (0.45f + 0.75f * power), attract = false)
+        schools.scare(x, y, len * 3f)
         if (power > 0.5f) ripple(x, y, len * 0.45f * power, attract = false)
         repeat((5 + 11 * power).toInt()) {
             val i = ptNext
@@ -733,12 +761,75 @@ class Pond(private val ctx: Context) {
             val w = rpMax[i] * 0.45f + reach * 0.6f
             val q = (dist - r) / w
             if (q > 1.6f || q < -1.6f) continue
-            val k = kotlin.math.exp(-q * q * 2f) * (1f - t) * min(1.4f, rpMax[i] / (density * 34f))
+            val k = exp(-q * q * 2f) * (1f - t) * min(1.4f, rpMax[i] / (density * 34f))
             h += k
             val s = -q * k
             if (dist > 1f) { out[0] += dx / dist * s; out[1] += dy / dist * s }
         }
         return h
+    }
+
+    /** how far ring [i] has come: its radius now */
+    private fun rpRad(i: Int) = rpMax[i] * (0.15f + 0.85f * sqrt((rpAge[i] / rippleLife).coerceIn(0f, 1f)))
+    /** how strong ring [i] still is, 0..1.3 (small rings are weaker) */
+    private fun rpPow(i: Int): Float { val t = rpAge[i] / rippleLife; return (1f - t * t) * (1f - 0.35f * t) * min(1.3f, 0.35f + rpMax[i] / (density * 42f)) }
+
+    /** where the ripples push a point of a fish at (x, y): soft to both sides of every ring */
+    fun bend(x: Float, y: Float, out: FloatArray) {
+        out[0] = 0f; out[1] = 0f
+        val w = density * 9f
+        for (i in rpOn.indices) if (rpOn[i]) {
+            val dx = x - rpX[i]; val dy = y - rpY[i]
+            val reach = rpMax[i] + w * 2f
+            if (abs(dx) > reach || abs(dy) > reach) continue
+            val d = max(0.5f, hypot(dx, dy))
+            val q = (d - rpRad(i)) / w
+            if (q > 2f || q < -2f) continue
+            val k = q * exp(-q * q) * 2.33f * density * 4.2f * rpPow(i) / d
+            out[0] += dx * k; out[1] += dy * k
+        }
+    }
+
+    /** how the ripples push one duckweed leaf at (x, y); out[2] = how much it turns. false = no ripple here */
+    fun leafPush(x: Float, y: Float, out: FloatArray): Boolean {
+        out[0] = 0f; out[1] = 0f; out[2] = 0f
+        var hit = false
+        val w = density * 10f
+        for (i in rpOn.indices) if (rpOn[i]) {
+            val dx = x - rpX[i]; val dy = y - rpY[i]
+            // the push runs on further than the ring you see
+            val r = rpRad(i) * 1.6f
+            val d = max(0.5f, hypot(dx, dy))
+            val q = (d - r) / w
+            if (q > 2.2f || q < -2.2f) continue
+            hit = true
+            val env = exp(-q * q) * rpPow(i)
+            val k = env * (0.55f + q) * density * 6.5f / d
+            out[0] += dx * k; out[1] += dy * k
+            out[2] += env * 40f
+        }
+        val l = hypot(out[0], out[1]); val most = density * 9f
+        if (l > most) { out[0] *= most / l; out[1] *= most / l }
+        return hit
+    }
+
+    /** is any ripple passing through this patch of water? */
+    fun rippleNear(x: Float, y: Float, radius: Float): Boolean {
+        val w = density * 22f + radius
+        for (i in rpOn.indices) if (rpOn[i] && abs(hypot(x - rpX[i], y - rpY[i]) - rpRad(i) * 1.6f) < w) return true
+        return false
+    }
+
+    private val ringPt = FloatArray(2)
+
+    /** pixel looks: every ring bends the dots under it. [m] = pond to picture */
+    fun refract(r: Refract, bmp: android.graphics.Bitmap, m: android.graphics.Matrix) {
+        val k = m.mapRadius(1f)
+        for (i in rpOn.indices) if (rpOn[i]) {
+            ringPt[0] = rpX[i]; ringPt[1] = rpY[i]
+            m.mapPoints(ringPt)
+            r.ring(bmp, ringPt[0], ringPt[1], rpRad(i) * k, density * 4.6f * k, density * 7.5f * rpPow(i) * k)
+        }
     }
 
     /**
@@ -784,12 +875,16 @@ class Pond(private val ctx: Context) {
     /** tap somewhere on the phone, place unknown */
     fun startle() {
         for (f in fish) if (rnd.nextFloat() < 0.6f) f.startle(0f, 0f, false, this)
+        if (rnd.nextFloat() < 0.6f) schools.scareAnywhere()
     }
 
     // ================================================================ step
 
     /** life around the pond: seasons, visitors, jumps, day colors */
     val life = Life(this)
+
+    /** the schools of tiny fish */
+    val schools = Schools(this)
 
     /** phone tilt (-1..1), moves the water a little */
     var tiltX = 0f
@@ -842,6 +937,7 @@ class Pond(private val ctx: Context) {
         now = System.currentTimeMillis()
         if (fish.size - (if (visitorFish != null) 1 else 0) != settings.count) syncFish()
         for (f in fish) f.update(dt, this)
+        schools.update(dt)
         // the tilted phone: the water (and all in it) drifts a little to the low side
         if (tiltX != 0f || tiltY != 0f) {
             val k = density * 10f * dt
@@ -924,7 +1020,7 @@ class Pond(private val ctx: Context) {
     fun prepare() {
         // steady order: overlapping fish never snap over each other (lower z = deeper = drawn first)
         Layering.update(order, fish, { -it.z }) { a, b -> Layering.near(a.x, a.y, a.length * 0.6f, b.x, b.y, b.length * 0.6f) }
-        for (f in order) f.shape()
+        for (f in order) f.shape(this)
     }
 
     // ---- pond floor: deep water look, light patterns, bubbles
@@ -1039,6 +1135,9 @@ class Pond(private val ctx: Context) {
             f.drawShadow(c, p)
             c.restore()
         }
+        // tiny fish swim close to the surface of their own little shadow
+        shadowVec(d * 0.55f, sv)
+        c.save(); c.translate(sv[0], sv[1]); schools.drawShadows(c, p); c.restore()
     }
 
     /** plant silhouettes for the shadow (lotus leaves and flowers stand higher, so further away) */
@@ -1069,6 +1168,7 @@ class Pond(private val ctx: Context) {
             if (k != 1f) { c.save(); c.scale(k, k, f.x, f.y); f.draw(c, fill, stroke, this); c.restore() }
             else f.draw(c, fill, stroke, this)
         } else drawJumper(c, f, fill, stroke, true)
+        schools.draw(c, fill)
     }
 
     /**
@@ -1095,7 +1195,7 @@ class Pond(private val ctx: Context) {
         c.restore()
     }
 
-    /** everything above the fish: sparkles, food, ripples, plants */
+    /** everything above the fish: sparkles and food */
     fun drawTop(c: Canvas, fill: Paint, stroke: Paint) {
         // sparkles and embers
         for (i in ptOn.indices) if (ptOn[i]) {
@@ -1124,15 +1224,20 @@ class Pond(private val ctx: Context) {
             fill.color = 0x66FFFFFF
             c.drawCircle(fdX[i] - density * 0.7f, fdY[i] - density * 0.7f, density * 0.8f, fill)
         }
-        // ripples on the surface
+    }
+
+    /** the rings on the surface (fainter when they also bend what is under them) */
+    fun drawRipples(c: Canvas, stroke: Paint) {
         val life = rippleLife
+        val soft = settings.rippleBend
         for (i in rpOn.indices) if (rpOn[i]) {
             val t = (rpAge[i] / life).coerceIn(0f, 1f)
             val r = rpMax[i] * (0.15f + 0.85f * sqrt(t))
             stroke.color = Color.WHITE
             stroke.strokeWidth = if (art) artPx else max(1f, density * 1.1f * (1f - t))
-            stroke.alpha = (110 * (1f - t) * (1f - t)).toInt()
+            stroke.alpha = ((if (soft) 80 else 110) * (1f - t) * (1f - t)).toInt()
             c.drawCircle(rpX[i], rpY[i], r, stroke)
+            if (soft) continue
             stroke.alpha = (60 * (1f - t) * (1f - t)).toInt()
             c.drawCircle(rpX[i], rpY[i], r * 0.65f, stroke)
         }

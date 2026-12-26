@@ -921,6 +921,7 @@ object SideArt {
         val ph = sf.phase
         plain = st.minimal
         Critters.plain = plain
+        Critters.thin = 0f
         val ow = if (pond.art) max(st.fishOutline * d, pond.artPx) else st.fishOutline * d
         val oc = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.65f)
         if (sp.kind == Kind.FISH) { fish(c, p, s, path, r, f, sf, L, lk, d, am, ow, oc, st); return }

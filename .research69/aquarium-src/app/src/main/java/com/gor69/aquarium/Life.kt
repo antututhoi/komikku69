@@ -33,6 +33,8 @@ class Life(private val pond: Pond) {
     private val st get() = pond.settings
     private val d get() = pond.density
     private val side get() = st.side
+    /** flat colors only: the minimal look and the pixel look */
+    private val plain get() = st.minimal || pond.pix
 
     // ------------------------------------------------------------ day colors
 
@@ -194,6 +196,7 @@ class Life(private val pond: Pond) {
         path.close()
         p.color = col; p.alpha = (235 * a).toInt()
         c.drawPath(path, p)
+        if (pond.pix) return
         p.color = Color.WHITE; p.alpha = (70 * a).toInt()
         rect.set(-r * 0.6f, -r * 0.35f, r * 0.2f, r * 0.05f); c.drawOval(rect, p)
     }
@@ -207,8 +210,9 @@ class Life(private val pond: Pond) {
         path.close()
         p.color = col; p.alpha = (240 * a).toInt()
         c.drawPath(path, p)
-        s.color = Palettes.mix(col, Color.BLACK, 0.35f); s.alpha = (200 * a).toInt(); s.strokeWidth = max(1f, d * 0.5f)
+        s.color = Palettes.mix(col, Color.BLACK, 0.35f); s.alpha = (200 * a).toInt(); s.strokeWidth = pond.thick(max(1f, d * 0.5f))
         c.drawLine(-r * 1.35f, 0f, r * 0.85f, 0f, s)
+        if (pond.pix) return
         c.drawLine(-r * 0.2f, 0f, r * 0.2f, -r * 0.32f, s)
         c.drawLine(-r * 0.2f, 0f, r * 0.2f, r * 0.32f, s)
     }
@@ -627,7 +631,7 @@ class Life(private val pond: Pond) {
                 rect.set(-L * 0.38f, -L * 0.09f, L * 0.12f, L * 0.03f); c.drawOval(rect, p)
                 c.restore()
             }
-            s.color = f.col; s.alpha = 255; s.strokeWidth = L * 0.06f
+            s.color = f.col; s.alpha = 255; s.strokeWidth = pond.thick(L * 0.06f)
             c.drawLine(-L * 0.55f, L * 0.02f, L * 0.05f, 0f, s)
             p.color = Palettes.mix(f.col, Color.BLACK, 0.25f); p.alpha = 255
             rect.set(0f, -L * 0.06f, L * 0.22f, L * 0.06f); c.drawOval(rect, p)
@@ -650,23 +654,23 @@ class Life(private val pond: Pond) {
             c.rotate(angle)
             p.color = Color.WHITE; p.alpha = if (flying) 45 + (20 * abs(flick)).toInt() else 70
             rect.set(0f, -L * 0.055f, wl * (if (back) 0.95f else 1f), L * 0.055f); c.drawOval(rect, p)
-            s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.alpha = 70; s.strokeWidth = max(0.6f, d * 0.35f)
-            if (!st.minimal) c.drawLine(0f, 0f, wl * 0.92f, 0f, s)
+            s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.alpha = 70; s.strokeWidth = pond.thick(max(0.6f, d * 0.35f))
+            if (!plain) c.drawLine(0f, 0f, wl * 0.92f, 0f, s)
             if (flying) { p.alpha = 18; c.rotate(up * 10f); c.drawOval(rect, p) }
             c.restore()
         }
         // long thin abdomen with rings
-        s.color = f.col; s.alpha = 255; s.strokeWidth = L * 0.065f; s.strokeCap = Paint.Cap.ROUND
+        s.color = f.col; s.alpha = 255; s.strokeWidth = pond.thick(L * 0.065f); s.strokeCap = Paint.Cap.ROUND
         c.drawLine(-L * 0.55f, 0f, L * 0.06f, 0f, s)
-        s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.strokeWidth = max(0.6f, d * 0.4f)
-        if (!st.minimal) for (k in 1..6) { val x = -L * 0.08f * k; c.drawLine(x, -L * 0.03f, x, L * 0.03f, s) }
+        s.color = Palettes.mix(f.col, Color.BLACK, 0.5f); s.strokeWidth = pond.thick(max(0.6f, d * 0.4f))
+        if (!plain) for (k in 1..6) { val x = -L * 0.08f * k; c.drawLine(x, -L * 0.03f, x, L * 0.03f, s) }
         // thorax and big eyes
         p.color = Palettes.mix(f.col, Color.BLACK, 0.25f); p.alpha = 255
         rect.set(L * 0.04f, -L * 0.065f, L * 0.24f, L * 0.065f); c.drawOval(rect, p)
         p.color = Palettes.mix(f.col, 0xFF102020.toInt(), 0.55f)
         c.drawCircle(L * 0.28f, -L * 0.045f, L * 0.05f, p); c.drawCircle(L * 0.28f, L * 0.045f, L * 0.05f, p)
         p.color = Color.WHITE; p.alpha = 120
-        if (!st.minimal) { c.drawCircle(L * 0.29f, -L * 0.055f, L * 0.014f, p); c.drawCircle(L * 0.29f, L * 0.035f, L * 0.014f, p) }
+        if (!plain) { c.drawCircle(L * 0.29f, -L * 0.055f, L * 0.014f, p); c.drawCircle(L * 0.29f, L * 0.035f, L * 0.014f, p) }
         c.restore()
     }
 
@@ -706,7 +710,7 @@ class Life(private val pond: Pond) {
             path.cubicTo(-L * 0.12f, L * 0.55f, -L * 0.1f, L * 0.25f, -L * 0.02f, 0f)
             path.close()
             p.color = f.col; p.alpha = 240; c.drawPath(path, p)
-            s.color = f.col2; s.alpha = 220; s.strokeWidth = max(1f, L * 0.035f); if (!st.minimal) c.drawPath(path, s)
+            s.color = f.col2; s.alpha = 220; s.strokeWidth = pond.thick(max(1f, L * 0.035f)); if (!plain) c.drawPath(path, s)
             // hind wing
             path.rewind()
             path.moveTo(-L * 0.02f, 0f)
@@ -714,7 +718,7 @@ class Life(private val pond: Pond) {
             path.cubicTo(-L * 0.33f, L * 0.1f, -L * 0.2f, L * 0.03f, -L * 0.1f, 0f)
             path.close()
             p.color = Palettes.mix(f.col, Color.WHITE, 0.15f); c.drawPath(path, p)
-            if (!st.minimal) {
+            if (!plain) {
                 c.drawPath(path, s)
                 // spots
                 p.color = f.col2; p.alpha = 220
@@ -726,7 +730,7 @@ class Life(private val pond: Pond) {
         }
         p.color = 0xFF2A2420.toInt(); p.alpha = 255
         rect.set(-L * 0.2f, -L * 0.035f, L * 0.14f, L * 0.035f); c.drawOval(rect, p)
-        s.color = 0xFF2A2420.toInt(); s.alpha = 220; s.strokeWidth = max(0.6f, d * 0.4f)
+        s.color = 0xFF2A2420.toInt(); s.alpha = 220; s.strokeWidth = pond.thick(max(0.6f, d * 0.4f))
         c.drawLine(L * 0.12f, 0f, L * 0.26f, -L * 0.08f, s); c.drawLine(L * 0.12f, 0f, L * 0.26f, L * 0.08f, s)
         c.restore()
     }
@@ -783,9 +787,9 @@ class Life(private val pond: Pond) {
         p.color = green
         rect.set(-L * 0.4f, -L * 0.25f, L * 0.42f, L * 0.25f); c.drawOval(rect, p)
         p.color = Palettes.mix(green, Color.WHITE, 0.25f); p.alpha = 160
-        rect.set(-L * 0.3f, -L * 0.07f, L * 0.3f, L * 0.07f); if (!st.minimal) c.drawOval(rect, p)
+        rect.set(-L * 0.3f, -L * 0.07f, L * 0.3f, L * 0.07f); if (!plain) c.drawOval(rect, p)
         p.color = Palettes.mix(green, Color.BLACK, 0.45f); p.alpha = 200
-        if (!st.minimal) { c.drawCircle(-L * 0.15f, -L * 0.12f, L * 0.04f, p); c.drawCircle(-L * 0.05f, L * 0.14f, L * 0.035f, p); c.drawCircle(-L * 0.25f, L * 0.05f, L * 0.03f, p) }
+        if (!plain) { c.drawCircle(-L * 0.15f, -L * 0.12f, L * 0.04f, p); c.drawCircle(-L * 0.05f, L * 0.14f, L * 0.035f, p); c.drawCircle(-L * 0.25f, L * 0.05f, L * 0.03f, p) }
         // eyes
         for (sg in intArrayOf(-1, 1)) {
             p.color = Palettes.mix(green, Color.WHITE, 0.15f); p.alpha = 255

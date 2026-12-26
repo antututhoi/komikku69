@@ -129,7 +129,7 @@ data class AquaSettings(
     val fullMode: Boolean,
     /** pixel size, 0 = smooth */
     val pixel: Int,
-    /** 0 = pixel filter, 1 = pixel art */
+    /** 0 = pixel filter, 1 = real pixels (the side view still has its older pixel art) */
     val pixelMode: Int,
     // battery
     val fps: Int,
@@ -198,6 +198,20 @@ data class AquaSettings(
     val smartFps: Boolean = true,
     /** simpler and slower under 30% battery, pause under 15% (not while charging) */
     val lowBattery: Boolean = true,
+    // ---- v14
+    /** schools of tiny fish: how many schools (0 = none), fish in each, their size, their colors */
+    val schools: Int = 2,
+    val schoolSize: Int = 16,
+    val schoolScale: Float = 1f,
+    val schoolColors: List<Int> = listOf(0, 1, 2, 3),
+    /** ripples bend the picture under them */
+    val rippleBend: Boolean = true,
+    /** calm slow waves through the body, turns on the spot, real rests and quick bursts */
+    val motLively: Boolean = true,
+    /** calm fish near the surface make tiny gulps */
+    val kiss: Boolean = true,
+    /** a tap calls the fish: they come one by one and swim round it */
+    val tapCall: Boolean = true,
     /** test only: jump every few seconds */
     val jumpTest: Boolean = false,
 ) {
@@ -381,6 +395,14 @@ data class AquaSettings(
                 smartFps = p.getBoolean("smartFps", true),
                 lowBattery = p.getBoolean("lowBattery", true),
                 jumpTest = p.getBoolean("dbgJump", false),
+                schools = p.getInt("schools", 2).coerceIn(0, Schools.SCHOOLS),
+                schoolSize = p.getInt("schoolSize", 16).coerceIn(5, Schools.PER_SCHOOL),
+                schoolScale = p.getFloat("schoolScale", 1f).coerceIn(0.5f, 2f),
+                schoolColors = (p.getString("schoolColors", null) ?: "0,1,2,3").split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in Schools.COLORS.indices },
+                rippleBend = p.getBoolean("rippleBend", true),
+                motLively = p.getBoolean("motLively", true),
+                kiss = p.getBoolean("kiss", true),
+                tapCall = p.getBoolean("tapCall", true),
                 motPersonality = p.getBoolean("motPersonality", true),
                 depth25 = p.getBoolean("depth25", true),
                 persp = p.getInt("persp", 6).coerceIn(1, 10),

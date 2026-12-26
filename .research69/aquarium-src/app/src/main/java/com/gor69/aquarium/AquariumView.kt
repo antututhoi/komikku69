@@ -69,6 +69,9 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
     private var pixelBmp: Bitmap? = null
     private var pixelCanvas: Canvas? = null
     private val dst = Rect()
+    /** pond -> the small pixel picture, and what bends it where ripples pass */
+    private val toDots = Matrix()
+    private val refract = Refract()
 
     private var running = false
     private var lastStep = 0L
@@ -117,7 +120,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
 
     /** one step of the world (also used by the wallpaper and the screen saver) */
     fun step(dt: Float) {
-        if (pond.settings.side) { pond.life.tank = tank; tank.update(dt) } else pond.update(dt)
+        if (pond.settings.side) { pond.life.tank = tank; tank.update(dt); pond.schools.update(dt) } else pond.update(dt)
         pond.tickLife(dt)
         if (ambient) {
             driftT += dt
@@ -251,14 +254,14 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         if (blank) return
         if (pond.fish.isEmpty()) return
         val s = pond.settings
+        val px = s.pixel
+        // pixel filter: a smooth picture made blocky; real pixels: flat solid shapes made for dots
+        pond.pixel = px > 1
+        pond.art = px > 1 && s.pixelMode == 1
+        pond.artPx = if (px > 1) px.toFloat() else 1f
         if (s.side) { tank.prepare(); SideArt.pond_night = pond.night } else pond.prepare()
         if (preview) updateBounds()
-        val px = s.pixel
         if (px > 1) {
-            // pixel filter: a smooth picture made blocky; pixel art: hard pixels, outlines, flat colors
-            pond.pixel = true
-            pond.art = s.pixelMode == 1
-            pond.artPx = px.toFloat()
             // (the preview has as many blocks as the real screen, only smaller ones)
             val block = px * zoom
             val bw = max(1, (width / block).toInt())
@@ -273,14 +276,15 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
             val c = pixelCanvas!!
             c.save()
             c.scale(1f / block, 1f / block)
-            drawScene(c, false)
+            toDots.set(world)
+            toDots.postScale(1f / block, 1f / block)
+            drawWorld(c, false)
             c.restore()
             dst.set(0, 0, (bw * block).toInt(), (bh * block).toInt())
+            // the time of day colors the finished picture
+            pixelPaint.colorFilter = pond.life.dayTint()?.colorFilter
             canvas.drawBitmap(bmp, null, dst, pixelPaint)
         } else {
-            pond.pixel = false
-            pond.art = false
-            pond.artPx = 1f
             pixelBmp = null
             pixelCanvas = null
             drawScene(canvas, canvas.isHardwareAccelerated)
@@ -340,7 +344,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
                     it.restore()
                 }
             }
-            fishPass(c, hw) { tank.drawFish(it) }
+            fishPass(c, hw) { pond.schools.draw(it, fill); tank.drawFish(it) }
             inWorld(c) { tank.drawSurface(it) }
             solid(c, s.plantOpacity) { inWorld(it) { w -> tank.drawFloating(w) } }
             inWorld(c) { pond.life.drawAir(it, fill, stroke) { _, _ -> } }
@@ -359,6 +363,9 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         if (s.rays > 0) inWorld(c) { pond.life.drawRays(it, fill) }
         if (shadows && s.plantShade) shadowPass(c, hw, 1, plantShadowDue()) { pond.drawPlantShadows(it, shadowPaint) }
         inWorld(c) { pond.drawTop(it, fill, stroke) }
+        // pixel looks: the ripples bend all that is under the water (leaves and flowers are above it)
+        if (pond.pixel && s.rippleBend) pixelBmp?.let { pond.refract(refract, it, toDots) }
+        inWorld(c) { pond.drawRipples(it, stroke) }
         solid(c, s.plantOpacity) { inWorld(it) { w -> pond.drawPlants(w) } }
         // above the water: petals, leaves, snow, the frog, a jumping koi, dragonflies, fireflies
         inWorld(c) { pond.life.drawAir(it, fill, stroke) { cc, f -> pond.drawJumper(cc, f, fill, stroke) } }
@@ -505,7 +512,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
     private fun handle(action: Int, x: Float, y: Float, feed: Boolean) {
         if (pond.settings.side) {
             when (action) {
-                MotionEvent.ACTION_DOWN -> { downX = x; downY = y; downT = SystemClock.uptimeMillis(); tank.touchDown(x, y) }
+                MotionEvent.ACTION_DOWN -> { downX = x; downY = y; downT = SystemClock.uptimeMillis(); tank.touchDown(x, y); if (pond.settings.reactTouch) pond.schools.scare(x, y) }
                 MotionEvent.ACTION_MOVE -> tank.touchMove(x, y)
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     tank.touchUp()
@@ -518,7 +525,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         when (action) {
             MotionEvent.ACTION_DOWN -> {
                 downX = x; downY = y; downT = SystemClock.uptimeMillis()
-                pond.touchDown(x, y)
+                pond.touchDown(x, y, feed)
             }
             MotionEvent.ACTION_MOVE -> pond.touchMove(x, y)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

@@ -360,6 +360,20 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             speciesPicker(s),
         ))
         fishTab.addView(note("Even: groups take turns (koi, goldfish, tropical, bottom, fantasy), then the types inside each group. Natural: common types more often, fantasy ones rare.\nSimilar sizes: small types like neon and guppy are drawn bigger so you can see them."))
+        fishTab.addView(section("Schools of tiny fish"))
+        schoolColorBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fishTab.addView(card(
+            number(R.drawable.ic_fishline, "Number of schools", s.schools, 0, Schools.SCHOOLS, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("schools", it) },
+            divider(),
+            number(R.drawable.ic_fishline, "Fish in each school", s.schoolSize, 5, Schools.PER_SCHOOL, 1, { "$it" }, battery = 1) { put("schoolSize", it) },
+            divider(),
+            number(R.drawable.ic_size, "Size of the tiny fish", (s.schoolScale * 100).roundToInt(), 50, 200, 10, { "$it%" }, battery = 0) { put("schoolScale", it / 100f) },
+            divider(),
+            row(R.drawable.ic_palette, "Colors of the schools", null),
+            schoolColorBox,
+        ))
+        fillSchoolColors()
+        fishTab.addView(note("They swim together like one cloud, make room for the big fish and flee from your tap in a wave. Each school gets one of the colors you turn on."))
         fishTab.addView(section("Fish details"))
         fishTab.addView(card(
             toggle(R.drawable.ic_eye, "Eyes", s.eyes, battery = 1) { put("eyes", it) },
@@ -375,12 +389,16 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             toggle(R.drawable.ic_ripple, "Come up for air", s.surface, battery = 1) { put("surface", it) },
             divider(),
+            toggle(R.drawable.ic_ripple, "Tiny gulps at the surface", s.kiss, battery = 1) { put("kiss", it) },
+            divider(),
             toggle(R.drawable.ic_leaf, "Nibble at plants", s.nibble, battery = 0) { put("nibble", it) },
             divider(),
             toggle(R.drawable.ic_theme, "Rest & hide under leaves", s.rest, battery = 0) { put("rest", it) },
         ))
         fishTab.addView(section("How they move"))
         fishTab.addView(card(
+            toggle(R.drawable.ic_fishline, "Calm waves & turns on the spot", s.motLively, battery = 0) { put("motLively", it) },
+            divider(),
             toggle(R.drawable.ic_mood, "Personality per fish", s.motPersonality, battery = 0) { put("motPersonality", it) },
             divider(),
             toggle(R.drawable.ic_fishline, "Each type swims its own way", s.motStyle, battery = 0) { put("motStyle", it) },
@@ -492,6 +510,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         waterTab.addView(card(
             toggle(R.drawable.ic_ripple, "Ripples", s.ripples, battery = 1) { put("ripples", it) },
             divider(),
+            toggle(R.drawable.ic_ripple, "Ripples bend what is under them", s.rippleBend, battery = 1) { put("rippleBend", it) },
+            divider(),
             number(R.drawable.ic_ripple, "Random ripples", s.rippleRate, 0, 60, 1, { "$it / min" }, battery = 1) { put("rippleRate", it) },
             divider(),
             number(R.drawable.ic_speed, "Ripple speed", s.rippleSpeed, 1, 10, 1, { "$it" }, battery = 0) { put("rippleSpeed", it) },
@@ -503,6 +523,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             toggle(R.drawable.ic_touch, "React to your touches", s.reactTouch, battery = 1) { put("reactTouch", it) },
             divider(),
             segmented(R.drawable.ic_fishline, "Fish", listOf("Mixed", "Swim away", "Come to you"), s.touchStyle, battery = 0) { put("touchStyle", it) },
+            divider(),
+            toggle(R.drawable.ic_touch, "Your tap calls the fish", s.tapCall, battery = 1) { put("tapCall", it) },
             divider(),
             toggle(R.drawable.ic_ripple, "Ripple where you touch", s.touchRipple, battery = 1) { put("touchRipple", it) },
             divider(),
@@ -619,7 +641,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             },
             number(R.drawable.ic_opacity, "Brightness there", s.aodDim, 10, 100, 5, { "$it%" }, battery = 1) { put("aodDim", it) },
             divider(),
-            segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Pixel art"), pixStyle, battery = 2) {
+            segmented(R.drawable.ic_pixel, "Pixel style", listOf("Off", "Pixel filter", "Real pixels"), pixStyle, battery = 2) {
                 val size = prefs.getInt("pixelSize", 4)
                 if (it == 0) put("pixel", 0) else { prefs.edit().putInt("pixelMode", it - 1).putInt("pixel", size).apply() }
             },
@@ -631,7 +653,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         setTab.addView(note((if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
         else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
-            "\n\nPixel filter: the normal picture made blocky. Pixel art: hard pixels with outlines and flat colors."))
+            "\n\nPixel filter: the normal picture made blocky. Real pixels: fish and plants redrawn in clean dots, with flat solid colors and no outline (4 px looks best). The side view still has the older pixel style."))
 
         setTab.addView(section("Presets"))
         presetBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -703,6 +725,17 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             row(R.drawable.ic_theme, "Notification", null),
             notifText,
         ))
+
+        setTab.addView(section("Thanks"))
+        setTab.addView(card(
+            row(R.drawable.ic_fishline, "Nagomi by Mayank Kadam", smallButton("Page") {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/msk1039/nagomi"))) }
+            }),
+            row(R.drawable.ic_leaf, "Its license", smallButton("Read") {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://polyformproject.org/licenses/noncommercial/1.0.0"))) }
+            }),
+        ))
+        setTab.addView(note("The real pixel look, the schools of tiny fish, the calm swimming and the bending ripples are adapted from Nagomi.\n\nRequired Notice: Copyright 2026 Mayank Kadam (https://github.com/msk1039)\nPolyForm Noncommercial License 1.0.0: for personal use only, this app may not be sold."))
 
         scroll = ScrollView(this).apply {
             setBackgroundColor(ui.bg)
@@ -1107,6 +1140,40 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 }, LinearLayout.LayoutParams(px(38), px(38)))
             }
             colorsBox.addView(sw)
+        }
+    }
+
+    private lateinit var schoolColorBox: LinearLayout
+
+    /** the colors the schools take turns with: tap to turn one on or off (at least one stays on) */
+    private fun fillSchoolColors() {
+        schoolColorBox.removeAllViews()
+        val on = AquaSettings.load(this).schoolColors
+        var rowBox: LinearLayout? = null
+        for (i in Schools.COLORS.indices) {
+            if (i % 3 == 0) {
+                rowBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(3), 0, px(3)) }
+                schoolColorBox.addView(rowBox)
+            }
+            val sel = i in on
+            val chip = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(px(4), px(10), px(4), px(9))
+                background = round(if (sel) ui.accent else ui.chip, 16f)
+                val dots = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+                for (k in 0..2) dots.addView(Swatch(context, Schools.COLORS[i][k], ui.line), LinearLayout.LayoutParams(px(16), px(16)).apply { marginStart = px(2); marginEnd = px(2) })
+                addView(dots)
+                addView(text(Schools.NAMES[i], 12.5f, if (sel) ui.onAccent else ui.text, bold = sel).apply { gravity = Gravity.CENTER; setPadding(0, px(6), 0, 0) })
+                contentDescription = Schools.NAMES[i] + (if (sel) ", on" else ", off")
+                setOnClickListener {
+                    val now = AquaSettings.load(this@MainActivity).schoolColors.toMutableList()
+                    if (i in now) { if (now.size > 1) now.remove(i) } else now.add(i)
+                    put("schoolColors", now.sorted().joinToString(","))
+                    fillSchoolColors()
+                }
+            }
+            rowBox!!.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(3); marginEnd = px(3) })
         }
     }
 

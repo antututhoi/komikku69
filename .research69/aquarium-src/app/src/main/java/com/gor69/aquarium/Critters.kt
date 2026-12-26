@@ -20,6 +20,8 @@ object Critters {
     private val r = RectF()
     /** minimal look: flat colors, no shine, spots or fine lines */
     var plain = false
+    /** pixel look: no line thinner than one dot */
+    var thin = 0f
     private const val DEG = (180.0 / PI).toFloat()
 
     private fun fill(c: Canvas, p: Paint, col: Int, a: Float, block: () -> Unit) {
@@ -31,7 +33,7 @@ object Critters {
     private fun line(s: Paint, col: Int, a: Float, w: Float) {
         s.color = col
         s.alpha = (Color.alpha(col) * a).toInt().coerceIn(0, 255)
-        s.strokeWidth = w
+        s.strokeWidth = max(w, thin)
     }
 
     /** draw sea life [f] seen from above */
@@ -39,7 +41,8 @@ object Critters {
         val L = f.length
         val lk = f.look
         val d = pond.density
-        plain = pond.settings.minimal
+        plain = pond.settings.minimal || pond.pix
+        thin = pond.thick(0f)
         when (f.species.kind) {
             Kind.CRAB -> {
                 c.save()
@@ -316,7 +319,8 @@ object Critters {
         val lk = f.look
         val L = f.length
         val d = pond.density
-        plain = pond.settings.minimal
+        plain = pond.settings.minimal || pond.pix
+        thin = pond.thick(0f)
         val rad = L * f.species.width * (1f + 0.14f * sin(f.phase))
         val bx = f.x
         val by = f.y
