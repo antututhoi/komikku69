@@ -1,0 +1,5 @@
+food left after 20 s with 1 fish + 3 schools: 0
+rain level 0.55 key 174870316
+auto 25 min side wind 0 ok kind 3
+auto 25 min side wind 2 ok kind 6
+auto 25 min side wind 10 ok kind 5

@@ -1,0 +1,35 @@
+# block v15A  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 11:40:46
+! 
+! BUILD SUCCESSFUL in 2m 13s
+total 6276
+drwxr-xr-x  2 runner runner    4096 Dec 26 11:40 .
+drwxrwxrwt 22 root   root      4096 Dec 26 11:40 ..
+-rw-r--r--  1 runner runner     181 Dec 26 11:40 log.txt
+-rw-r--r--  1 runner runner  152557 Dec 26 11:40 q1_side.png
+-rw-r--r--  1 runner runner   92359 Dec 26 11:40 q1_species.png
+-rw-r--r--  1 runner runner 1038323 Dec 26 11:40 q2_lines.png
+-rw-r--r--  1 runner runner  364902 Dec 26 11:40 q2_rain.png
+-rw-r--r--  1 runner runner  752353 Dec 26 11:40 q2_weather.png
+-rw-r--r--  1 runner runner 1158910 Dec 26 11:40 q3_scene.png
+-rw-r--r--  1 runner runner  835535 Dec 26 11:40 q4_bird.png
+-rw-r--r--  1 runner runner  593909 Dec 26 11:40 q4_butterfly0.png
+-rw-r--r--  1 runner runner  484436 Dec 26 11:40 q4_butterfly1.png
+-rw-r--r--  1 runner runner  728525 Dec 26 11:40 q5_rest.png
+-rw-r--r--  1 runner runner  193013 Dec 26 11:40 q5_wobble.png
+
+[S   ]  540,1200 t='' d='' id=workspace
+[L   ]  561,359  t='' d='' id=smartspace_card_pager
+[C   ]  561,359  t='' d='' id=
+[C   ]  561,323  t='Sat, Dec 26' d='Sat, Dec 26' id=date
+[CL  ]  414,1615 t='Gmail' d='Gmail' id=
+[CL  ]  666,1615 t='Photos' d='Photos' id=
+[CL  ]  918,1615 t='YouTube' d='YouTube' id=
+[    ]  540,1232 t='' d='Home' id=
+[CL  ]  162,1970 t='Phone' d='Phone' id=
+[CL  ]  414,1970 t='Messages' d='Messages' id=
+[CL  ]  666,1970 t='Chrome' d='Chrome' id=
+[CL  ]  918,1970 t='Gmail' d='Predicted app: Gmail' id=
+[CL  ]  539,2207 t='' d='Search' id=search_container_hotseat
+[C   ]  149,2207 t='' d='Google app' id=g_icon
+[C   ]  804,2207 t='' d='Voice search' id=mic_icon
+[C   ]  930,2207 t='' d='Google Lens' id=lens_icon
