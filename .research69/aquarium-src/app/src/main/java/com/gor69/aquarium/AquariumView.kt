@@ -404,7 +404,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
     private inline fun fishPass(c: Canvas, hw: Boolean, draw: (Canvas) -> Unit) {
         val s = pond.settings
         // the fish's own deep water look, or (linked) a lighter copy of the floor's
-        val tint = if (!s.fishFx) 0f else if (s.fishLink) s.floorTint / 10f * 0.35f else s.fishTint / 10f * 0.6f
+        val tint = if (!s.fishFx) 0f else if (s.fishLink) s.floorTint / 10f * (if (pond.pix) 0.12f else 0.35f) else s.fishTint / 10f * 0.6f
         val blur = if (!s.fishFx || pond.pixel || s.fishLink) 0f else s.fishBlur * 0.45f * pond.density * zoom
         val light = if (!s.fishFx || pond.art) 0 else if (s.fishLink) s.caustics * 4 else s.fishLight * 6
         val water = if (s.fishLink) s.waterColor else s.fishWater

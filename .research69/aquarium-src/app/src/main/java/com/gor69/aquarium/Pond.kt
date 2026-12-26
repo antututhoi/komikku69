@@ -772,7 +772,7 @@ class Pond(private val ctx: Context) {
     /** how far ring [i] has come: its radius now */
     private fun rpRad(i: Int) = rpMax[i] * (0.15f + 0.85f * sqrt((rpAge[i] / rippleLife).coerceIn(0f, 1f)))
     /** how strong ring [i] still is, 0..1.3 (small rings are weaker) */
-    private fun rpPow(i: Int): Float { val t = rpAge[i] / rippleLife; return (1f - t * t) * (1f - 0.35f * t) * min(1.3f, 0.35f + rpMax[i] / (density * 42f)) }
+    private fun rpPow(i: Int): Float { val t = rpAge[i] / rippleLife; return (1f - t * t) * (1f - 0.35f * t) * min(1.3f, rpMax[i] / (density * 30f)) }
 
     /** where the ripples push a point of a fish at (x, y): soft to both sides of every ring */
     fun bend(x: Float, y: Float, out: FloatArray) {
@@ -828,7 +828,8 @@ class Pond(private val ctx: Context) {
         for (i in rpOn.indices) if (rpOn[i]) {
             ringPt[0] = rpX[i]; ringPt[1] = rpY[i]
             m.mapPoints(ringPt)
-            r.ring(bmp, ringPt[0], ringPt[1], rpRad(i) * k, density * 4.6f * k, density * 7.5f * rpPow(i) * k)
+            val rad = rpRad(i) * k
+            r.ring(bmp, ringPt[0], ringPt[1], rad, density * 3.8f * k, min(density * 5.6f * rpPow(i) * k, rad * 0.3f))
         }
     }
 

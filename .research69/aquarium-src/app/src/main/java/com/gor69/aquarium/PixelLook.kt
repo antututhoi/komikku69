@@ -32,17 +32,17 @@ object Pix {
         // pale = white-ish: cream
         r += (hi * 0.93f - r) * pale; g += (hi * 0.86f - g) * pale; b += (hi * 0.72f - b) * pale
         val light = r * 0.2126f + g * 0.7152f + b * 0.0722f
-        val sat = (1.28f - 0.28f * pale) * (1f - 0.26f * deep)
-        val bright = 0.95f * (1f - 0.36f * deep)
-        r = (light + (r - light) * sat) * bright * (1f - 0.26f * deep)
-        g = (light + (g - light) * sat) * bright * (1f - 0.1f * deep)
-        b = (light + (b - light) * sat) * bright * (1f - 0.12f * deep)
+        val sat = (1.28f - 0.28f * pale) * (1f - 0.15f * deep)
+        val bright = 0.97f * (1f - 0.24f * deep)
+        r = (light + (r - light) * sat) * bright * (1f - 0.17f * deep)
+        g = (light + (g - light) * sat) * bright * (1f - 0.05f * deep)
+        b = (light + (b - light) * sat) * bright * (1f - 0.07f * deep)
         return Color.argb(255, (r * 255).toInt().coerceIn(0, 255), (g * 255).toInt().coerceIn(0, 255), (b * 255).toInt().coerceIn(0, 255))
     }
 
     /** z (1 = at the surface) -> how deep it looks, 0..1, soft at both ends */
     fun deep(z: Float): Float {
-        val u = ((0.72f - z) / 0.62f).coerceIn(0f, 1f)
+        val u = ((0.6f - z) / 0.6f).coerceIn(0f, 1f)
         return u * u * (3f - 2f * u)
     }
 

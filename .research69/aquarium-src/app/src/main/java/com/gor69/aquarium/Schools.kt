@@ -41,6 +41,8 @@ class Schools(private val pond: Pond) {
     private val sPh = FloatArray(SCHOOLS); private val swirl = FloatArray(SCHOOLS)
     /** where the school is slowly heading */
     private val tx = FloatArray(SCHOOLS); private val ty = FloatArray(SCHOOLS); private val tT = FloatArray(SCHOOLS)
+    /** the middle of each school */
+    private val mX = FloatArray(SCHOOLS); private val mY = FloatArray(SCHOOLS)
     private var schools = 0
     private var key = ""
     private var scaredX = 0f; private var scaredY = 0f
@@ -82,8 +84,14 @@ class Schools(private val pond: Pond) {
             sPh[g] = rnd.nextFloat() * TAUF
             swirl[g] = if (g % 2 == 0) 1f else -1f
             tT[g] = 0f
-            val c = spot(mid * 3f)
-            val cx = c[0]; val cy = c[1]
+            var cx = 0f; var cy = 0f; var best = -1f
+            repeat(6) {
+                val c = spot(mid * 3f); val qx = c[0]; val qy = c[1]
+                var room = mid * 60f
+                for (o in 0 until g) room = min(room, hypot(qx - mX[o], qy - mY[o]))
+                if (room > best) { best = room; cx = qx; cy = qy }
+            }
+            mX[g] = cx; mY[g] = cy; tx[g] = cx; ty[g] = cy
             val head = rnd.nextFloat() * TAUF
             for (i in from until min(n, from + per)) {
                 len[i] = mid * (0.82f + rnd.nextFloat() * 0.36f)
@@ -147,11 +155,25 @@ class Schools(private val pond: Pond) {
         cx /= cnt; cy /= cnt
         val al = max(0.001f, hypot(ax, ay))
         ax /= al; ay /= al
+        mX[g] = cx; mY[g] = cy
+        // two schools that come close swim apart again
+        var apartX = 0f; var apartY = 0f
+        for (o in 0 until schools) if (o != g) {
+            val dx = cx - mX[o]; val dy = cy - mY[o]; val d = max(1f, hypot(dx, dy)); val r = mid * 11f
+            if (d < r) { val k = (r - d) / r; apartX += dx / d * k; apartY += dy / d * k }
+        }
         // a new place to go now and then, so the school travels through the whole pond
         tT[g] -= dt
         if (tT[g] <= 0f || hypot(tx[g] - cx, ty[g] - cy) < mid * 2.5f) {
-            if (side) { val p = spot(mid * 2f); tx[g] = p[0]; ty[g] = p[1] }
-            else { val p = pond.target(rnd, cx, cy, mid * 2f); tx[g] = p[0]; ty[g] = p[1] }
+            // of a few places take the one with the most room to the other schools
+            var best = -1f
+            repeat(5) {
+                val p = if (side) spot(mid * 2f) else pond.target(rnd, cx, cy, mid * 2f)
+                val qx = p[0]; val qy = p[1]
+                var room = mid * 40f
+                for (o in 0 until schools) if (o != g) room = min(room, min(hypot(qx - mX[o], qy - mY[o]), hypot(qx - tx[o], qy - ty[o])))
+                if (room > best) { best = room; tx[g] = qx; ty[g] = qy }
+            }
             tT[g] = 9f + rnd.nextFloat() * 12f
         }
         val view = 25f * u; val close = 6.2f * u
@@ -201,16 +223,22 @@ class Schools(private val pond: Pond) {
                 fleeT[i] = max(0f, fleeT[i] - dt)
                 var dx = x[i] - scaredX; var dy = y[i] - scaredY; var d = max(0.001f, hypot(dx, dy)); dx /= d; dy /= d
                 var gx = cx - scaredX; var gy = cy - scaredY; d = max(0.001f, hypot(gx, gy)); gx /= d; gy /= d
-                sx = dx * 5.8f + gx * 0.58f + aliX * 0.58f + sepX * 2.8f
-                sy = dy * 5.8f + gy * 0.58f + aliY * 0.58f + sepY * 2.8f
-                goal = (49f + rnd.nextFloat() * 15f) * u
+                // the fear fades with the time and the way already gone
+                val far = hypot(x[i] - scaredX, y[i] - scaredY) / mid
+                val fear = min(1f, fleeT[i] / 0.7f) * (1f - (far - 6f) / 16f).coerceIn(0.15f, 1f)
+                sx = fx + dx * 4.8f * fear + gx * 0.58f + aliX * 0.58f + cohX * 0.5f * (1f - fear) + sepX * 2.8f
+                sy = fy + dy * 4.8f * fear + gy * 0.58f + aliY * 0.58f + cohY * 0.5f * (1f - fear) + sepY * 2.8f
+                goal = cruise[i] + ((49f + rnd.nextFloat() * 15f) * u - cruise[i]) * fear
             } else {
                 val wa = head + sin(time * 0.62f + ph[i] + sPh[g]) * 0.58f + sin(time * 0.19f + ph[i] * 1.7f) * 0.31f
                 var ox = x[i] - cx; var oy = y[i] - cy; val ol = hypot(ox, oy)
                 if (ol > 0.001f) { ox /= ol; oy /= ol } else { ox = fx; oy = fy }
                 val gx = tx[g] - x[i]; val gy = ty[g] - y[i]; val gl = max(0.001f, hypot(gx, gy))
-                sx = fx * 0.82f + cos(wa) * 0.34f + cohX * 0.62f + aliX * 0.56f + sepX * 2.8f - oy * swirl[g] * 0.46f + gx / gl * 0.34f
-                sy = fy * 0.82f + sin(wa) * 0.34f + cohY * 0.62f + aliY * 0.56f + sepY * 2.8f + ox * swirl[g] * 0.46f + gy / gl * 0.34f
+                // far from the middle: hurry back, so the school stays one
+                val lost = ((ol / mid - 3.2f) / 4f).coerceIn(0f, 1f)
+                goal *= 1f + 0.6f * lost
+                sx = fx * 0.82f + cos(wa) * 0.34f + cohX * 0.62f + aliX * 0.56f + sepX * 2.8f - oy * swirl[g] * 0.46f + gx / gl * 0.34f - ox * lost * 1.5f + apartX * 1.6f
+                sy = fy * 0.82f + sin(wa) * 0.34f + cohY * 0.62f + aliY * 0.56f + sepY * 2.8f + ox * swirl[g] * 0.46f + gy / gl * 0.34f - oy * lost * 1.5f + apartY * 1.6f
                 // make room for the big fish
                 if (!side) for (f in pond.fish) {
                     val dx = x[i] - f.x; val dy = y[i] - f.y
@@ -232,7 +260,7 @@ class Schools(private val pond: Pond) {
                 sy *= 0.45f // fish in a tank swim mostly level
             } else {
                 pond.steer(x[i], y[i], m)
-                sx += pond.pushX * 4.8f; sy += pond.pushY * 4.8f
+                sx += pond.pushX * 6.5f; sy += pond.pushY * 6.5f
             }
             var diff = atan2(sy, sx) - head
             while (diff > PIF) diff -= TAUF
@@ -241,8 +269,8 @@ class Schools(private val pond: Pond) {
             val nh = head + diff.coerceIn(-most, most)
             val ns = sp + (goal - sp) * (1f - exp(-4.7f * dt))
             vx[i] = cos(nh) * ns; vy[i] = sin(nh) * ns
-            x[i] = (x[i] + vx[i] * dt).coerceIn(pond.left - mid, pond.right + mid)
-            y[i] = (y[i] + vy[i] * dt).coerceIn(top - mid, bottom + mid)
+            x[i] = (x[i] + vx[i] * dt).coerceIn(pond.left - mid * 0.4f, pond.right + mid * 0.4f)
+            y[i] = (y[i] + vy[i] * dt).coerceIn(top - mid * 0.4f, bottom + mid * 0.4f)
             tail[i] += (4.4f + ns / u * 0.16f) * dt
         }
     }

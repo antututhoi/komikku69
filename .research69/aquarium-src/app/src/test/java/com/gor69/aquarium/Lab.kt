@@ -121,6 +121,7 @@ class Lab {
         sheet(w, 13, "flat_sideplants", wl)
     }
     // ---- v14
+    fun LOG(t: String) { File("/tmp/lab").mkdirs(); File("/tmp/lab/log.txt").appendText(t + "\n") }
     fun pixBase() = base().copy(pixel = 4, pixelMode = 1, count = 10, plantCount = 9, schools = 3, schoolSize = 20, growth = 0, decorCount = 6, rays = 0, glints = false,
         plantTypes = listOf(PlantType.LILY, PlantType.BUDS, PlantType.LOTUS, PlantType.DUCKWEED, PlantType.LILY, PlantType.DUCKWEED))
     fun on(v: AquariumView, bg: Int): Bitmap { val b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(bg); v.draw(c); return b }
@@ -186,13 +187,22 @@ class Lab {
             sheet(l, 7, "p6_school_$side")
         }
     }
+    @Test fun p8_modes() {
+        for (l in listOf(true, false)) {
+            val v = view(base().copy(count = 12, motLively = l, plantCount = 6)); val h = IntArray(20); var sp = 0f; var n = 0; var kisses = 0
+            repeat(6000) { v.step(0.05f); for (f in v.pond.fish) { h[f.mode]++; sp += f.speed / f.length; n++ } }
+            LOG("LABTIME lively=$l modes=" + h.map { (it * 1000L / n) / 10f } + " speed=%.2f".format(sp / n))
+        }
+        val v = view(pixBase().copy(count = 8, touchStyle = 2)); repeat(200) { v.step(0.05f) }; v.pond.touchDown(W / 2f, H / 2f)
+        for (k in 0 until 12) { repeat(8) { v.step(0.05f) }; LOG("LABTIME call t=%.1f ".format(k * 0.4f + 0.4f) + v.pond.fish.map { "%d:%.1f".format(it.mode, Math.hypot((it.x - W / 2f).toDouble(), (it.y - H / 2f).toDouble()) / it.length) }) }
+    }
     @Test fun p7_time() {
         for (px in listOf(0, 4)) for (sc in listOf(0, 3)) {
             val v = view(pixBase().copy(pixel = px, schools = sc, count = 12)); repeat(60) { v.step(0.05f) }
             val b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val c = Canvas(b)
             repeat(40) { v.step(0.05f); v.draw(c) }
             val t0 = System.nanoTime(); repeat(100) { v.step(0.05f) }; val t1 = System.nanoTime(); repeat(100) { v.draw(c) }; val t2 = System.nanoTime()
-            println("LABTIME px=$px schools=$sc step=%.2fms draw=%.2fms".format((t1 - t0) / 1e8, (t2 - t1) / 1e8))
+            LOG("LABTIME px=$px schools=$sc step=%.2fms draw=%.2fms".format((t1 - t0) / 1e8, (t2 - t1) / 1e8))
         }
     }
 }
