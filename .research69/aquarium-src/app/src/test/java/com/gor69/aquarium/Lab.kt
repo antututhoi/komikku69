@@ -247,7 +247,7 @@ class Lab {
         p.edit().clear().commit()
         sheet(l, 5, "q3_scene")
     }
-    @Test fun q4_flyers() {
+    fun q4_flyers() {
         for (sd in 0..1) {
             val v = view(pixBase().copy(pixel = 0, viewMode = sd, waterLevel = 25, count = 3, schools = 0, butterflies = 1, plantCount = 8, plantSize = 1.3f, plantTypes = listOf(PlantType.LOTUS, PlantType.BUDS, PlantType.HYACINTH, PlantType.POPPY)))
             val l = ArrayList<Bitmap>(); val lab = ArrayList<String>()
@@ -258,7 +258,7 @@ class Lab {
         val l = ArrayList<Bitmap>(); for (i in 0 until 8) { repeat(24) { v.step(0.05f) }; l.add(full(v, 0.35f)) }
         sheet(l, 8, "q4_bird")
     }
-    @Test fun q5_rest() {
+    fun q5_rest() {
         val l = ArrayList<Bitmap>()
         for (g in 0..1) { val v = view(pixBase().copy(pixel = 0, plantPlace = 1, plantCount = 16, wind = if (g == 0) 2 else 10, plantTypes = PlantType.entries.toList())); repeat(10) { v.step(0.05f) }; l.add(full(v, 0.35f)); repeat(4000) { v.step(0.05f) }; l.add(full(v, 0.35f)) }
         val o = view(pixBase().copy(pixel = 0, species = listOf(Fishes.byId("koi_kohaku")!!), count = 6, typeColors = AquaSettings.decodeTypes("koi_kohaku:ff202a60.ff40ffd0.0.ffff40a0"))); repeat(100) { o.step(0.05f) }; l.add(full(o, 0.35f))

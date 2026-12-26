@@ -916,7 +916,7 @@ object SideArt {
     private var full = 1f
     private fun fogged(col: Int) = if (dots > 0f) Pix.tone(if (fog <= 0f) col else Palettes.mix(col, water, fog * 0.35f), deep) else if (fog <= 0f) col else Palettes.mix(col, water, fog)
     /** dots are solid: only really faint things (glow, glass) stay see-through */
-    private fun seen(col: Int, a: Float) = (if (dots > 0f && a > full * 0.55f) 255 * full else Color.alpha(col) * a).toInt().coerceIn(0, 255)
+    private fun seen(col: Int, a: Float) = (if (dots > 0f && Color.alpha(col) / 255f * a > full * 0.5f) 255 * full else Color.alpha(col) * a).toInt().coerceIn(0, 255)
     private fun fill(p: Paint, col: Int, a: Float) { val al = seen(col, a); p.color = fogged(col); p.alpha = al }
     private fun line(s: Paint, col: Int, a: Float, w: Float) { val al = seen(col, a); s.color = fogged(col); s.alpha = al; s.strokeWidth = max(w, dots) }
     /**

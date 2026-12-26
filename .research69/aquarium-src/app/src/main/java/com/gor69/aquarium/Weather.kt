@@ -132,8 +132,8 @@ class Weather(private val pond: Pond) {
         for (i in 0 until N) if (on[i] && age[i] > FALL) {
             val u = ((age[i] - FALL) / RING).coerceIn(0f, 1f)
             val r = size[i] * sqrt(u) + d
-            s.strokeWidth = if (pond.art) pond.artPx else max(1f, d * 0.9f * (1f - u))
-            s.alpha = ((if (pond.art) 190 else 150) * (1f - u)).toInt()
+            s.strokeWidth = if (pond.art) pond.artPx else max(1f, d * 1.15f * (1f - 0.6f * u))
+            s.alpha = ((if (pond.art) 235 else 230) * (1f - u)).toInt()
             if (side) {
                 val y = (tank ?: return).let { it.surface + it.waveAt(rx[i]) }
                 oval.set(rx[i] - r, y - r * 0.16f, rx[i] + r, y + r * 0.16f)
@@ -153,11 +153,11 @@ class Weather(private val pond: Pond) {
         val side = pond.settings.side
         val tank = pond.life.tank
         s.color = RAIN
-        s.strokeWidth = if (pond.art) pond.artPx else max(1f, d * 0.9f)
+        s.strokeWidth = if (pond.art) pond.artPx else max(1f, d * 1.1f)
         val lean = (windX * 9f).coerceIn(-9f, 9f) + 3f
         for (i in 0 until N) if (on[i] && age[i] in 0f..FALL) {
             val u = age[i] / FALL
-            s.alpha = if (pond.art) 200 else 130
+            s.alpha = if (pond.art) 220 else 190
             val y1 = if (side) (tank ?: return).let { pond.top + (it.surface - pond.top) * u } else ry[i] - d * 46f * (1f - u)
             val x1 = rx[i] - lean * d * (1f - u)
             c.drawLine(x1 - lean * d * 0.28f, y1 - d * 12f, x1, y1, s)
@@ -169,7 +169,7 @@ class Weather(private val pond: Pond) {
         private const val N = 90
         private const val FALL = 0.14f
         private const val RING = 0.75f
-        private const val RAIN = 0xFFCFE6F2.toInt()
+        private const val RAIN = 0xFFDDF1FB.toInt()
         val NAMES = listOf("Clear", "Sunny", "Golden evening", "Cloudy", "Misty", "Rain", "Storm", "Auto (changes by itself)")
         private val AUTO_PICK = intArrayOf(0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6)
         /** red, green, blue, color strength, contrast, rain, wind, clouds */

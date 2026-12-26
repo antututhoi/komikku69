@@ -233,7 +233,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     private fun search() {
         val names = listOf("Plants", "Fish", "Pond floor", "Water & touch", "Settings")
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(18), px(14), px(18), 0) }
-        val input = EditText(this).apply { hint = "Search settings"; setSingleLine(); textSize = 16f }
+        val input = EditText(this).apply { hint = "Search settings"; setSingleLine(); textSize = 16f; setTextColor(ui.text); setHintTextColor(ui.sub) }
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         box.addView(input)
         box.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (screenH * 0.36f).toInt()))

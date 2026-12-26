@@ -1116,27 +1116,19 @@ class Pond(private val ctx: Context) {
     /** a tile of soft light lines, like sunlight through moving water (made once) */
     private fun caustic(): android.graphics.Bitmap {
         causticTile?.let { return it }
-        val n = 128
-        val small = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = Canvas(small)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeWidth = 2.2f; strokeCap = Paint.Cap.ROUND }
-        val r = Random(69)
-        val path = android.graphics.Path()
-        repeat(14) {
-            val y0 = r.nextFloat() * n
-            val a = r.nextFloat() * 6f
-            path.rewind()
-            for (k in -1..3) {
-                for (x in 0..n step 4) {
-                    val yy = y0 + sin(x / n.toFloat() * 6.283f * 2f + a) * 9f
-                    if (x == 0) path.moveTo(x.toFloat(), yy + k * n) else path.lineTo(x.toFloat(), yy + k * n)
-                }
-            }
-            p.alpha = 90 + r.nextInt(120)
-            c.save(); c.rotate(r.nextFloat() * 180f, n / 2f, n / 2f); c.drawPath(path, p); c.restore()
+        // built from whole waves, so the tile repeats without a seam
+        val n = 256
+        val px = IntArray(n * n)
+        fun ridge(w: Float, k: Int): Float { val q = 1f - abs(sin(w)); var r = 1f; repeat(k) { r *= q }; return r }
+        for (yi in 0 until n) for (xi in 0 until n) {
+            val x = xi / n.toFloat() * 6.2831855f; val y = yi / n.toFloat() * 6.2831855f
+            val wx = x + 0.55f * sin(2 * y + 1f) + 0.35f * sin(x + 2 * y + 0.4f) + 0.25f * sin(3 * x - y + 2f)
+            val wy = y + 0.55f * sin(2 * x + 4f) + 0.35f * sin(2 * x - y + 1.7f) + 0.25f * sin(x + 3 * y)
+            val a = wx * 2 + wy; val b = wy * 2 - wx + 0.9f
+            val v = max(max(ridge(a, 7), ridge(b, 7)), ridge(wx - wy + 2.1f, 9) * 0.8f) + 0.35f * ridge(a, 2) * ridge(b, 2)
+            px[yi * n + xi] = Color.argb((min(1f, v) * 215).toInt(), 255, 255, 255)
         }
-        // blur a little: down and up again
-        val big = android.graphics.Bitmap.createScaledBitmap(android.graphics.Bitmap.createScaledBitmap(small, n / 2, n / 2, true), n * 2, n * 2, true)
+        val big = android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888)
         causticTile = big
         causticPaint.shader = android.graphics.BitmapShader(big, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
         return big
