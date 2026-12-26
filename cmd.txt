@@ -11,3 +11,5 @@ host cd .research69/aquarium-src/measure && timeout 600 python3 -u measure.py v1
 === v15D
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
 host cd .research69/aquarium-src/measure && timeout 400 python3 -u measure.py v15c.py > /tmp/ctlout/out/aq_v15c.txt 2>&1
+=== v15Q
+quit
