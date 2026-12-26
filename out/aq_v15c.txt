@@ -1,0 +1,16 @@
+adbd is already running as root  uid=0(root) gid=0(root) groups
+host cpus 4 | dumpable: flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+cmd statusbar click-tile com.gor69.aquarium/.ScatterTileService 
+ping 
+cmd statusbar expand-settings 
+ping "scatterPing" value="1782475217421"
+[0, 63, 1080, 2400]
+['<node index="0" text="Scatter the fish" resource-id="" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="Scatter the fish" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[42,525][529,735]">', '<node index="0" text="Scatter the fish" resource-id="com.android.systemui:id/tile_label" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="true" bounds="[163,604][418,655]" />']
+ping after tap "scatterPing" value="1782475217421"
+
+
+True
+group [898, 1775, 1033, 1849]
+True
+left:  
+crashes: 

@@ -1,0 +1,39 @@
+# block v15D  focus: com.gor69.aquarium/com.gor69.aquarium.MainActivity  time: 12:07:50
+! 
+! 
+[    ]  485,175  t='Touch · tap to feed' d='' id=
+[CL  ]  989,204  t='' d='Search settings' id=
+[CL  ]  989,335  t='' d='Undo the last change' id=
+[CL  ]  989,466  t='' d='Scatter the fish' id=
+[CL  ]  989,597  t='' d='Water sound on or off' id=
+[CL  ]  144,1065 t='' d='Plants' id=
+[CL  ]  341,1065 t='' d='Fish' id=
+[CL  ]  539,1065 t='' d='Pond floor' id=
+[CL  ]  737,1065 t='' d='Water & touch' id=
+[CL  ]  935,1065 t='' d='Settings' id=
+[S   ]  540,1627 t='' d='' id=
+[L   ]  136,1185 t='' d='' id=
+[    ]  409,1165 t='Push strength' d='' id=
+[    ]  409,1211 t='Battery: none' d='' id=
+[C   ]  659,1184 t='−' d='' id=
+[CL  ]  798,1183 t='5' d='' id=
+[C   ]  936,1184 t='+' d='' id=
+[L   ]  136,1411 t='' d='' id=
+[    ]  409,1390 t='Touch cooldown' d='' id=
+[    ]  409,1438 t='Battery: none' d='' id=
+[C   ]  659,1410 t='−' d='' id=
+[CL  ]  798,1410 t='150 ms' d='' id=
+[C   ]  936,1410 t='+' d='' id=
+[    ]  540,1634 t='Cooldown: the least time between two touch effects (ripple, scare, push). Longer' d='' id=
+[    ]  472,1811 t='Weather' d='' id=
+[C   ]  965,1812 t='Reset' d='Reset Weather' id=
+[L   ]  136,1970 t='' d='' id=
+[    ]  409,1949 t='Weather now' d='' id=
+[    ]  409,1997 t='Battery: tiny' d='' id=
+[C   ]  659,1969 t='−' d='' id=
+[CL  ]  798,1969 t='Clear' d='' id=
+[C   ]  936,1969 t='+' d='' id=
+[    ]  540,2154 t='Ready' d='' id=
+[C   ]  459,2248 t='' d='' id=
+[    ]  497,2247 t='Start aquarium' d='' id=
+[C   ]  976,2248 t='' d='Hide fish over this screen' id=
