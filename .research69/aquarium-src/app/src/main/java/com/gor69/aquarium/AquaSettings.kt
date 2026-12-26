@@ -129,7 +129,7 @@ data class AquaSettings(
     val fullMode: Boolean,
     /** pixel size, 0 = smooth */
     val pixel: Int,
-    /** 0 = pixel filter, 1 = real pixels (the side view still has its older pixel art) */
+    /** 0 = pixel filter, 1 = real pixels */
     val pixelMode: Int,
     // battery
     val fps: Int,
@@ -212,6 +212,31 @@ data class AquaSettings(
     val kiss: Boolean = true,
     /** a tap calls the fish: they come one by one and swim round it */
     val tapCall: Boolean = true,
+    // ---- v15 / v16
+    /** 0 clear, 1 sunny, 2 golden, 3 cloudy, 4 misty, 5 rain, 6 storm, 7 changes by itself */
+    val weather: Int = 0,
+    /** how many drops, 1..10 */
+    val rainAmount: Int = 5,
+    /** gusts push the floating plants, 0..10 (rain and storm add their own) */
+    val wind: Int = 2,
+    /** moving light lines over all the water, 0..10 */
+    val waterLight: Int = 0,
+    /** deep fish wobble like seen through moving water */
+    val deepWobble: Boolean = true,
+    /** wallpaper and screen saver: real pond water instead of one plain color */
+    val sceneWater: Boolean = true,
+    /** 0 = plants anywhere, 1 = along the edges, the middle stays free */
+    val plantPlace: Int = 0,
+    /** butterflies that live at the pond and sit on the flowers */
+    val butterflies: Int = 2,
+    /** the tiny fish steal food pellets */
+    val foodThief: Boolean = true,
+    /** a bird flies over now and then, the fish follow it */
+    val bird: Boolean = true,
+    val sound: Boolean = false,
+    val soundVol: Int = 5,
+    /** own colors per fish type: body, first spots, second spots, fins (0 = its natural color) */
+    val typeColors: Map<String, List<Int>> = emptyMap(),
     /** test only: jump every few seconds */
     val jumpTest: Boolean = false,
 ) {
@@ -226,7 +251,7 @@ data class AquaSettings(
     val minimal get() = style == 1
 
     /** the same pond made as cheap as possible (battery is getting low) */
-    fun light() = copy(style = 1, shadowOn = false, rays = 0, glints = false, caustics = 0, fishLight = 0, fishBlur = 0, fps = minOf(fps, 12))
+    fun light() = copy(style = 1, shadowOn = false, rays = 0, glints = false, caustics = 0, fishLight = 0, fishBlur = 0, waterLight = 0, weather = 0, fps = minOf(fps, 12))
 
     val side get() = viewMode == 1
     /** the edge frame (top view only: the side view uses the whole screen instead) */
@@ -251,6 +276,15 @@ data class AquaSettings(
         fun decode(s: String?): List<Int> =
             s?.split(',')?.mapNotNull { it.trim().takeIf { t -> t.isNotEmpty() }?.toLongOrNull(16)?.toInt() }
                 ?.take(8) ?: emptyList()
+
+        /** "koi_kohaku:ffaa0000.0.0.0;..." */
+        fun decodeTypes(s: String?): Map<String, List<Int>> = (s ?: "").split(';').mapNotNull { e ->
+            val k = e.substringBefore(':', "")
+            val v = e.substringAfter(':', "").split('.').map { it.toLongOrNull(16)?.toInt() ?: 0 }
+            if (k.isEmpty() || v.size != 4 || v.all { it == 0 }) null else k to v
+        }.toMap()
+        fun encodeTypes(m: Map<String, List<Int>>) = m.filterValues { v -> v.any { it != 0 } }.entries
+            .joinToString(";") { e -> e.key + ":" + e.value.joinToString(".") { Integer.toHexString(it) } }
 
         fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -394,6 +428,19 @@ data class AquaSettings(
                 pauseFullscreen = p.getBoolean("pauseFullscreen", true),
                 smartFps = p.getBoolean("smartFps", true),
                 lowBattery = p.getBoolean("lowBattery", true),
+                weather = p.getInt("weather", 0).coerceIn(0, Weather.AUTO),
+                rainAmount = p.getInt("rainAmount", 5).coerceIn(1, 10),
+                wind = p.getInt("wind", 2).coerceIn(0, 10),
+                waterLight = p.getInt("waterLight", 0).coerceIn(0, 10),
+                deepWobble = p.getBoolean("deepWobble", true),
+                sceneWater = p.getBoolean("sceneWater", true),
+                plantPlace = p.getInt("plantPlace", 0).coerceIn(0, 1),
+                butterflies = p.getInt("butterflies", 2).coerceIn(0, 6),
+                foodThief = p.getBoolean("foodThief", true),
+                bird = p.getBoolean("bird", true),
+                sound = p.getBoolean("sound", false),
+                soundVol = p.getInt("soundVol", 5).coerceIn(1, 10),
+                typeColors = decodeTypes(p.getString("typeColors", null)),
                 jumpTest = p.getBoolean("dbgJump", false),
                 schools = p.getInt("schools", 2).coerceIn(0, Schools.SCHOOLS),
                 schoolSize = p.getInt("schoolSize", 16).coerceIn(5, Schools.PER_SCHOOL),

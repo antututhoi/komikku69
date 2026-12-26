@@ -902,6 +902,9 @@ class Fish(
         val wavelen = if (species.kind == Kind.SERPENT) 9f else if (lively) 6.1f else 5.2f
         val fat = if (!pix || species.kind != Kind.FISH || species.special == Special.PUFF) 1f else if (species.width <= 0.145f) 1.25f else 1.08f
         val bends = pond.bendsPoints && !species.kind.critter
+        // deep down it is seen through moving water: the outline sways a little
+        val wob = if (pond.settings.deepWobble && jumpT < 0f && !species.kind.critter) pond.density * 1.7f * Pix.deep(z) else 0f
+        val wq = 1f / (pond.density * 8f)
         val puffW = 1f + 0.85f * puff
         for (i in 0..n) {
             val t = i / n.toFloat()
@@ -917,16 +920,22 @@ class Fish(
             cx[i] = sx[i] + nx[i] * wave
             cy[i] = sy[i] + ny[i] * wave
             if (bends) { pond.bend(cx[i], cy[i], tmp2); cx[i] += tmp2[0]; cy[i] += tmp2[1] }
+            if (wob > 0.1f) {
+                val ox = cx[i]
+                cx[i] += sin(cy[i] * wq + pond.time * 1.9f) * wob
+                cy[i] += sin(ox * wq * 1.2f + pond.time * 1.5f + 2f) * wob
+            }
             var h = length * species.width * widthAt(t) * fat
             if (species.kind == Kind.RAY) h *= 1f + 0.1f * sin(phase * 1.3f - t * 7f)
             if (species.special == Special.PUFF) h *= 1f + (puffW - 1f) * (1f - abs(t - 0.4f) * 1.6f).coerceIn(0f, 1f)
             if (species.kind == Kind.FISH && species.special != Special.PUFF && t < 0.25f) h *= 1f + 0.03f * sin(breath)
             // leaning over: seen a bit from the side, so it looks narrower
             h *= 1f - 0.22f * abs(roll)
+            if (wob > 0.1f) h *= 1f + 0.05f * sin(pond.time * 2.3f + t * 9f) * min(1f, wob / pond.density)
             half[i] = if (pix) max(h, pond.artPx * 0.7f) else h
         }
         if (species.kind == Kind.JELLY) return
-        if (lively || bends) sides()
+        if (lively || bends || wob > 0.1f) sides()
         if (!flat) {
             // perspective: what is closer to you gets bigger and moves outward, the rest gets smaller
             val piv = (n * 0.42f).toInt()
@@ -1181,7 +1190,7 @@ class Fish(
         val art = pond.art
         // minimal look: flat colors only, no light, shade, shine or fine lines
         val plain = st.minimal
-        val outlineW = max(st.fishOutline * dens, pond.artLine)
+        val outlineW = st.fishOutline * dens
         val outlineCol = if (st.fishOutlineColor != 0) st.fishOutlineColor else Palettes.mix(bodyCol, Color.BLACK, 0.65f)
 
         if (species.kind == Kind.JELLY) { drawJelly(c, p, s, pond, am); return }
@@ -1670,10 +1679,10 @@ class Fish(
         s.color = Color.WHITE
         s.alpha = (90 * am).toInt()
         if (!pond.settings.minimal && !pond.pix) c.drawCircle(bx, by, r * 0.8f, s)
-        if (pond.settings.fishOutline > 0f || pond.artLine > 0f) {
+        if (pond.settings.fishOutline > 0f) {
             s.color = if (pond.settings.fishOutlineColor != 0) pond.settings.fishOutlineColor else Palettes.mix(lk.body, Color.BLACK, 0.5f)
             s.alpha = (200 * am).toInt()
-            s.strokeWidth = pond.thick(max(pond.settings.fishOutline * pond.density, pond.artLine))
+            s.strokeWidth = pond.thick(pond.settings.fishOutline * pond.density)
             c.drawCircle(bx, by, r, s)
         }
     }

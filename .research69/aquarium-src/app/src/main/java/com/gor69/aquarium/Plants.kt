@@ -180,6 +180,14 @@ class Plant(
         tiltY = (tiltY + tvY * step).coerceIn(-0.6f, 0.6f)
     }
 
+    val flowers get() = type == PlantType.LOTUS || type == PlantType.BUDS || type == PlantType.HYACINTH || type == PlantType.POPPY || type == PlantType.HEART || type == PlantType.FROGBIT
+
+    /** top view: where a butterfly sits on it (flowers stand up, so they lean away from the middle) */
+    fun perch(pond: Pond, out: FloatArray) {
+        pond.lean(x, y, radius * when (type) { PlantType.LOTUS -> 1.1f; PlantType.HYACINTH -> 1.2f; PlantType.BUDS -> 0.7f; else -> 0.2f }, out)
+        out[0] += x; out[1] += y
+    }
+
     /** pushed away by a finger at (px, py) */
     fun push(px: Float, py: Float, power: Int, density: Float) {
         val reach = radius + density * (30f + 8f * power)
@@ -311,7 +319,7 @@ class Plant(
         val live = !wx.isNaN()
         val ca = cos(Math.toRadians(turn.toDouble())).toFloat(); val sa = sin(Math.toRadians(turn.toDouble())).toFloat()
         val pal = Pix.WEED[(seed ushr 3) and 1]
-        val ow = if (st.plantOutline > 0f || pond.artLine > 0f) pond.thick(max(st.plantOutline * pond.density, pond.artLine)) else 0f
+        val ow = if (st.plantOutline > 0f) pond.thick(st.plantOutline * pond.density) else 0f
         for (i in 0 until count) {
             var px = d[i * 7] * r; var py = d[i * 7 + 1] * r
             var ta = d[i * 7 + 5]
@@ -516,7 +524,7 @@ class Plant(
                 p.color = if (shadow) Color.BLACK else col
                 c.drawPath(blade, p)
                 if (!shadow) {
-                    val ow = if (st.plantOutline > 0f || pond.artLine > 0f) pond.thick(max(st.plantOutline * d, pond.artLine)) else 0f
+                    val ow = if (st.plantOutline > 0f) pond.thick(st.plantOutline * d) else 0f
                     s.color = if (ow > 0f) (if (st.plantOutlineColor != 0) st.plantOutlineColor else Palettes.mix(col, Color.BLACK, 0.5f)) else Palettes.mix(col, Color.WHITE, 0.3f)
                     s.strokeWidth = if (ow > 0f) ow else max(0.7f, d * 0.5f)
                     if (ow > 0f) c.drawPath(blade, s) else if (!st.minimal && !pond.pix) { blade.rewind(); blade.moveTo(0f, 0f); blade.quadTo(mx, my, tx * 0.92f, ty * 0.92f); c.drawPath(blade, s) }
@@ -549,7 +557,7 @@ class Plant(
         val plain = pond.art || st.minimal
         val pix = pond.pix
         flatPic = st.minimal || pix
-        var ow = max(st.plantOutline * pond.density, pond.artLine)
+        var ow = st.plantOutline * pond.density
         if (ow > 0f) ow = pond.thick(ow)
         // the soft greens of the detailed look become deep and clear
         if (pix && !shadow && type != PlantType.LILY && type != PlantType.BUDS && type != PlantType.LOTUS && type != PlantType.DUCKWEED) {
@@ -1034,7 +1042,7 @@ class Decor(
         val flat = st.minimal
         val pix = pond.pix
         val thin = pond.thick(0f)
-        var ow = max(st.plantOutline * pond.density, pond.artLine)
+        var ow = st.plantOutline * pond.density
         if (ow > 0f) ow = pond.thick(ow)
         fun outline(path: Path, base: Int) {
             if (ow <= 0f) return

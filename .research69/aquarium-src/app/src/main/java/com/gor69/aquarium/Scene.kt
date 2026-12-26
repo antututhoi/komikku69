@@ -71,7 +71,8 @@ class FoodListener : NotificationListenerService() {
  * background, its own frame loop, touches straight from the screen.
  */
 class SceneHost(private val ctx: Context) : SharedPreferences.OnSharedPreferenceChangeListener {
-    val view = AquariumView(ctx)
+    val view = AquariumView(ctx).also { it.scene = true }
+    private val water = SceneWater(view.pond)
     private var w = 0
     private var h = 0
     private var lastStep = 0L
@@ -114,8 +115,11 @@ class SceneHost(private val ctx: Context) : SharedPreferences.OnSharedPreference
         val dt = if (lastStep == 0L) 1f / fps else ((now - lastStep) / 1000f).coerceIn(0.001f, 0.12f)
         lastStep = now
         if (w > 0) view.step(dt)
+        val s = view.pond.settings
         c.drawColor(bg)
+        if (s.sceneWater && w > 0) water.draw(c, w, h, bg or 0xFF000000.toInt(), s.pixel)
         view.draw(c)
+        if (s.sceneWater && w > 0) water.drawClouds(c, w, h, view.pond.weather.clouds)
     }
 
     val fps get() = view.pond.settings.fps
@@ -126,6 +130,7 @@ class SceneHost(private val ctx: Context) : SharedPreferences.OnSharedPreference
 
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
         if (key == "foodPing") { view.feedRandom(); return }
+        if (key == "scatterPing") { view.scatter(); return }
         if (key == "appOpen" || key == "touchMode") return
         load()
     }

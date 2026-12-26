@@ -99,6 +99,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         ambient = on
         alpha = if (on) dim else 1f
         if (!on) { translationX = 0f; translationY = 0f }
+        if (running) WaterSound.use(context, this, pond, !on)
     }
     /** the last time you touched the phone (or the screen came on) */
     private var lastTouch = SystemClock.uptimeMillis()
@@ -117,6 +118,9 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
             return if (ambient) minOf(10, f) else if (calm) minOf(f, max(10, f * 6 / 10)) else f
         }
     private var driftT = 0f
+
+    /** the wallpaper and the screen saver: the pond is the whole picture */
+    var scene = false
 
     /** one step of the world (also used by the wallpaper and the screen saver) */
     fun step(dt: Float) {
@@ -231,11 +235,13 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         wake()
         removeCallbacks(tick)
         post(tick)
+        WaterSound.use(context, this, pond, !ambient)
     }
 
     fun stop() {
         running = false
         removeCallbacks(tick)
+        WaterSound.use(context, this, pond, false)
     }
 
     /** Restart the frame loop (used when frames stopped coming). */
@@ -315,6 +321,12 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         if (tint != null) c.restore()
     }
 
+    /** light lines over all the water (the wallpaper's own water always has a few) */
+    private fun lines(c: Canvas, s: AquaSettings) {
+        val n = max(s.waterLight, if (scene && s.sceneWater) 3 else 0)
+        if (n > 0) inWorld(c) { pond.waterLight(it, n) }
+    }
+
     private fun drawWorld(c: Canvas, hw: Boolean) {
         val s = pond.settings
         val aa = !pond.art
@@ -345,6 +357,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
                 }
             }
             fishPass(c, hw) { pond.schools.draw(it, fill); tank.drawFish(it) }
+            lines(c, s)
             inWorld(c) { tank.drawSurface(it) }
             solid(c, s.plantOpacity) { inWorld(it) { w -> tank.drawFloating(w) } }
             inWorld(c) { pond.life.drawAir(it, fill, stroke) { _, _ -> } }
@@ -362,6 +375,7 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         fishPass(c, hw) { pond.drawFish(it, fill, stroke) }
         if (s.rays > 0) inWorld(c) { pond.life.drawRays(it, fill) }
         if (shadows && s.plantShade) shadowPass(c, hw, 1, plantShadowDue()) { pond.drawPlantShadows(it, shadowPaint) }
+        lines(c, s)
         inWorld(c) { pond.drawTop(it, fill, stroke) }
         // pixel looks: the ripples bend all that is under the water (leaves and flowers are above it)
         if (pond.pixel && s.rippleBend) pixelBmp?.let { pond.refract(refract, it, toDots) }
@@ -556,6 +570,9 @@ class AquariumView(context: Context, private val preview: Boolean = false, share
         if (pond.settings.side) tank.dropFood(pond.left + pond.width * (0.15f + 0.7f * Math.random().toFloat()))
         else { val p = pond.randomPoint(kotlin.random.Random, pond.density * 30f); pond.dropFood(p[0], p[1]) }
     }
+
+    /** all fish burst away */
+    fun scatter() { wake(); if (pond.width > 2f) { if (pond.settings.side) tank.scatter() else pond.scatter() } }
 
     /** a tap somewhere on the phone (overlay: we only know that it happened) */
     fun tapAnywhere() {

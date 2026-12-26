@@ -44,19 +44,22 @@ class Life(private val pond: Pond) {
 
     /** the tint for the time of day, or null at plain daytime (no extra work then) */
     fun dayTint(): Paint? {
-        if (!st.dayCycle) return null
+        val w = pond.weather
+        val day = st.dayCycle
+        if (!day && w.plain) return null
         val h = pond.hour
-        val key = (h * 12).toInt()
+        val key = (if (day) (h * 12).toInt() + 1 else 0) * 1_000_003 + (if (w.plain) 0 else w.colorKey)
         if (key != dayKey) {
             dayKey = key
             // warm at dawn and dusk, blue and darker at night
             val warm = when {
+                !day -> 0f
                 h in 5f..8f -> sin(((h - 5f) / 3f) * PI).toFloat()
                 h in 16.5f..20f -> sin(((h - 16.5f) / 3.5f) * PI).toFloat()
                 else -> 0f
             }
-            val night = pond.night
-            if (warm < 0.02f && night < 0.02f) {
+            val night = if (day) pond.night else 0f
+            if (warm < 0.02f && night < 0.02f && w.plain) {
                 dayFilter = null
             } else {
                 val m = ColorMatrix()
@@ -68,6 +71,7 @@ class Life(private val pond: Pond) {
                 val arr = m.array
                 arr[14] += 14f * night
                 arr[9] += 4f * night
+                if (!w.plain) w.colors(m)
                 dayFilter = ColorMatrixColorFilter(m)
             }
             dayPaint.colorFilter = dayFilter
@@ -118,8 +122,8 @@ class Life(private val pond: Pond) {
                 }
             } else {
                 // floating: drifts slowly, turns, follows the tilt
-                sx[i] += (sVx[i] + pond.tiltX * d * 6f) * dt
-                sy[i] += (sVy[i] + pond.tiltY * d * 6f) * dt
+                sx[i] += (sVx[i] + pond.tiltX * d * 6f + pond.weather.windX * d * 16f) * dt
+                sy[i] += (sVy[i] + pond.tiltY * d * 6f + pond.weather.windY * d * 16f) * dt
                 sa[i] += sv[i] * dt
                 if (side) { val t = tank; if (t != null) sy[i] = t.surface + t.waveAt(sx[i]) }
                 if (sx[i] < pond.left - d * 20 || sx[i] > pond.right + d * 20) sOn[i] = false
@@ -367,6 +371,177 @@ class Life(private val pond: Pond) {
         }
     }
 
+    // ------------------------------------------------------------ butterflies that live here
+
+    private val homers = ArrayList<Flyer>()
+    private val pp = FloatArray(2)
+
+    /** where [pl] can be sat on (in the side view: the flower's top) */
+    private fun perch(pl: Plant) {
+        if (!side) { pl.perch(pond, pp); return }
+        val t = tank ?: return
+        t.perch(pl, pp)
+    }
+
+    private fun flowersNow(): List<Plant> {
+        val l = pond.plantList().filter { it.flowers && it.radius > d * 9f }
+        return l.ifEmpty { pads() }
+    }
+
+    /** fly to a flower, circle round it, sit there with slowly moving wings, go on to the next one */
+    private fun updateHomers(dt: Float) {
+        while (homers.size > st.butterflies) homers.removeAt(homers.size - 1)
+        while (homers.size < st.butterflies) {
+            val f = newFlyer(BUTTERFLY)
+            f.size *= 0.9f; f.state = 0; f.timer = rnd.nextFloat() * 3f
+            homers.add(f)
+        }
+        if (homers.isEmpty()) return
+        val sleepy = pond.night > 0.6f || pond.weather.rain > 0.25f
+        for (f in homers) {
+            f.phase += dt
+            f.timer -= dt
+            val pl = f.on
+            if (pl != null && !pond.plantList().contains(pl)) { f.on = null; f.state = 0 }
+            if (f.on == null) {
+                val l = flowersNow()
+                // not two on the same flower when there are enough
+                val free = l.filter { p -> homers.none { it.on === p } }.ifEmpty { l }
+                if (free.isNotEmpty()) f.on = free[rnd.nextInt(free.size)]
+                f.landX = (rnd.nextFloat() - 0.5f) * d * 5f
+                f.dir = if (rnd.nextBoolean()) 1f else -1f
+                f.timer = 2.5f + rnd.nextFloat() * 3f
+                f.state = 0
+            }
+            val home = f.on
+            if (home == null) {
+                // no plants at all: it just flutters around
+                if (hypot(f.tx - f.x, f.ty - f.y) < d * 8f || f.timer <= 0f) { pickTarget(f); f.timer = 8f }
+            } else { perch(home); f.tx = pp[0] + f.landX; f.ty = pp[1] }
+            when (f.state) {
+                2 -> {
+                    f.x = f.tx; f.y = f.ty
+                    if (f.timer <= 0f && !sleepy) { f.on = null; f.state = 0 }
+                    continue
+                }
+                1 -> {
+                    // circles that get smaller until it lands
+                    f.landY += f.dir * 2.6f * dt
+                    val r = d * 26f * (f.timer / 3f).coerceIn(0f, 1f)
+                    val gx = f.tx + cos(f.landY) * r; val gy = f.ty + sin(f.landY) * r * (if (side) 0.5f else 1f)
+                    val k = min(1f, 5f * dt)
+                    val ox = f.x; val oy = f.y
+                    f.x += (gx - f.x) * k; f.y += (gy - f.y) * k + sin(f.phase * 7f) * d * 9f * dt
+                    face(f, f.x - ox, f.y - oy)
+                    if (f.timer <= 0f && hypot(f.tx - f.x, f.ty - f.y) < d * 3f) { f.state = 2; f.timer = 6f + rnd.nextFloat() * 14f }
+                }
+                else -> {
+                    val dx = f.tx - f.x; val dy = f.ty - f.y
+                    val dist = hypot(dx, dy)
+                    if (dist < d * 28f && home != null) { f.state = 1; f.timer = 3f; f.landY = atan2(-dy, -dx) }
+                    else {
+                        val a = atan2(dy, dx) + sin(f.phase * 2.3f) * 0.7f + sin(f.phase * 5.1f) * 0.25f
+                        val sp = f.speed * (0.8f + 0.3f * sin(f.phase * 1.7f))
+                        val wx = pond.weather.windX * d * 14f; val wy = pond.weather.windY * d * 14f
+                        f.x += (cos(a) * sp + wx) * dt; f.y += (sin(a) * sp + wy) * dt + sin(f.phase * 6f) * d * 14f * dt
+                        face(f, cos(a), sin(a))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun face(f: Flyer, dx: Float, dy: Float) {
+        if (abs(dx) + abs(dy) < 0.001f) return
+        if (side) { if (abs(dx) > 0.01f) f.dir = if (dx > 0) 1f else -1f; return }
+        // turns softly
+        var q = atan2(dy, dx) - f.ang
+        while (q > PI) q -= (2 * PI).toFloat()
+        while (q < -PI) q += (2 * PI).toFloat()
+        f.ang += q * 0.2f
+    }
+
+    // ------------------------------------------------------------ a bird flies over, the fish follow it
+
+    private var birdWait = 60f + rnd.nextFloat() * 120f
+    private var birdU = -1f
+    private val bx = FloatArray(3); private val by = FloatArray(3)
+    private var birdX = 0f; private var birdY = 0f; private var birdA = 0f; private var birdCall = 0f; private var birdPh = 0f
+
+    /** test: the bird comes now */
+    fun birdNow() { birdWait = 0f }
+
+    private fun updateBird(dt: Float) {
+        if (birdU >= 0f) {
+            birdPh += dt
+            birdU += dt * d * 62f / max(1f, hypot(bx[2] - bx[0], by[2] - by[0]))
+            if (birdU >= 1f) { birdU = -1f; birdWait = 120f + rnd.nextFloat() * 200f; return }
+            val u = birdU; val v = 1f - u
+            birdX = v * v * bx[0] + 2 * u * v * bx[1] + u * u * bx[2]
+            birdY = v * v * by[0] + 2 * u * v * by[1] + u * u * by[2]
+            birdA = atan2(v * (by[1] - by[0]) + u * (by[2] - by[1]), v * (bx[1] - bx[0]) + u * (bx[2] - bx[1]))
+            birdCall -= dt
+            if (birdCall <= 0f && pond.inside(birdX, birdY)) {
+                birdCall = 1.1f
+                // a few of the nearest fish swim after its shadow
+                val ax = birdX + cos(birdA) * d * 50f; val ay = birdY + sin(birdA) * d * 50f
+                var n = 0
+                for (f in pond.fish) if (n < 5 && hypot(f.x - birdX, f.y - birdY) < d * 190f) { f.call(ax, ay, d * 400f, true); n++ }
+            }
+            return
+        }
+        if (!st.bird || side || pond.isRing || pond.width <= 2f) return
+        birdWait -= dt
+        if (birdWait > 0f || pond.night > 0.5f || pond.weather.rain > 0.3f) return
+        birdU = 0f; birdCall = 0f; birdPh = 0f
+        val left = rnd.nextBoolean()
+        val m = d * 60f
+        bx[0] = if (left) pond.left - m else pond.right + m; bx[2] = if (left) pond.right + m else pond.left - m
+        by[0] = pond.top + pond.height * (0.1f + 0.8f * rnd.nextFloat()); by[2] = pond.top + pond.height * (0.1f + 0.8f * rnd.nextFloat())
+        bx[1] = (bx[0] + bx[2]) / 2f; by[1] = pond.top + pond.height * rnd.nextFloat()
+    }
+
+    /** a white heron seen from above: long neck, wide wings with dark tips, legs behind */
+    private fun drawBird(c: Canvas, p: Paint, s: Paint) {
+        if (birdU < 0f) return
+        val L = d * 58f
+        // two slow strokes, then it glides
+        val cyc = birdPh % 3.4f
+        val flap = if (cyc < 1.8f) cos(cyc / 0.9f * 2f * PI.toFloat()) else 1f
+        pond.shadowVec(d * 60f, sv2)
+        for (pass in 0..1) {
+            val sh = pass == 0
+            if (sh && st.shadowDark <= 0f) continue
+            c.save()
+            c.translate(birdX + (if (sh) sv2[0] else 0f), birdY + (if (sh) sv2[1] else 0f))
+            c.rotate(birdA * DEG)
+            if (sh) c.scale(0.92f, 0.92f)
+            fun col(v: Int) { p.color = if (sh) Color.BLACK else if (pond.pix) Pix.tone(v) else v; p.alpha = if (sh) (255 * st.shadowDark * 0.45f).toInt() else 255 }
+            s.color = if (sh) Color.BLACK else 0xFF3C3A36.toInt(); s.alpha = if (sh) 0 else 255; s.strokeWidth = pond.thick(L * 0.03f)
+            for (g in intArrayOf(-1, 1)) c.drawLine(-L * 0.3f, g * L * 0.03f, -L * 0.72f, g * L * 0.025f, s)
+            for (g in intArrayOf(-1, 1)) {
+                c.save(); c.scale(1f, g * (0.72f + 0.28f * flap))
+                col(0xFFF4F3EE.toInt())
+                path.rewind(); path.moveTo(L * 0.2f, 0f)
+                path.cubicTo(L * 0.3f, L * 0.3f, L * 0.28f, L * 0.55f, L * 0.02f, L * 0.95f)
+                path.cubicTo(-L * 0.06f, L * 0.7f, -L * 0.16f, L * 0.35f, -L * 0.2f, 0f); path.close()
+                c.drawPath(path, p)
+                col(0xFFB9C2C8.toInt())
+                path.rewind(); path.moveTo(L * 0.17f, L * 0.7f); path.lineTo(L * 0.02f, L * 0.95f); path.lineTo(-L * 0.11f, L * 0.55f); path.close()
+                if (!sh) c.drawPath(path, p)
+                c.restore()
+            }
+            col(0xFFFFFFFF.toInt())
+            path.rewind(); path.moveTo(-L * 0.32f, -L * 0.08f); path.lineTo(-L * 0.44f, 0f); path.lineTo(-L * 0.32f, L * 0.08f); path.close(); c.drawPath(path, p)
+            rect.set(-L * 0.36f, -L * 0.1f, L * 0.26f, L * 0.1f); c.drawOval(rect, p)
+            // the neck is folded back, the head right in front of the body
+            rect.set(L * 0.2f, -L * 0.055f, L * 0.42f, L * 0.055f); c.drawOval(rect, p)
+            col(0xFFE9A92C.toInt())
+            path.rewind(); path.moveTo(L * 0.4f, -L * 0.025f); path.lineTo(L * 0.6f, 0f); path.lineTo(L * 0.4f, L * 0.025f); path.close(); c.drawPath(path, p)
+            c.restore()
+        }
+    }
+
     private fun updateFrog(dt: Float) {
         val pl = frogOn
         if (frogJump >= 0f) {
@@ -493,6 +668,8 @@ class Life(private val pond: Pond) {
         updateSeason(dt)
         updateJump(dt)
         updateRare(dt)
+        updateHomers(dt)
+        updateBird(dt)
         if (!st.visitors) { flyers.clear(); frogOn = null; return }
         visitT -= dt
         if (visitT <= 0f) {
@@ -590,7 +767,8 @@ class Life(private val pond: Pond) {
         drawSeason(c, p, s)
         drawFrog(c, p, s)
         jumper?.let { if (!side) drawJumper(c, it) }
-        for (f in flyers) {
+        for (h in 0 until homers.size + flyers.size) {
+            val f = if (h < homers.size) homers[h] else flyers[h - homers.size]
             if (!side) {
                 // its shadow on the water, far below it
                 pond.shadowVec(d * (if (f.state == 2) 4f else 26f), sv2)
@@ -601,6 +779,8 @@ class Life(private val pond: Pond) {
             }
             if (f.kind == DRAGONFLY) dragonfly(c, p, s, f) else butterfly(c, p, s, f)
         }
+        drawBird(c, p, s)
+        if (pond.weather.rain > 0.01f) pond.weather.drawDrops(c, s)
         if (st.visitors && pond.night > 0.3f && season() != 4) {
             val k = ((pond.night - 0.3f) / 0.7f).coerceIn(0f, 1f)
             for (i in 0 until FF) {
@@ -676,7 +856,8 @@ class Life(private val pond: Pond) {
 
     private fun butterfly(c: Canvas, p: Paint, s: Paint, f: Flyer) {
         val L = f.size
-        val flap = abs(cos(f.phase * 9f))
+        // sitting: the wings open and close slowly
+        val flap = if (f.state == 2) 0.35f + 0.55f * (0.5f + 0.5f * sin(f.phase * 1.4f)) else abs(cos(f.phase * 9f))
         c.save()
         c.translate(f.x, f.y)
         if (side) {

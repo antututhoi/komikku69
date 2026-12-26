@@ -139,12 +139,12 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     // ---------------------------------------------------------------- presets (10 slots)
 
     /** things that are not settings: never saved in a preset */
-    private val notSaved = setOf("running", "paused", "appOpen", "tab2", "foodPing", "touchMode", "plantBorn", "dbgJump", "scrollY")
+    private val notSaved = setOf("running", "paused", "appOpen", "tab2", "foodPing", "scatterPing", "touchMode", "plantBorn", "dbgJump", "scrollY")
 
     private fun snapshot(): String {
         val o = org.json.JSONObject()
         for ((k, v) in prefs.all) {
-            if (k in notSaved || k.startsWith("preset")) continue
+            if (k in notSaved || k.startsWith("preset") || k.startsWith("fold_")) continue
             val e = org.json.JSONObject()
             when (v) {
                 is Boolean -> e.put("b", v)
@@ -164,7 +164,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return
         val ed = prefs.edit()
         // settings the preset doesn't have go back to their defaults
-        for (k in prefs.all.keys) if (k !in notSaved && !k.startsWith("preset") && !o.has(k)) ed.remove(k)
+        for (k in prefs.all.keys) if (k !in notSaved && !k.startsWith("preset") && !k.startsWith("fold_") && !o.has(k)) ed.remove(k)
         for (k in o.keys()) {
             val e = o.getJSONObject(k)
             when {
@@ -177,6 +177,120 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             }
         }
         ed.apply()
+    }
+
+    // ---------------------------------------------------------------- undo (the last 50 changes)
+
+    private val stepSaver = Runnable { saveStep() }
+
+    /** remember how it was before the last change (many small moves of one slider count as one) */
+    private fun saveStep() {
+        ticker.removeCallbacks(stepSaver)
+        val now = snapshot()
+        val was = Past.last
+        if (was != null && was != now) { Past.steps.add(was); if (Past.steps.size > 50) Past.steps.removeAt(0) }
+        Past.last = now
+        paintUndo()
+    }
+
+    private fun undo() {
+        saveStep()
+        if (Past.steps.isEmpty()) { Toast.makeText(this, "Nothing to undo", Toast.LENGTH_SHORT).show(); return }
+        val back = Past.steps.removeAt(Past.steps.size - 1)
+        val wasFull = prefs.getBoolean("fullMode", false)
+        restore(back)
+        // how it is shown (normal or full visibility) needs permissions: undo leaves that alone
+        if (prefs.getBoolean("fullMode", false) != wasFull) put("fullMode", wasFull)
+        Past.last = snapshot()
+        ticker.removeCallbacks(stepSaver)
+        Toast.makeText(this, "Undone · ${Past.steps.size} left", Toast.LENGTH_SHORT).show()
+        recreate()
+    }
+
+    private fun paintUndo() { if (::undoBtn.isInitialized) undoBtn.alpha = if (Past.steps.isEmpty()) 0.4f else 1f }
+
+    private lateinit var undoBtn: ImageView
+    private lateinit var soundBtn: ImageView
+    private var typeView: TypeView? = null
+
+    /** lives as long as the app is open, also when the screen is rebuilt */
+    private object Past {
+        val steps = ArrayList<String>()
+        var last: String? = null
+    }
+
+    // ---------------------------------------------------------------- search
+
+    /** every setting and group on this screen, to be found by name */
+    private val findable = ArrayList<Pair<String, View>>()
+
+    private fun tabOf(v: View): Int {
+        var p: Any? = v
+        while (p is View) { val i = tabs.indexOf(p); if (i >= 0) return i; p = p.parent }
+        return -1
+    }
+
+    private fun search() {
+        val names = listOf("Plants", "Fish", "Pond floor", "Water & touch", "Settings")
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(18), px(14), px(18), 0) }
+        val input = EditText(this).apply { hint = "Search settings"; setSingleLine(); textSize = 16f }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(input)
+        box.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (screenH * 0.36f).toInt()))
+        val dlg = dialog().setView(box).setNegativeButton("Close", null).create()
+        fun fill(q: String) {
+            list.removeAllViews()
+            val words = q.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+            if (words.isEmpty()) { list.addView(text("Type a word, like: size, rain, color, battery", 13f, ui.sub).apply { setPadding(0, px(12), 0, 0) }); return }
+            val hits = findable.filter { it.second.isAttachedToWindow && tabOf(it.second) >= 0 }.mapNotNull { (t, v) ->
+                val title = t.lowercase()
+                val more = (Help.text(t) ?: "").lowercase()
+                val tab = names[tabOf(v)].lowercase()
+                // names that match come first, then the ones whose explanation matches
+                val s = when { words.all { title.contains(it) } -> 2; words.all { title.contains(it) || more.contains(it) || tab.contains(it) } -> 1; else -> 0 }
+                if (s == 0) null else Triple(s, t, v)
+            }.sortedByDescending { it.first }.take(25)
+            if (hits.isEmpty()) list.addView(text("Nothing found", 13f, ui.sub).apply { setPadding(0, px(12), 0, 0) })
+            for ((_, t, v) in hits) list.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(px(4), px(9), px(4), px(9))
+                addView(text(t, 15f, ui.text)); addView(text(names[tabOf(v)], 12f, ui.sub))
+                setOnClickListener { dlg.dismiss(); goTo(v) }
+            })
+        }
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable) = fill(e.toString())
+            override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+        })
+        fill("")
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dlg.show()
+        input.requestFocus()
+    }
+
+    /** open its tab, scroll to it and blink it */
+    private fun goTo(v: View) {
+        showTab(tabOf(v))
+        scroll.post {
+            val r = android.graphics.Rect()
+            v.getDrawingRect(r)
+            scroll.offsetDescendantRectToMyCoords(v, r)
+            scroll.smoothScrollTo(0, (r.top - px(70)).coerceAtLeast(0))
+            v.animate().alpha(0.25f).setDuration(250).setStartDelay(250).withEndAction { v.animate().alpha(1f).setDuration(500).setStartDelay(0).start() }.start()
+        }
+    }
+
+    // ---------------------------------------------------------------- reset one group
+
+    private fun resetGroup(title: String, keys: List<String>) {
+        saveStep()
+        val e = prefs.edit()
+        for (k in keys) e.remove(k)
+        e.apply()
+        saveStep()
+        Toast.makeText(this, "$title is back to normal · tap undo to take it back", Toast.LENGTH_LONG).show()
+        recreate()
     }
 
     /** one line about a preset: how many fish of which groups, plants, view, layout */
@@ -283,6 +397,30 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         tankBox = FrameLayout(this)
         sizeTank((screenH * s.previewFrac).toInt())
+        // small buttons beside the preview
+        fun side(icon: Int, label: String, on: () -> Unit) = ImageView(this).apply {
+            setImageResource(icon)
+            imageTintList = ColorStateList.valueOf(ui.text)
+            background = round(ui.chip, 13f)
+            setPadding(px(10), px(10), px(10), px(10))
+            contentDescription = label
+            setOnClickListener { on() }
+            setOnLongClickListener { Toast.makeText(this@MainActivity, label, Toast.LENGTH_SHORT).show(); true }
+        }
+        undoBtn = side(R.drawable.ic_undo, "Undo the last change") { undo() }
+        soundBtn = side(if (s.sound) R.drawable.ic_sound else R.drawable.ic_sound_off, "Water sound on or off") {
+            put("sound", !prefs.getBoolean("sound", false))
+            soundSwitch?.isChecked = prefs.getBoolean("sound", false)
+            paintSound()
+        }
+        val sideBar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            for (b in listOf(side(R.drawable.ic_search, "Search settings") { search() }, undoBtn, side(R.drawable.ic_scatter, "Scatter the fish") { preview.scatter() }, soundBtn))
+                addView(b, LinearLayout.LayoutParams(px(42), px(42)).apply { bottomMargin = px(8) })
+        }
+        tankBox.addView(sideBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.TOP))
+        if (Past.last == null) Past.last = snapshot()
+        paintUndo()
 
         val handle = FrameLayout(this).apply {
             addView(View(context).apply { background = round(ui.sub, 3f) }, FrameLayout.LayoutParams(px(44), px(5), Gravity.CENTER))
@@ -369,6 +507,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             number(R.drawable.ic_size, "Size of the tiny fish", (s.schoolScale * 100).roundToInt(), 50, 200, 10, { "$it%" }, battery = 0) { put("schoolScale", it / 100f) },
             divider(),
+            toggle(R.drawable.ic_fishline, "They steal food", s.foodThief, battery = 0) { put("foodThief", it) },
+            divider(),
             row(R.drawable.ic_palette, "Colors of the schools", null),
             schoolColorBox,
         ))
@@ -418,6 +558,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         colorsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fishTab.addView(card(colorsBox))
         fillColors()
+        fishTab.addView(section("Colors of one type"))
+        typeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fishTab.addView(card(typeBox))
+        fillType()
+        fishTab.addView(note("Pick a type, then tap a color to change it. Every fish of that type gets your colors, whatever the color set is. Auto puts one color back."))
 
         // ================= PLANTS
         plantTab.addView(section("Plants"))
@@ -438,6 +583,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             segmented(R.drawable.ic_grow, "Grow in real time", listOf("Off", "Slow", "Normal", "Fast"), s.growth, battery = 0) { put("growth", it) },
             divider(),
             number(R.drawable.ic_speed, "Drift speed", s.plantDrift, 0, 10, 1, { if (it == 0) "Still" else "$it" }, battery = 1) { put("plantDrift", it) },
+            divider(),
+            segmented(R.drawable.ic_area, "Where they grow", listOf("Anywhere", "Along the edges"), s.plantPlace, battery = 0) { put("plantPlace", it) },
             divider(),
             segmented(R.drawable.ic_leaf, "How plants move", listOf("Natural", "Stay", "Roam", "Random"), s.driftStyle, battery = 0) { put("driftStyle", it) },
             divider(),
@@ -485,6 +632,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         fishTab.addView(section("Deep look on the fish"))
         fishTab.addView(card(
             toggle(R.drawable.ic_fishline, "Deep water look on the fish", s.fishFx, battery = 0) { put("fishFx", it) },
+            divider(),
+            toggle(R.drawable.ic_ripple, "Deep fish wobble", s.deepWobble, battery = 0) { put("deepWobble", it) },
             divider(),
             toggle(R.drawable.ic_link, "Same as the floor (lighter)", s.fishLink, battery = 0) { on ->
                 // unlinking starts the fish's own values from the floor's, so nothing jumps
@@ -535,6 +684,28 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         waterTab.addView(note("Cooldown: the least time between two touch effects (ripple, scare, push). Longer = lighter on the phone."))
 
+        waterTab.addView(section("Weather"))
+        waterTab.addView(card(
+            number(R.drawable.ic_rain, "Weather now", s.weather, 0, Weather.AUTO, 1, { Weather.NAMES[it] }, battery = 1) { put("weather", it) },
+            divider(),
+            number(R.drawable.ic_rain, "How much rain", s.rainAmount, 1, 10, 1, { "$it" }, battery = 1) { put("rainAmount", it) },
+            divider(),
+            number(R.drawable.ic_wind, "Wind", s.wind, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 0) { put("wind", it) },
+            divider(),
+            number(R.drawable.ic_theme, "Light lines over all the water", s.waterLight, 0, 10, 1, { if (it == 0) "Off" else "$it" }, battery = 2) { put("waterLight", it) },
+        ))
+        waterTab.addView(note("The weather colors the pond, not the app behind it. Rain falls with Rain, Storm, and sometimes with Auto (a new weather every few minutes)."))
+
+        waterTab.addView(section("Water sound"))
+        waterTab.addView(card(
+            toggle(R.drawable.ic_sound, "Sound of the water", s.sound, battery = 2) { put("sound", it); paintSound() }.also { r ->
+                val g = r as ViewGroup
+                for (k in 0 until g.childCount) (g.getChildAt(k) as? Switch)?.let { soundSwitch = it }
+            },
+            number(R.drawable.ic_sound, "Loudness", s.soundVol, 1, 10, 1, { "$it" }, battery = 0) { put("soundVol", it) },
+        ))
+        waterTab.addView(note("A quiet stream, and rain when it rains. It plays while the fish swim on your screen and goes silent while music, a video or a game plays."))
+
         waterTab.addView(section("Life around the pond"))
         val seasons = listOf("Auto (from the date)", "Spring: sakura petals", "Summer: more dragonflies", "Autumn: falling leaves", "Winter: snow", "Off")
         waterTab.addView(card(
@@ -551,6 +722,10 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
             divider(),
             number(R.drawable.ic_leaf, "Season", s.season, 0, 5, 1, { seasons[it] }, battery = 1) { put("season", it) },
             number(R.drawable.ic_leaf, "Petals, leaves, snow", s.seasonAmount, 1, 10, 1, { "$it" }, battery = 1) { put("seasonAmount", it) },
+            divider(),
+            number(R.drawable.ic_butterfly, "Butterflies that live here", s.butterflies, 0, 6, 1, { if (it == 0) "Off" else "$it" }, battery = 1) { put("butterflies", it) },
+            divider(),
+            toggle(R.drawable.ic_butterfly, "A bird flies over sometimes", s.bird, battery = 0) { put("bird", it) },
             divider(),
             toggle(R.drawable.ic_butterfly, "Visitors (dragonflies, butterflies, frog, fireflies)", s.visitors, battery = 1) { put("visitors", it) },
             divider(),
@@ -653,7 +828,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         ))
         setTab.addView(note((if (full) "Full visibility: the fish can be 100% visible and touches still go through. It needs 69-Aquarium turned on in Accessibility. It reads nothing on your screen."
         else "Up to 80% in normal mode (Android's limit for layers you can touch through). Turn on Full visibility for 100%.") +
-            "\n\nPixel filter: the normal picture made blocky. Real pixels: fish and plants redrawn in clean dots, with flat solid colors and no outline (4 px looks best). The side view still has the older pixel style."))
+            "\n\nPixel filter: the normal picture made blocky. Real pixels: fish and plants redrawn in clean dots, with flat solid colors and no outline (4 px looks best)."))
 
         setTab.addView(section("Presets"))
         presetBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -674,6 +849,8 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                     Toast.makeText(this, "Your phone has no screen saver setting", Toast.LENGTH_LONG).show()
                 }
             }),
+            divider(),
+            toggle(R.drawable.ic_ripple, "Real pond water there", s.sceneWater, battery = 1) { put("sceneWater", it) },
             divider(),
             row(R.drawable.ic_palette, "Background there", swatchButton("sceneBg", 0xFF0A1C22.toInt(), "Background")),
         ))
@@ -735,7 +912,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://polyformproject.org/licenses/noncommercial/1.0.0"))) }
             }),
         ))
-        setTab.addView(note("The real pixel look, the schools of tiny fish, the calm swimming and the bending ripples are adapted from Nagomi.\n\nRequired Notice: Copyright 2026 Mayank Kadam (https://github.com/msk1039)\nPolyForm Noncommercial License 1.0.0: for personal use only, this app may not be sold."))
+        setTab.addView(note("The real pixel look, the schools of tiny fish, the calm swimming and the bending ripples are adapted from Nagomi. The weather looks, the rain and the butterflies follow its ideas. The water sounds were made for this app.\n\nRequired Notice: Copyright 2026 Mayank Kadam (https://github.com/msk1039)\nPolyForm Noncommercial License 1.0.0: for personal use only, this app may not be sold."))
 
         scroll = ScrollView(this).apply {
             setBackgroundColor(ui.bg)
@@ -1144,6 +1321,58 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     private lateinit var schoolColorBox: LinearLayout
+    private lateinit var typeBox: LinearLayout
+
+    /** own colors for one fish type, with a big live picture of it */
+    private fun fillType() {
+        typeBox.removeAllViews()
+        val s = AquaSettings.load(this)
+        val pick = s.species.firstOrNull { it.id == prefs.getString("fold_type", null) } ?: s.species[0]
+        val names = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(8), 0, px(10)) }
+        lateinit var strip: android.widget.HorizontalScrollView
+        for (sp in s.species) names.addView(text((if (sp.id in s.typeColors) "● " else "") + sp.label, 12.5f, ui.text, bold = true).apply {
+            setPadding(px(12), px(9), px(12), px(9))
+            paintChip(this, sp === pick)
+            setOnClickListener { put("fold_type", sp.id); val x = strip.scrollX; fillType(); typeStrip?.post { typeStrip?.scrollTo(x, 0) } }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = px(6) })
+        strip = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(names) }
+        typeStrip = strip
+        typeBox.addView(strip)
+        typeView = TypeView(this, pick).apply { background = round(s.previewBg, 14f); clipToOutline = true }
+        typeBox.addView(typeView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(130)))
+        val own = s.typeColors[pick.id] ?: listOf(0, 0, 0, 0)
+        val look = typeView!!.plainLook()
+        val now = listOf(look.body, look.mark, look.mark2, look.fin)
+        val parts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(12), 0, px(12)) }
+        fun set(k: Int, c: Int) {
+            val m = AquaSettings.load(this).typeColors.toMutableMap()
+            m[pick.id] = (m[pick.id] ?: listOf(0, 0, 0, 0)).toMutableList().also { it[k] = c }
+            put("typeColors", AquaSettings.encodeTypes(m))
+            fillType()
+        }
+        for ((k, n) in listOf("Body", "Spots", "2nd spots", "Fins").withIndex()) {
+            // a part this type doesn't have can't be colored
+            val has = now[k] != 0 || k == 0 || k == 3
+            val col = (if (own[k] != 0) own[k] else now[k]) or 0xFF000000.toInt()
+            parts.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                alpha = if (has) 1f else 0.3f
+                addView(Swatch(context, if (has) col else ui.chip, if (own[k] != 0) ui.accent else ui.line).apply {
+                    contentDescription = n
+                    if (has) setOnClickListener { editColor("$n of ${pick.label}", col) { c -> set(k, c or 0xFF000000.toInt()) } }
+                }, LinearLayout.LayoutParams(px(40), px(40)))
+                addView(text(n, 12f, ui.text).apply { gravity = Gravity.CENTER; setPadding(0, px(5), 0, px(5)) })
+                addView(text("Auto", 12f, if (own[k] != 0) ui.accent else ui.sub, bold = true).apply {
+                    gravity = Gravity.CENTER; setPadding(px(10), px(5), px(10), px(5)); background = round(ui.chip, 10f)
+                    alpha = if (own[k] != 0) 1f else 0.4f
+                    if (own[k] != 0) setOnClickListener { set(k, 0) }
+                })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        typeBox.addView(parts)
+    }
+    private var typeStrip: android.widget.HorizontalScrollView? = null
 
     /** the colors the schools take turns with: tap to turn one on or off (at least one stays on) */
     private fun fillSchoolColors() {
@@ -1375,6 +1604,7 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         put("appOpen", false)
         ticker.removeCallbacks(tickRun)
+        saveStep()
         preview.stop()
         super.onPause()
     }
@@ -1385,6 +1615,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         preview.alpha = s.opacity
         if (key == "running" || key == "fullMode" || key == "paused" || key == "touchMode") refresh()
         paintSwim()
+        if (key == null || key == "species2") { if (key != null && ::typeBox.isInitialized) typeBox.post { if (!isDestroyed) fillType() } }
+        if (key != null && key !in notSaved && !key.startsWith("preset") && !key.startsWith("fold_")) {
+            ticker.removeCallbacks(stepSaver)
+            ticker.postDelayed(stepSaver, 700)
+        }
     }
 
     private fun refresh() {
@@ -1470,9 +1705,17 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     /** group header: big and bold, with room above, so each group of settings stands out */
-    private fun section(t: String) = text(t, 20f, ui.text, bold = true).apply {
-        typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        setPadding(px(6), px(36), 0, px(10))
+    private fun section(t: String): View {
+        val title = text(t, 20f, ui.text, bold = true).apply { typeface = Typeface.create("sans-serif", Typeface.BOLD) }
+        val keys = GROUPS[t]
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(6), px(34), 0, px(10))
+            addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (keys != null) addView(smallButton("Reset") { resetGroup(t, keys) }.apply { contentDescription = "Reset $t" })
+            findable.add(t to this)
+        }
     }
 
     private fun subsection(t: String) = text(t, 14.5f, ui.text, bold = true).apply {
@@ -1516,7 +1759,11 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
         }
         addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (value != null) addView(value)
+        findable.add(title to this)
     }
+
+    private var soundSwitch: Switch? = null
+    private fun paintSound() { if (::soundBtn.isInitialized) soundBtn.setImageResource(if (prefs.getBoolean("sound", false)) R.drawable.ic_sound else R.drawable.ic_sound_off) }
 
     /** long press on a setting's icon: what it does */
     private fun explain(title: String) {
@@ -1742,6 +1989,30 @@ class MainActivity : Activity(), SharedPreferences.OnSharedPreferenceChangeListe
     }
 
     companion object {
+        /** what the Reset button of each group puts back */
+        private val GROUPS = mapOf(
+            "Fish" to listOf("fishOpacity", "count", "sizeMin", "sizeMax", "sizeLink", "sizeStyle", "mix", "randomShares", "species2"),
+            "Schools of tiny fish" to listOf("schools", "schoolSize", "schoolScale", "schoolColors", "foodThief"),
+            "Fish details" to listOf("eyes", "mouth", "fishOutline", "fishOutlineColor"),
+            "Behaviour" to listOf("chase", "surface", "kiss", "nibble", "rest"),
+            "How they move" to listOf("motLively", "motPersonality", "motStyle", "motCurves", "motIdle", "motSocial", "motHome", "motEnergy"),
+            "Colors" to listOf("palette", "custom"),
+            "Colors of one type" to listOf("typeColors"),
+            "Deep look on the fish" to listOf("fishFx", "fishLink", "fishTint", "fishBlur", "fishLight", "fishWater", "deepWobble"),
+            "Plants" to listOf("plantOpacity", "plantCount", "plantSize", "plantTypes", "growth", "plantDrift", "driftStyle", "plantPlace", "plantShade", "plantOutline", "plantOutlineColor"),
+            "Pond floor" to listOf("floorOpacity", "decorCount", "decorSize", "decorTypes", "decorPlace", "decorHang"),
+            "Deep under water" to listOf("waterColor", "floorTint", "floorBlur", "floorWobble", "caustics", "bubbles"),
+            "Ripples" to listOf("ripples", "rippleBend", "rippleRate", "rippleSpeed", "fishToRipple"),
+            "Touch" to listOf("reactTouch", "touchStyle", "tapCall", "touchRipple", "plantPush", "plantPushPower", "touchCooldown"),
+            "Weather" to listOf("weather", "rainAmount", "wind", "waterLight"),
+            "Water sound" to listOf("sound", "soundVol"),
+            "Life around the pond" to listOf("style", "depth25", "persp", "rays", "glints", "dayCycle", "season", "seasonAmount", "butterflies", "bird", "visitors", "koiJump", "rareVisitor"),
+            "View" to listOf("viewMode", "waterLevel", "tankTint"),
+            "Layout" to listOf("areaTop", "areaBottom", "areaLeft", "areaRight", "edgeRing", "edgeThick", "edgeTop", "edgeBottom", "edgeLeft", "edgeRight"),
+            "Shadow" to listOf("shadowOn", "sideShadow", "shadowDist", "shadowAngle", "shadowBlur", "shadowDark"),
+            "Display" to listOf("opacity", "aodShow", "aodDim", "pixel", "pixelMode", "pixelSize"),
+            "Battery" to listOf("smartFps", "lowBattery", "pauseFullscreen", "fps", "pauseInSaver"),
+        )
         private val OUTLINE_COLORS = listOf(0xFF111111.toInt(), 0xFFFFFFFF.toInt(), 0xFF1F3B1F.toInt(), 0xFF4A3426.toInt(), 0xFF1C2A4A.toInt(), 0xFFE0B040.toInt())
     }
 

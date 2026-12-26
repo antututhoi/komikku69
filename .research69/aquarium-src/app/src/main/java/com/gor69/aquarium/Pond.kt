@@ -96,10 +96,8 @@ class Pond(private val ctx: Context) {
     var art = false
     /** one art pixel, in normal screen pixels */
     var artPx = 1f
-    /** the real pixel look (top view): flat solid shapes made for dots */
-    val pix get() = art && !settings.side
-    /** the side view's pixel art still has a one dot outline */
-    val artLine get() = if (art && settings.side) artPx else 0f
+    /** the real pixel look: flat solid shapes made for dots */
+    val pix get() = art
     /** a line in the pixel look is never thinner than one dot */
     fun thick(w: Float) = if (pix) max(w, artPx) else w
     /** ripples move the fish's body points (the smooth look; the pixel looks bend the dots instead) */
@@ -136,7 +134,9 @@ class Pond(private val ctx: Context) {
         settings = s
         syncFish()
         syncPlants()
+        if (plantPlaceNow != s.plantPlace) placePlants()
         syncDecor()
+        WaterSound.check()
     }
 
     fun setBounds(l: Float, t: Float, r: Float, b: Float, ringPx: Float = 0f) {
@@ -290,6 +290,26 @@ class Pond(private val ctx: Context) {
         pushY = dy
     }
 
+    /** "along the edges": a plant that floated to the middle is drawn back to the nearest edge that is on */
+    private fun edgePull(p: Plant, dt: Float) {
+        if (settings.plantPlace != 1 || isRing || settings.side) return
+        val a = if (sideL) p.x - left else Float.MAX_VALUE
+        val b = if (sideR) right - p.x else Float.MAX_VALUE
+        val c = if (sideT) p.y - top else Float.MAX_VALUE
+        val d = if (sideB) bottom - p.y else Float.MAX_VALUE
+        val k = min(min(a, b), min(c, d))
+        if (k < p.radius + min(width, height) * 0.1f) return
+        val f = density * 6f * dt
+        when (k) { a -> p.vx -= f; b -> p.vx += f; c -> p.vy -= f; else -> p.vy += f }
+    }
+
+    /** the wind moves what floats, and leans on what is rooted */
+    private fun blow(p: Plant, dt: Float) {
+        val k = density * dt * (if (p.type.floating) 13f else 3f)
+        if (p.type.floating) { p.x += weather.windX * k; p.y += weather.windY * k }
+        else { p.vx += weather.windX * k; p.vy += weather.windY * k }
+    }
+
     /** keep a plant's middle inside the area; it may hang over the outer edge by [slack] */
     private fun keepIn(p: Plant) {
         val r = p.radius
@@ -391,13 +411,17 @@ class Pond(private val ctx: Context) {
     private fun lookFor(i: Int, sp: Species): FishLook {
         val r = Random(hash(settings.fishSeed, i, 3))
         val cols = settings.colors
-        return if (cols == null) sp.looks(r) else Looks.tinted(sp, cols, r)
+        val l = if (cols == null) sp.looks(r) else Looks.tinted(sp, cols, r)
+        val own = settings.typeColors[sp.id] ?: return l
+        // your own colors for this type (fins stay as see-through as they were)
+        fun pick(k: Int, old: Int) = if (own[k] == 0) old else if (k < 3 || old == 0) own[k] or 0xFF000000.toInt() else (own[k] and 0x00FFFFFF) or (old and 0xFF000000.toInt())
+        return FishLook(pick(0, l.body), pick(3, l.fin), pick(1, l.mark), pick(2, l.mark2), pick(3, l.tail))
     }
 
     private fun syncFish() {
         if (width <= 2f) return
         val s = settings
-        val newLookKey = "${s.palette}|${AquaSettings.encode(s.custom)}"
+        val newLookKey = "${s.palette}|${AquaSettings.encode(s.custom)}|${s.typeColors}"
         val recolor = newLookKey != lookKey
         lookKey = newLookKey
         visitorFish?.let { fish.remove(it) }
@@ -468,10 +492,12 @@ class Pond(private val ctx: Context) {
     private fun fullRadius(p: Plant) = plantBase * p.type.scale * p.sizeRand * settings.plantSize
 
     /** put plants on their home spots; lotus leaves are moved apart so they never overlap */
+    private var plantPlaceNow = 0
     private fun placePlants() {
+        plantPlaceNow = settings.plantPlace
         if (width <= 2f) return
         for (p in plants) {
-            val pt = pointFromUnit(p.u, p.v, p.edge, p.side, fullRadius(p) * 0.4f)
+            val pt = pointFromUnit(p.u, p.v, if (plantPlaceNow == 1) 0f else p.edge, p.side, fullRadius(p) * 0.4f)
             p.ax = pt[0]; p.ay = pt[1]
             p.x = p.ax; p.y = p.ay; p.vx = 0f; p.vy = 0f
             p.placed = true
@@ -595,7 +621,7 @@ class Pond(private val ctx: Context) {
         time += dt
         now = System.currentTimeMillis()
         if (fish.size != settings.count) syncFish()
-        for (p in plants) p.update(dt, this)
+        for (p in plants) { p.update(dt, this); edgePull(p, dt); blow(p, dt) }
         separatePlants(dt)
         for (p in plants) keepIn(p)
         for (d in decor) d.update(this)
@@ -611,9 +637,21 @@ class Pond(private val ctx: Context) {
     }
 
     /** moving light patterns on what is already drawn in the current layer (SRC_ATOP) */
-    fun light(c: Canvas, l: Float, t: Float, r: Float, b: Float, alpha: Int) {
+    private val atop = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+
+    /** light lines over all the water (not only on what is drawn), slow and faint */
+    fun waterLight(c: Canvas, amount: Int) {
+        val k = (1f - 0.75f * night) * (1f - 0.7f * weather.clouds)
+        c.save()
+        c.clipRect(left, if (side) (life.tank?.surface ?: top) else top, right, bottom)
+        if (isRing) c.clipOutRect(holeL, holeT, holeR, holeB)
+        light(c, left, top, right, bottom, (amount * 6 * k).toInt(), null)
+        c.restore()
+    }
+
+    fun light(c: Canvas, l: Float, t: Float, r: Float, b: Float, alpha: Int, mode: android.graphics.Xfermode? = atop) {
         caustic()
-        causticPaint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+        causticPaint.xfermode = mode
         causticPaint.alpha = alpha.coerceIn(0, 120)
         val k = density * 1.2f
         for (layer in 0..1) {
@@ -858,6 +896,21 @@ class Pond(private val ctx: Context) {
         ripple(x, y, density * 26f, attract = false)
     }
 
+    /** a pellet the tiny fish may take: the big fish have the first few seconds for themselves */
+    fun looseFood(x: Float, y: Float, within: Float): Int {
+        var best = -1
+        var bd = within
+        for (i in fdOn.indices) if (fdOn[i] && fdAge[i] > 2.5f) { val d = hypot(fdX[i] - x, fdY[i] - y); if (d < bd) { bd = d; best = i } }
+        return best
+    }
+
+    /** all fish burst away in every direction */
+    fun scatter() {
+        for (f in fish) f.startle(0f, 0f, false, this)
+        schools.scareAll()
+        repeat(3) { val p = randomPoint(rnd, density * 20f); ripple(p[0], p[1], density * (24f + rnd.nextFloat() * 20f), attract = false) }
+    }
+
     fun nearestFood(x: Float, y: Float, within: Float): Int {
         var best = -1
         var bd = within
@@ -883,6 +936,8 @@ class Pond(private val ctx: Context) {
 
     /** life around the pond: seasons, visitors, jumps, day colors */
     val life = Life(this)
+
+    val weather = Weather(this)
 
     /** the schools of tiny fish */
     val schools = Schools(this)
@@ -930,6 +985,7 @@ class Pond(private val ctx: Context) {
                 else -> 0f
             }
         }
+        weather.update(dt)
         life.update(dt)
     }
 
@@ -945,7 +1001,7 @@ class Pond(private val ctx: Context) {
             for (f in fish) { f.x += tiltX * k; f.y += tiltY * k }
             for (p in plants) if (p.type.floating) { p.x += tiltX * k * 1.6f; p.y += tiltY * k * 1.6f }
         }
-        for (p in plants) p.update(dt, this)
+        for (p in plants) { p.update(dt, this); edgePull(p, dt); blow(p, dt) }
         separatePlants(dt)
         for (p in plants) keepIn(p)
         if (decor.isNotEmpty() && decorPlaceKey != "${settings.decorPlace}|${settings.decorSize}|${settings.decorHang}") placeDecor()
@@ -1229,6 +1285,7 @@ class Pond(private val ctx: Context) {
 
     /** the rings on the surface (fainter when they also bend what is under them) */
     fun drawRipples(c: Canvas, stroke: Paint) {
+        weather.drawRings(c, stroke)
         val life = rippleLife
         val soft = settings.rippleBend
         for (i in rpOn.indices) if (rpOn[i]) {

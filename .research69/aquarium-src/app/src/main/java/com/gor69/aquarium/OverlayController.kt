@@ -446,6 +446,7 @@ class OverlayController(private val ctx: Context, private val windowType: Int) :
 
     override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
         if (key == "foodPing") { view?.feedRandom(); return }
+        if (key == "scatterPing") { view?.scatter(); return }
         if (key == "lowBattery" && checkPower()) return // (comes back here with the new state)
         settings = loadSettings()
         val v = view ?: return

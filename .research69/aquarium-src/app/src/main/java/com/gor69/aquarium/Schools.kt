@@ -45,7 +45,7 @@ class Schools(private val pond: Pond) {
     private val mX = FloatArray(SCHOOLS); private val mY = FloatArray(SCHOOLS)
     private var schools = 0
     private var key = ""
-    private var scaredX = 0f; private var scaredY = 0f
+    private val scX = FloatArray(SCHOOLS); private val scY = FloatArray(SCHOOLS)
     private var time = 0f
     /** middle length of these fish; all distances are measured in sevenths of it */
     private var mid = 1f
@@ -117,7 +117,7 @@ class Schools(private val pond: Pond) {
 
     /** something scary at (px, py): the fear runs outward as a wave */
     fun scare(px: Float, py: Float, reach: Float = mid * 22f) {
-        scaredX = px; scaredY = py
+        scX.fill(px); scY.fill(py)
         for (i in 0 until n) {
             val d = hypot(x[i] - px, y[i] - py)
             if (d > reach) continue
@@ -130,6 +130,11 @@ class Schools(private val pond: Pond) {
         if (schools == 0) return
         val i = rnd.nextInt(n)
         scare(x[i] + (rnd.nextFloat() - 0.5f) * mid * 4f, y[i] + (rnd.nextFloat() - 0.5f) * mid * 4f, mid * 9f)
+    }
+
+    /** every school flees from its own middle */
+    fun scareAll() {
+        for (g in 0 until schools) { scX[g] = mX[g]; scY[g] = mY[g]; for (i in first[g] until first[g + 1]) fleeWait[i] = rnd.nextFloat() * 0.18f }
     }
 
     fun update(dtAll: Float) {
@@ -176,6 +181,12 @@ class Schools(private val pond: Pond) {
             }
             tT[g] = 9f + rnd.nextFloat() * 12f
         }
+        // food that nobody took: the school comes over, and the ones that reach it take a pellet
+        var loot = -1
+        if (!side && pond.settings.foodThief) {
+            loot = pond.looseFood(cx, cy, mid * 16f)
+            if (loot >= 0) { tx[g] = pond.foodX(loot); ty[g] = pond.foodY(loot); tT[g] = max(tT[g], 1.5f) }
+        }
         val view = 25f * u; val close = 6.2f * u
         for (i in a until b) {
             val sp = max(0.001f, hypot(vx[i], vy[i]))
@@ -184,7 +195,7 @@ class Schools(private val pond: Pond) {
                 fleeWait[i] -= dt
                 if (fleeWait[i] < 0f) {
                     fleeT[i] = 1.45f + rnd.nextFloat() * 0.9f
-                    val dx = x[i] - scaredX; val dy = y[i] - scaredY; val d = max(0.001f, hypot(dx, dy))
+                    val dx = x[i] - scX[g]; val dy = y[i] - scY[g]; val d = max(0.001f, hypot(dx, dy))
                     vx[i] += dx / d * 13f * u; vy[i] += dy / d * 13f * u
                 }
             }
@@ -221,10 +232,10 @@ class Schools(private val pond: Pond) {
             var goal = cruise[i] * (1f + sin(time * 0.83f + ph[i]) * 0.42f)
             if (fleeT[i] > 0f) {
                 fleeT[i] = max(0f, fleeT[i] - dt)
-                var dx = x[i] - scaredX; var dy = y[i] - scaredY; var d = max(0.001f, hypot(dx, dy)); dx /= d; dy /= d
-                var gx = cx - scaredX; var gy = cy - scaredY; d = max(0.001f, hypot(gx, gy)); gx /= d; gy /= d
+                var dx = x[i] - scX[g]; var dy = y[i] - scY[g]; var d = max(0.001f, hypot(dx, dy)); dx /= d; dy /= d
+                var gx = cx - scX[g]; var gy = cy - scY[g]; d = max(0.001f, hypot(gx, gy)); gx /= d; gy /= d
                 // the fear fades with the time and the way already gone
-                val far = hypot(x[i] - scaredX, y[i] - scaredY) / mid
+                val far = hypot(x[i] - scX[g], y[i] - scY[g]) / mid
                 val fear = min(1f, fleeT[i] / 0.7f) * (1f - (far - 6f) / 16f).coerceIn(0.15f, 1f)
                 sx = fx + dx * 4.8f * fear + gx * 0.58f + aliX * 0.58f + cohX * 0.5f * (1f - fear) + sepX * 2.8f
                 sy = fy + dy * 4.8f * fear + gy * 0.58f + aliY * 0.58f + cohY * 0.5f * (1f - fear) + sepY * 2.8f
@@ -233,7 +244,7 @@ class Schools(private val pond: Pond) {
                 val wa = head + sin(time * 0.62f + ph[i] + sPh[g]) * 0.58f + sin(time * 0.19f + ph[i] * 1.7f) * 0.31f
                 var ox = x[i] - cx; var oy = y[i] - cy; val ol = hypot(ox, oy)
                 if (ol > 0.001f) { ox /= ol; oy /= ol } else { ox = fx; oy = fy }
-                val gx = tx[g] - x[i]; val gy = ty[g] - y[i]; val gl = max(0.001f, hypot(gx, gy))
+                val gx = tx[g] - x[i]; val gy = ty[g] - y[i]; val gl = max(0.001f, hypot(gx, gy)) / (if (loot >= 0) 3f else 1f)
                 // far from the middle: hurry back, so the school stays one
                 val lost = ((ol / mid - 3.2f) / 4f).coerceIn(0f, 1f)
                 goal *= 1f + 0.6f * lost
@@ -272,6 +283,7 @@ class Schools(private val pond: Pond) {
             x[i] = (x[i] + vx[i] * dt).coerceIn(pond.left - mid * 0.4f, pond.right + mid * 0.4f)
             y[i] = (y[i] + vy[i] * dt).coerceIn(top - mid * 0.4f, bottom + mid * 0.4f)
             tail[i] += (4.4f + ns / u * 0.16f) * dt
+            if (loot >= 0 && fleeT[i] <= 0f && hypot(pond.foodX(loot) - x[i], pond.foodY(loot) - y[i]) < mid * 0.8f && rnd.nextFloat() < dt * 3f) { pond.eatFood(loot, x[i], y[i]); loot = -1 }
         }
     }
 
