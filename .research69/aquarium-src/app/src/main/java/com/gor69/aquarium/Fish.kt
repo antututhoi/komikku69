@@ -1460,7 +1460,7 @@ class Fish(
                 p.alpha = (255 * am).toInt()
                 val sd = bs[k] + roll * 0.7f
                 val bx = pointX(bt[k], sd); val by = pointY(bt[k], sd)
-                val r = max(px * 0.55f, halfAt(bt[k]) * br[k] * 1.15f)
+                val r = max(px * 0.55f, halfAt(bt[k]) * br[k] * (if (species.pattern == Pattern.SPECKLE) 0.62f else 0.8f))
                 c.drawRect(bx - r, by - r, bx + r, by + r, p)
             }
             c.restore()
