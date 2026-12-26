@@ -1,0 +1,42 @@
+restarting adbd as root  uid=0(root) gid=0(root) groups
+host cpus 4 | dumpable: flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+a like v14                         frames   68 fps   4.6 | per frame ms: ui    2.9 render  184.1 other   2.2 sf   9.3 GPU   497.2 | per sec: app    862 GPU   2265 phonecpu   1070
+b default v16                      frames   67 fps   4.5 | per frame ms: ui    2.5 render  190.3 other   3.0 sf   9.4 GPU   508.5 | per sec: app    876 GPU   2276 phonecpu   1067
+c rain                             frames   61 fps   4.1 | per frame ms: ui    2.8 render  209.7 other   3.0 sf   7.0 GPU   555.1 | per sec: app    881 GPU   2270 phonecpu   1066
+d storm + light lines 5            frames   55 fps   3.7 | per frame ms: ui    2.9 render  232.5 other   3.1 sf   7.3 GPU   630.5 | per sec: app    880 GPU   2326 phonecpu   1070
+e real pixels rain                 frames  182 fps  11.8 | per frame ms: ui    5.2 render   27.8 other   0.2 sf   8.4 GPU   240.5 | per sec: app    391 GPU   2834 phonecpu    869
+f side smooth                      frames   56 fps   3.8 | per frame ms: ui    2.7 render  235.0 other  12.7 sf   6.1 GPU   448.9 | per sec: app    943 GPU   1692 phonecpu   1100
+g side real pixels                 frames  184 fps  12.6 | per frame ms: ui    5.5 render   12.0 other   0.3 sf   4.7 GPU   216.9 | per sec: app    225 GPU   2734 phonecpu    451
+h side pixels rain                 frames  183 fps  12.1 | per frame ms: ui    7.2 render   16.7 other   0.5 sf   6.5 GPU   231.6 | per sec: app    294 GPU   2794 phonecpu    958
+search btn True
+hit True
+reset weather False
+scatter True
+sound True
+"sound" value="true" |   AudioPlaybackConfiguration piid:119 deviceId:0 type:android.media.MediaPlayer u/pid:10193/8051 state:stopped attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=
+
+after leaving the app (not running): 
+off: 
+type section [62, 1456, 883, 1527]
+body True
+ok btn [852, 1666, 1020, 1808]
+"typeColors">koi_kohaku:fff4f1ea.0.0.0<
+undo True
+after undo: 
+reset fish True
+count  palette "palette">Ocean<
+undo True
+count back "count" value="40"
+overlay sound + rain:   AudioPlaybackConfiguration piid:135 deviceId:0 type:android.media.MediaPlayer u/pid:10193/9278 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=
+  AudioPlaybackConfiguration piid:143 deviceId:2 type:android.media.MediaPlayer u/pid:10193/9278 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=
+
+screen off: 
+screen on:   AudioPlaybackConfiguration piid:151 deviceId:0 type:android.media.MediaPlayer u/pid:10193/9278 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=
+  AudioPlaybackConfiguration piid:159 deviceId:2 type:android.media.MediaPlayer u/pid:10193/9278 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=
+
+True
+True
+tiles: ggle,cameratoggle,custom(com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService),dbg:mem,ott
+
+crashes: 
+errors: 
