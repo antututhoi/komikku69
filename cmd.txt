@@ -8,3 +8,6 @@ host cd .research69/aquarium-src/measure && timeout 1500 python3 -u measure.py v
 host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src && cd .research69/aquarium-src && rm -rf /tmp/lab && timeout 1200 /tmp/gradle-8.11.1/bin/gradle --no-daemon testDebugUnitTest > /tmp/lab.log 2>&1; grep -E "^e: |FAILED|went wrong|Exception|BUILD|at com.gor69" /tmp/lab.log | head -40; mkdir -p /tmp/ctlout/out; cp /tmp/lab/*.png /tmp/lab/log.txt /tmp/ctlout/out/; ls -la /tmp/lab
 host cd .research69/aquarium-src && timeout 900 /tmp/gradle-8.11.1/bin/gradle --no-daemon -q assembleRelease 2>&1 | grep -E "^e: |What went wrong" -A2 | head -20; adb install -r -g app/build/outputs/apk/release/app-release.apk < /dev/null 2>&1 | tail -1
 host cd .research69/aquarium-src/measure && timeout 600 python3 -u measure.py v15b.py > /tmp/ctlout/out/aq_v15b.txt 2>&1
+=== v15D
+host git fetch -q --depth 1 origin research69 && git checkout -q FETCH_HEAD -- .research69/aquarium-src/measure
+host cd .research69/aquarium-src/measure && timeout 400 python3 -u measure.py v15c.py > /tmp/ctlout/out/aq_v15c.txt 2>&1
