@@ -200,6 +200,13 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         scaleTo(currentScale * scaleFactor)
     }
 
+    // KMK -->
+    /** 69 mod: while zoomed in, shows the upper part of the strip. */
+    fun mod69ShowTop() {
+        y = getPositionY(Float.MAX_VALUE)
+    }
+    // KMK <--
+
     // KMK --> 69 mod R14: zoom button
     fun mod69ZoomBy(factor: Float) {
         scaleTo(currentScale * factor)

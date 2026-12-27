@@ -493,6 +493,11 @@ class WebtoonViewer(
         }
         mod69FitDone = true
         recycler.scaleTo(rate.coerceAtLeast(1f))
+        if (fit == 4 && rate > 1f) {
+            // the page fills the screen exactly, so it starts at the top
+            layoutManager.scrollToPositionWithOffset(index, 0)
+            recycler.mod69ShowTop()
+        }
     }
 
     /** Called when a page has its picture; the first one of a newly opened strip sets the zoom. */
