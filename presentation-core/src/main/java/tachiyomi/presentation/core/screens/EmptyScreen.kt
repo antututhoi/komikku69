@@ -113,19 +113,19 @@ fun EmptyScreen(
                         },
                 )
             } else {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(168.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie12Sided.toShape()),
-            ) {
-                Text(
-                    text = face,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    maxLines = 1,
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-            }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(168.dp)
+                        .background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie12Sided.toShape()),
+                ) {
+                    Text(
+                        text = face,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                }
             }
             // KMK <--
         }

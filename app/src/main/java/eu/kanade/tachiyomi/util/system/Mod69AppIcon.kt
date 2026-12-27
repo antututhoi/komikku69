@@ -3,63 +3,100 @@ package eu.kanade.tachiyomi.util.system
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.annotation.DrawableRes
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.tachiyomi.R
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.kmk.KMR
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 // KMK -->
-/** 69 mod CMP-UI-8: the home screen icon. Each one is an activity-alias in the manifest. */
-enum class Mod69AppIcon(val titleRes: StringResource, @DrawableRes val picture: Int) {
-    M01(KMR.strings.mod69_icon_m01, R.drawable.mod69_icon_m01_art),
-    M02(KMR.strings.mod69_icon_m02, R.drawable.mod69_icon_m02_art),
-    M05(KMR.strings.mod69_icon_m05, R.drawable.mod69_icon_m05_art),
-    M06(KMR.strings.mod69_icon_m06, R.drawable.mod69_icon_m06_art),
-    M08(KMR.strings.mod69_icon_m08, R.drawable.mod69_icon_m08_art),
-    M09(KMR.strings.mod69_icon_m09, R.drawable.mod69_icon_m09_art),
-    M10(KMR.strings.mod69_icon_m10, R.drawable.mod69_icon_m10_art),
-    M11(KMR.strings.mod69_icon_m11, R.drawable.mod69_icon_m11_art),
-    N01(KMR.strings.mod69_icon_n01, R.drawable.mod69_icon_n01_art),
-    N04(KMR.strings.mod69_icon_n04, R.drawable.mod69_icon_n04_art),
-    N05(KMR.strings.mod69_icon_n05, R.drawable.mod69_icon_n05_art),
-    N07(KMR.strings.mod69_icon_n07, R.drawable.mod69_icon_n07_art),
-    N08(KMR.strings.mod69_icon_n08, R.drawable.mod69_icon_n08_art),
-    B01(KMR.strings.mod69_icon_b01, R.drawable.mod69_icon_b01_art),
-    B02(KMR.strings.mod69_icon_b02, R.drawable.mod69_icon_b02_art),
-    B03(KMR.strings.mod69_icon_b03, R.drawable.mod69_icon_b03_art),
-    B06(KMR.strings.mod69_icon_b06, R.drawable.mod69_icon_b06_art),
-    B07(KMR.strings.mod69_icon_b07, R.drawable.mod69_icon_b07_art),
-    K05(KMR.strings.mod69_icon_k05, R.drawable.mod69_icon_k05_art),
-    A03(KMR.strings.mod69_icon_a03, R.drawable.mod69_icon_a03_art),
-    A07(KMR.strings.mod69_icon_a07, R.drawable.mod69_icon_a07_art),
-    A16(KMR.strings.mod69_icon_a16, R.drawable.mod69_icon_a16_art),
+/**
+ * 69 mod CMP-UI-8: the home screen icon. Each picture in each colour is an activity-alias in the manifest, and exactly
+ * one of them is switched on.
+ */
+enum class Mod69AppIcon(val titleRes: StringResource) {
+    M01(KMR.strings.mod69_icon_m01),
+    M02(KMR.strings.mod69_icon_m02),
+    M05(KMR.strings.mod69_icon_m05),
+    M06(KMR.strings.mod69_icon_m06),
+    M08(KMR.strings.mod69_icon_m08),
+    M09(KMR.strings.mod69_icon_m09),
+    M10(KMR.strings.mod69_icon_m10),
+    M11(KMR.strings.mod69_icon_m11),
+    N01(KMR.strings.mod69_icon_n01),
+    N04(KMR.strings.mod69_icon_n04),
+    N05(KMR.strings.mod69_icon_n05),
+    N07(KMR.strings.mod69_icon_n07),
+    N08(KMR.strings.mod69_icon_n08),
+    B01(KMR.strings.mod69_icon_b01),
+    B02(KMR.strings.mod69_icon_b02),
+    B03(KMR.strings.mod69_icon_b03),
+    B06(KMR.strings.mod69_icon_b06),
+    B07(KMR.strings.mod69_icon_b07),
+    K05(KMR.strings.mod69_icon_k05),
+    A03(KMR.strings.mod69_icon_a03),
+    A07(KMR.strings.mod69_icon_a07),
+    A16(KMR.strings.mod69_icon_a16),
     ;
 
-    private fun component(context: Context) =
-        // the class names don't get the ".mod69" ending of the package name
-        ComponentName(context.packageName, "eu.kanade.tachiyomi.Mod69Icon$name")
+    enum class Colour(val titleRes: StringResource, val sample: Long) {
+        Normal(KMR.strings.mod69_icon_colour_normal, 0xFF16171D),
+        Indigo(KMR.strings.mod69_icon_colour_indigo, 0xFF1E3A5F),
+        Teal(KMR.strings.mod69_icon_colour_teal, 0xFF2B7F8C),
+        Matcha(KMR.strings.mod69_icon_colour_matcha, 0xFF56703F),
+        Sakura(KMR.strings.mod69_icon_colour_sakura, 0xFFF6CFD6),
+        Vermilion(KMR.strings.mod69_icon_colour_vermilion, 0xFFCF4630),
+        Wisteria(KMR.strings.mod69_icon_colour_wisteria, 0xFF6B589C),
+        Gold(KMR.strings.mod69_icon_colour_gold, 0xFFEFB234),
+    }
+
+    data class Choice(val icon: Mod69AppIcon, val colour: Colour)
 
     companion object {
-        fun current(context: Context): Mod69AppIcon = entries.firstOrNull {
-            context.packageManager.getComponentEnabledSetting(it.component(context)) ==
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        } ?: M01
-
-        fun use(context: Context, icon: Mod69AppIcon) {
-            val manager = context.packageManager
-            // switch the new one on first, so the app is never without an icon
-            (listOf(icon) + (entries - icon)).forEach {
-                manager.setComponentEnabledSetting(
-                    it.component(context),
-                    if (it == icon) {
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    } else {
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                    },
-                    PackageManager.DONT_KILL_APP,
-                )
-            }
+        // belongs to this phone, so it stays out of backups
+        private val preference by lazy {
+            Injekt.get<PreferenceStore>().getString(Preference.appStateKey("mod69_app_icon"), "")
         }
+
+        private fun component(context: Context, choice: Choice): ComponentName {
+            val colour = if (choice.colour == Colour.Normal) "" else choice.colour.name
+            // the class names don't get the ".mod69" ending of the package name
+            return ComponentName(context.packageName, "eu.kanade.tachiyomi.Mod69Icon${choice.icon.name}$colour")
+        }
+
+        fun current(): Choice {
+            val (icon, colour) = preference.get().split('.').let { it.first() to it.getOrNull(1) }
+            return Choice(
+                entries.find { it.name == icon } ?: M01,
+                Colour.entries.find { it.name == colour } ?: Colour.Normal,
+            )
+        }
+
+        fun use(context: Context, choice: Choice) {
+            val old = current()
+            if (old == choice) return
+            fun switch(which: Choice, state: Int) = context.packageManager
+                .setComponentEnabledSetting(component(context, which), state, PackageManager.DONT_KILL_APP)
+            // the new one first, so the app is never without an icon
+            switch(choice, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+            preference.set("${choice.icon.name}.${choice.colour.name}")
+            switch(old, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        }
+
+        /** The whole square picture; the home screen cuts off the outer part of it. */
+        fun picture(context: Context, choice: Choice, size: Int): Bitmap? = runCatching {
+            val info = context.packageManager
+                .getActivityInfo(component(context, choice), PackageManager.MATCH_DISABLED_COMPONENTS)
+            val picture = context.getDrawable(info.icon).let { (it as? AdaptiveIconDrawable)?.background ?: it }!!
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            picture.setBounds(0, 0, size, size)
+            picture.draw(Canvas(bitmap))
+            bitmap
+        }.getOrNull()
     }
 }
 // KMK <--

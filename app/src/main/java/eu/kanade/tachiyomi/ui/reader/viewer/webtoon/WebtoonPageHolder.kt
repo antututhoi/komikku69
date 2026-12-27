@@ -204,14 +204,14 @@ class WebtoonPageHolder(
         removeErrorLayout()
     }
 
-    /**
-     * Called when the page is ready.
-     */
     // KMK -->
     /** 69 mod: how big the picture itself is, null until it is there. */
     fun mod69PictureSize(): android.util.Size? = frame.mod69PictureSize()
     // KMK <--
 
+    /**
+     * Called when the page is ready.
+     */
     private suspend fun setImage() {
         progressIndicator.setProgress(0)
 

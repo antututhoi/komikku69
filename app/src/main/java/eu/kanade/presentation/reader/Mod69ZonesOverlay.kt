@@ -41,7 +41,12 @@ fun Mod69ZonesOverlay(preferences: ReaderPreferences, zones: List<RectF>, tapped
     val flashStrength by preferences.mod69ZonesFlashStrength().collectAsState()
     if (style != "off") {
         // the zones lie over each other: every one first wipes its place, so nothing gets darker twice
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = strength / 100f }) {
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                compositingStrategy = CompositingStrategy.Offscreen
+                alpha = strength / 100f
+            },
+        ) {
             // what is left over opens the menu
             (zones + RectF(0f, 0f, 1f, 1f)).reversed().forEach { zone ->
                 val r = placeOf(zone)
@@ -62,7 +67,12 @@ fun Mod69ZonesOverlay(preferences: ReaderPreferences, zones: List<RectF>, tapped
     val at = tapped?.first ?: return
     if (light.value > 0f) {
         val index = zones.indexOfFirst { it.contains(at.x, at.y) }
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = light.value * flashStrength / 100f }) {
+        Canvas(
+            Modifier.fillMaxSize().graphicsLayer {
+                compositingStrategy = CompositingStrategy.Offscreen
+                alpha = light.value * flashStrength / 100f
+            },
+        ) {
             val r = placeOf(zones.getOrNull(index) ?: RectF(0f, 0f, 1f, 1f))
             val gap = GAP.toPx()
             drawRoundRect(

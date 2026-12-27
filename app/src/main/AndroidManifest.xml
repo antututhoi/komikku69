@@ -527,6 +527,2624 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m01_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_teal"
+            android:roundIcon="@mipmap/mod69_icon_m01_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m01_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m01_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m01_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m01_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM01Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m01_gold"
+            android:roundIcon="@mipmap/mod69_icon_m01_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m02_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_teal"
+            android:roundIcon="@mipmap/mod69_icon_m02_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m02_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m02_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m02_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m02_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM02Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m02_gold"
+            android:roundIcon="@mipmap/mod69_icon_m02_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m05_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_teal"
+            android:roundIcon="@mipmap/mod69_icon_m05_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m05_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m05_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m05_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m05_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM05Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m05_gold"
+            android:roundIcon="@mipmap/mod69_icon_m05_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m06_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_teal"
+            android:roundIcon="@mipmap/mod69_icon_m06_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m06_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m06_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m06_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m06_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM06Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m06_gold"
+            android:roundIcon="@mipmap/mod69_icon_m06_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m08_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_teal"
+            android:roundIcon="@mipmap/mod69_icon_m08_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m08_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m08_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m08_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m08_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM08Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m08_gold"
+            android:roundIcon="@mipmap/mod69_icon_m08_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m09_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_teal"
+            android:roundIcon="@mipmap/mod69_icon_m09_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m09_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m09_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m09_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m09_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM09Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m09_gold"
+            android:roundIcon="@mipmap/mod69_icon_m09_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m10_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_teal"
+            android:roundIcon="@mipmap/mod69_icon_m10_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m10_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m10_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m10_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m10_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM10Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m10_gold"
+            android:roundIcon="@mipmap/mod69_icon_m10_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_indigo"
+            android:roundIcon="@mipmap/mod69_icon_m11_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_teal"
+            android:roundIcon="@mipmap/mod69_icon_m11_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_matcha"
+            android:roundIcon="@mipmap/mod69_icon_m11_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_sakura"
+            android:roundIcon="@mipmap/mod69_icon_m11_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_m11_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_m11_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconM11Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_m11_gold"
+            android:roundIcon="@mipmap/mod69_icon_m11_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_indigo"
+            android:roundIcon="@mipmap/mod69_icon_n01_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_teal"
+            android:roundIcon="@mipmap/mod69_icon_n01_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_matcha"
+            android:roundIcon="@mipmap/mod69_icon_n01_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_sakura"
+            android:roundIcon="@mipmap/mod69_icon_n01_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_n01_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_n01_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN01Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n01_gold"
+            android:roundIcon="@mipmap/mod69_icon_n01_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_indigo"
+            android:roundIcon="@mipmap/mod69_icon_n04_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_teal"
+            android:roundIcon="@mipmap/mod69_icon_n04_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_matcha"
+            android:roundIcon="@mipmap/mod69_icon_n04_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_sakura"
+            android:roundIcon="@mipmap/mod69_icon_n04_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_n04_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_n04_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN04Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n04_gold"
+            android:roundIcon="@mipmap/mod69_icon_n04_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_indigo"
+            android:roundIcon="@mipmap/mod69_icon_n05_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_teal"
+            android:roundIcon="@mipmap/mod69_icon_n05_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_matcha"
+            android:roundIcon="@mipmap/mod69_icon_n05_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_sakura"
+            android:roundIcon="@mipmap/mod69_icon_n05_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_n05_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_n05_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN05Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n05_gold"
+            android:roundIcon="@mipmap/mod69_icon_n05_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_indigo"
+            android:roundIcon="@mipmap/mod69_icon_n07_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_teal"
+            android:roundIcon="@mipmap/mod69_icon_n07_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_matcha"
+            android:roundIcon="@mipmap/mod69_icon_n07_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_sakura"
+            android:roundIcon="@mipmap/mod69_icon_n07_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_n07_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_n07_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN07Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n07_gold"
+            android:roundIcon="@mipmap/mod69_icon_n07_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_indigo"
+            android:roundIcon="@mipmap/mod69_icon_n08_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_teal"
+            android:roundIcon="@mipmap/mod69_icon_n08_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_matcha"
+            android:roundIcon="@mipmap/mod69_icon_n08_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_sakura"
+            android:roundIcon="@mipmap/mod69_icon_n08_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_n08_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_n08_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconN08Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_n08_gold"
+            android:roundIcon="@mipmap/mod69_icon_n08_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_indigo"
+            android:roundIcon="@mipmap/mod69_icon_b01_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_teal"
+            android:roundIcon="@mipmap/mod69_icon_b01_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_matcha"
+            android:roundIcon="@mipmap/mod69_icon_b01_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_sakura"
+            android:roundIcon="@mipmap/mod69_icon_b01_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_b01_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_b01_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB01Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b01_gold"
+            android:roundIcon="@mipmap/mod69_icon_b01_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_indigo"
+            android:roundIcon="@mipmap/mod69_icon_b02_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_teal"
+            android:roundIcon="@mipmap/mod69_icon_b02_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_matcha"
+            android:roundIcon="@mipmap/mod69_icon_b02_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_sakura"
+            android:roundIcon="@mipmap/mod69_icon_b02_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_b02_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_b02_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB02Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b02_gold"
+            android:roundIcon="@mipmap/mod69_icon_b02_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_indigo"
+            android:roundIcon="@mipmap/mod69_icon_b03_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_teal"
+            android:roundIcon="@mipmap/mod69_icon_b03_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_matcha"
+            android:roundIcon="@mipmap/mod69_icon_b03_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_sakura"
+            android:roundIcon="@mipmap/mod69_icon_b03_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_b03_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_b03_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB03Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b03_gold"
+            android:roundIcon="@mipmap/mod69_icon_b03_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_indigo"
+            android:roundIcon="@mipmap/mod69_icon_b06_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_teal"
+            android:roundIcon="@mipmap/mod69_icon_b06_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_matcha"
+            android:roundIcon="@mipmap/mod69_icon_b06_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_sakura"
+            android:roundIcon="@mipmap/mod69_icon_b06_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_b06_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_b06_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB06Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b06_gold"
+            android:roundIcon="@mipmap/mod69_icon_b06_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_indigo"
+            android:roundIcon="@mipmap/mod69_icon_b07_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_teal"
+            android:roundIcon="@mipmap/mod69_icon_b07_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_matcha"
+            android:roundIcon="@mipmap/mod69_icon_b07_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_sakura"
+            android:roundIcon="@mipmap/mod69_icon_b07_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_b07_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_b07_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconB07Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_b07_gold"
+            android:roundIcon="@mipmap/mod69_icon_b07_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_indigo"
+            android:roundIcon="@mipmap/mod69_icon_k05_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_teal"
+            android:roundIcon="@mipmap/mod69_icon_k05_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_matcha"
+            android:roundIcon="@mipmap/mod69_icon_k05_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_sakura"
+            android:roundIcon="@mipmap/mod69_icon_k05_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_k05_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_k05_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconK05Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_k05_gold"
+            android:roundIcon="@mipmap/mod69_icon_k05_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_indigo"
+            android:roundIcon="@mipmap/mod69_icon_a03_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_teal"
+            android:roundIcon="@mipmap/mod69_icon_a03_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_matcha"
+            android:roundIcon="@mipmap/mod69_icon_a03_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_sakura"
+            android:roundIcon="@mipmap/mod69_icon_a03_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_a03_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_a03_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA03Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a03_gold"
+            android:roundIcon="@mipmap/mod69_icon_a03_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_indigo"
+            android:roundIcon="@mipmap/mod69_icon_a07_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_teal"
+            android:roundIcon="@mipmap/mod69_icon_a07_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_matcha"
+            android:roundIcon="@mipmap/mod69_icon_a07_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_sakura"
+            android:roundIcon="@mipmap/mod69_icon_a07_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_a07_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_a07_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA07Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a07_gold"
+            android:roundIcon="@mipmap/mod69_icon_a07_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Indigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_indigo"
+            android:roundIcon="@mipmap/mod69_icon_a16_indigo"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Teal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_teal"
+            android:roundIcon="@mipmap/mod69_icon_a16_teal"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_matcha"
+            android:roundIcon="@mipmap/mod69_icon_a16_matcha"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_sakura"
+            android:roundIcon="@mipmap/mod69_icon_a16_sakura"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Vermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_vermilion"
+            android:roundIcon="@mipmap/mod69_icon_a16_vermilion"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Wisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_wisteria"
+            android:roundIcon="@mipmap/mod69_icon_a16_wisteria"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".Mod69IconA16Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/mod69_icon_a16_gold"
+            android:roundIcon="@mipmap/mod69_icon_a16_gold"
+            android:targetActivity=".ui.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
         <!-- KMK end -->
 
         <activity

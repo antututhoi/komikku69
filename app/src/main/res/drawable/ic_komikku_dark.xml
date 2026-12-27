@@ -7,16 +7,16 @@
         android:translateX="-110"
         android:translateY="-88.7">
         <path
-            android:fillColor="#FF031019"
+            android:fillColor="#FF000000"
             android:pathData="M121.6,262A134.4,134.4 0 0,1 390.4,262H354.2A98.2,98.2 0 0,0 157.8,262Z" />
         <path
-            android:fillColor="#FF031019"
+            android:fillColor="#FF000000"
             android:pathData="M171.4,262A84.6,84.6 0 0,1 340.6,262H308.5A52.5,52.5 0 0,0 203.5,262Z" />
         <path
-            android:fillColor="#FF031019"
+            android:fillColor="#FF000000"
             android:pathData="M217.1,262A38.9,38.9 0 0,1 294.9,262Z" />
         <path
-            android:fillColor="#FF031019"
+            android:fillColor="#FF000000"
             android:pathData="M152,280.9H360A30.45,30.45 0 0,1 360,341.8H152A30.45,30.45 0 0,1 152,280.9Z" />
     </group>
 </vector>
