@@ -77,14 +77,22 @@ enum class Mod69AppIcon(val titleRes: StringResource) {
         }
 
         fun use(context: Context, choice: Choice) {
-            val old = current()
-            if (old == choice) return
-            fun switch(which: Choice, state: Int) = context.packageManager
-                .setComponentEnabledSetting(component(context, which), state, PackageManager.DONT_KILL_APP)
+            val manager = context.packageManager
+            fun switch(which: Choice, state: Int) =
+                manager.setComponentEnabledSetting(component(context, which), state, PackageManager.DONT_KILL_APP)
+            // asks Android, so an icon from before the app's data was cleared doesn't stay as a second one
+            val old = entries.flatMap { icon -> Colour.entries.map { Choice(icon, it) } }.filter {
+                val state = manager.getComponentEnabledSetting(component(context, it))
+                val isFirst = it.icon == M01 && it.colour == Colour.Normal
+                it != choice && (
+                    state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                        (isFirst && state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+                    )
+            }
             // the new one first, so the app is never without an icon
             switch(choice, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
             preference.set("${choice.icon.name}.${choice.colour.name}")
-            switch(old, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+            old.forEach { switch(it, PackageManager.COMPONENT_ENABLED_STATE_DISABLED) }
         }
 
         /** The whole square picture; the home screen cuts off the outer part of it. */
