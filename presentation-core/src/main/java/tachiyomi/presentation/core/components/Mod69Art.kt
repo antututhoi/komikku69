@@ -64,7 +64,7 @@ data class Mod69ArtItem(
     val isPattern: Boolean get() = kind == 'P'
 
     /** Brushed by hand: the old ink paintings, and the hand-drawn waves (P01 to P11), which go well with them. */
-    val isReal: Boolean get() = kind == 'I' || kind == 'E' || isPattern && code.drop(1).toInt() <= 11
+    val isReal: Boolean get() = kind == 'I' || kind == 'E' || (isPattern && code.drop(1).toInt() <= 11)
 
     /** The flat, clean ones. The hand-drawn waves belong to both styles. */
     val isModern: Boolean get() = kind != 'I' && kind != 'E'
@@ -128,7 +128,7 @@ object Mod69ArtFiles {
     /** The pictures that can come up behind the screens. */
     fun backgrounds(context: Context, look: Mod69ArtLook): List<Mod69ArtItem> = all(context).filter {
         it.fits(look.style) && it.code !in look.off &&
-            (it.isWallpaper && look.show != "pattern" || it.isPattern && look.show != "wall")
+            ((it.isWallpaper && look.show != "pattern") || (it.isPattern && look.show != "wall"))
     }
 
     /** The pictures for empty screens. */
