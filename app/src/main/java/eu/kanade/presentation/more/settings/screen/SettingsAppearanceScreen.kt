@@ -112,6 +112,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     subtitle = stringResource(KMR.strings.mod69_art_summary),
                     onClick = { navigator.push(Mod69ArtSettingsScreen) },
                 ),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(KMR.strings.mod69_app_icon),
+                ) {
+                    eu.kanade.presentation.more.settings.widget.Mod69AppIconWidget()
+                },
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(KMR.strings.pref_custom_color),
                     subtitle = stringResource(KMR.strings.custom_color_description),
@@ -410,11 +415,6 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_soft_look),
                     subtitle = stringResource(KMR.strings.mod69_soft_look_summary),
                 ),
-                Preference.PreferenceItem.CustomPreference(
-                    title = stringResource(KMR.strings.mod69_app_icon),
-                ) {
-                    eu.kanade.presentation.more.settings.widget.Mod69AppIconWidget()
-                },
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.mod69Haptics(),
                     entries = persistentMapOf(

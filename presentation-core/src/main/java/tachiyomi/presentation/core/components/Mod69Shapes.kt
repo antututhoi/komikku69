@@ -59,7 +59,13 @@ fun mod69FrameLine(): Color {
  */
 @Composable
 fun Modifier.mod69Fill(fill: Color, shape: Shape, isPlain: Boolean = true): Modifier =
-    if (LocalMod69PureBlack.current && isPlain) border(1.dp, mod69FrameLine(), shape) else background(fill)
+    if (LocalMod69PureBlack.current && isPlain) {
+        // with a wallpaper behind it a dark glass keeps the text readable
+        (if (LocalMod69Art.current != null) background(Color.Black.copy(alpha = 0.6f), shape) else this)
+            .border(1.dp, mod69FrameLine(), shape)
+    } else {
+        background(fill)
+    }
 
 /** Colour of windows, panels and menus: nearly black on pure black, whatever the theme of the entry is. */
 @Composable

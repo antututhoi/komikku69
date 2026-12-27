@@ -262,7 +262,9 @@ fun Mod69ArtPicture(
     }
     val shown by animateFloatAsState(if (layers == null) 0f else 1f, tween(if (isSmall) 0 else 350), label = "art")
     val paint = remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
-    val strength = (1f - fade / 100f).coerceIn(0f, 1f)
+    // a pattern is everywhere, also behind text, so it has to be calmer than a wallpaper as soon as it is faded
+    val calm = if (item.isPattern) 1f - 0.45f * (fade / 50f).coerceAtMost(1f) else 1f
+    val strength = (1f - fade / 100f).coerceIn(0f, 1f) * calm
     Canvas(modifier = modifier.fillMaxSize().clipToBounds()) {
         val masks = layers ?: return@Canvas
         drawIntoCanvas { canvas ->
