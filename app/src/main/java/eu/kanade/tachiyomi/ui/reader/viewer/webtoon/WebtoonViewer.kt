@@ -481,8 +481,11 @@ class WebtoonViewer(
             mod69FitDone = false
             return
         }
-        val page = currentPage as? ReaderPage ?: return
-        val index = adapter.items.indexOf(page)
+        // the page in the middle of the screen; currentPage is already the next one when its top edge shows
+        val middle = recycler.findChildViewUnder(recycler.width / 2f, recycler.originalHeight / 2f)
+            ?.let(recycler::getChildAdapterPosition)
+            ?.takeIf { adapter.items.getOrNull(it) is ReaderPage }
+        val index = middle ?: adapter.items.indexOf(currentPage as? ReaderPage ?: return)
         val picture = (recycler.findViewHolderForAdapterPosition(index) as? WebtoonPageHolder)?.mod69PictureSize() ?: return
         val width = recycler.width.toFloat()
         if (width <= 0f || picture.width <= 0 || picture.height <= 0) return
