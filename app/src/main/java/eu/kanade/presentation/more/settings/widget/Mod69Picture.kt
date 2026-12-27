@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
+import eu.kanade.presentation.reader.mod69Cross
+import eu.kanade.presentation.reader.mod69Zone
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -215,6 +217,24 @@ class Mod69Picture(
             },
             "mod69_page_transition" to Mod69Picture(isMoving = true) { value, c, t -> transition(value as String, c, t) },
             "mod69_sideways_strip" to Mod69Picture { value, c, _ -> sideways(value as String, c) },
+            "mod69_zones_show" to Mod69Picture { value, c, _ ->
+                screen(c)
+                val r = inner()
+                page(r, c)
+                val style = value as String
+                val side = r.width * 0.3f
+                val zones = listOf(
+                    Rect(r.left, r.top, r.left + side, r.bottom),
+                    Rect(r.left + side, r.top, r.right - side, r.top + r.height / 2),
+                    Rect(r.left + side, r.top + r.height / 2, r.right - side, r.bottom),
+                    Rect(r.right - side, r.top, r.right, r.bottom),
+                )
+                zones.forEach { mod69Zone(it, style, gap = 1.5.dp.toPx(), corner = 4.dp.toPx()) }
+                if (style == "crosses") {
+                    zones.flatMap { listOf(it.topLeft, it.topRight, it.bottomLeft, it.bottomRight) }.distinct()
+                        .forEach { mod69Cross(it, 3.dp.toPx()) }
+                }
+            },
             "mod69_menu_place" to Mod69Picture { value, c, _ -> menuPlace(value as String, c) },
             "mod69_full_kind" to Mod69Picture { value, c, _ ->
                 screen(c)

@@ -87,6 +87,30 @@ class UiPreferences(
     /** CMP-UI-6: "off", "normal" (long presses only) or "more" (also switches and bottom tabs). */
     fun mod69Haptics() = preferenceStore.getString("mod69_haptics", "normal")
 
+    /** Last searches in the settings, one per line, newest first. */
+    fun mod69SettingsSearches() = preferenceStore.getString("mod69_settings_searches", "")
+
+    /** The Japanese look: pictures behind the screens and on empty ones. */
+    fun mod69ArtOn() = preferenceStore.getBoolean("mod69_art_on", true)
+
+    /** "modern", "real" or "both". */
+    fun mod69ArtStyle() = preferenceStore.getString("mod69_art_style", "both")
+
+    /** "wall", "pattern" or "both". */
+    fun mod69ArtShow() = preferenceStore.getString("mod69_art_show", "both")
+
+    /** Another picture on every "screen", app "start" or "day". */
+    fun mod69ArtChange() = preferenceStore.getString("mod69_art_change", "screen")
+
+    /** Codes of the pictures the user doesn't want to see. */
+    fun mod69ArtHidden() = preferenceStore.getStringSet("mod69_art_hidden", emptySet())
+
+    /** Percent of the picture that is lost in the background colour. */
+    fun mod69ArtFade() = preferenceStore.getInt("mod69_art_fade", 70)
+
+    /** In dp. */
+    fun mod69ArtBlur() = preferenceStore.getInt("mod69_art_blur", 0)
+
     /** Pure black: how strong the outlines are, in percent of the accent colour. */
     fun mod69OutlineStrength() = preferenceStore.getInt("mod69_outline_strength", 25)
 

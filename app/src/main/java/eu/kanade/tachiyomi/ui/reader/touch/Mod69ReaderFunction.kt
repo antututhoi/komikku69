@@ -31,6 +31,7 @@ enum class Mod69ReaderFunction(val id: String, val titleRes: StringResource, val
     ALL_PAGES("allpages", KMR.strings.mod69_fn_allpages, Group.MENUS),
     PAGE_MENU("pagemenu", KMR.strings.mod69_fn_pagemenu, Group.MENUS),
     TOUCH_EDITOR("touch", KMR.strings.mod69_fn_touch, Group.MENUS),
+    TOUCH_ASSIGN("assign", KMR.strings.mod69_fn_assign, Group.MENUS),
     SHOW_ZONES("zones", KMR.strings.mod69_fn_zones, Group.MENUS),
     ENTRY("entry", KMR.strings.mod69_fn_entry, Group.MENUS),
     WEBVIEW("webview", KMR.strings.mod69_fn_webview, Group.MENUS),

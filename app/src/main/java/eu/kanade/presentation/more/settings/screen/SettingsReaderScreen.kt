@@ -311,6 +311,7 @@ object SettingsReaderScreen : SearchableSettings {
                 ) {
                     eu.kanade.presentation.reader.Mod69TouchEditorPreference(readerPreferences)
                 },
+                *eu.kanade.presentation.more.settings.screen.mod69ZoneItems(readerPreferences).toTypedArray(),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.mod69TouchMirror(),
                     title = stringResource(KMR.strings.mod69_touch_mirror),

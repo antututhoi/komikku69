@@ -1,0 +1,165 @@
+I01|d|Heron and willow|1080|2340
+I02|dl|Two egrets in the mist|1080|2340
+I03|dl|Crow in the snow|1080|2340
+I04|dl|Cat behind a screen|1080|2340
+I05|dl|Cedars and moon|1080|2340
+I06|dl|Village in the clouds|1080|2340
+I07|dl|Carp in the current|1080|2340
+I08|dl|Three birds on a banana leaf|1080|2340
+I09|d|Splashed ink|1080|2340
+I10|d|Flung-ink mountain|1080|2340
+I11|da|Plum tree|1080|2340
+I12|d|Bamboo at the edge|1080|2340
+I13|dl|Crow and plum moon|1080|2340
+I14|dl|Leaping carp|1080|2340
+I16|d|Sparrow on bamboo|1080|2340
+I17|d|Young pine|1080|2340
+I19|d|Windy shore|1080|2340
+I21|dl|Goose under the moon|1080|2340
+I22|dl|Ducks in the reeds|1080|2340
+I25|d|Grapes|1080|2340
+I27|d|Crane|1080|2340
+I28|d|Bamboo after rain|1080|2340
+L01|da|One wave|1080|2340
+L02|d|Swirl stream|1080|2340
+L03|da|Drifting clouds|1080|2340
+L04|da|Rolling hills of water|1080|2340
+L05|da|Rolling sea|1080|2340
+L06|da|Pampas grass|1080|2340
+L07|da|Ribbon waves|1080|2340
+L08|da|Two whirlpools|1080|2340
+L09|d|Great curl|1080|2340
+L10|d|Wave trees|1080|2340
+L11|d|Folded waves|1080|2340
+L12|d|Diagonal rain waves|1080|2340
+L13|d|Wave crest moon|1080|2340
+L14|d|Storm sea|1080|2340
+L15|d|Swirling stream|1080|2340
+L16|d|Crescent waves|1080|2340
+L17|d|Bamboo-fall commas|1080|2340
+L18|d|River ribbon|1080|2340
+I33|dl|School of fish|1080|2340
+I36|da|Grape vine|1080|2340
+S01|da|Fuji over the waves|1080|2340
+S02|da|Gate in the sea|1080|2340
+S04|da|Pagoda and moon|1080|2340
+S06|da|Moon bridge|1080|2340
+S09|da|Bamboo and sun|1080|2340
+S10|da|Paper cranes rising|1080|2340
+S11|da|Lantern night|1080|2340
+S12|da|Umbrellas in the rain|1080|2340
+S13|da|Maple leaves on the stream|1080|2340
+S14|da|Ginkgo leaves falling|1080|2340
+S15|da|Samurai helmet|1080|2340
+S16|da|Round windows|1080|2340
+S17|da|Hexagon patchwork|1080|2340
+S18|da|Little things, fading up|1080|2340
+S19|da|Two-colour print|1080|2340
+S20|da|Column of crests|1080|2340
+S21|da|Butterfly crest|1080|2340
+S22|da|Ginkgo crane over the sun|1080|2340
+S23|d|Plovers in the waves|1080|2340
+S24|da|Plum crane|1080|2340
+S25|d|Three ginkgo leaves|1080|2340
+E04|da|Crane flying home|720|570
+E05|d|Sparrow resting|720|570
+E06|dl|Village in the clouds|720|570
+E08|da|One wave|720|570
+E09|dl|Three birds|720|570
+E10|dl|Egrets in the mist|720|570
+E11|d|Whirlpools|720|570
+E14|dl|Crow and plum moon|720|570
+E15|d|Bamboo at the edge|720|570
+E16|da|Drifting clouds|720|570
+E17|dl|Leaping carp|720|570
+E18|dl|Carp in the current|720|570
+P01|d|Wave crests|447|215|389
+P02|d|Whirlpools|373|232|324
+P03|d|Drifting clouds|447|298|389
+P04|d|Curling waves|447|124|389
+P05|d|Ribbon waves|447|116|389
+P06|d|Pine-shaped waves|513|265|446
+P07|d|Water vines|398|149|346
+P08|d|Wave moons|347|347|302
+P09|d|One stroke of water|356|216|310
+P10|d|Comma stream|522|315|454
+P11|d|Mountain waves|447|232|389
+P12|d|Blue sea waves|85|43|74
+P15|d|Tortoise shell|70|121|61
+P17|d|Cypress fence|85|85|74
+P19|d|Rising steam|93|127|81
+P22|d|Lightning fret|118|118|103
+P23|d|Fishing net|101|51|88
+P27|d|Raked sand garden|338|338|294
+P28|d|Dragon veins|338|338|294
+P31|d|Fawn spots|126|126|110
+P32|d|Moon phases|275|137|239
+P34|d|Festival mix|483|483|420
+P36|d|Two-layer print|483|483|420
+P37|d|Paper cranes|414|304|360
+P38|d|Fans|379|190|330
+P39|d|Umbrellas|391|391|340
+P40|d|Lantern strings|345|345|300
+P41|d|Ginkgo rain|379|419|330
+P42|d|Maple stream|414|414|360
+P43|d|Plum and cherry|299|299|260
+P44|d|Pine groves|345|184|300
+P47|d|Round windows|437|437|380
+P48|d|Hexagon quilt|437|568|380
+P49|d|Stripes and crests|322|402|280
+P51|d|Butterfly crests|391|391|340
+P52|d|Ginkgo cranes|368|235|320
+P53|d|Plovers|368|368|320
+P57|d|Dotted cherry|414|703|360
+P58|d|Dotted pine|414|714|360
+C01|da|Fuji and the sun|480|480
+C02|d|Shrine gate|480|480
+C03|da|Gate in the sea|480|480
+C04|d|Sea waves|480|480
+C05|d|Five-storey pagoda|480|480
+C06|da|Folding fan|480|480
+C07|da|Round fan|480|480
+C08|da|Paper lantern|480|480
+C09|da|Wind chime|480|480
+C10|da|Bamboo|480|480
+C11|d|Pine|480|480
+C12|da|Plum blossom|480|480
+C13|da|Cherry blossom|480|480
+C14|da|Chrysanthemum|480|480
+C15|da|Bellflower|480|480
+C16|d|Maple leaf|480|480
+C17|d|Ginkgo leaf|480|480
+C18|d|Hemp leaf star|480|480
+C19|da|Paper crane|480|480
+C20|da|Arched bridge|480|480
+C21|d|Bonsai|480|480
+C22|da|Moon and pampas grass|480|480
+C23|da|Oil-paper umbrella|480|480
+C24|da|Salmon nigiri|480|480
+C25|d|Rice ball|480|480
+C26|da|Tea bowl|480|480
+C27|da|Rice dumplings|480|480
+C28|d|Noodle bowl|480|480
+C29|da|Stitched book|480|480
+C30|da|Picture scroll|480|480
+C31|da|Brush and ink|480|480
+C32|da|Seal|480|480
+C33|da|Wooden sandals|480|480
+C34|d|Shop curtain|480|480
+C35|d|Bell|480|480
+C36|d|Sword guard|480|480
+C37|d|Drum|480|480
+C38|da|Knot of paper cord|480|480
+C39|da|Cloud|480|480
+C40|da|Stone lantern|480|480
+C41|da|Thread ball|480|480
+C42|da|Four-point star|480|480
+C44|da|Samurai helmet|480|480
+C45|da|Castle|480|480
+C46|d|Butterfly|480|480
+C47|d|Ginkgo crane|480|480
+C48|d|Plum crane|480|480
+C49|d|Plovers in the waves|480|480
+C50|d|Bamboo grass and gentian|480|480
+C51|d|Three ginkgo leaves|480|480
+C52|d|Three flower butterflies|480|480

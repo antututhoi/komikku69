@@ -11,8 +11,8 @@ import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction as Fn
 // KMK -->
 enum class Mod69TouchGesture(val id: String, val titleRes: StringResource, val defaultRes: StringResource) {
     TAP("tap", KMR.strings.mod69_touch_tap, KMR.strings.mod69_touch_default_tap),
-    LONG("long", KMR.strings.mod69_touch_long, KMR.strings.mod69_touch_default_long),
     DOUBLE("double", KMR.strings.mod69_touch_double, KMR.strings.mod69_touch_default_double),
+    LONG("long", KMR.strings.mod69_touch_long, KMR.strings.mod69_touch_default_long),
 }
 
 /**

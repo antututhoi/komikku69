@@ -108,6 +108,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     eu.kanade.presentation.more.settings.widget.Mod69ThemeTools(uiPreferences)
                 },
                 Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_art),
+                    subtitle = stringResource(KMR.strings.mod69_art_summary),
+                    onClick = { navigator.push(Mod69ArtSettingsScreen) },
+                ),
+                Preference.PreferenceItem.TextPreference(
                     title = stringResource(KMR.strings.pref_custom_color),
                     subtitle = stringResource(KMR.strings.custom_color_description),
                     enabled = appTheme == AppTheme.CUSTOM,

@@ -161,6 +161,62 @@ internal fun mod69MoveGroup(prefs: ReaderPreferences): Preference.PreferenceGrou
     )
 }
 
+/** 69 mod: showing the touch zones over the page. */
+@Composable
+internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.PreferenceItem<out Any, out Any>> {
+    val show by prefs.mod69ZonesShow().collectAsState()
+    val strength by prefs.mod69ZonesStrength().collectAsState()
+    val flash by prefs.mod69ZonesFlash().collectAsState()
+    val flashStrength by prefs.mod69ZonesFlashStrength().collectAsState()
+    val guard by prefs.mod69EdgeGuard().collectAsState()
+    return listOf(
+        Preference.PreferenceItem.ListPreference(
+            preference = prefs.mod69ZonesShow(),
+            entries = persistentMapOf(
+                "off" to stringResource(KMR.strings.mod69_zones_off),
+                "boxes" to stringResource(KMR.strings.mod69_zones_boxes),
+                "crosses" to stringResource(KMR.strings.mod69_zones_crosses),
+                "lines" to stringResource(KMR.strings.mod69_zones_lines),
+            ),
+            title = stringResource(KMR.strings.mod69_zones_show),
+        ),
+        Preference.PreferenceItem.SliderPreference(
+            value = strength,
+            valueRange = 5..100,
+            steps = 18,
+            title = stringResource(KMR.strings.mod69_zones_show_strength),
+            valueString = "$strength %",
+            enabled = show != "off",
+            onValueChanged = { prefs.mod69ZonesStrength().set(it) },
+        ),
+        Preference.PreferenceItem.SwitchPreference(
+            preference = prefs.mod69ZonesFlash(),
+            title = stringResource(KMR.strings.mod69_zones_flash),
+        ),
+        Preference.PreferenceItem.SliderPreference(
+            value = flashStrength,
+            valueRange = 5..100,
+            steps = 18,
+            title = stringResource(KMR.strings.mod69_zones_flash_strength),
+            valueString = "$flashStrength %",
+            enabled = flash,
+            onValueChanged = { prefs.mod69ZonesFlashStrength().set(it) },
+        ),
+        Preference.PreferenceItem.SliderPreference(
+            value = guard,
+            valueRange = 0..48,
+            steps = 11,
+            title = stringResource(KMR.strings.mod69_edge_guard),
+            valueString = if (guard == 0) {
+                stringResource(KMR.strings.mod69_zones_off)
+            } else {
+                stringResource(KMR.strings.mod69_edge_guard_value, guard)
+            },
+            onValueChanged = { prefs.mod69EdgeGuard().set(it) },
+        ),
+    )
+}
+
 @Composable
 internal fun mod69TextGroup(prefs: ReaderPreferences): Preference.PreferenceGroup {
     val on by prefs.mod69InfoBar().collectAsState()

@@ -10,15 +10,29 @@ import tachiyomi.i18n.kmk.KMR
 
 // KMK -->
 /** 69 mod CMP-UI-8: the home screen icon. Each one is an activity-alias in the manifest. */
-enum class Mod69AppIcon(val titleRes: StringResource, @DrawableRes val background: Int, @DrawableRes val foreground: Int) {
-    Default(KMR.strings.mod69_icon_default, R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground),
-    Dark(KMR.strings.mod69_icon_dark, R.drawable.mod69_icon_dark_bg, R.drawable.mod69_icon_dark_fg),
-    Ink(KMR.strings.mod69_icon_ink, R.drawable.mod69_icon_ink_bg, R.drawable.mod69_icon_ink_fg),
-    Blue(KMR.strings.mod69_icon_blue, R.drawable.mod69_icon_blue_bg, R.drawable.mod69_icon_blue_fg),
-    Green(KMR.strings.mod69_icon_green, R.drawable.mod69_icon_green_bg, R.drawable.mod69_icon_green_fg),
-    Purple(KMR.strings.mod69_icon_purple, R.drawable.mod69_icon_purple_bg, R.drawable.mod69_icon_purple_fg),
-    Sakura(KMR.strings.mod69_icon_sakura, R.drawable.mod69_icon_sakura_bg, R.drawable.mod69_icon_sakura_fg),
-    Gold(KMR.strings.mod69_icon_gold, R.drawable.mod69_icon_gold_bg, R.drawable.mod69_icon_gold_fg),
+enum class Mod69AppIcon(val titleRes: StringResource, @DrawableRes val picture: Int) {
+    M01(KMR.strings.mod69_icon_m01, R.drawable.mod69_icon_m01_art),
+    M02(KMR.strings.mod69_icon_m02, R.drawable.mod69_icon_m02_art),
+    M05(KMR.strings.mod69_icon_m05, R.drawable.mod69_icon_m05_art),
+    M06(KMR.strings.mod69_icon_m06, R.drawable.mod69_icon_m06_art),
+    M08(KMR.strings.mod69_icon_m08, R.drawable.mod69_icon_m08_art),
+    M09(KMR.strings.mod69_icon_m09, R.drawable.mod69_icon_m09_art),
+    M10(KMR.strings.mod69_icon_m10, R.drawable.mod69_icon_m10_art),
+    M11(KMR.strings.mod69_icon_m11, R.drawable.mod69_icon_m11_art),
+    N01(KMR.strings.mod69_icon_n01, R.drawable.mod69_icon_n01_art),
+    N04(KMR.strings.mod69_icon_n04, R.drawable.mod69_icon_n04_art),
+    N05(KMR.strings.mod69_icon_n05, R.drawable.mod69_icon_n05_art),
+    N07(KMR.strings.mod69_icon_n07, R.drawable.mod69_icon_n07_art),
+    N08(KMR.strings.mod69_icon_n08, R.drawable.mod69_icon_n08_art),
+    B01(KMR.strings.mod69_icon_b01, R.drawable.mod69_icon_b01_art),
+    B02(KMR.strings.mod69_icon_b02, R.drawable.mod69_icon_b02_art),
+    B03(KMR.strings.mod69_icon_b03, R.drawable.mod69_icon_b03_art),
+    B06(KMR.strings.mod69_icon_b06, R.drawable.mod69_icon_b06_art),
+    B07(KMR.strings.mod69_icon_b07, R.drawable.mod69_icon_b07_art),
+    K05(KMR.strings.mod69_icon_k05, R.drawable.mod69_icon_k05_art),
+    A03(KMR.strings.mod69_icon_a03, R.drawable.mod69_icon_a03_art),
+    A07(KMR.strings.mod69_icon_a07, R.drawable.mod69_icon_a07_art),
+    A16(KMR.strings.mod69_icon_a16, R.drawable.mod69_icon_a16_art),
     ;
 
     private fun component(context: Context) =
@@ -29,7 +43,7 @@ enum class Mod69AppIcon(val titleRes: StringResource, @DrawableRes val backgroun
         fun current(context: Context): Mod69AppIcon = entries.firstOrNull {
             context.packageManager.getComponentEnabledSetting(it.component(context)) ==
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        } ?: Default
+        } ?: M01
 
         fun use(context: Context, icon: Mod69AppIcon) {
             val manager = context.packageManager

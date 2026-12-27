@@ -449,6 +449,12 @@ open class ReaderActivity : BaseActivity() {
 
                 ContentOverlay(state = state)
 
+                // KMK -->
+                if (!state.menuVisible && !mod69EditorOpen && !mod69AssignOpen) {
+                    eu.kanade.presentation.reader.Mod69ZonesOverlay(readerPreferences, mod69ZoneRects, mod69Tapped)
+                }
+                // KMK <--
+
                 AppBars(state = state)
 
                 // KMK --> 69 mod P2
@@ -457,17 +463,16 @@ open class ReaderActivity : BaseActivity() {
                 val mod69Zones by readerPreferences.navigationModePager.collectAsState()
                 val mod69ZonesStrip by readerPreferences.navigationModeWebtoon.collectAsState()
                 LaunchedEffect(mod69PanelOpen, state.viewer, mod69Zones, mod69ZonesStrip, mod69EditorOpen) {
-                    if (mod69EditorOpen) {
-                        delay(50)
-                        binding.navigationOverlay.visibility = View.GONE
-                    } else if (mod69PanelOpen) {
+                    if (mod69PanelOpen) {
                         delay(1800)
-                        binding.navigationOverlay.visibility = View.GONE
+                        binding.navigationOverlay.mod69Hide()
                     }
                 }
-                if (mod69EditorOpen) {
+                if (mod69EditorOpen || mod69AssignOpen) {
                     androidx.activity.compose.BackHandler { mod69CloseEditor() }
                     eu.kanade.presentation.reader.Mod69TouchEditorOverlay(
+                        isAssigning = mod69AssignOpen,
+                        onSwitch = { mod69OpenEditor(isAssigning = !mod69AssignOpen) },
                         preferences = readerPreferences,
                         navigationMode = if (state.viewer is WebtoonViewer) {
                             readerPreferences.navigationModeWebtoon
@@ -846,7 +851,7 @@ open class ReaderActivity : BaseActivity() {
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // KMK --> 69 mod P3: keys with a function of their own come first
-        if (!viewModel.state.value.menuVisible && !mod69EditorOpen) {
+        if (!viewModel.state.value.menuVisible && !mod69EditorOpen && !mod69AssignOpen) {
             Mod69Keys.parse(readerPreferences.mod69Keys().get())[event.keyCode]?.let { function ->
                 val turnsPages = function == Mod69ReaderFunction.NEXT || function == Mod69ReaderFunction.PREV
                 if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || turnsPages)) mod69RunFunction(function)
@@ -877,7 +882,7 @@ open class ReaderActivity : BaseActivity() {
         !viewModel.state.value.menuVisible && mod69Touch.startHold(region)
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        val isFree = !viewModel.state.value.menuVisible && viewModel.state.value.dialog == null && !mod69EditorOpen &&
+        val isFree = !viewModel.state.value.menuVisible && viewModel.state.value.dialog == null && !mod69EditorOpen && !mod69AssignOpen &&
             !mod69LookUp.isOpen
         return when (mod69Touch.onTouch(ev, isFree)) {
             Mod69TouchHelper.Result.PASS -> super.dispatchTouchEvent(ev)
@@ -1509,6 +1514,11 @@ open class ReaderActivity : BaseActivity() {
     private var mod69NamedChapter: Long? = null
     private val mod69LookUp by lazy { eu.kanade.presentation.reader.Mod69LookUpState(this) }
     private var mod69EditorOpen by mutableStateOf(false)
+    private var mod69AssignOpen by mutableStateOf(false)
+
+    /** The touch zones in use, 0 to 1 across the reader. The first one that contains the finger counts. */
+    var mod69ZoneRects by mutableStateOf<List<android.graphics.RectF>>(emptyList())
+    private var mod69Tapped by mutableStateOf<Pair<android.graphics.PointF, Long>?>(null)
     private var mod69GotoOpen by mutableStateOf(false)
     private var mod69PresetsOpen by mutableStateOf(false)
     private var mod69WallpaperPage by mutableStateOf<ReaderPage?>(null)
@@ -1569,7 +1579,29 @@ open class ReaderActivity : BaseActivity() {
 
     private fun mod69CloseEditor() {
         mod69EditorOpen = false
-        binding.navigationOverlay.visibility = View.GONE
+        mod69AssignOpen = false
+        // the last choice reaches the reader a moment later and would show the zone names again
+        binding.root.postDelayed({ if (!mod69EditorOpen && !mod69AssignOpen) binding.navigationOverlay.mod69IsBlocked = false }, 400)
+    }
+
+    private fun mod69OpenEditor(isAssigning: Boolean) {
+        setMenuVisibility(false)
+        binding.navigationOverlay.mod69IsBlocked = true
+        mod69AssignOpen = isAssigning
+        mod69EditorOpen = !isAssigning
+    }
+
+    /** 69 mod FRK-32: the finger is so near to the edge that it only holds the phone. */
+    fun mod69IsAtEdge(event: MotionEvent): Boolean {
+        val guard = readerPreferences.mod69EdgeGuard().get() * resources.displayMetrics.density
+        if (guard <= 0f || viewModel.state.value.menuVisible) return false
+        val room = window.decorView
+        return event.x < guard || event.y < guard || event.x > room.width - guard || event.y > room.height - guard
+    }
+
+    /** The zone at [place] (0 to 1 across the reader) lights up. */
+    fun mod69Flash(place: android.graphics.PointF) {
+        if (readerPreferences.mod69ZonesFlash().get()) mod69Tapped = place to android.os.SystemClock.uptimeMillis()
     }
 
     private fun mod69OpenPage(chapterId: Long, pageIndex: Int) {
@@ -1658,12 +1690,15 @@ open class ReaderActivity : BaseActivity() {
         }
         fun scale(value: Int) {
             if (pager == null) {
-                // in a strip, "fit height" and "fit screen" are the same, and so are the other two with "fit width"
+                // in a strip on an upright phone "stretch" is the same as "fit height", and "smart" the same as "fit width"
                 val fit = when (value) {
-                    1, 4 -> 1
+                    1 -> 1
+                    2, 4 -> 4
                     5 -> 5
                     else -> 3
                 }
+                // chosen again: put the page back to that size after zooming by hand
+                if (readerPreferences.mod69StripFit().get() == fit) strip?.mod69ApplyFit()
                 readerPreferences.mod69StripFit().set(fit)
                 menuToggleToast?.cancel()
                 menuToggleToast = toast(ReaderPreferences.Mod69StripFits.first { it.first == fit }.second)
@@ -1748,9 +1783,9 @@ open class ReaderActivity : BaseActivity() {
             Mod69ReaderFunction.ALL_PAGES -> mod69ThumbsOpen = true
             Mod69ReaderFunction.PAGE_MENU -> page?.let { onPageLongTap(it) }
             Mod69ReaderFunction.TOUCH_EDITOR -> {
-                setMenuVisibility(false)
-                mod69EditorOpen = true
+                mod69OpenEditor(isAssigning = false)
             }
+            Mod69ReaderFunction.TOUCH_ASSIGN -> mod69OpenEditor(isAssigning = true)
             Mod69ReaderFunction.SHOW_ZONES ->
                 (pager?.config?.navigator ?: strip?.config?.navigator)?.let { binding.navigationOverlay.setNavigation(it, true) }
             Mod69ReaderFunction.ENTRY -> openMangaScreen()

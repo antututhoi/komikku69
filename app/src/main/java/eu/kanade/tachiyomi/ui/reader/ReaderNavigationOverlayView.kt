@@ -22,10 +22,29 @@ class ReaderNavigationOverlayView(context: Context, attributeSet: AttributeSet) 
 
     private var navigation: ViewerNavigation? = null
 
+    // KMK -->
+    /** 69 mod: the touch zone editor draws its own zones; two layers over each other would get darker and darker. */
+    var mod69IsBlocked = false
+        set(value) {
+            field = value
+            if (value) mod69Hide()
+        }
+
+    fun mod69Hide() {
+        viewPropertyAnimator = null
+        animate().cancel()
+        alpha = 0f
+        isVisible = false
+    }
+    // KMK <--
+
     fun setNavigation(navigation: ViewerNavigation, showOnStart: Boolean) {
         val firstLaunch = this.navigation == null
         this.navigation = navigation
         invalidate()
+        // KMK -->
+        if (mod69IsBlocked) return
+        // KMK <--
 
         if (isVisible || (!showOnStart && firstLaunch) || navigation is DisabledNavigation) {
             return

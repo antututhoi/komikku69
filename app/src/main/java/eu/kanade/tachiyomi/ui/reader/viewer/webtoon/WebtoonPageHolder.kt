@@ -89,7 +89,12 @@ class WebtoonPageHolder(
     init {
         refreshLayoutParams()
 
-        frame.onImageLoaded = { onImageDecoded() }
+        frame.onImageLoaded = {
+            onImageDecoded()
+            // KMK -->
+            page?.let(viewer::mod69PageReady)
+            // KMK <--
+        }
         frame.onImageLoadError = { error -> setError(error) }
         frame.onScaleChanged = { viewer.activity.hideMenu() }
     }
@@ -202,6 +207,11 @@ class WebtoonPageHolder(
     /**
      * Called when the page is ready.
      */
+    // KMK -->
+    /** 69 mod: how big the picture itself is, null until it is there. */
+    fun mod69PictureSize(): android.util.Size? = frame.mod69PictureSize()
+    // KMK <--
+
     private suspend fun setImage() {
         progressIndicator.setProgress(0)
 

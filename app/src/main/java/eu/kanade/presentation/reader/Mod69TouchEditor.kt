@@ -19,13 +19,21 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -42,10 +50,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import eu.kanade.presentation.more.settings.widget.Mod69Picture
 import eu.kanade.presentation.more.settings.widget.mod69PictureColours
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -63,77 +74,209 @@ import tachiyomi.presentation.core.util.collectAsState
 /**
  * 69 mod P2: the touch zones drawn over the page. [navigationMode] is the "Tap zones" setting of the reading mode in
  * use; picking a layout here changes it.
+ *
+ * @param isAssigning false: pick how the screen is divided. True: the real zones in full screen, tap one to choose
+ * what it does
  */
 @Composable
 fun Mod69TouchEditorOverlay(
     preferences: ReaderPreferences,
     navigationMode: Preference<Int>,
     rightToLeft: Boolean,
+    isAssigning: Boolean,
+    onSwitch: () -> Unit,
     onDone: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Mod69TouchEditor(
+    val mode by navigationMode.collectAsState()
+    if (isAssigning) {
+        Mod69AssignZones(
             preferences = preferences,
-            navigationModes = listOf(navigationMode),
+            layout = Mod69TouchLayout.of(mode) ?: Mod69TouchLayout.ZONES_11,
             rightToLeft = rightToLeft,
-            mapModifier = Modifier.fillMaxWidth().weight(1f),
-            controlsModifier = Modifier.navigationBarsPadding(),
+            onUse = { navigationMode.set(it.mode) },
+            onSwitch = onSwitch,
             onDone = onDone,
         )
+        return
+    }
+    val layout = Mod69TouchLayout.of(mode)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            layout?.let { ZoneMap(preferences, it, Mod69TouchGesture.TAP, rightToLeft, isBig = true, onZone = null) }
+        }
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.navigationBarsPadding().fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Title(Icons.Outlined.GridView, stringResource(KMR.strings.mod69_fn_touch))
+                LayoutRow(layout) { navigationMode.set(it.mode) }
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = onSwitch, enabled = layout != null) {
+                        Icon(Icons.Outlined.TouchApp, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                        Text(stringResource(KMR.strings.mod69_fn_assign))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onDone) { Text(stringResource(KMR.strings.mod69_touch_done)) }
+                }
+            }
+        }
     }
 }
 
-/** The same editor inside Settings → Reader, with a small screen instead of the page. */
+/** Settings → Reader: how the screen is divided, with a small screen instead of the page. */
 @Composable
 fun Mod69TouchEditorPreference(preferences: ReaderPreferences) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(KMR.strings.mod69_touch_zones), style = MaterialTheme.typography.titleLarge, fontSize = 16.sp)
+    val modes = listOf(preferences.navigationModePager, preferences.navigationModeWebtoon)
+    var layout by remember {
+        mutableStateOf(modes.firstNotNullOfOrNull { Mod69TouchLayout.of(it.get()) } ?: Mod69TouchLayout.ZONES_11)
+    }
+    var isAssigning by remember { mutableStateOf(false) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Title(Icons.Outlined.GridView, stringResource(KMR.strings.mod69_touch_zones))
             Text(
                 stringResource(KMR.strings.mod69_touch_zones_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Mod69TouchEditor(
-            preferences = preferences,
-            navigationModes = listOf(preferences.navigationModePager, preferences.navigationModeWebtoon),
-            rightToLeft = false,
-            mapModifier = Modifier.size(width = 230.dp, height = 400.dp),
-            controlsModifier = Modifier,
-            onDone = null,
+        Box(Modifier.padding(vertical = 8.dp).size(width = 200.dp, height = 340.dp)) {
+            ZoneMap(preferences, layout, Mod69TouchGesture.TAP, rightToLeft = false, isBig = false, onZone = { isAssigning = true })
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            LayoutRow(layout) { layout = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val titles = listOf(KMR.strings.mod69_touch_use_paged, KMR.strings.mod69_touch_use_strip)
+                modes.forEachIndexed { index, preference ->
+                    val mode by preference.collectAsState()
+                    FilterChip(
+                        selected = mode == layout.mode,
+                        onClick = { preference.set(if (mode == layout.mode) 0 else layout.mode) },
+                        label = { Text(stringResource(titles[index])) },
+                    )
+                }
+            }
+        }
+        // the second one: what every zone does
+        Surface(
+            onClick = { isAssigning = true },
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {
+                Icon(Icons.Outlined.TouchApp, contentDescription = null, modifier = Modifier.padding(end = 14.dp).size(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(KMR.strings.mod69_touch_assign), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(KMR.strings.mod69_touch_assign_summary), style = MaterialTheme.typography.bodySmall)
+                }
+                Icon(Icons.Outlined.Fullscreen, contentDescription = stringResource(KMR.strings.mod69_touch_open))
+            }
+        }
+    }
+    if (isAssigning) {
+        Dialog(
+            onDismissRequest = { isAssigning = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF202020))) {
+                Mod69AssignZones(
+                    preferences = preferences,
+                    layout = layout,
+                    rightToLeft = false,
+                    onUse = {},
+                    onSwitch = { isAssigning = false },
+                    onDone = { isAssigning = false },
+                )
+            }
+        }
+    }
+}
+
+/** The zones in their real size. The small panel jumps to the other end of the screen when it is in the way. */
+@Composable
+private fun Mod69AssignZones(
+    preferences: ReaderPreferences,
+    layout: Mod69TouchLayout,
+    rightToLeft: Boolean,
+    onUse: (Mod69TouchLayout) -> Unit,
+    onSwitch: () -> Unit,
+    onDone: () -> Unit,
+) {
+    var gesture by remember { mutableStateOf(Mod69TouchGesture.TAP) }
+    var editing by remember { mutableStateOf<Int?>(null) }
+    var isOnTop by remember { mutableStateOf(false) }
+    val raw by preferences.mod69TouchFunctions().collectAsState()
+    val saved = remember(raw) { Mod69TouchFunctions.parse(raw) }
+    Box(Modifier.fillMaxSize()) {
+        ZoneMap(preferences, layout, gesture, rightToLeft, isBig = true, onZone = { editing = it })
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .align(if (isOnTop) Alignment.TopCenter else Alignment.BottomCenter)
+                .then(if (isOnTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding())
+                .padding(12.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(
+                    stringResource(KMR.strings.mod69_touch_assign_hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    Mod69TouchGesture.entries.forEach {
+                        FilterChip(selected = gesture == it, onClick = { gesture = it }, label = { Text(stringResource(it.titleRes)) })
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onSwitch) {
+                        Icon(Icons.Outlined.GridView, contentDescription = stringResource(KMR.strings.mod69_fn_touch))
+                    }
+                    IconButton(onClick = { isOnTop = !isOnTop }) { Icon(Icons.Outlined.SwapVert, contentDescription = null) }
+                    TextButton(onClick = { Mod69TouchFunctions.reset(preferences, layout) }) {
+                        Text(stringResource(MR.strings.action_reset))
+                    }
+                    TextButton(onClick = onDone) { Text(stringResource(KMR.strings.mod69_touch_done)) }
+                }
+            }
+        }
+    }
+    editing?.let { zone ->
+        Mod69FunctionPicker(
+            title = stringResource(gesture.titleRes),
+            normalText = stringResource(gesture.defaultRes),
+            selected = Mod69TouchFunctions.chosen(saved, layout, gesture, zone),
+            onPick = {
+                Mod69TouchFunctions.set(preferences, layout, gesture, zone, it)
+                onUse(layout)
+                editing = null
+            },
+            onDismissRequest = { editing = null },
         )
     }
 }
 
+/** Every zone as a coloured box with the name of its function. */
 @Composable
-private fun Mod69TouchEditor(
+private fun ZoneMap(
     preferences: ReaderPreferences,
-    navigationModes: List<Preference<Int>>,
+    layout: Mod69TouchLayout,
+    gesture: Mod69TouchGesture,
     rightToLeft: Boolean,
-    mapModifier: Modifier,
-    controlsModifier: Modifier,
-    onDone: (() -> Unit)?,
+    isBig: Boolean,
+    onZone: ((Int) -> Unit)?,
 ) {
-    val firstMode by navigationModes.first().collectAsState()
-    val inReader = onDone != null
-    var layout by remember {
-        mutableStateOf(navigationModes.firstNotNullOfOrNull { Mod69TouchLayout.of(it.get()) } ?: Mod69TouchLayout.ZONES_11)
-    }
-    var gesture by remember { mutableStateOf(Mod69TouchGesture.TAP) }
-    var editing by remember { mutableStateOf<Int?>(null) }
     val raw by preferences.mod69TouchFunctions().collectAsState()
     val oldGrid by preferences.mod69TapGrid().collectAsState()
     val saved = remember(raw) { Mod69TouchFunctions.parse(raw) }
     val mirrorOn by preferences.mod69TouchMirror().collectAsState()
     val mirror = rightToLeft && mirrorOn && layout != Mod69TouchLayout.GRID
-
-    fun use(picked: Mod69TouchLayout) {
-        layout = picked
-        if (inReader) navigationModes.first().set(picked.mode)
-    }
-
-    BoxWithConstraints(modifier = mapModifier) {
+    val gap = if (isBig) 3.dp else 1.5.dp
+    val shape = RoundedCornerShape(if (isBig) 16.dp else 8.dp)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // drawn last to first: the first zone wins, so it has to be on top
         layout.zones.withIndex().reversed().forEach { (zone, rect) ->
             val shown = if (mirror) RectF(1f - rect.right, rect.top, 1f - rect.left, rect.bottom) else rect
@@ -145,9 +288,11 @@ private fun Mod69TouchEditor(
                 modifier = Modifier
                     .offset(x = maxWidth * shown.left, y = maxHeight * shown.top)
                     .size(width = maxWidth * shown.width(), height = maxHeight * shown.height())
-                    .background(color.copy(alpha = if (function == null) 0.35f else 0.6f))
-                    .border(1.dp, Color.White)
-                    .clickable { editing = zone }
+                    .padding(gap)
+                    .clip(shape)
+                    .background(color.copy(alpha = if (function == null) 0.45f else 0.66f))
+                    .border(1.dp, Color.White.copy(alpha = 0.85f), shape)
+                    .then(if (onZone != null) Modifier.clickable { onZone(zone) } else Modifier)
                     .padding(4.dp),
                 contentAlignment = zoneTextAlignment(layout, zone, mirror),
             ) {
@@ -156,79 +301,66 @@ private fun Mod69TouchEditor(
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
-                    style = (if (inReader) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelSmall)
+                    style = (if (isBig) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelSmall)
                         .copy(shadow = Shadow(Color.Black, blurRadius = 6f)),
                 )
             }
         }
     }
+}
 
-    Surface(color = if (inReader) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent) {
-        Column(modifier = controlsModifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+@Composable
+private fun LayoutRow(selected: Mod69TouchLayout?, onPick: (Mod69TouchLayout) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Mod69TouchLayout.entries.forEach { item -> Mod69LayoutPicture(item, selected = item == selected, onClick = { onPick(item) }) }
+    }
+}
+
+@Composable
+private fun Title(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 10.dp).size(22.dp))
+        Text(text, style = MaterialTheme.typography.titleLarge, fontSize = 16.sp)
+    }
+}
+
+/** The two buttons in the reader panel. */
+@Composable
+internal fun Mod69ZoneButtons(preferences: ReaderPreferences, onChange: () -> Unit, onAssign: () -> Unit) {
+    val mode by preferences.navigationModePager.collectAsState()
+    val picture = Mod69Picture.of("reader_navigation_mode_pager")
+    val colours = mod69PictureColours()
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        listOf(
+            Triple(Icons.Outlined.GridView, KMR.strings.mod69_fn_touch, onChange),
+            Triple(Icons.Outlined.TouchApp, KMR.strings.mod69_fn_assign, onAssign),
+        ).forEach { (icon, title, action) ->
+            Surface(
+                onClick = action,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.weight(1f),
             ) {
-                Mod69TouchLayout.entries.forEach { item ->
-                    Mod69LayoutPicture(item, selected = item == layout, onClick = { use(item) })
-                }
-            }
-            if (inReader && Mod69TouchLayout.of(firstMode) != layout) {
-                Text(
-                    stringResource(KMR.strings.mod69_touch_not_used),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Mod69TouchGesture.entries.forEach {
-                    FilterChip(
-                        selected = gesture == it,
-                        onClick = { gesture = it },
-                        label = { Text(stringResource(it.titleRes)) },
-                    )
-                }
-            }
-            if (!inReader) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val titles = listOf(KMR.strings.mod69_touch_use_paged, KMR.strings.mod69_touch_use_strip)
-                    navigationModes.forEachIndexed { index, preference ->
-                        val mode by preference.collectAsState()
-                        FilterChip(
-                            selected = mode == layout.mode,
-                            onClick = { preference.set(if (mode == layout.mode) 0 else layout.mode) },
-                            label = { Text(stringResource(titles[index])) },
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(10.dp)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(end = 10.dp).size(width = 36.dp, height = 50.dp)) {
+                        Canvas(Modifier.fillMaxSize()) { picture?.draw?.invoke(this, mode, colours, 0f) }
+                        Icon(
+                            icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)).padding(4.dp),
                         )
                     }
-                }
-            }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { Mod69TouchFunctions.reset(preferences, layout) }) {
-                    Text(stringResource(MR.strings.action_reset))
-                }
-                Spacer(Modifier.weight(1f))
-                if (onDone != null) {
-                    TextButton(onClick = onDone) { Text(stringResource(KMR.strings.mod69_touch_done)) }
+                    Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
-    }
-
-    editing?.let { zone ->
-        Mod69FunctionPicker(
-            title = stringResource(gesture.titleRes),
-            normalText = stringResource(gesture.defaultRes),
-            selected = Mod69TouchFunctions.chosen(saved, layout, gesture, zone),
-            onPick = {
-                Mod69TouchFunctions.set(preferences, layout, gesture, zone, it)
-                if (inReader) use(layout)
-                editing = null
-            },
-            onDismissRequest = { editing = null },
-        )
     }
 }
 

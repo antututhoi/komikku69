@@ -84,7 +84,11 @@ fun ReaderSettingsDialog(
                     when (page) {
                         // KMK -->
                         0 -> Mod69QuickPage(screenModel, onMod69Function)
-                        1 -> ReadingModePage(screenModel, onMod69EditZones = { onMod69Function(Mod69ReaderFunction.TOUCH_EDITOR) })
+                        1 -> ReadingModePage(
+                            screenModel,
+                            onMod69EditZones = { onMod69Function(Mod69ReaderFunction.TOUCH_EDITOR) },
+                            onMod69AssignZones = { onMod69Function(Mod69ReaderFunction.TOUCH_ASSIGN) },
+                        )
                         2 -> GeneralPage(screenModel)
                         3 -> ColorFilterPage(screenModel)
                         5 -> Mod69PlacesPage(screenModel, onMod69OpenPage, onMod69OpenEntry)

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaChapterListItem
+import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.reader.chapter.ReaderChapterItem
@@ -52,6 +54,11 @@ fun ChapterListDialog(
     val state = rememberLazyListState(chapters.indexOfFirst { it.isCurrent }.coerceAtLeast(0))
     val downloadManager: DownloadManager = remember { Injekt.get() }
     val downloadQueueState by downloadManager.queueState.collectAsState()
+    // KMK --> 69 mod: counts up when a download was added or deleted, so the icons below are looked up again
+    val downloadChange by produceState(0) {
+        Injekt.get<DownloadCache>().changes.collect { value++ }
+    }
+    // KMK <--
 
     AdaptiveSheet(
         onDismissRequest = onDismissRequest,
@@ -75,6 +82,9 @@ fun ChapterListDialog(
                 val downloaded = if (chapterItem.manga.isLocal()) {
                     true
                 } else {
+                    // KMK -->
+                    downloadChange
+                    // KMK <--
                     downloadManager.isChapterDownloaded(
                         chapterItem.chapter.name,
                         chapterItem.chapter.scanlator,

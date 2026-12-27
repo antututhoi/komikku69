@@ -62,6 +62,7 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
+import tachiyomi.presentation.core.components.Mod69ArtBackground
 import kotlin.math.max
 
 // KMK -->
@@ -134,6 +135,9 @@ fun Scaffold(
     containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = contentColorFor(containerColor),
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
+    // KMK --> 69 mod: the Japanese look; false when another Scaffold covers this one
+    mod69Art: Boolean = true,
+    // KMK <--
     content: @Composable (PaddingValues) -> Unit,
 ) {
     // Tachiyomi: Handle consumed window insets
@@ -150,6 +154,9 @@ fun Scaffold(
         color = containerColor,
         contentColor = contentColor,
     ) {
+        // KMK -->
+        if (mod69Art && containerColor == MaterialTheme.colorScheme.background) Mod69ArtBackground()
+        // KMK <--
         // KMK --> 69 mod U1 / U4: content blurs behind the bars
         val frosted = LocalMod69Frosted.current
         val hazeState = remember { HazeState() }

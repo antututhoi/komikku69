@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.FilterBAndW
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Numbers
@@ -173,7 +174,8 @@ internal fun Mod69QuickPage(
     HeadingItem(KMR.strings.mod69_panel_actions)
     Mod69Tiles {
         listOf(
-            Icons.Outlined.TouchApp to Mod69ReaderFunction.TOUCH_EDITOR,
+            Icons.Outlined.GridView to Mod69ReaderFunction.TOUCH_EDITOR,
+            Icons.Outlined.TouchApp to Mod69ReaderFunction.TOUCH_ASSIGN,
             Icons.Outlined.PhotoLibrary to Mod69ReaderFunction.ALL_PAGES,
             Icons.Outlined.FormatListNumbered to Mod69ReaderFunction.CHAPTER_LIST,
             Icons.Outlined.ViewModule to Mod69ReaderFunction.GOTO,

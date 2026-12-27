@@ -12,10 +12,12 @@ import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.presentation.more.settings.screen.Mod69ArtSettingsScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsMainScreen
 import eu.kanade.presentation.more.settings.screen.SettingsMangadexScreen
+import eu.kanade.presentation.more.settings.screen.SettingsSearchScreen
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
@@ -47,7 +49,15 @@ class SettingsScreen(
                 onBackPressed = null,
             ) {
                 val pop: () -> Unit = {
-                    if (it.canPop) {
+                    // KMK --> 69 mod: the arrow goes up to the page above the setting, not back to the search
+                    val isFromSearch = it.items.getOrNull(it.items.lastIndex - 1) is SettingsSearchScreen
+                    if (isFromSearch && it.lastItem is Mod69ArtSettingsScreen) {
+                        it.pop()
+                        it.replace(SettingsAppearanceScreen)
+                    } else if (isFromSearch) {
+                        it.pop()
+                        it.pop()
+                    } else if (/* KMK <-- */ it.canPop) {
                         it.pop()
                     } else {
                         parentNavigator.pop()

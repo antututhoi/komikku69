@@ -303,6 +303,20 @@ class ReaderPreferences(
     /** P2: left and right zones change places when reading right to left. */
     fun mod69TouchMirror() = preferenceStore.getBoolean("mod69_touch_mirror", true)
 
+    /** Where the touch zones are, drawn over the page: "off", "boxes", "crosses" or "lines". */
+    fun mod69ZonesShow() = preferenceStore.getString("mod69_zones_show", "off")
+
+    /** Percent, 100 = can't be seen through. */
+    fun mod69ZonesStrength() = preferenceStore.getInt("mod69_zones_strength", 40)
+
+    /** The tapped zone lights up for a moment. */
+    fun mod69ZonesFlash() = preferenceStore.getBoolean("mod69_zones_flash", false)
+
+    fun mod69ZonesFlashStrength() = preferenceStore.getInt("mod69_zones_flash_strength", 45)
+
+    /** Taps this near to the edge of the screen do nothing, in dp. */
+    fun mod69EdgeGuard() = preferenceStore.getInt("mod69_edge_guard", 0)
+
     /** P2: zones stay on the same spot of the glass when the phone turns. */
     fun mod69TouchKeepRotation() = preferenceStore.getBoolean("mod69_touch_keep_rotation", false)
 
@@ -520,6 +534,11 @@ class ReaderPreferences(
         mod69TouchFunctions(),
         mod69TouchMirror(),
         mod69TouchKeepRotation(),
+        mod69ZonesShow(),
+        mod69ZonesStrength(),
+        mod69ZonesFlash(),
+        mod69ZonesFlashStrength(),
+        mod69EdgeGuard(),
         mod69BarOpacity(),
         mod69FloatingMenuButton(),
         mod69ReadAtPercent(),
@@ -679,6 +698,7 @@ class ReaderPreferences(
         /** The sizes that differ in a long strip. */
         val Mod69StripFits = listOf(
             3 to MR.strings.scale_type_fit_width,
+            4 to MR.strings.scale_type_fit_height,
             1 to MR.strings.scale_type_fit_screen,
             5 to MR.strings.scale_type_original_size,
         )

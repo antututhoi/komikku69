@@ -121,10 +121,12 @@ private fun BaseTachiyomiTheme(
         content = {
             val outline by remember { Injekt.get<UiPreferences>().mod69OutlineStrength() }.collectAsState()
             val frosted = remember { Injekt.get<UiPreferences>().mod69Frosted().get() }
+            val art = mod69ArtLook()
             androidx.compose.runtime.CompositionLocalProvider(
                 tachiyomi.presentation.core.components.material.LocalMod69Frosted provides frosted,
                 tachiyomi.presentation.core.components.LocalMod69PureBlack provides (isDark && isAmoled),
                 tachiyomi.presentation.core.components.LocalMod69OutlineStrength provides outline,
+                tachiyomi.presentation.core.components.LocalMod69Art provides art,
             ) {
                 eu.kanade.presentation.util.Mod69Haptics(content)
             }
@@ -134,6 +136,23 @@ private fun BaseTachiyomiTheme(
 }
 
 // KMK -->
+/** The Japanese look as chosen in the settings, null when it is off. */
+@Composable
+private fun mod69ArtLook(): tachiyomi.presentation.core.components.Mod69ArtLook? {
+    val prefs = remember { Injekt.get<UiPreferences>() }
+    val isOn by remember { prefs.mod69ArtOn() }.collectAsState()
+    val style by remember { prefs.mod69ArtStyle() }.collectAsState()
+    val show by remember { prefs.mod69ArtShow() }.collectAsState()
+    val change by remember { prefs.mod69ArtChange() }.collectAsState()
+    val off by remember { prefs.mod69ArtHidden() }.collectAsState()
+    val fade by remember { prefs.mod69ArtFade() }.collectAsState()
+    val blur by remember { prefs.mod69ArtBlur() }.collectAsState()
+    if (!isOn) return null
+    return remember(style, show, change, off, fade, blur) {
+        tachiyomi.presentation.core.components.Mod69ArtLook(style, show, change, off, fade, blur)
+    }
+}
+
 /** 69 mod: rounder menus, covers, cards and windows everywhere. */
 private val mod69Shapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),

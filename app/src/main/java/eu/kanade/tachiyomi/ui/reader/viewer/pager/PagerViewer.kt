@@ -134,9 +134,11 @@ abstract class PagerViewer(
         )?.let { (reverse, transformer) -> pager.setPageTransformer(reverse, transformer) }
         // KMK <--
         pager.addOnPageChangeListener(pagerListener)
-        pager.tapListener = { event ->
+        pager.tapListener = tap@{ event ->
             // KMK -->
             val pos = mod69PositionOf(event)
+            if (activity.mod69IsAtEdge(event)) return@tap
+            activity.mod69Flash(pos)
             when (val action = config.navigator.getAction(pos)) {
                 is NavigationRegion.FUNCTION -> activity.mod69RunFunction(action.function)
                 // KMK <--
@@ -167,8 +169,11 @@ abstract class PagerViewer(
         // KMK --> 69 mod P2
         pager.mod69ZoomPage = { (currentPage as? ReaderPage)?.let(::getPageHolder) }
         pager.mod69DoubleTapFunction = { event ->
-            config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)?.let { function ->
-                { activity.mod69RunFunction(function) }
+            config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)?.takeIf { !activity.mod69IsAtEdge(event) }?.let { function ->
+                {
+                    activity.mod69Flash(mod69PositionOf(event))
+                    activity.mod69RunFunction(function)
+                }
             }
         }
         // KMK <--
@@ -176,7 +181,9 @@ abstract class PagerViewer(
             // KMK --> 69 mod P2: a function chosen for this zone replaces the page menu
             if (!activity.viewModel.state.value.menuVisible) {
                 val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.LONG)
+                if (activity.mod69IsAtEdge(event)) return@f true
                 if (function != null && function != Mod69ReaderFunction.PAGE_MENU) {
+                    activity.mod69Flash(mod69PositionOf(event))
                     activity.mod69RunFunction(function)
                     return@f true
                 }
@@ -211,6 +218,9 @@ abstract class PagerViewer(
 
         config.navigationModeChangedListener = {
             val showOnStart = config.navigationOverlayOnStart || config.forceNavigationOverlay
+            // KMK -->
+            activity.mod69ZoneRects = config.navigator.getRegions().map { it.rectF }
+            // KMK <--
             activity.binding.navigationOverlay.setNavigation(config.navigator, showOnStart)
         }
     }

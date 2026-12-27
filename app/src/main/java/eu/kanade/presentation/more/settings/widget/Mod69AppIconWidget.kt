@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import tachiyomi.i18n.kmk.KMR
@@ -46,14 +48,14 @@ fun Mod69AppIconWidget() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(top = 12.dp),
                 ) {
                     Mod69AppIcon.entries.forEach { icon ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.clickable {
+                            modifier = Modifier.width(72.dp).clickable {
                                 Mod69AppIcon.use(context, icon)
                                 current = icon
                             },
@@ -71,11 +73,19 @@ fun Mod69AppIconWidget() {
                                     .clip(CircleShape),
                             ) {
                                 // the outer third of these pictures is cut off by the home screen
-                                val fill = Modifier.fillMaxSize().scale(1.45f)
-                                Image(painterResource(icon.background), contentDescription = null, modifier = fill)
-                                Image(painterResource(icon.foreground), contentDescription = null, modifier = fill)
+                                Image(
+                                    painterResource(icon.picture),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize().scale(1.45f),
+                                )
                             }
-                            Text(stringResource(icon.titleRes), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                stringResource(icon.titleRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                minLines = 2,
+                                maxLines = 2,
+                            )
                         }
                     }
                 }

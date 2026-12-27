@@ -178,6 +178,14 @@ open class ReaderPageImageView @JvmOverloads constructor(
     // KMK <--
 
     var onImageLoaded: (() -> Unit)? = null
+
+    // KMK -->
+    fun mod69PictureSize(): android.util.Size? = when (val view = pageView) {
+        is SubsamplingScaleImageView -> android.util.Size(view.sWidth, view.sHeight)
+        is android.widget.ImageView -> view.drawable?.let { android.util.Size(it.intrinsicWidth, it.intrinsicHeight) }
+        else -> null
+    }?.takeIf { it.width > 0 && it.height > 0 }
+    // KMK <--
     var onImageLoadError: ((Throwable?) -> Unit)? = null
     var onScaleChanged: ((newScale: Float) -> Unit)? = null
     var onViewClicked: (() -> Unit)? = null

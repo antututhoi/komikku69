@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.presentation.reader.Mod69ZoneButtons
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
@@ -30,6 +31,7 @@ internal fun ReadingModePage(
     screenModel: ReaderSettingsScreenModel,
     // KMK -->
     onMod69EditZones: () -> Unit,
+    onMod69AssignZones: () -> Unit,
     // KMK <--
 ) {
     HeadingItem(MR.strings.pref_category_for_this_series)
@@ -58,10 +60,7 @@ internal fun ReadingModePage(
     // KMK <--
 
     // KMK --> 69 mod P2
-    androidx.compose.material3.TextButton(
-        onClick = onMod69EditZones,
-        modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp),
-    ) { Text(stringResource(KMR.strings.mod69_fn_touch)) }
+    Mod69ZoneButtons(screenModel.preferences, onChange = onMod69EditZones, onAssign = onMod69AssignZones)
     // KMK <--
 
     val viewer by screenModel.viewerFlow.collectAsState()

@@ -178,9 +178,11 @@ class WebtoonViewer(
                 }
             },
         )
-        recycler.tapListener = { event ->
+        recycler.tapListener = tap@{ event ->
             // KMK -->
             val pos = mod69PositionOf(event)
+            if (activity.mod69IsAtEdge(event)) return@tap
+            activity.mod69Flash(pos)
             when (val action = config.navigator.getAction(pos)) {
                 is NavigationRegion.FUNCTION -> activity.mod69RunFunction(action.function)
                 // KMK <--
@@ -192,7 +194,11 @@ class WebtoonViewer(
         // KMK --> 69 mod P2
         recycler.mod69DoubleTapListener = { event ->
             val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.DOUBLE)
-            function?.let(activity::mod69RunFunction)
+                ?.takeIf { !activity.mod69IsAtEdge(event) }
+            if (function != null) {
+                activity.mod69Flash(mod69PositionOf(event))
+                activity.mod69RunFunction(function)
+            }
             function != null
         }
         // KMK <--
@@ -200,7 +206,9 @@ class WebtoonViewer(
             // KMK --> 69 mod P2: a function chosen for this zone replaces the page menu
             if (!activity.viewModel.state.value.menuVisible) {
                 val function = config.mod69FunctionAt(mod69PositionOf(event), Mod69TouchGesture.LONG)
+                if (activity.mod69IsAtEdge(event)) return@f true
                 if (function != null && function != Mod69ReaderFunction.PAGE_MENU) {
+                    activity.mod69Flash(mod69PositionOf(event))
                     activity.mod69RunFunction(function)
                     return@f true
                 }
@@ -276,6 +284,9 @@ class WebtoonViewer(
 
         config.navigationModeChangedListener = {
             val showOnStart = config.navigationOverlayOnStart || config.forceNavigationOverlay
+            // KMK -->
+            activity.mod69ZoneRects = config.navigator.getRegions().map { it.rectF }
+            // KMK <--
             activity.binding.navigationOverlay.setNavigation(config.navigator, showOnStart)
         }
 
@@ -454,6 +465,40 @@ class WebtoonViewer(
     /* [EXH] private */
     // KMK --> 69 mod R14: zoom button
     fun mod69ZoomBy(factor: Float) = recycler.mod69ZoomBy(factor)
+
+    private var mod69FitDone = false
+
+    /**
+     * 69 mod: a strip is never wider than the screen, so "fit height" and "original size" zoom the whole strip in until
+     * the page that is read now has the wanted size. The zoom stays for the other pages of the strip.
+     */
+    fun mod69ApplyFit() {
+        if (mod69Sideways != null) return
+        val fit = config.mod69StripFit
+        if (fit != 4 && fit != 5) {
+            // only undo a zoom that came from here
+            if (mod69FitDone) recycler.scaleTo(1f)
+            mod69FitDone = false
+            return
+        }
+        val page = currentPage as? ReaderPage ?: return
+        val index = adapter.items.indexOf(page)
+        val picture = (recycler.findViewHolderForAdapterPosition(index) as? WebtoonPageHolder)?.mod69PictureSize() ?: return
+        val width = recycler.width.toFloat()
+        if (width <= 0f || picture.width <= 0 || picture.height <= 0) return
+        val rate = if (fit == 4) {
+            recycler.originalHeight / (width * picture.height / picture.width)
+        } else {
+            picture.width / width
+        }
+        mod69FitDone = true
+        recycler.scaleTo(rate.coerceAtLeast(1f))
+    }
+
+    /** Called when a page has its picture; the first one of a newly opened strip sets the zoom. */
+    fun mod69PageReady(page: ReaderPage) {
+        if (!mod69FitDone && page == currentPage) recycler.post { mod69ApplyFit() }
+    }
     // KMK <--
 
     fun scrollDown() {
@@ -546,6 +591,9 @@ class WebtoonViewer(
      * Used when an image configuration is changed.
      */
     private fun refreshAdapter() {
+        // KMK -->
+        mod69ApplyFit()
+        // KMK <--
         val position = layoutManager.findLastEndVisibleItemPosition()
         adapter.refresh()
         adapter.notifyItemRangeChanged(
