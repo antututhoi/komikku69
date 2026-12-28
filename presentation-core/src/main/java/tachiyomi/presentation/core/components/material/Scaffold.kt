@@ -18,6 +18,9 @@
 
 package tachiyomi.presentation.core.components.material
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.MutableWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +65,8 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
-import tachiyomi.presentation.core.components.Mod69ArtBackground
+import tachiyomi.presentation.core.components.Mod69ArtName
+import tachiyomi.presentation.core.components.mod69ArtBackground
 import kotlin.math.max
 
 // KMK -->
@@ -155,7 +159,7 @@ fun Scaffold(
         contentColor = contentColor,
     ) {
         // KMK -->
-        if (mod69Art && containerColor == MaterialTheme.colorScheme.background) Mod69ArtBackground()
+        val art = if (mod69Art && containerColor == MaterialTheme.colorScheme.background) mod69ArtBackground() else null
         // KMK <--
         // KMK --> 69 mod U1 / U4: content blurs behind the bars
         val frosted = LocalMod69Frosted.current
@@ -198,6 +202,13 @@ fun Scaffold(
             contentWindowInsets = remainingWindowInsets/* KMK --> */.add(WindowInsets(bottom = LocalMod69FloatingBar.current))/* KMK <-- */,
             fab = floatingActionButton,
         )
+        // KMK --> 69 mod: above the title, where nothing else is
+        if (art != null) {
+            Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+                Mod69ArtName(art)
+            }
+        }
+        // KMK <--
     }
 }
 

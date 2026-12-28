@@ -10,6 +10,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -123,14 +125,17 @@ private fun BaseTachiyomiTheme(
             val outline by remember { Injekt.get<UiPreferences>().mod69OutlineStrength() }.collectAsState()
             val frosted = remember { Injekt.get<UiPreferences>().mod69Frosted().get() }
             val art = mod69ArtLook()
+            var tapped by remember { mutableStateOf<tachiyomi.presentation.core.components.Mod69ArtItem?>(null) }
             androidx.compose.runtime.CompositionLocalProvider(
                 tachiyomi.presentation.core.components.material.LocalMod69Frosted provides frosted,
                 tachiyomi.presentation.core.components.LocalMod69PureBlack provides (isDark && isAmoled),
                 tachiyomi.presentation.core.components.LocalMod69OutlineStrength provides outline,
                 tachiyomi.presentation.core.components.LocalMod69NewParts provides newParts,
                 tachiyomi.presentation.core.components.LocalMod69Art provides art,
+                tachiyomi.presentation.core.components.LocalMod69ArtTap provides { tapped = it },
             ) {
                 eu.kanade.presentation.util.Mod69Haptics(content)
+                tapped?.let { eu.kanade.presentation.more.settings.screen.Mod69ArtNameDialog(it) { tapped = null } }
             }
         },
         // KMK <--
@@ -149,9 +154,10 @@ private fun mod69ArtLook(): tachiyomi.presentation.core.components.Mod69ArtLook?
     val off by remember { prefs.mod69ArtHidden() }.collectAsState()
     val fade by remember { prefs.mod69ArtFade() }.collectAsState()
     val blur by remember { prefs.mod69ArtBlur() }.collectAsState()
+    val names by remember { prefs.mod69ArtNames() }.collectAsState()
     if (!isOn) return null
-    return remember(style, show, change, off, fade, blur) {
-        tachiyomi.presentation.core.components.Mod69ArtLook(style, show, change, off, fade, blur)
+    return remember(style, show, change, off, fade, blur, names) {
+        tachiyomi.presentation.core.components.Mod69ArtLook(style, show, change, off, fade, blur, names)
     }
 }
 

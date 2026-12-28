@@ -1425,6 +1425,9 @@
     <string name="mod69_art_group_p">Patterns</string>
     <string name="mod69_art_group_e">Empty screens, realistic</string>
     <string name="mod69_art_group_c">Empty screens, modern</string>
+    <string name="mod69_art_names">Show the name of the picture</string>
+    <string name="mod69_art_names_summary">Small, at the top of each screen. Tap it to never see that picture again</string>
+    <string name="mod69_art_never">Never show it again</string>
     <string name="mod69_art_all">All</string>
     <string name="mod69_art_none">None</string>
     <string name="mod69_art_none_left">Every picture of this style is switched off</string>

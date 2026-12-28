@@ -13,8 +13,13 @@ import android.util.LruCache
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -33,6 +39,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
@@ -89,6 +96,7 @@ private const val WALLPAPERS = "ILS"
  * @param off codes of the pictures that are never used
  * @param fade how much of the picture is lost in the background colour, in percent
  * @param blur in dp
+ * @param hasNames shows the name of each picture on the screen
  */
 data class Mod69ArtLook(
     val style: String,
@@ -97,10 +105,14 @@ data class Mod69ArtLook(
     val off: Set<String>,
     val fade: Int,
     val blur: Int,
+    val hasNames: Boolean = false,
 )
 
 /** Null = switched off. */
 val LocalMod69Art = staticCompositionLocalOf<Mod69ArtLook?> { null }
+
+/** What a tap on the name of a picture does. */
+val LocalMod69ArtTap = staticCompositionLocalOf<(Mod69ArtItem) -> Unit> { {} }
 
 object Mod69ArtFiles {
     private const val FOLDER = "mod69art"
@@ -208,18 +220,38 @@ object Mod69ArtFiles {
     }
 }
 
-/** The picture behind a screen, another one each time (as chosen in the settings). */
+/** The picture behind a screen, another one each time (as chosen in the settings). Returns the one it shows. */
 @Composable
-fun Mod69ArtBackground(modifier: Modifier = Modifier) {
-    val look = LocalMod69Art.current ?: return
+fun mod69ArtBackground(modifier: Modifier = Modifier): Mod69ArtItem? {
+    val look = LocalMod69Art.current ?: return null
     val context = LocalContext.current
     val usable = remember(look.style, look.show, look.off) { Mod69ArtFiles.backgrounds(context, look) }
     var code by rememberSaveable { mutableStateOf("") }
     val item = remember(usable, look.change) {
         val kept = usable.find { it.code == code }?.takeIf { look.change == "screen" }
         (kept ?: Mod69ArtFiles.pick(usable, look.change, "back")).also { code = it?.code.orEmpty() }
-    } ?: return
+    } ?: return null
     Mod69ArtPicture(item, modifier, fade = look.fade, blur = look.blur)
+    return item
+}
+
+/** The small name of a picture. Tapping it offers to never show that picture again. */
+@Composable
+fun Mod69ArtName(item: Mod69ArtItem, modifier: Modifier = Modifier) {
+    if (LocalMod69Art.current?.hasNames != true) return
+    val onTap = LocalMod69ArtTap.current
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        item.title,
+        style = MaterialTheme.typography.labelSmall,
+        color = scheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = modifier
+            .clip(CircleShape)
+            .background(scheme.background.copy(alpha = 0.7f))
+            .clickable { onTap(item) }
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+    )
 }
 
 /**

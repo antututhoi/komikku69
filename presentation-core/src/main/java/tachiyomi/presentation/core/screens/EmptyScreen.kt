@@ -38,6 +38,7 @@ import tachiyomi.presentation.core.components.ActionButton
 import tachiyomi.presentation.core.components.LocalMod69Art
 import tachiyomi.presentation.core.components.Mod69ArtFiles
 import tachiyomi.presentation.core.components.Mod69ArtItem
+import tachiyomi.presentation.core.components.Mod69ArtName
 import tachiyomi.presentation.core.components.Mod69ArtPicture
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -112,6 +113,7 @@ fun EmptyScreen(
                             )
                         },
                 )
+                Mod69ArtName(art)
             } else {
                 Box(
                     contentAlignment = Alignment.Center,

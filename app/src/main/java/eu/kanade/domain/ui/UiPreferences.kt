@@ -111,6 +111,9 @@ class UiPreferences(
     /** In dp. */
     fun mod69ArtBlur() = preferenceStore.getInt("mod69_art_blur", 0)
 
+    /** The name of the picture at the top of each screen. */
+    fun mod69ArtNames() = preferenceStore.getBoolean("mod69_art_names", true)
+
     /** Pure black: how strong the outlines are, in percent of the accent colour. */
     fun mod69OutlineStrength() = preferenceStore.getInt("mod69_outline_strength", 25)
 

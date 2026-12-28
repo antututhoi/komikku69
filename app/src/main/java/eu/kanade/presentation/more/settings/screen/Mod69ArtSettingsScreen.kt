@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +52,7 @@ import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.util.Screen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.MOD69_ART_BOTH
 import tachiyomi.presentation.core.components.MOD69_ART_MODERN
@@ -143,6 +145,11 @@ object Mod69ArtSettingsScreen : SearchableSettings {
                         title = stringResource(KMR.strings.mod69_art_blur),
                         valueString = if (blur == 0) stringResource(KMR.strings.mod69_art_blur_off) else "$blur",
                         onValueChanged = { prefs.mod69ArtBlur().set(it) },
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = prefs.mod69ArtNames(),
+                        title = stringResource(KMR.strings.mod69_art_names),
+                        subtitle = stringResource(KMR.strings.mod69_art_names_summary),
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(KMR.strings.mod69_art_choose),
@@ -281,16 +288,8 @@ class Mod69ArtPickScreen : Screen() {
         val preference = remember { Injekt.get<UiPreferences>().mod69ArtHidden() }
         val hidden by preference.collectAsState()
         val groups = remember {
-            val names = mapOf(
-                'S' to KMR.strings.mod69_art_group_s,
-                'L' to KMR.strings.mod69_art_group_l,
-                'I' to KMR.strings.mod69_art_group_i,
-                'P' to KMR.strings.mod69_art_group_p,
-                'C' to KMR.strings.mod69_art_group_c,
-                'E' to KMR.strings.mod69_art_group_e,
-            )
             val all = Mod69ArtFiles.all(context)
-            names.map { (kind, name) -> name to all.filter { it.kind == kind } }
+            "SLIPCE".map { kind -> mod69ArtGroup(kind) to all.filter { it.kind == kind } }
         }
         Scaffold(
             mod69Art = false,
@@ -363,7 +362,7 @@ class Mod69ArtPickScreen : Screen() {
                 }
             }
             Text(
-                item.title,
+                "${item.title} (${item.code})",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isOn) scheme.onSurface else scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -374,5 +373,47 @@ class Mod69ArtPickScreen : Screen() {
             )
         }
     }
+}
+
+/** Opened by a tap on the name of a picture, on any screen. */
+@Composable
+fun Mod69ArtNameDialog(item: Mod69ArtItem, onClose: () -> Unit) {
+    val prefs = remember { Injekt.get<UiPreferences>() }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(item.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(mod69ArtGroup(item.kind)) + " · " + item.code)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(width = 150.dp, height = if (item.isWallpaper) 240.dp else 150.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.background),
+                ) { Mod69ArtPicture(item, isSmall = true) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    prefs.mod69ArtHidden().set(prefs.mod69ArtHidden().get() + item.code)
+                    onClose()
+                },
+            ) { Text(stringResource(KMR.strings.mod69_art_never)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onClose) { Text(stringResource(MR.strings.action_close)) }
+        },
+    )
+}
+
+private fun mod69ArtGroup(kind: Char): StringResource = when (kind) {
+    'S' -> KMR.strings.mod69_art_group_s
+    'L' -> KMR.strings.mod69_art_group_l
+    'I' -> KMR.strings.mod69_art_group_i
+    'P' -> KMR.strings.mod69_art_group_p
+    'C' -> KMR.strings.mod69_art_group_c
+    else -> KMR.strings.mod69_art_group_e
 }
 // KMK <--
