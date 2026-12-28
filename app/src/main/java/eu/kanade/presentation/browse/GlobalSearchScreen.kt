@@ -3,9 +3,9 @@ package eu.kanade.presentation.browse
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -110,6 +110,7 @@ fun GlobalSearchScreen(
             // KMK -->
             selection = bulkFavoriteState.selection,
             mod69Query = state.searchQuery,
+            mod69SearchId = state.searchId,
             // KMK <--
         )
     }
@@ -127,23 +128,25 @@ internal fun GlobalSearchContent(
     // KMK -->
     selection: List<Manga>,
     mod69Query: String? = null,
+    mod69SearchId: Int = 0,
     // KMK <--
 ) {
     // KMK --> 69 mod FRK-06
     val mod69Chapters by remember { Injekt.get<SourcePreferences>().mod69SearchChapters() }.collectAsPrefState()
     val mod69Known by Mod69SearchChapters.known.collectAsState()
-    LaunchedEffect(mod69Query) { Mod69SearchChapters.clear() }
+    // The text that was searched for, not what is being typed now
+    val searched = remember(mod69SearchId) { mod69Query }
     if (mod69Chapters == "sort") {
         // The best result of every source is needed for the order, also of those below the screen
-        val best = remember(items, mod69Query) {
-            items.values.mapNotNull { Mod69SearchChapters.best(it, mod69Query) }
+        val best = remember(items, searched) {
+            items.values.mapNotNull { Mod69SearchChapters.best(it, searched) }
         }
         best.forEach { manga ->
             key(manga.id) { LaunchedEffect(manga.id) { Mod69SearchChapters.load(manga) } }
         }
     }
     val mod69Items = if (mod69Chapters == "sort") {
-        remember(items, mod69Query, mod69Known) { Mod69SearchChapters.sort(items, mod69Query, mod69Known) }
+        remember(items, searched, mod69Known) { Mod69SearchChapters.sort(items, searched, mod69Known) }
     } else {
         remember(items) { items.toList() }
     }

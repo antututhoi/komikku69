@@ -83,7 +83,7 @@ fun GlobalSearchCardRow(
 @Composable
 private fun Mod69ChapterCount(manga: Manga) {
     val known by Mod69SearchChapters.known.collectAsState()
-    LaunchedEffect(manga.id, known.isEmpty()) { Mod69SearchChapters.load(manga) }
+    LaunchedEffect(manga.id) { Mod69SearchChapters.load(manga) }
     val info = known[manga.id]
     Text(
         text = when {

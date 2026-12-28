@@ -25,26 +25,23 @@ import kotlin.time.Duration.Companion.seconds
 object Mod69SearchChapters {
 
     /** [count] is -1 when the source could not tell. */
-    data class Info(val count: Int, val newest: Double?)
+    data class Info(val count: Int, val newest: Double?, val at: Long = System.currentTimeMillis()) {
+        val isOld get() = System.currentTimeMillis() - at > KEEP_MILLIS
+    }
 
     private val requests = Semaphore(4)
     private val state = MutableStateFlow<Map<Long, Info>>(emptyMap())
 
-    /** By entry id, kept until the app is closed or a new check is asked for. */
+    /** By entry id. */
     val known = state.asStateFlow()
 
     suspend fun load(manga: Manga) {
-        if (manga.id in state.value) return
+        if (state.value[manga.id]?.isOld == false) return
         requests.withPermit {
-            if (manga.id in state.value) return
+            if (state.value[manga.id]?.isOld == false) return
             val info = withContext(Dispatchers.IO) { ask(manga) }
             state.update { it + (manga.id to info) }
         }
-    }
-
-    /** Forgets answers of an older search, so new chapters are seen and the list stays small. */
-    fun clear() {
-        state.value = emptyMap()
     }
 
     private suspend fun ask(manga: Manga): Info = try {
@@ -66,7 +63,8 @@ object Mod69SearchChapters {
         UNKNOWN
     }
 
-    private val UNKNOWN = Info(-1, null)
+    private val UNKNOWN get() = Info(-1, null)
+    private const val KEEP_MILLIS = 15 * 60_000L
 
     /** The result that is most likely the one searched for. */
     fun best(result: SearchItemResult?, query: String?): Manga? {

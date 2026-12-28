@@ -93,6 +93,7 @@ fun MigrateSearchScreen(
             // KMK -->
             selection = bulkFavoriteState.selection,
             mod69Query = state.searchQuery,
+            mod69SearchId = state.searchId,
             // KMK <--
         )
     }
