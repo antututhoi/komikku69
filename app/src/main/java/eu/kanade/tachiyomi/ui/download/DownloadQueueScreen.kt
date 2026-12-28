@@ -146,7 +146,7 @@ object DownloadQueueScreen : Screen() {
                                         onClick = { sortExpanded = true },
                                     ),
                                     // KMK -->
-                                    if (downloadList.any { open[it.manga.id] == true }) {
+                                    if (downloadList.any { open[it.manga.id] ?: (downloadList.size == 1) }) {
                                         AppBar.Action(
                                             title = stringResource(KMR.strings.mod69_queue_fold_all),
                                             icon = Icons.Outlined.UnfoldLess,
@@ -178,7 +178,7 @@ object DownloadQueueScreen : Screen() {
                         Mod69QueueToolbar(
                             isRunning = isRunning,
                             isExpanded = fabExpanded,
-                            isAnyOpen = downloadList.any { open[it.manga.id] == true },
+                            isAnyOpen = downloadList.any { open[it.manga.id] ?: (downloadList.size == 1) },
                             onFold = { isOpen -> downloadList.forEach { open[it.manga.id] = isOpen } },
                             count = downloadCount,
                             screenModel = screenModel,
@@ -265,6 +265,8 @@ private fun Mod69QueueToolbar(
         floatingActionButton = {
             FloatingToolbarDefaults.VibrantFloatingActionButton(
                 onClick = { if (isRunning) screenModel.pauseDownloads() else screenModel.startDownloads() },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(
                     if (isRunning) Icons.Outlined.Pause else Icons.Filled.PlayArrow,
