@@ -1496,7 +1496,7 @@
     <string name="mod69_chapter_show_all">Show all</string>
     <string name="mod69_space">69- Space used by downloads</string>
     <string name="mod69_space_summary">Biggest entries and categories first, with delete and make smaller</string>
-    <string name="mod69_space_all">%1$d entries</string>
+    <string name="mod69_space_all">Entries: %1$d</string>
     <string name="mod69_space_busy">Measuring: %1$d of %2$d entries</string>
     <string name="mod69_space_empty">No downloads yet</string>
     <string name="mod69_space_entries">Entries</string>

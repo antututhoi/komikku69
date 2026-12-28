@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.chapter.Mod69ChapterEdits
 import eu.kanade.domain.chapter.mod69Name
@@ -65,7 +67,9 @@ fun Mod69ChapterEditMenu(entryId: Long, chapters: List<Chapter>, onClose: () -> 
     }
 
     if (renaming && single != null) {
-        var name by remember { mutableStateOf(single.mod69Name) }
+        var name by remember {
+            mutableStateOf(TextFieldValue(single.mod69Name, TextRange(single.mod69Name.length)))
+        }
         fun save(new: String) {
             launchIO { Mod69ChapterEdits.rename(entryId, single, new) }
             onClose()
@@ -82,7 +86,7 @@ fun Mod69ChapterEditMenu(entryId: Long, chapters: List<Chapter>, onClose: () -> 
                 )
             },
             confirmButton = {
-                TextButton(onClick = { save(name) }) { Text(stringResource(MR.strings.action_ok)) }
+                TextButton(onClick = { save(name.text) }) { Text(stringResource(MR.strings.action_ok)) }
             },
             dismissButton = {
                 if (Mod69ChapterEdits.hasName(single)) {
