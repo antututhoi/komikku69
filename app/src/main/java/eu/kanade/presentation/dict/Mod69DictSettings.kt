@@ -28,7 +28,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,6 +52,7 @@ import eu.kanade.tachiyomi.data.mod69.dict.Mod69Dictionary
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Progress
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -97,9 +97,9 @@ fun Mod69DictionaryProgress(modifier: Modifier = Modifier) {
             Text(now.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val part = now.part
             if (part == null) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Mod69Progress(modifier = Modifier.fillMaxWidth())
             } else {
-                LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth())
+                Mod69Progress(progress = { part }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

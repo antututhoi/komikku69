@@ -119,6 +119,7 @@ private fun BaseTachiyomiTheme(
         // KMK <--
         // KMK --> 69 mod U1: frosted glass bars
         content = {
+            val newParts by remember { Injekt.get<UiPreferences>().mod69NewParts() }.collectAsState()
             val outline by remember { Injekt.get<UiPreferences>().mod69OutlineStrength() }.collectAsState()
             val frosted = remember { Injekt.get<UiPreferences>().mod69Frosted().get() }
             val art = mod69ArtLook()
@@ -126,6 +127,7 @@ private fun BaseTachiyomiTheme(
                 tachiyomi.presentation.core.components.material.LocalMod69Frosted provides frosted,
                 tachiyomi.presentation.core.components.LocalMod69PureBlack provides (isDark && isAmoled),
                 tachiyomi.presentation.core.components.LocalMod69OutlineStrength provides outline,
+                tachiyomi.presentation.core.components.LocalMod69NewParts provides newParts,
                 tachiyomi.presentation.core.components.LocalMod69Art provides art,
             ) {
                 eu.kanade.presentation.util.Mod69Haptics(content)

@@ -76,6 +76,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Loading
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -371,7 +372,7 @@ fun Mod69OnlineNovelsGrid(query: String, modifier: Modifier = Modifier) {
     val sources by remember { Injekt.get<JsPluginManager>().jsSources }.collectAsState()
     val sourceIds = sources.map { it.id }.toSet()
     val all = library ?: run {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
         return
     }
     val novels = all
@@ -422,7 +423,7 @@ fun Mod69OnlineNovelUpdates(modifier: Modifier = Modifier) {
     }.collectAsState(initial = null)
     val list = updates?.filter { eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.isNovel(it.sourceId) }
     when {
-        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
         list.isEmpty() -> Mod69Empty(Icons.Rounded.NewReleases, stringResource(KMR.strings.mod69_novels_updates_empty), modifier)
         else -> LazyColumn(modifier, contentPadding = Mod69Look.listPadding) {
             list.groupBy { day(it.dateFetch) }.forEach { (day, group) ->
@@ -466,7 +467,7 @@ fun Mod69OnlineNovelHistory(modifier: Modifier = Modifier) {
     }.collectAsState(initial = null)
     val list = history?.filter { eu.kanade.tachiyomi.jsplugin.Mod69NovelSources.isNovel(it.coverData.sourceId) }
     when {
-        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        list == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
         list.isEmpty() -> Mod69Empty(Icons.Rounded.History, stringResource(KMR.strings.mod69_history_empty_novels), modifier)
         else -> LazyColumn(modifier, contentPadding = Mod69Look.listPadding) {
             list.groupBy { h -> h.readAt?.let { day(it.time) }.orEmpty() }.forEach { (day, group) ->

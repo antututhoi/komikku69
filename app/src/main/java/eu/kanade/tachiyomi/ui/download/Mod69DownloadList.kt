@@ -62,6 +62,8 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.LocalMod69NewParts
+import tachiyomi.presentation.core.components.Mod69Progress
 import tachiyomi.presentation.core.components.mod69Fill
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -272,6 +274,7 @@ private fun EntryRow(
                     progress = (done + currentProgress / 100f) / total,
                     color = MaterialTheme.colorScheme.primary,
                     height = 4,
+                    isMoving = current != null,
                 )
             }
         }
@@ -376,7 +379,7 @@ private fun ChapterRow(
                 )
                 // waiting chapters show no bar, unless a part is already there
                 if (isActive || (progress > 0 && !isFailed)) {
-                    Bar(progress / 100f, accent, height = 8)
+                    Bar(progress / 100f, accent, height = 8, isMoving = isActive)
                 }
             }
             when {
@@ -414,7 +417,18 @@ private fun progressOf(download: Download): Int {
 }
 
 @Composable
-private fun Bar(progress: Float, color: Color, height: Int) {
+private fun Bar(progress: Float, color: Color, height: Int, isMoving: Boolean) {
+    // KMK --> 69 mod FRK-10
+    if (LocalMod69NewParts.current) {
+        Mod69Progress(
+            progress = { progress },
+            color = color,
+            isMoving = isMoving,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+        return
+    }
+    // KMK <--
     LinearProgressIndicator(
         progress = { progress.coerceIn(0f, 1f) },
         color = color,

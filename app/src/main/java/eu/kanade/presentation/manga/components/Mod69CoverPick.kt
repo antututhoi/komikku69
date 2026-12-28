@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Progress
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
 
@@ -44,7 +44,7 @@ fun Mod69CoverPickDialog(
                         stringResource(KMR.strings.mod69_find_covers_progress, searchedSources, totalSources, covers.size),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    LinearProgressIndicator(
+                    Mod69Progress(
                         progress = { if (totalSources > 0) searchedSources / totalSources.toFloat() else 0f },
                         modifier = Modifier.fillMaxWidth(),
                     )

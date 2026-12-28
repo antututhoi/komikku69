@@ -114,6 +114,9 @@ class UiPreferences(
     /** Pure black: how strong the outlines are, in percent of the accent colour. */
     fun mod69OutlineStrength() = preferenceStore.getInt("mod69_outline_strength", 25)
 
+    /** FRK-10: wavy bars, loading shapes and the floating tool bar of the newest Android design. */
+    fun mod69NewParts() = preferenceStore.getBoolean("mod69_new_parts", true)
+
     /** CMP-UI-6: a tap on a title in the library opens the reader. */
     fun mod69TitleReads() = preferenceStore.getBoolean("mod69_title_reads", false)
 

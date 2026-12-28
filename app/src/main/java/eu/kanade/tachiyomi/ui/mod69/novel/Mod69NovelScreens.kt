@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +68,7 @@ import eu.kanade.tachiyomi.ui.mod69.mod69Paper
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Loading
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -172,7 +172,7 @@ internal fun Mod69NovelBookList(contentPadding: PaddingValues, modifier: Modifie
             action = stringResource(KMR.strings.mod69_novels_pick),
             onAction = pick,
         )
-        all == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        all == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
         // after a restore or a new install Android forgets the folder permission: offer to pick it again
         all.isEmpty() -> Mod69Empty(
             Icons.Rounded.Folder,
@@ -393,7 +393,7 @@ class Mod69NovelReaderScreen(private val uri: String, private val name: String) 
             Box(Modifier.fillMaxSize().background(bg)) {
                 when {
                     error != null -> Text(error!!, color = fg, modifier = Modifier.padding(padding).padding(16.dp))
-                    b == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    b == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
                     else -> LazyColumn(
                         state = listState,
                         contentPadding = PaddingValues(

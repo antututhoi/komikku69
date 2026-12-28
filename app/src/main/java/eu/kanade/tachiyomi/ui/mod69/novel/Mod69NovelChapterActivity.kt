@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -89,6 +88,7 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Loading
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
@@ -411,7 +411,7 @@ private fun Mod69WebChapterReader(mangaId: Long, startChapterId: Long?, onClose:
                         }
                     }
                 }
-                list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
                 else -> LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(

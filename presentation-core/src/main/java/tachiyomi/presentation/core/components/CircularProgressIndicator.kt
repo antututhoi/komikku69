@@ -41,6 +41,12 @@ fun CombinedCircularProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
+    // KMK --> 69 mod FRK-10
+    if (LocalMod69NewParts.current) {
+        Mod69PageLoading(progress, modifier)
+        return
+    }
+    // KMK <--
     AnimatedContent(
         targetState = progress() == 0f,
         transitionSpec = { fadeIn() togetherWith fadeOut() },

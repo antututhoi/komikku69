@@ -1504,4 +1504,11 @@
     <string name="mod69_space_smaller_started">Started. The notification shows how far it is</string>
     <string name="mod69_space_delete">Delete all downloads</string>
     <string name="mod69_space_delete_ask">Delete %1$d downloaded chapters of %2$s (%3$s)? The entry stays in your library. This can\'t be undone.</string>
+    <string name="mod69_new_parts">69- Newest Android parts</string>
+    <string name="mod69_new_parts_summary">Wavy progress bars, loading shapes, a read button with a menu and a floating tool bar for downloads</string>
+    <string name="mod69_bar_more">Start from another chapter</string>
+    <string name="mod69_bar_first">First chapter</string>
+    <string name="mod69_bar_last_read">Last chapter you read</string>
+    <string name="mod69_bar_newest">Newest chapter</string>
+    <string name="mod69_queue_clear_ask">Take all %1$d waiting chapters off the list? What is already downloaded stays.</string>
 </resources>

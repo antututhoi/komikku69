@@ -92,6 +92,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Loading
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -154,7 +155,7 @@ class Mod69AnimeHomeScreen : Screen() {
                     icon = { if (it == 0) Icons.Rounded.Favorite else Icons.Rounded.Extension },
                 )
                 if (loading) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
                     return@Column
                 }
                 if (tab == 0) {
@@ -307,7 +308,7 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
                 }
                 val problem = error
                 when {
-                    items.isEmpty() && loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    items.isEmpty() && loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Mod69Loading() }
                     items.isEmpty() && problem != null -> Mod69Empty(
                         Icons.Rounded.CloudOff,
                         problem,
@@ -331,7 +332,7 @@ class Mod69AnimeBrowseScreen(private val sourceId: Long) : Screen() {
                             item(span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
                                     when {
-                                        loading -> CircularProgressIndicator()
+                                        loading -> Mod69Loading()
                                         problem != null -> FilledTonalButton(onClick = { attempt++ }) { Text(stringResource(MR.strings.action_retry)) }
                                         else -> FilledTonalButton(onClick = { page++ }) { Text(stringResource(KMR.strings.mod69_anime_more)) }
                                     }
@@ -532,7 +533,7 @@ class Mod69AnimeDetailsScreen private constructor(
                 }
                 error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) } }
                 if (list == null) {
-                    item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+                    item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Mod69Loading() } }
                 } else if (list.isNotEmpty()) {
                     item { Mod69Heading(stringResource(KMR.strings.mod69_anime_episodes)) }
                 }

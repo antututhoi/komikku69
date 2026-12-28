@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.LocalMod69NewParts
 
 /**
  * @param refreshing Whether the layout is currently refreshing
@@ -40,6 +41,18 @@ fun PullRefresh(
     ) {
         content()
 
+        // KMK --> 69 mod FRK-10
+        if (LocalMod69NewParts.current) {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = state,
+                isRefreshing = refreshing,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(indicatorPadding),
+            )
+            return@Box
+        }
+        // KMK <--
         PullToRefreshDefaults.Indicator(
             modifier = Modifier
                 .align(Alignment.TopCenter)

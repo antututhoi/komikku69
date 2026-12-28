@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.window.DialogProperties
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.Mod69Progress
 
 data class RecommendationSearchProgressProperties(
     val title: String,
@@ -109,7 +109,7 @@ fun RecommendationSearchProgressDialog(
                 ) {
                     Text(text = dialog.text)
                     if (status is SearchStatus.Processing) {
-                        LinearProgressIndicator(
+                        Mod69Progress(
                             progress = { status.current.toFloat() / status.total },
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                         )

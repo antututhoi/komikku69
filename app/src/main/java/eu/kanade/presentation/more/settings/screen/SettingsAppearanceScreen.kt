@@ -255,6 +255,13 @@ object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
+                // KMK --> 69 mod FRK-10
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mod69NewParts(),
+                    title = stringResource(KMR.strings.mod69_new_parts),
+                    subtitle = stringResource(KMR.strings.mod69_new_parts_summary),
+                ),
+                // KMK <--
                 // KMK --> 69 mod: the frames of this screen show it at once
                 *listOfNotNull(
                     if (amoled && themeMode != ThemeMode.LIGHT) {

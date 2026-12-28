@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +33,7 @@ import eu.kanade.presentation.util.Screen
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.Mod69Progress
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -119,7 +119,7 @@ class BatchAddScreen : Screen() {
                                     if (state.progressTotal > 0 && !progress.isNaN()) {
                                         val realProgress = progress / state.progressTotal
                                         if (!realProgress.isNaN()) {
-                                            LinearProgressIndicator(
+                                            Mod69Progress(
                                                 progress = { realProgress },
                                                 modifier = Modifier
                                                     .padding(top = 2.dp)

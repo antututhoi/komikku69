@@ -37,7 +37,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -83,6 +82,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.Mod69Progress
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
 import uy.kohesive.injekt.Injekt
@@ -400,13 +400,12 @@ fun Mod69KaisokuHeader(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                LinearProgressIndicator(
+                Mod69Progress(
                     progress = { read.toFloat() / total },
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 10.dp)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
+                        .padding(horizontal = 10.dp),
+                    isMoving = false,
                 )
                 Text("$read / $total", style = MaterialTheme.typography.labelMedium)
             }
@@ -649,7 +648,7 @@ fun Mod69PagesTab(
                         }
                         val list = pages
                         when {
-                            list == null -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            list == null -> Mod69Progress(modifier = Modifier.fillMaxWidth())
                             list.isEmpty() -> Text(
                                 stringResource(KMR.strings.mod69_pages_none),
                                 style = MaterialTheme.typography.bodySmall,
