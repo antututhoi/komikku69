@@ -485,9 +485,6 @@ object Mod69Lan {
         if (!isSameGroup) devices.set(emptyList())
         keyText.set(Base64.getEncoder().encodeToString(code.key))
         learn(context, answer.first.head, answer.second)
-        syncPreferences.setSyncTriggerOptions(
-            syncPreferences.getSyncTriggerOptions().copy(syncOnAppStart = true, syncOnAppResume = true),
-        )
         return answer.first.head.me
     }
 
@@ -524,6 +521,12 @@ object Mod69Lan {
             )
         }
         head.others.filter { it.id != ownId && it.id !in known }.forEach { known[it.id] = it.copy(synced = 0) }
+        if (known.isNotEmpty() && devices.get().isEmpty()) {
+            // The first device of the group, on both sides of the pairing
+            syncPreferences.setSyncTriggerOptions(
+                syncPreferences.getSyncTriggerOptions().copy(syncOnAppStart = true, syncOnAppResume = true),
+            )
+        }
         if (known.values.toList() != devices.get()) devices.set(known.values.toList())
     }
 

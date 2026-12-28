@@ -199,7 +199,7 @@ fun Scaffold(
                 }
             },
             content = { padding ->
-                CompositionLocalProvider(LocalMod69FloatingBar provides 0.dp, LocalMod69Covering provides covering) {
+                CompositionLocalProvider(LocalMod69FloatingBar provides 0.dp, LocalMod69Covering provides if (art != null) covering else behind) {
                     if (frosted > 0) {
                         Box(Modifier.hazeSource(state = hazeState)) { content(padding) }
                     } else {

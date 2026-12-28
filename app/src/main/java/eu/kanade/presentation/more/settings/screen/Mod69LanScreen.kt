@@ -102,6 +102,7 @@ class Mod69LanScreen : Screen() {
             resumed++
             onPauseOrDispose {}
         }
+        LaunchedEffect(devices.size) { triggers = syncPreferences.getSyncTriggerOptions() }
         // Again when a device is added, but not when one only gets a new address or time
         LaunchedEffect(resumed, devices.map { it.id }) {
             online = null
@@ -121,7 +122,6 @@ class Mod69LanScreen : Screen() {
                     context.toast(KMR.strings.mod69_lan_unreachable)
                 } else {
                     isShown = false
-                    triggers = syncPreferences.getSyncTriggerOptions()
                     pairedWith = device.name
                 }
             }

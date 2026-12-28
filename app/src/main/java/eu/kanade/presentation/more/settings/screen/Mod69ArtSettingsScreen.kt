@@ -383,7 +383,7 @@ fun Mod69ArtNameDialog(item: Mod69ArtItem, onClose: () -> Unit) {
         onDismissRequest = onClose,
         title = { Text(item.title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(mod69ArtGroup(item.kind)) + " · " + item.code)
                 Box(
                     modifier = Modifier
