@@ -1,0 +1,21 @@
+# name | GitHub repo ("self" = 69-Komikku latest build) | type (mihon / kotatsu)
+69-Komikku | self | mihon
+Mihon | mihonapp/mihon | mihon
+TachiyomiSY | jobobby04/TachiyomiSYPreview | mihon
+J2K | Jays2Kings/tachiyomiJ2K | mihon
+Tsundoku | tsundoku-otaku/tsundoku | mihon
+Chimahon | Chimahon/chimahon | mihon
+Kaisoku | glitch-228/Kaisoku | kotatsu
+Kototoro | Kototoro-app/Kototoro | kotatsu
+DropSauce | HuzaifaKhalid1311/DropSauce | kotatsu
+Futon | AppFuton/Futon | kotatsu
+Komikku | komikku-app/komikku | mihon
+TachiyomiAZ | az4521/TachiyomiAZ | mihon
+Yokai | null2264/yokai-nightly | mihon
+69-LoliSnatcher | artifact:antututhoi/LoliSnatcher_Droid69#x86_64 | other
+69-Media Helper | artifact:antututhoi/69-media-helper#x86_64 | other
+69-RSAF | artifact:antututhoi/RSAF69#x86_64 | other
+69-Next Player | artifact:antututhoi/nextplayer69 | other
+69-Material Files | artifact:antututhoi/MaterialFiles69 | other
+69-Continuum | artifact:antututhoi/continuum69 | other
+69-YTDLnis | artifact:antututhoi/ytdlnis69 | other
