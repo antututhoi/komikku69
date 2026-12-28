@@ -143,6 +143,7 @@ abstract class SearchScreenModel(
     fun shouldPinnedSourcesHidden() {
         if (!hasPinnedSources()) {
             preferences.globalSearchPinnedState.set(SourceFilter.All)
+            mutableState.update { it.copy(sourceFilter = SourceFilter.All) }
         }
     }
     // KMK <--

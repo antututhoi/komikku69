@@ -1449,7 +1449,7 @@
     <string name="mod69_hz_auto">Automatic</string>
     <string name="mod69_hz_highest">Highest</string>
     <string name="mod69_hz_summary">Fewer pictures per second can save battery and heat. Your screen can do: %1$s Hz. A lower choice works on Android 15 and newer, as far as the phone allows it.</string>
-    <string name="mod69_category_modes">69- Reading mode for each category</string>
+    <string name="mod69_category_modes">69- Mode for each category</string>
     <string name="mod69_category_modes_summary">For example \"Webtoon\" always as a long strip</string>
     <string name="mod69_category_modes_help">Used for entries without a reading mode of their own. When an entry is in more than one category, the first one in your category order counts.</string>
     <string name="mod69_category_modes_none">Not set</string>

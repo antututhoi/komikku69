@@ -9,6 +9,10 @@ class GlobalSearchScreenModel(
 
     init {
         extensionFilter = initialExtensionFilter
+        // KMK -->
+        // Before the search: with "Pinned" chosen and nothing pinned, the first search found nothing at all
+        shouldPinnedSourcesHidden()
+        // KMK <--
         if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
             if (extensionFilter != null) {
                 // we're going to use custom extension filter instead
@@ -16,10 +20,6 @@ class GlobalSearchScreenModel(
             }
             search()
         }
-
-        // KMK -->
-        shouldPinnedSourcesHidden()
-        // KMK <--
     }
 
     override fun getEnabledSources(): List<Source> {
