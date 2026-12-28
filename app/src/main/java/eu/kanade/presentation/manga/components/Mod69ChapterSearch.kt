@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.mod69.Mod69SearchField
 import tachiyomi.i18n.kmk.KMR
@@ -39,7 +40,7 @@ object Mod69ChapterSearch {
         if (q.isEmpty()) return chapters
         return chapters.filter {
             it is ChapterList.Item && (
-                it.chapter.name.lowercase().contains(q) ||
+                it.chapter.mod69Name.lowercase().contains(q) ||
                     it.chapter.chapterNumber.toString().removeSuffix(".0") == q ||
                     it.chapter.scanlator.orEmpty().lowercase().contains(q)
                 )

@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import tachiyomi.domain.chapter.model.Chapter
@@ -145,7 +146,7 @@ fun Mod69ReadBar(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = mod69WithoutTitle(shown.name, manga.title),
+                                text = mod69WithoutTitle(shown.mod69Name, manga.title),
                                 style = MaterialTheme.typography.labelMedium.copy(lineHeight = 14.sp),
                                 color = scheme.onPrimary.copy(alpha = 0.85f),
                                 maxLines = 2,

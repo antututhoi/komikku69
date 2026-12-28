@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaChapterListItem
@@ -99,7 +100,7 @@ fun ChapterListDialog(
                     else -> Download.State.NOT_DOWNLOADED
                 }
                 MangaChapterListItem(
-                    title = chapterItem.chapter.name,
+                    title = /* KMK --> */ chapterItem.chapter.mod69Name, /* KMK <-- */
                     date = chapterItem.chapter.dateUpload
                         .takeIf { it > 0L }
                         ?.let {

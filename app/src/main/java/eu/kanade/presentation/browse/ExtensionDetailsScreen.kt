@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.extension.interactor.ExtensionSourceItem
 import eu.kanade.presentation.browse.components.ExtensionIcon
+import eu.kanade.presentation.browse.components.Mod69OldVersions
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.WarningBanner
@@ -216,6 +217,10 @@ private fun ExtensionDetails(
                 onExtIncognitoChange = onClickIncognito,
             )
         }
+
+        // KMK --> 69 mod FRK-33
+        item(key = "mod69-old-versions") { Mod69OldVersions(extension) }
+        // KMK <--
 
         items(
             items = sources,

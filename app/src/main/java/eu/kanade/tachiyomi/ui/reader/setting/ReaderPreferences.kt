@@ -353,6 +353,9 @@ class ReaderPreferences(
     /** S5: pages hidden for good, as "chapterId:pageIndex". */
     fun mod69HiddenPages() = preferenceStore.getStringSet("mod69_hidden_pages", emptySet())
 
+    /** FRK-03: pictures hidden in all chapters, see Mod69SamePicture. */
+    fun mod69HiddenPictures() = preferenceStore.getString("mod69_hidden_pictures", "[]")
+
     // Perfect Viewer P3: keys ("24=next;25=prev"), extra bottom buttons ("grey,crop"), touch
     fun mod69Keys() = preferenceStore.getString("mod69_keys", "")
 

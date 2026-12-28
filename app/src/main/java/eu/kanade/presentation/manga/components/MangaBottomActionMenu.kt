@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RemoveDone
 import androidx.compose.material.icons.outlined.SwapCalls
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +85,7 @@ fun MangaBottomActionMenu(
     onDeleteClicked: (() -> Unit)? = null,
     // KMK --> 69 mod
     onMod69RedownloadClicked: ((ChapterDownloadAction) -> Unit)? = null,
+    mod69More: (@Composable (close: () -> Unit) -> Unit)? = null,
     // KMK <--
 ) {
     AnimatedVisibility(
@@ -103,7 +105,7 @@ fun MangaBottomActionMenu(
             // KMK <--
         ) {
             val haptic = LocalHapticFeedback.current
-            val confirm = remember { mutableStateListOf(false, false, false, false, false, false, false, /* KMK */ false) }
+            val confirm = remember { mutableStateListOf(false, false, false, false, false, false, false, /* KMK */ false, false) }
             var resetJob by remember { mutableStateOf<Job?>(null) }
             val onLongClickItem: (Int) -> Unit = { toConfirmIndex ->
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -209,6 +211,19 @@ fun MangaBottomActionMenu(
                                 )
                             }
                         }
+                    }
+                }
+                // 69 mod FRK-19: rename and hide
+                if (mod69More != null) {
+                    var mod69MoreOpen by remember { mutableStateOf(false) }
+                    Button(
+                        title = stringResource(KMR.strings.mod69_chapter_more),
+                        icon = Icons.Outlined.VisibilityOff,
+                        toConfirm = confirm[8],
+                        onLongClick = { onLongClickItem(8) },
+                        onClick = { mod69MoreOpen = true },
+                    ) {
+                        if (mod69MoreOpen) mod69More { mod69MoreOpen = false }
                     }
                 }
                 // KMK <--

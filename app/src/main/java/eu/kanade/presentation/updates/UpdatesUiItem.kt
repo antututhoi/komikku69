@@ -407,7 +407,7 @@ private fun UpdatesUiItem(
                         Spacer(modifier = Modifier.width(2.dp))
                     }
                     Text(
-                        text = update.chapterName,
+                        text = /* KMK --> */ eu.kanade.domain.chapter.Mod69ChapterEdits.name(update.mangaId, update.chapterUrl, update.chapterName), /* KMK <-- */
                         maxLines = 1,
                         style = MaterialTheme.typography.bodySmall,
                         color = LocalContentColor.current.copy(alpha = textAlpha),

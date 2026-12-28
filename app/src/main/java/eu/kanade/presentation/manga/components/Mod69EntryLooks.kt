@@ -70,6 +70,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.hippo.unifile.UniFile
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.presentation.reader.Mod69PageBookmarks
 import eu.kanade.tachiyomi.data.download.DownloadProvider
@@ -203,7 +204,7 @@ internal fun mod69ShortChapterName(chapter: Chapter): String =
     if (chapter.chapterNumber >= 0) {
         "Ch. " + chapter.chapterNumber.toString().removeSuffix(".0")
     } else {
-        chapter.name
+        chapter.mod69Name
     }
 
 private val adultTags = setOf("hentai", "adult", "mature", "smut", "18+", "pornographic", "erotica", "sexual violence")
@@ -630,7 +631,7 @@ fun Mod69PagesTab(
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = chapter.name,
+                            text = chapter.mod69Name,
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

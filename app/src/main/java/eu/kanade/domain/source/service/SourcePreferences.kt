@@ -89,6 +89,9 @@ class SourcePreferences(
     )
 
     // KMK -->
+    /** 69 mod FRK-33: "package:version code" that was left for an older one, automatic updates skip it. */
+    fun mod69HeldExtensions() = preferenceStore.getStringSet("mod69_held_extensions", emptySet())
+
     /** 69 mod FRK-06: chapter counts in the search over all sources: "off", "show" or "sort" (most chapters first). */
     fun mod69SearchChapters() = preferenceStore.getString(Preference.appStateKey("mod69_search_chapters"), "off")
     // KMK <--

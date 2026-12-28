@@ -81,6 +81,7 @@ class LibraryPreferences(
     fun mod69PinnedEntries() = preferenceStore.getStringSet("mod69_pinned_entries", emptySet())
 
     fun mod69MarkedForUpdate() = preferenceStore.getStringSet("mod69_marked_for_update", emptySet())
+    fun mod69ChapterEdits() = preferenceStore.getString("mod69_chapter_edits", "[]")
     fun mod69GridSpacing() = preferenceStore.getInt("mod69_grid_spacing", 4)
     fun mod69ChapterGridColumns() = preferenceStore.getInt("mod69_chapter_grid_columns", 0)
     fun mod69DedupeChapters() = preferenceStore.getBoolean("mod69_dedupe_chapters", false)

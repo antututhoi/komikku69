@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.chapter.Mod69ChapterEdits
 import eu.kanade.domain.chapter.model.toDbChapter
 import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.domain.manga.interactor.SetMangaViewerFlags
@@ -295,6 +296,11 @@ class ReaderViewModel @JvmOverloads constructor(
                 getChaptersByMangaId.await(manga.id, applyFilter = true) to null
             }
         }
+            // KMK --> 69 mod FRK-19: hidden chapters are skipped
+            .let { (list, map) ->
+                list.filterNot { it.id != chapterId && Mod69ChapterEdits.isHidden(it.mangaId, it.url) } to map
+            }
+        // KMK <--
         fun isChapterDownloaded(chapter: Chapter): Boolean {
             val chapterManga = mangaMap?.get(chapter.mangaId) ?: manga
             return downloadManager.isChapterDownloaded(

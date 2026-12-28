@@ -292,7 +292,7 @@ private fun Card(
                             0 -> stringResource(KMR.strings.mod69_updates_all_read)
                             1 -> stringResource(KMR.strings.mod69_updates_new_one)
                             else -> stringResource(KMR.strings.mod69_updates_new, unread)
-                        } + " · " + next.update.chapterName,
+                        } + " · " + eu.kanade.domain.chapter.Mod69ChapterEdits.name(next.update.mangaId, next.update.chapterUrl, next.update.chapterName),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

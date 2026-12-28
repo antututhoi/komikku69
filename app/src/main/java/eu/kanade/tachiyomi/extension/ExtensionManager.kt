@@ -328,10 +328,16 @@ class ExtensionManager(
     }
 
     // KMK -->
+    /** 69 mod FRK-33: you went back to an older version, so automatic updates wait for a newer one. */
+    fun mod69IsHeld(extension: Extension.Installed): Boolean {
+        val available = availableExtensionMapFlow.value[extension.identityKey] ?: return false
+        return Mod69OldExtensions.isHeld(extension.pkgName, available.versionCode)
+    }
+
     /** 69 mod: when "auto update extensions" is on, update every extension that has an update (with notifications). */
     fun mod69AutoUpdateAll() {
         if (!preferences.mod69AutoUpdateExtensions().get()) return
-        if (installedExtensionMapFlow.value.values.none { it.hasUpdate }) return
+        if (installedExtensionMapFlow.value.values.none { it.hasUpdate && !mod69IsHeld(it) }) return
         scope.launch { Mod69Extensions.updateAll(context) }
     }
     // KMK <--
@@ -488,6 +494,9 @@ class ExtensionManager(
             ExtensionLoader.uninstallPrivateExtension(context, pkgName)
             unregisterExtension(pkgName)
             updatePendingUpdatesCount()
+            // KMK --> 69 mod FRK-33: the newer version is gone, now install the one you went back to
+            Mod69OldExtensions.takeWaiting(pkgName)?.let { installer.mod69InstallFile(pkgName, it) }
+            // KMK <--
         }
     }
 

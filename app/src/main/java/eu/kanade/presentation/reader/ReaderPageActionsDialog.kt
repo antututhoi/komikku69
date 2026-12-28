@@ -53,6 +53,7 @@ fun ReaderPageActionsDialog(
     onMod69Translate: (() -> Unit)? = null,
     onMod69Japanese: (() -> Unit)? = null,
     onMod69HidePage: (() -> Unit)? = null,
+    onMod69HidePicture: (() -> Unit)? = null,
     mod69HiddenHere: List<Int> = emptyList(),
     onMod69ShowPage: (Int) -> Unit = {},
     // KMK <--
@@ -160,6 +161,16 @@ fun ReaderPageActionsDialog(
                     onClick = mod69Do(onMod69HidePage),
                 ),
             )
+            if (onMod69HidePicture != null) {
+                add(
+                    Mod69PageMenuItem(
+                        stringResource(KMR.strings.mod69_hide_picture),
+                        Icons.Rounded.VisibilityOff,
+                        Mod69PageMenuItem.Kind.REMOVE,
+                        onClick = mod69Do(onMod69HidePicture),
+                    ),
+                )
+            }
         }
     }
     AdaptiveSheet(onDismissRequest = onDismissRequest) {

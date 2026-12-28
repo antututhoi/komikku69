@@ -109,6 +109,9 @@ internal class ExtensionInstaller(
                 }
                 // KMK <--
 
+                // KMK --> 69 mod FRK-33
+                eu.kanade.tachiyomi.extension.Mod69OldExtensions.save(extension.pkgName, tmpFile)
+                // KMK <--
                 step.value = InstallStep.Installing
                 installApk(downloadId, tmpFile)
             } catch (e: Exception) {
@@ -174,6 +177,15 @@ internal class ExtensionInstaller(
             }
         }
     }
+
+    // KMK -->
+    /** 69 mod FRK-33: installs an extension file that is already on the phone. */
+    fun mod69InstallFile(pkgName: String, file: File) {
+        val tmpFile = File(context.cacheDir, "extension_${pkgName}_old.apk")
+        file.copyTo(tmpFile, overwrite = true)
+        installApk("${pkgName}_old".toDownloadId(), tmpFile)
+    }
+    // KMK <--
 
     /**
      * Cancels extension install and remove from download manager and installer.

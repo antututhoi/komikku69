@@ -352,6 +352,14 @@ object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(KMR.strings.mod69_slider_preview),
                     subtitle = stringResource(KMR.strings.mod69_slider_preview_summary),
                 ),
+                // FRK-03
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_hidden_pictures),
+                    subtitle = stringResource(KMR.strings.mod69_hidden_pictures_summary),
+                    onClick = cafe.adriel.voyager.navigator.LocalNavigator.current.let { nav ->
+                        { nav?.push(Mod69HiddenPicturesScreen()) }
+                    },
+                ),
                 // S5: pages hidden for good
                 androidx.compose.ui.platform.LocalContext.current.let { context ->
                     Preference.PreferenceItem.TextPreference(

@@ -377,6 +377,7 @@ class MangaScreenModel(
                 .combine(downloadManager.queueState) { state, _ -> state }
                 // KMK --> 69 mod CMP-OT-2: novel chapters have their own downloads
                 .combine(eu.kanade.tachiyomi.ui.mod69.novel.Mod69NovelDownloads.changes) { state, _ -> state }
+                .combine(eu.kanade.domain.chapter.Mod69ChapterEdits.changes) { state, _ -> state }
                 // KMK <--
                 // SY <--
                 .flowWithLifecycle(lifecycle)
@@ -390,6 +391,9 @@ class MangaScreenModel(
                             meta = raiseMetadata(flatMetadata, it.source),
                             mergedData = mergedData,
                             // SY <--
+                            // KMK -->
+                            mod69Edits = eu.kanade.domain.chapter.Mod69ChapterEdits.changes.value,
+                            // KMK <--
                         )
                     }
                 }
@@ -2186,6 +2190,8 @@ class MangaScreenModel(
              * a list of <keyword, related mangas>
              */
             val relatedMangaCollection: List<RelatedManga>? = null,
+            /** FRK-19: changes when chapters are renamed or hidden, so that the list is built again. */
+            val mod69Edits: Int = 0,
             val seedColor: Color? = manga.asMangaCover().vibrantCoverColor?.let { Color(it) },
             // KMK <--
         ) : State {
@@ -2280,6 +2286,9 @@ class MangaScreenModel(
                 val downloadedFilter = manga.downloadedFilter
                 val bookmarkedFilter = manga.bookmarkedFilter
                 return asSequence()
+                    // KMK --> 69 mod FRK-19
+                    .filterNot { (chapter) -> eu.kanade.domain.chapter.Mod69ChapterEdits.isHidden(chapter.mangaId, chapter.url) }
+                    // KMK <--
                     .filter { (chapter) -> applyFilter(unreadFilter) { !chapter.read } }
                     .filter { (chapter) -> applyFilter(bookmarkedFilter) { chapter.bookmark } }
                     .filter { applyFilter(downloadedFilter) { it.isDownloaded || isLocalManga } }

@@ -73,6 +73,7 @@ import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.RelatedMangaTitle
@@ -554,6 +555,10 @@ private fun MangaScreenSmallImpl(
                     onDownloadChapter = onDownloadChapter,
                     onMultiDeleteClicked = onMultiDeleteClicked,
                     fillFraction = 1f,
+                    // KMK -->
+                    mod69EntryId = state.manga.id,
+                    onMod69ClearSelection = { onAllChapterSelected(false) },
+                    // KMK <--
                 )
                 // KMK -->
             }
@@ -869,6 +874,10 @@ private fun MangaScreenSmallImpl(
                     onDownloadChapter = onDownloadChapter,
                     onMultiDeleteClicked = onMultiDeleteClicked,
                     fillFraction = 1f,
+                    // KMK -->
+                    mod69EntryId = state.manga.id,
+                    onMod69ClearSelection = { onAllChapterSelected(false) },
+                    // KMK <--
                 )
             },
         )
@@ -1052,6 +1061,10 @@ private fun MangaScreenLargeImpl(
                     onDownloadChapter = onDownloadChapter,
                     onMultiDeleteClicked = onMultiDeleteClicked,
                     fillFraction = 0.5f,
+                    // KMK -->
+                    mod69EntryId = state.manga.id,
+                    onMod69ClearSelection = { onAllChapterSelected(false) },
+                    // KMK <--
                 )
                 // KMK --> 69 mod
                 if (!isAnySelected) {
@@ -1304,6 +1317,10 @@ private fun SharedMangaBottomActionMenu(
     onMultiDeleteClicked: (List<Chapter>) -> Unit,
     fillFraction: Float,
     modifier: Modifier = Modifier,
+    // KMK -->
+    mod69EntryId: Long,
+    onMod69ClearSelection: () -> Unit,
+    // KMK <--
 ) {
     MangaBottomActionMenu(
         visible = selected.isNotEmpty(),
@@ -1338,6 +1355,15 @@ private fun SharedMangaBottomActionMenu(
             onDownloadChapter!!(selected.filter { it.downloadState == Download.State.DOWNLOADED }, action)
         }.takeIf {
             onDownloadChapter != null && selected.fastAny { it.downloadState == Download.State.DOWNLOADED }
+        },
+        // FRK-19
+        mod69More = { close ->
+            eu.kanade.presentation.manga.components.Mod69ChapterEditMenu(
+                entryId = mod69EntryId,
+                chapters = selected.fastMap { it.chapter },
+                onClose = close,
+                onDone = onMod69ClearSelection,
+            )
         },
         // KMK <--
     )
@@ -1383,7 +1409,7 @@ private fun LazyListScope.sharedChapterItems(
                     if (item.chapter.chapterNumber >= 0) {
                         formatChapterNumber(item.chapter.chapterNumber)
                     } else {
-                        item.chapter.name.take(6)
+                        item.chapter.mod69Name.take(6)
                     }
                 },
                 onClick = { item ->
@@ -1451,7 +1477,7 @@ private fun LazyListScope.sharedChapterItems(
                                 formatChapterNumber(item.chapter.chapterNumber),
                             )
                         } else {
-                            item.chapter.name
+                            /* KMK --> */ item.chapter.mod69Name /* KMK <-- */
                         },
                         date = item.chapter.dateUpload
                             .takeIf { it > 0L }

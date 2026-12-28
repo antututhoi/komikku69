@@ -83,6 +83,10 @@ fun MangaToolbar(
     onMod69Downloads: ((String) -> Unit)? = null,
     // KMK <--
 ) {
+    // KMK --> 69 mod FRK-19
+    var mod69HiddenOpen by remember { mutableStateOf(false) }
+    if (mod69HiddenOpen) Mod69HiddenChaptersDialog(entryId = mod69MangaId, onDismiss = { mod69HiddenOpen = false })
+    // KMK <--
     // KMK -->
     val navigator = LocalNavigator.current
     fun onHomeClicked() = navigator?.popUntil { screen ->
@@ -263,6 +267,16 @@ fun MangaToolbar(
                                 onClick = { Mod69ReadingRecord.openFor = mod69MangaId },
                             ),
                         )
+                        // 69 mod FRK-19
+                        val mod69HiddenCount = eu.kanade.domain.chapter.Mod69ChapterEdits.hiddenOf(mod69MangaId).size
+                        if (mod69HiddenCount > 0) {
+                            add(
+                                AppBar.OverflowAction(
+                                    title = stringResource(KMR.strings.mod69_hidden_chapters, mod69HiddenCount),
+                                    onClick = { mod69HiddenOpen = true },
+                                ),
+                            )
+                        }
                         // 69 mod S4: icon for this entry on the home screen
                         val mod69Context = androidx.compose.ui.platform.LocalContext.current
                         val mod69Scope = androidx.compose.runtime.rememberCoroutineScope()

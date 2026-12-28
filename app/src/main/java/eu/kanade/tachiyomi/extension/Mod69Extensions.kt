@@ -54,7 +54,8 @@ object Mod69Extensions {
         if (!force && !Injekt.get<SourcePreferences>().mod69AutoUpdateExtensions().get()) return
         if (lock.isLocked) return
         lock.withLock {
-            val pending = manager.installedExtensionsFlow.first().filter { it.hasUpdate }
+            val pending = manager.installedExtensionsFlow.first()
+                .filter { it.hasUpdate && (force || !manager.mod69IsHeld(it)) }
             if (pending.isEmpty()) return
             val id = Mod69Progress.ID_EXT_UPDATE
             val title = "Updating extensions"

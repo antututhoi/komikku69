@@ -467,6 +467,16 @@ object SettingsDataScreen : SearchableSettings {
                     )
                 },
 
+                // KMK --> 69 mod FRK-09
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_space),
+                    subtitle = stringResource(KMR.strings.mod69_space_summary),
+                    onClick = cafe.adriel.voyager.navigator.LocalNavigator.current.let { nav ->
+                        { nav?.push(Mod69SpaceScreen()) }
+                    },
+                ),
+                // KMK <--
+
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_chapter_cache),
                     subtitle = stringResource(MR.strings.used_cache, cacheReadableSize),

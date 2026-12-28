@@ -66,6 +66,7 @@ import com.google.android.material.transition.platform.MaterialContainerTransfor
 import com.hippo.unifile.UniFile
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.chapter.mod69Name
 import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.domain.ui.UiPreferences
@@ -326,6 +327,9 @@ open class ReaderActivity : BaseActivity() {
             .distinctUntilChanged()
             .filterNotNull()
             .onEach(::setChapters)
+            // KMK -->
+            .onEach(::mod69FindHiddenPictures)
+            // KMK <--
             .launchIn(lifecycleScope)
 
         viewModel.eventFlow
@@ -395,7 +399,7 @@ open class ReaderActivity : BaseActivity() {
                     eu.kanade.presentation.reader.Mod69ReaderInfoBar(
                         readerPreferences = readerPreferences,
                         mangaTitle = state.manga?.title,
-                        chapterName = state.currentChapter?.chapter?.name,
+                        chapterName = state.currentChapter?.chapter?.mod69Name,
                         chapterPosition = remember(state.currentChapter) { viewModel.mod69ChapterPosition() },
                         page = state.currentPage,
                         pages = state.totalPages,
@@ -624,7 +628,7 @@ open class ReaderActivity : BaseActivity() {
                         // KMK --> 69 mod R17
                         mod69MangaId = viewModel.manga?.id ?: -1L,
                         mod69ChapterId = state.currentChapter?.chapter?.id ?: -1L,
-                        mod69ChapterName = state.currentChapter?.chapter?.name.orEmpty(),
+                        mod69ChapterName = state.currentChapter?.chapter?.mod69Name.orEmpty(),
                         mod69PageIndex = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.index ?: 0,
                         onMod69AllPages = { mod69ThumbsOpen = true },
                         onMod69Japanese = { mod69RunFunction(Mod69ReaderFunction.JAPANESE) },
@@ -635,6 +639,9 @@ open class ReaderActivity : BaseActivity() {
                                 toast(KMR.strings.mod69_page_hidden)
                                 mod69RefreshPages(page.index)
                             }
+                        },
+                        onMod69HidePicture = {
+                            (state.dialog as? ReaderViewModel.Dialog.PageActions)?.page?.let(::mod69HidePicture)
                         },
                         mod69HiddenHere = Mod69HiddenPages.hiddenIn(state.currentChapter?.chapter?.id),
                         onMod69ShowPage = { index ->
@@ -982,7 +989,7 @@ open class ReaderActivity : BaseActivity() {
             visible = state.menuVisible,
 
             mangaTitle = state.manga?.title,
-            chapterTitle = state.currentChapter?.chapter?.name,
+            chapterTitle = /* KMK --> */ state.currentChapter?.chapter?.mod69Name, /* KMK <-- */
             navigateUp = onBackPressedDispatcher::onBackPressed,
             onClickTopAppBar = ::openMangaScreen,
             bookmarked = state.bookmarked,
@@ -1387,6 +1394,43 @@ open class ReaderActivity : BaseActivity() {
      * method to the current viewer, but also set the subtitle on the toolbar, and
      * hides or disables the reader prev/next buttons if there's a prev or next chapter
      */
+    // KMK --> 69 mod FRK-03: look for hidden pictures in the chapters that are open
+    private val mod69PictureJobs = mutableMapOf<Long, kotlinx.coroutines.Job>()
+
+    private fun mod69FindHiddenPictures(chapters: ViewerChapters) {
+        val open = listOfNotNull(chapters.currChapter, chapters.nextChapter, chapters.prevChapter)
+        val ids = open.mapNotNull { it.chapter.id }.toSet()
+        mod69PictureJobs.keys.filter { it !in ids }.forEach { mod69PictureJobs.remove(it)?.cancel() }
+        open.forEach { chapter ->
+            val id = chapter.chapter.id ?: return@forEach
+            if (mod69PictureJobs[id]?.isActive == true) return@forEach
+            mod69PictureJobs[id] = lifecycleScope.launch {
+                Mod69SamePicture.scan(chapter) { page ->
+                    val shown = viewModel.state.value.viewerChapters ?: return@scan
+                    val isOnScreen = shown.currChapter == chapter && viewModel.state.value.currentPage - 1 == page.index
+                    if (isOnScreen) mod69RefreshPages(page.index) else viewModel.state.value.viewer?.setChapters(shown)
+                }
+            }
+        }
+    }
+
+    private fun mod69HidePicture(page: ReaderPage) {
+        lifecycleScope.launch {
+            when (Mod69SamePicture.hide(page, viewModel.manga?.title.orEmpty())) {
+                Mod69SamePicture.Result.DONE -> {
+                    toast(KMR.strings.mod69_picture_hidden)
+                    mod69RefreshPages(page.index)
+                    mod69PictureJobs.values.forEach { it.cancel() }
+                    mod69PictureJobs.clear()
+                    viewModel.state.value.viewerChapters?.let(::mod69FindHiddenPictures)
+                }
+                Mod69SamePicture.Result.TOO_EMPTY -> toast(KMR.strings.mod69_picture_too_empty)
+                Mod69SamePicture.Result.FAILED -> toast(KMR.strings.mod69_picture_failed)
+            }
+        }
+    }
+    // KMK <--
+
     // KMK --> 69 mod S5: rebuild the page list after hiding / showing a page, then go to [index] or the next shown page
     private fun mod69RefreshPages(index: Int) {
         val chapters = viewModel.state.value.viewerChapters ?: return
@@ -1429,7 +1473,7 @@ open class ReaderActivity : BaseActivity() {
             val chapter = viewerChapters.currChapter.chapter
             if (mod69NamedChapter != chapter.id && !viewModel.incognitoMode) {
                 mod69NamedChapter = chapter.id
-                val label = Mod69Windows.chapterLabel(this, chapter.name, chapter.chapter_number.toDouble(), manga.title)
+                val label = Mod69Windows.chapterLabel(this, chapter.mod69Name, chapter.chapter_number.toDouble(), manga.title)
                 lifecycleScope.launch { Mod69Windows.name(this@ReaderActivity, label, manga) }
                 val strip = mod69Strip ?: Mod69Windows.strip(this, label).also { mod69Strip = it }
                 (strip as? android.widget.TextView)?.text = label
