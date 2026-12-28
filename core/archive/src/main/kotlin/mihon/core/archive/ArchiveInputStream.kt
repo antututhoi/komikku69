@@ -47,6 +47,17 @@ class ArchiveInputStream(
     }
 
     override fun read(b: ByteArray, off: Int, len: Int): Int {
+        // KMK -->
+        if (len == 0) return 0
+        // read(buffer) always fills the whole array from its start. When only a part was asked for, that gave back more
+        // bytes than asked for, which crashed the app inside Android's BitmapFactory.
+        if (off != 0 || len != b.size) {
+            val part = ByteArray(len)
+            val count = read(part, 0, len)
+            if (count > 0) part.copyInto(b, off, 0, count)
+            return count
+        }
+        // KMK <--
         val buffer = ByteBuffer.wrap(b, off, len)
         read(buffer)
         return if (buffer.hasRemaining()) buffer.remaining() else -1

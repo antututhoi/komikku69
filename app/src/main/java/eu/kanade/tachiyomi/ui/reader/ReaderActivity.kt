@@ -1395,6 +1395,7 @@ open class ReaderActivity : BaseActivity() {
      * hides or disables the reader prev/next buttons if there's a prev or next chapter
      */
     // KMK --> 69 mod FRK-03: look for hidden pictures in the chapters that are open
+    private var mod69PictureRefresh: kotlinx.coroutines.Job? = null
     private val mod69PictureJobs = mutableMapOf<Long, kotlinx.coroutines.Job>()
 
     private fun mod69FindHiddenPictures(chapters: ViewerChapters) {
@@ -1405,10 +1406,16 @@ open class ReaderActivity : BaseActivity() {
             val id = chapter.chapter.id ?: return@forEach
             if (mod69PictureJobs[id]?.isActive == true) return@forEach
             mod69PictureJobs[id] = lifecycleScope.launch {
-                Mod69SamePicture.scan(chapter) { page ->
-                    val shown = viewModel.state.value.viewerChapters ?: return@scan
-                    val isOnScreen = shown.currChapter == chapter && viewModel.state.value.currentPage - 1 == page.index
-                    if (isOnScreen) mod69RefreshPages(page.index) else viewModel.state.value.viewer?.setChapters(shown)
+                Mod69SamePicture.scan(chapter) {
+                    // Several pages are often found shortly after each other: change the list once for all of them
+                    mod69PictureRefresh?.cancel()
+                    mod69PictureRefresh = lifecycleScope.launch {
+                        kotlinx.coroutines.delay(150)
+                        val shown = viewModel.state.value.viewerChapters ?: return@launch
+                        val index = viewModel.state.value.currentPage - 1
+                        val isOnScreenHidden = shown.currChapter.pages?.getOrNull(index)?.let(Mod69HiddenPages::isHidden) == true
+                        if (isOnScreenHidden) mod69RefreshPages(index) else viewModel.state.value.viewer?.setChapters(shown)
+                    }
                 }
             }
         }

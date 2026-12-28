@@ -163,7 +163,7 @@ object Mod69SamePicture {
     }
 
     /** Keeps the chapter's file open while a page of it is read; false when the reader already closed it. */
-    private suspend fun hold(chapter: ReaderChapter): Boolean = withContext(Dispatchers.Main.immediate) {
+    private suspend fun hold(chapter: ReaderChapter): Boolean = withContext(NonCancellable + Dispatchers.Main) {
         if (chapter.pageLoader == null) false else true.also { chapter.ref() }
     }
 
