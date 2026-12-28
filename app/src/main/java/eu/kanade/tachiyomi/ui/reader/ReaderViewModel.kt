@@ -10,10 +10,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.chapter.model.toDbChapter
+import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.domain.manga.interactor.SetMangaViewerFlags
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.domain.source.interactor.GetIncognitoState
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.service.TrackPreferences
@@ -27,10 +29,14 @@ import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
+import eu.kanade.tachiyomi.jsplugin.source.JsSource
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.isNsfw
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
+import eu.kanade.tachiyomi.ui.mod69.web.Mod69WebSource
 import eu.kanade.tachiyomi.ui.reader.chapter.ReaderChapterItem
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
@@ -357,7 +363,37 @@ class ReaderViewModel @JvmOverloads constructor(
             .map(::ReaderChapter)
     }
 
-    val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
+    // KMK -->
+    /**
+     * Whether the global or the manga's per-extension incognito mode is on. Set in [init] once the manga and its
+     * source are known, so a merged entry can check its child sources.
+     */
+    @Volatile
+    var incognitoMode: Boolean = getIncognitoState.await(null)
+        private set
+    // KMK <--
+
+    // KMK -->
+    /** For Discord Rich Presence: the manga's id and whether its source is NSFW, see [isNsfw]. */
+    @Volatile
+    private var discordNsfw: Pair<Long, Boolean>? = null
+
+    /**
+     * Whether Discord Rich Presence must hide [mangaId]. Worked out when the manga is loaded, because [isNsfw] can
+     * wait on the database and the reader builds its Discord data on the main thread. True until it's known.
+     */
+    fun isNsfwForDiscord(mangaId: Long): Boolean = discordNsfw?.takeIf { it.first == mangaId }?.second ?: true
+
+    /** 69 mod P25: only with "Hide 18+ entries" on; also hides sources marked as 18+ by hand and 18+ tags. */
+    private suspend fun mod69HideFromDiscord(manga: Manga, source: Source): Boolean {
+        if (!Injekt.get<ConnectionsPreferences>().mod69DiscordHideNsfw().get()) return false
+        // Novel plugins and read websites have no extension that could tell, isNsfw would count them all as 18+
+        val hasNoFlag = source is JsSource || source is Mod69WebSource
+        return (!hasNoFlag && source.isNsfw(manga.id)) ||
+            manga.source.toString() in Injekt.get<SourcePreferences>().mod69NsfwSources().get() ||
+            manga.genre.orEmpty().any { it.lowercase() in MOD69_NSFW_TAGS }
+    }
+    // KMK <--
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
     init {
@@ -461,6 +497,11 @@ class ReaderViewModel @JvmOverloads constructor(
                     val relativeTime = uiPreferences.relativeTime.get()
                     val autoScrollFreq = readerPreferences.autoscrollInterval.get()
                     // SY <--
+                    // KMK -->
+                    // Before the manga is published, so the reader never pairs it with another manga's flag
+                    discordNsfw = manga.id to mod69HideFromDiscord(manga, source)
+                    incognitoMode = getIncognitoState.await(manga.source, manga.id)
+                    // KMK <--
                     mutableState.update {
                         it.copy(
                             manga = manga,
@@ -1626,3 +1667,7 @@ class ReaderViewModel @JvmOverloads constructor(
         data class CopyImage(val uri: Uri) : Event
     }
 }
+
+// KMK --> 69 mod P25
+private val MOD69_NSFW_TAGS = setOf("hentai", "adult", "smut", "erotica", "pornographic", "mature")
+// KMK <--
