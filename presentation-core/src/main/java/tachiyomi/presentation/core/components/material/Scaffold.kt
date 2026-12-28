@@ -18,6 +18,9 @@
 
 package tachiyomi.presentation.core.components.material
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.MutableWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
@@ -160,6 +163,13 @@ fun Scaffold(
     ) {
         // KMK -->
         val art = if (mod69Art && containerColor == MaterialTheme.colorScheme.background) mod69ArtBackground() else null
+        // Some screens lie inside another one: only the front one shows the name of its picture
+        val covering = remember { mutableIntStateOf(0) }
+        val behind = LocalMod69Covering.current
+        DisposableEffect(behind, art != null) {
+            if (art != null && behind != null) behind.intValue++
+            onDispose { if (art != null && behind != null) behind.intValue-- }
+        }
         // KMK <--
         // KMK --> 69 mod U1 / U4: content blurs behind the bars
         val frosted = LocalMod69Frosted.current
@@ -189,7 +199,7 @@ fun Scaffold(
                 }
             },
             content = { padding ->
-                CompositionLocalProvider(LocalMod69FloatingBar provides 0.dp) {
+                CompositionLocalProvider(LocalMod69FloatingBar provides 0.dp, LocalMod69Covering provides covering) {
                     if (frosted > 0) {
                         Box(Modifier.hazeSource(state = hazeState)) { content(padding) }
                     } else {
@@ -203,7 +213,7 @@ fun Scaffold(
             fab = floatingActionButton,
         )
         // KMK --> 69 mod: above the title, where nothing else is
-        if (art != null) {
+        if (art != null && covering.intValue == 0) {
             Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                 Mod69ArtName(art)
             }
@@ -419,3 +429,8 @@ internal class FabPlacement(
 private val FabSpacing = 16.dp
 
 private enum class ScaffoldLayoutContent { TopBar, MainContent, Snackbar, Fab, BottomBar, StartBar }
+
+// KMK -->
+/** How many screens with a picture of their own lie on this one. */
+private val LocalMod69Covering = compositionLocalOf<MutableIntState?> { null }
+// KMK <--
