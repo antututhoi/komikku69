@@ -39,12 +39,15 @@ object Mod69SamePicture {
 
     enum class Result { DONE, TOO_EMPTY, FAILED }
 
-    private const val COLUMNS = 17
-    private const val ROWS = 16
-    private const val MAX_BITS = 14
-    private const val MAX_SHADE = 10
-    private const val STEP = 4
-    private const val MIN_DETAIL = 28
+    private const val COLUMNS = 32
+    private const val ROWS = 32
+
+    // Measured with 80 pages, each saved again in 5 sizes and formats: the same picture had no cell that differed by
+    // more than 25, two different pages always had 6 or more
+    private const val MAX_DIFFERENCE = 25
+    private const val MAX_CELLS = 3
+    private const val STEP = 6
+    private const val MIN_DETAIL = 40
 
     private val json = Json { ignoreUnknownKeys = true }
     private val context by lazy { Injekt.get<Application>() }
@@ -168,20 +171,13 @@ object Mod69SamePicture {
 
     fun isSame(a: Look, b: Look): Boolean {
         if (!isShape(a.shape, b.shape)) return false
-        if (a.grey.indices.sumOf { abs(a.grey[it] - b.grey[it]) } > MAX_SHADE * a.grey.size) return false
-        val one = steps(a.grey)
-        val two = steps(b.grey)
-        // Only steps that clearly go the other way count: noise from saving the picture again does not
-        return one.indices.count { one[it] != two[it] && abs(one[it] - two[it]) > STEP && one[it] * two[it] <= 0 } <= MAX_BITS
+        return a.grey.indices.count { abs(a.grey[it] - b.grey[it]) > MAX_DIFFERENCE } <= MAX_CELLS
     }
 
-    /** The change from each grey value to the one right of it. */
-    private fun steps(grey: IntArray) = IntArray((COLUMNS - 1) * ROWS) {
-        val at = it / (COLUMNS - 1) * COLUMNS + it % (COLUMNS - 1)
-        grey[at + 1] - grey[at]
+    /** How often the grey changes clearly from one cell to the one right of it. */
+    fun detail(look: Look): Int = look.grey.indices.count {
+        it % COLUMNS != COLUMNS - 1 && abs(look.grey[it + 1] - look.grey[it]) > STEP
     }
-
-    fun detail(look: Look): Int = steps(look.grey).count { abs(it) > STEP }
 
     private fun read(page: ReaderPage, wanted: (Float) -> Boolean = { true }): Look? = try {
         page.stream?.let { open ->
@@ -190,7 +186,7 @@ object Mod69SamePicture {
             when {
                 size.outWidth <= 0 || size.outHeight <= 0 -> null
                 !wanted(size.outWidth.toFloat() / size.outHeight) -> null
-                else -> decode(open, size, 170)?.let { bitmap ->
+                else -> decode(open, size, 340)?.let { bitmap ->
                     look(bitmap, size.outWidth.toFloat() / size.outHeight).also { bitmap.recycle() }
                 }
             }
