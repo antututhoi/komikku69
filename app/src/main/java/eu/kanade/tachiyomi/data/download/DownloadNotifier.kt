@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.data.notification.Mod69LiveProgress
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -126,6 +127,9 @@ internal class DownloadNotifier(private val context: Context) {
 
             setProgress(download.pages!!.size, download.downloadedImages, false)
             setOngoing(true)
+            // KMK --> 69 mod FRK-11
+            Mod69LiveProgress.show(this, download.downloadedImages, download.pages!!.size)
+            // KMK <--
 
             show(Notifications.ID_DOWNLOAD_CHAPTER_PROGRESS)
         }
@@ -141,6 +145,9 @@ internal class DownloadNotifier(private val context: Context) {
             setSmallIcon(R.drawable.ic_pause_24dp)
             setProgress(0, 0, false)
             setOngoing(false)
+            // KMK --> 69 mod FRK-11
+            Mod69LiveProgress.hide(this)
+            // KMK <--
             clearActions()
             // Open download manager when clicked
             setContentIntent(NotificationHandler.openDownloadManagerPendingActivity(context))

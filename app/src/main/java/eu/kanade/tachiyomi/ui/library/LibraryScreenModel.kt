@@ -1248,13 +1248,22 @@ class LibraryScreenModel(
                 val toDelete = mangas
                     .distinctBy { it.id }
                     .map {
-                        it.removeCovers(coverCache)
+                        // KMK: covers are deleted below, after the time for Undo
                         MangaUpdate(
                             favorite = false,
                             id = it.id,
                         )
                     }
                 updateManga.awaitAll(toDelete)
+                // KMK --> 69 mod FRK-08: a custom cover can't come back once it is deleted
+                screenModelScope.launchNonCancellable {
+                    kotlinx.coroutines.delay(MOD69_UNDO_MILLIS)
+                    val getManga = Injekt.get<tachiyomi.domain.manga.interactor.GetManga>()
+                    mangas.distinctBy { it.id }
+                        .filter { getManga.await(it.id)?.favorite == false }
+                        .forEach { it.removeCovers(coverCache) }
+                }
+                // KMK <--
             }
 
             if (deleteChapters) {
@@ -1279,6 +1288,13 @@ class LibraryScreenModel(
             }
         }
     }
+
+    // KMK -->
+    /** 69 mod FRK-08 */
+    fun mod69Undo(ids: List<Long>) {
+        screenModelScope.launchNonCancellable { eu.kanade.domain.manga.Mod69Removed.restoreIds(ids) }
+    }
+    // KMK <--
 
     /**
      * Bulk update categories of manga using old and new common categories.
@@ -2139,3 +2155,7 @@ class LibraryScreenModel(
     }
     // KMK <--
 }
+
+// KMK --> 69 mod FRK-08: longer than the message with the Undo button is shown
+private const val MOD69_UNDO_MILLIS = 15_000L
+// KMK <--

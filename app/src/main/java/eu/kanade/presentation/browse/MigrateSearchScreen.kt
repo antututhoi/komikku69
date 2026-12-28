@@ -92,6 +92,7 @@ fun MigrateSearchScreen(
             onLongClickItem = onLongClickItem,
             // KMK -->
             selection = bulkFavoriteState.selection,
+            mod69Query = state.searchQuery,
             // KMK <--
         )
     }

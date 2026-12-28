@@ -538,6 +538,20 @@ data object LibraryTab : Tab {
                     onConfirm = { deleteManga, deleteChapter ->
                         screenModel.removeMangas(dialog.manga, deleteManga, deleteChapter)
                         screenModel.clearSelection()
+                        // KMK --> 69 mod FRK-08
+                        if (deleteManga) {
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = context.stringResource(KMR.strings.mod69_removed_n, dialog.manga.size),
+                                    actionLabel = context.stringResource(MR.strings.action_undo),
+                                    duration = androidx.compose.material3.SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    screenModel.mod69Undo(dialog.manga.map(Manga::id))
+                                }
+                            }
+                        }
+                        // KMK <--
                     },
                 )
             }

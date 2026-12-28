@@ -203,6 +203,10 @@ private fun LibraryRegularToolbar(
                         onClick = onClickFindDuplicates,
                     ),
                     AppBar.OverflowAction(
+                        title = stringResource(KMR.strings.mod69_removed),
+                        onClick = { mod69Navigator?.push(eu.kanade.tachiyomi.ui.library.Mod69RemovedScreen()) },
+                    ),
+                    AppBar.OverflowAction(
                         title = stringResource(KMR.strings.mod69_anilist_list),
                         onClick = { mod69Navigator?.push(eu.kanade.tachiyomi.ui.mod69.Mod69AniListScreen()) },
                     ),

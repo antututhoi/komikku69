@@ -67,6 +67,9 @@ class DownloadPreferences(
     fun mod69DownloadRetries() = preferenceStore.getInt("mod69_download_retries", 3)
 
     /** P17: speed limit in KB per second for all downloads together (0 = no limit). */
+    /** FRK-11 */
+    fun mod69LiveProgress() = preferenceStore.getBoolean("mod69_live_progress", true)
+
     fun mod69SpeedLimitKb() = preferenceStore.getInt("mod69_speed_limit_kb", 0)
 
     /** 69 mod: downloads wait while the battery is warmer than this (°C), 0 = off. */

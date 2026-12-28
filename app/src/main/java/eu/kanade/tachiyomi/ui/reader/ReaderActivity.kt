@@ -2192,6 +2192,12 @@ open class ReaderActivity : BaseActivity() {
                 .onEach { setDisplayProfile(it) }
                 .launchIn(lifecycleScope)
 
+            // KMK --> 69 mod FRK-02
+            readerPreferences.mod69ScreenHz().changes()
+                .onEach { eu.kanade.tachiyomi.util.system.Mod69ScreenHz.apply(this@ReaderActivity, it) }
+                .launchIn(lifecycleScope)
+            // KMK <--
+
             readerPreferences.keepScreenOn.changes()
                 .onEach(::setKeepScreenOn)
                 .launchIn(lifecycleScope)

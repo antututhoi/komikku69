@@ -111,7 +111,15 @@ class LibraryUpdateNotifier(
         if (!securityPreferences.hideNotificationContent.get()) {
             val updatingText = manga.joinToString("\n") { it.title.chop(40) }
             progressNotificationBuilder.setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
+            // KMK --> 69 mod FRK-11: the live style has room for one line
+            progressNotificationBuilder.setContentText(updatingText.substringBefore("\n"))
+            // KMK <--
         }
+        // KMK --> 69 mod FRK-11
+        if (eu.kanade.tachiyomi.data.notification.Mod69LiveProgress.isOn) {
+            eu.kanade.tachiyomi.data.notification.Mod69LiveProgress.show(progressNotificationBuilder, current, total)
+        }
+        // KMK <--
 
         context.notify(
             Notifications.ID_LIBRARY_PROGRESS,

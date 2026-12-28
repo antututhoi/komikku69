@@ -88,6 +88,11 @@ class SourcePreferences(
         emptySet(),
     )
 
+    // KMK -->
+    /** 69 mod FRK-06: chapter counts in the search over all sources: "off", "show" or "sort" (most chapters first). */
+    fun mod69SearchChapters() = preferenceStore.getString(Preference.appStateKey("mod69_search_chapters"), "off")
+    // KMK <--
+
     val globalSearchFilterState: Preference<Boolean> = preferenceStore.getBoolean(
         Preference.appStateKey("has_filters_toggle_state"),
         false,

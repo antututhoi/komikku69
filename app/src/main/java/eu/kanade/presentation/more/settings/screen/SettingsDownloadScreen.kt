@@ -85,6 +85,12 @@ object SettingsDownloadScreen : SearchableSettings {
                 subtitle = stringResource(MR.strings.split_tall_images_summary),
             ),
             // KMK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = downloadPreferences.mod69LiveProgress(),
+                title = stringResource(KMR.strings.mod69_live_progress),
+                subtitle = stringResource(KMR.strings.mod69_live_progress_summary),
+                enabled = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.BAKLAVA,
+            ),
             Preference.PreferenceItem.ListPreference(
                 preference = downloadPreferences.mod69SpeedLimitKb(),
                 entries = persistentMapOf(

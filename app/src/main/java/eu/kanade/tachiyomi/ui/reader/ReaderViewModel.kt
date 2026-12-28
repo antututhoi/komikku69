@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.setting.Mod69CategoryModes
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
@@ -384,6 +385,10 @@ class ReaderViewModel @JvmOverloads constructor(
      */
     fun isNsfwForDiscord(mangaId: Long): Boolean = discordNsfw?.takeIf { it.first == mangaId }?.second ?: true
 
+    /** 69 mod FRK-18 */
+    @Volatile
+    private var mod69CategoryMode: Int? = null
+
     /** 69 mod P25: only with "Hide 18+ entries" on; also hides sources marked as 18+ by hand and 18+ tags. */
     private suspend fun mod69HideFromDiscord(manga: Manga, source: Source): Boolean {
         if (!Injekt.get<ConnectionsPreferences>().mod69DiscordHideNsfw().get()) return false
@@ -500,6 +505,7 @@ class ReaderViewModel @JvmOverloads constructor(
                     // KMK -->
                     // Before the manga is published, so the reader never pairs it with another manga's flag
                     discordNsfw = manga.id to mod69HideFromDiscord(manga, source)
+                    mod69CategoryMode = Mod69CategoryModes.of(manga.id, readerPreferences)
                     incognitoMode = getIncognitoState.await(manga.source, manga.id)
                     // KMK <--
                     mutableState.update {
@@ -1103,6 +1109,9 @@ class ReaderViewModel @JvmOverloads constructor(
         val default = readerPreferences.defaultReadingMode.get()
         val manga = manga ?: return default
         val readingMode = ReadingMode.fromPreference(manga.readingMode.toInt())
+        // KMK --> 69 mod FRK-18: the category's reading mode, for entries without one of their own
+        if (resolveDefault && readingMode == ReadingMode.DEFAULT) mod69CategoryMode?.let { return it }
+        // KMK <--
         // SY -->
         return when {
             resolveDefault && readingMode == ReadingMode.DEFAULT && readerPreferences.useAutoWebtoon.get() -> {

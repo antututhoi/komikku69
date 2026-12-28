@@ -52,6 +52,15 @@ object SettingsReaderScreen : SearchableSettings {
                     .toImmutableMap(),
                 title = stringResource(MR.strings.pref_viewer_type),
             ),
+            // KMK --> 69 mod FRK-18
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(KMR.strings.mod69_category_modes),
+                subtitle = stringResource(KMR.strings.mod69_category_modes_summary),
+                onClick = cafe.adriel.voyager.navigator.LocalNavigator.current.let { nav ->
+                    { nav?.push(Mod69CategoryModesScreen()) }
+                },
+            ),
+            // KMK <--
             Preference.PreferenceItem.ListPreference(
                 preference = readerPref.doubleTapAnimSpeed,
                 entries = persistentMapOf(
@@ -389,6 +398,31 @@ object SettingsReaderScreen : SearchableSettings {
                     ),
                     title = stringResource(MR.strings.pref_reader_theme),
                 ),
+                // KMK --> 69 mod FRK-02
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.mod69ScreenHz(),
+                    entries = persistentMapOf(
+                        0 to stringResource(KMR.strings.mod69_hz_auto),
+                        -1 to stringResource(KMR.strings.mod69_hz_highest),
+                        15 to "15 Hz",
+                        20 to "20 Hz",
+                        24 to "24 Hz",
+                        30 to "30 Hz",
+                        48 to "48 Hz",
+                        60 to "60 Hz",
+                        90 to "90 Hz",
+                        120 to "120 Hz",
+                    ),
+                    title = stringResource(KMR.strings.mod69_hz),
+                    subtitleProvider = { value, entries ->
+                        val activity = androidx.activity.compose.LocalActivity.current
+                        val speeds = remember(activity) {
+                            activity?.let { eu.kanade.tachiyomi.util.system.Mod69ScreenHz.speeds(it) }.orEmpty()
+                        }
+                        entries[value] + "\n" + stringResource(KMR.strings.mod69_hz_summary, speeds.joinToString(" · "))
+                    },
+                ),
+                // KMK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = fullscreenPref,
                     title = stringResource(MR.strings.pref_fullscreen),

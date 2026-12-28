@@ -2,6 +2,7 @@ package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -10,7 +11,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -21,10 +24,13 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import eu.kanade.presentation.manga.components.RatioSwitchToPanorama
+import eu.kanade.presentation.util.formatChapterNumber
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.Mod69SearchChapters
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -39,6 +45,7 @@ fun GlobalSearchCardRow(
     onLongClick: (Manga) -> Unit,
     // KMK -->
     selection: List<Manga>,
+    mod69Chapters: Boolean = false,
     // KMK <--
 ) {
     if (titles.isEmpty()) {
@@ -52,19 +59,51 @@ fun GlobalSearchCardRow(
     ) {
         items(titles) {
             val title by getManga(it)
-            MangaItem(
-                title = title.title,
-                cover = title.asMangaCover(),
-                isFavorite = title.favorite,
-                onClick = { onClick(title) },
-                onLongClick = { onLongClick(title) },
-                // KMK -->
-                isSelected = selection.fastAny { selected -> selected.id == title.id },
+            // KMK --> 69 mod FRK-06
+            Column {
                 // KMK <--
-            )
+                MangaItem(
+                    title = title.title,
+                    cover = title.asMangaCover(),
+                    isFavorite = title.favorite,
+                    onClick = { onClick(title) },
+                    onLongClick = { onLongClick(title) },
+                    // KMK -->
+                    isSelected = selection.fastAny { selected -> selected.id == title.id },
+                )
+                if (mod69Chapters) Mod69ChapterCount(title)
+            }
+            // KMK <--
         }
     }
 }
+
+// KMK -->
+/** 69 mod FRK-06: "120 ch. · newest 118.5" under a search result. */
+@Composable
+private fun Mod69ChapterCount(manga: Manga) {
+    val known by Mod69SearchChapters.known.collectAsState()
+    LaunchedEffect(manga.id, known.isEmpty()) { Mod69SearchChapters.load(manga) }
+    val info = known[manga.id]
+    Text(
+        text = when {
+            info == null -> "…"
+            info.count < 0 -> stringResource(KMR.strings.mod69_search_chapters_unknown)
+            else -> buildString {
+                append(stringResource(KMR.strings.mod69_search_chapters_count, info.count))
+                info.newest?.let {
+                    append("\n")
+                    append(stringResource(KMR.strings.mod69_search_chapters_newest, formatChapterNumber(it)))
+                }
+            }
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = if ((info?.count ?: -1) > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        minLines = 2,
+        modifier = Modifier.width(96.dp).padding(horizontal = 4.dp),
+    )
+}
+// KMK <--
 
 @Composable
 internal fun MangaItem(

@@ -800,7 +800,20 @@ class MangaScreenModel(
         toggleFavorite(
             onRemoved = {
                 screenModelScope.launch {
-                    if (!hasDownloads()) return@launch
+                    // KMK --> 69 mod FRK-08
+                    if (!hasDownloads()) {
+                        val id = successState?.manga?.id ?: return@launch
+                        val undo = snackbarHostState.showSnackbar(
+                            message = context.stringResource(KMR.strings.mod69_removed_n, 1),
+                            actionLabel = context.stringResource(MR.strings.action_undo),
+                            withDismissAction = true,
+                        )
+                        if (undo == SnackbarResult.ActionPerformed) {
+                            withIOContext { eu.kanade.domain.manga.Mod69Removed.restoreIds(listOf(id)) }
+                        }
+                        return@launch
+                    }
+                    // KMK <--
                     val result = snackbarHostState.showSnackbar(
                         message = context.stringResource(MR.strings.delete_downloads_for_manga),
                         actionLabel = context.stringResource(MR.strings.action_delete),
@@ -829,10 +842,16 @@ class MangaScreenModel(
                 // Remove from library
                 if (updateManga.awaitUpdateFavorite(manga.id, false)) {
                     // Remove covers and update last modified in db
-                    if (manga.removeCovers() != manga) {
-                        updateManga.awaitUpdateCoverLastModified(manga.id)
-                    }
                     withUIContext { onRemoved() }
+                    // KMK --> 69 mod FRK-08: after the time for Undo, a custom cover can't come back
+                    screenModelScope.launchNonCancellable {
+                        kotlinx.coroutines.delay(15_000L)
+                        if (getManga.await(manga.id)?.favorite != false) return@launchNonCancellable
+                        // KMK <--
+                        if (manga.removeCovers() != manga) {
+                            updateManga.awaitUpdateCoverLastModified(manga.id)
+                        }
+                    }
                 }
             } else {
                 // Add to library

@@ -5,9 +5,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import eu.kanade.domain.source.model.installedExtension
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
@@ -16,6 +20,7 @@ import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.Mod69SearchChapters
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchScreenModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
@@ -23,7 +28,10 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.components.material.Scaffold
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import tachiyomi.domain.source.model.Source as DomainSource
+import tachiyomi.presentation.core.util.collectAsState as collectAsPrefState
 
 @Composable
 fun GlobalSearchScreen(
@@ -101,6 +109,7 @@ fun GlobalSearchScreen(
             onLongClickItem = onLongClickItem,
             // KMK -->
             selection = bulkFavoriteState.selection,
+            mod69Query = state.searchQuery,
             // KMK <--
         )
     }
@@ -117,12 +126,32 @@ internal fun GlobalSearchContent(
     fromSourceId: Long? = null,
     // KMK -->
     selection: List<Manga>,
+    mod69Query: String? = null,
     // KMK <--
 ) {
+    // KMK --> 69 mod FRK-06
+    val mod69Chapters by remember { Injekt.get<SourcePreferences>().mod69SearchChapters() }.collectAsPrefState()
+    val mod69Known by Mod69SearchChapters.known.collectAsState()
+    LaunchedEffect(mod69Query) { Mod69SearchChapters.clear() }
+    if (mod69Chapters == "sort") {
+        // The best result of every source is needed for the order, also of those below the screen
+        val best = remember(items, mod69Query) {
+            items.values.mapNotNull { Mod69SearchChapters.best(it, mod69Query) }
+        }
+        best.forEach { manga ->
+            key(manga.id) { LaunchedEffect(manga.id) { Mod69SearchChapters.load(manga) } }
+        }
+    }
+    val mod69Items = if (mod69Chapters == "sort") {
+        remember(items, mod69Query, mod69Known) { Mod69SearchChapters.sort(items, mod69Query, mod69Known) }
+    } else {
+        remember(items) { items.toList() }
+    }
+    // KMK <--
     LazyColumn(
         contentPadding = contentPadding,
     ) {
-        items.forEach { (source, result) ->
+        /* KMK --> */ mod69Items /* KMK <-- */.forEach { (source, result) ->
             item(key = "global-search-${source.id}") {
                 // KMK -->
                 val domainSource = DomainSource(
@@ -163,6 +192,7 @@ internal fun GlobalSearchContent(
                                 onLongClick = onLongClickItem,
                                 // KMK -->
                                 selection = selection,
+                                mod69Chapters = mod69Chapters != "off",
                                 // KMK <--
                             )
                         }

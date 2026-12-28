@@ -317,6 +317,12 @@ class ReaderPreferences(
     /** Taps this near to the edge of the screen do nothing, in dp. */
     fun mod69EdgeGuard() = preferenceStore.getInt("mod69_edge_guard", 0)
 
+    /** FRK-02: pictures per second of the screen while reading, see Mod69ScreenHz. */
+    fun mod69ScreenHz() = preferenceStore.getInt("mod69_screen_hz", 0)
+
+    /** FRK-18: "category id:reading mode", used for entries without a reading mode of their own. */
+    fun mod69CategoryModes() = preferenceStore.getStringSet("mod69_category_modes", emptySet())
+
     /** P2: zones stay on the same spot of the glass when the phone turns. */
     fun mod69TouchKeepRotation() = preferenceStore.getBoolean("mod69_touch_keep_rotation", false)
 
