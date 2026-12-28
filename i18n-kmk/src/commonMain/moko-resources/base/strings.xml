@@ -1510,5 +1510,6 @@
     <string name="mod69_bar_first">First chapter</string>
     <string name="mod69_bar_last_read">Last chapter you read</string>
     <string name="mod69_bar_newest">Newest chapter</string>
-    <string name="mod69_queue_clear_ask">Take all %1$d waiting chapters off the list? What is already downloaded stays.</string>
+    <string name="mod69_queue_clear_ask">Take every waiting chapter (%1$d) off the list? What is already downloaded stays.</string>
+    <string name="mod69_queue_clear_keep">Keep them</string>
 </resources>

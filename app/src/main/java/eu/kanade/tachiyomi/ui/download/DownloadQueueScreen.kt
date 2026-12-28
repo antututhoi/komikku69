@@ -302,10 +302,10 @@ private fun Mod69QueueToolbar(
                         isAsking = false
                         screenModel.clearQueue()
                     },
-                ) { Text(stringResource(MR.strings.action_ok)) }
+                ) { Text(stringResource(MR.strings.action_cancel_all)) }
             },
             dismissButton = {
-                TextButton(onClick = { isAsking = false }) { Text(stringResource(MR.strings.action_cancel)) }
+                TextButton(onClick = { isAsking = false }) { Text(stringResource(KMR.strings.mod69_queue_clear_keep)) }
             },
         )
     }
