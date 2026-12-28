@@ -716,6 +716,7 @@ object SettingsDataScreen : SearchableSettings {
                             SyncManager.SyncService.GOOGLE_DRIVE.value to stringResource(SYMR.strings.google_drive),
                             // KMK -->
                             SyncManager.SyncService.WEB_DAV.value to stringResource(KMR.strings.web_dav),
+                            SyncManager.SyncService.MOD69_LAN.value to stringResource(KMR.strings.mod69_lan),
                             // KMK <--
                         ),
                         title = stringResource(SYMR.strings.pref_sync_service),
@@ -760,6 +761,13 @@ object SettingsDataScreen : SearchableSettings {
             SyncManager.SyncService.GOOGLE_DRIVE -> getGoogleDrivePreferences()
             // KMK -->
             SyncManager.SyncService.WEB_DAV -> getWebDavPreferences(syncPreferences)
+            SyncManager.SyncService.MOD69_LAN -> listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mod69_lan_devices),
+                    subtitle = stringResource(KMR.strings.mod69_lan_devices_summary),
+                    onClick = { navigator.push(Mod69LanScreen()) },
+                ),
+            )
             // KMK <--
         }
 

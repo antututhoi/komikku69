@@ -15,6 +15,7 @@ import androidx.work.WorkerParameters
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.SyncStatus
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.data.sync.lan.Mod69Lan
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
@@ -37,7 +38,8 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
     override suspend fun doWork(): Result {
         if (tags.contains(TAG_AUTO)) {
-            if (!context.isOnline()) {
+            // A sync between two devices at home needs no internet
+            if (/* KMK --> */ !Mod69Lan.isOn && /* KMK <-- */ !context.isOnline()) {
                 return Result.retry()
             }
             // Find a running manual worker. If exists, try again later
@@ -53,7 +55,12 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         setForegroundSafely()
 
         return try {
-            SyncManager(context).syncData()
+            SyncManager(context).syncData(
+                // KMK -->
+                // The sync before each library update has the manual tag alone; the user didn't ask for that one
+                isManual = tags.contains(TAG_JOB) && tags.contains(TAG_MANUAL),
+                // KMK <--
+            )
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)

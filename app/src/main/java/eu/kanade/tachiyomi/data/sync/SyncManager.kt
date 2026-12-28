@@ -15,6 +15,9 @@ import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
 import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
+import eu.kanade.tachiyomi.data.sync.lan.Mod69Lan
+import eu.kanade.tachiyomi.data.sync.lan.Mod69LanSyncService
+import eu.kanade.tachiyomi.data.sync.lan.mod69WithCategoryNumbersOf
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncData
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
@@ -24,6 +27,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
 import logcat.logcat
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Chapters
@@ -31,6 +35,7 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.manga.MangaMapper.mapManga
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
@@ -64,6 +69,9 @@ class SyncManager(
         GOOGLE_DRIVE(2),
         // KMK -->
         WEB_DAV(3),
+
+        // 69 mod FRK-23: phones and tablets on the same Wi-Fi, without a server
+        MOD69_LAN(69),
         // KMK <--
         ;
 
@@ -78,53 +86,15 @@ class SyncManager(
      * This function retrieves local data (favorites, manga, extensions, and categories)
      * from the database using the BackupManager, then synchronizes the data with a sync service.
      */
-    suspend fun syncData() {
-        // Reset isSyncing in case it was left over or failed syncing during restore.
-        handler.await(inTransaction = true) {
-            mangasQueries.resetIsSyncing()
-            chaptersQueries.resetIsSyncing()
+    suspend fun syncData(/* KMK --> */ isManual: Boolean = false /* KMK <-- */) {
+        // KMK --> 69 mod FRK-23
+        if (SyncService.fromInt(syncPreferences.syncService.get()) == SyncService.MOD69_LAN) {
+            mod69SyncOverWifi(isManual)
+            return
         }
-
         val syncOptions = syncPreferences.getSyncSettings()
-        val databaseManga = getAllMangaThatNeedsSync()
-
-        val backupOptions = BackupOptions(
-            libraryEntries = syncOptions.libraryEntries,
-            categories = syncOptions.categories,
-            chapters = syncOptions.chapters,
-            tracking = syncOptions.tracking,
-            history = syncOptions.history,
-            extensionStores = syncOptions.extensionStores,
-            appSettings = syncOptions.appSettings,
-            sourceSettings = syncOptions.sourceSettings,
-            privateSettings = syncOptions.privateSettings,
-
-            // SY -->
-            customInfo = syncOptions.customInfo,
-            readEntries = syncOptions.readEntries,
-            savedSearchesFeeds = syncOptions.savedSearchesFeeds,
-            // SY <--
-        )
-
-        logcat(LogPriority.DEBUG) { "Begin create backup" }
-        val backupManga = backupCreator.backupMangas(databaseManga, backupOptions)
-        val backup = Backup(
-            backupManga = backupManga,
-            backupCategories = backupCreator.backupCategories(backupOptions),
-            backupSources = backupCreator.backupSources(backupManga),
-            backupPreferences = backupCreator.backupAppPreferences(backupOptions),
-            backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
-            backupExtensionStores = backupCreator.backupExtensionStores(backupOptions),
-
-            // SY -->
-            backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
-            // SY <--
-
-            // KMK -->
-            backupFeeds = backupCreator.backupFeeds(backupOptions),
-            // KMK <--
-        )
-        logcat(LogPriority.DEBUG) { "End create backup" }
+        val backup = createOwnBackup(syncOptions)
+        // KMK <--
 
         // Create the SyncData object
         val syncData = SyncData(
@@ -182,13 +152,82 @@ class SyncManager(
         }
 
         // Check if it's first sync based on lastSyncTimestamp
-        if (syncPreferences.lastSyncTimestamp.get() == 0L && databaseManga.isNotEmpty()) {
+        if (syncPreferences.lastSyncTimestamp.get() == 0L && /* KMK --> */ backup.backupManga.isNotEmpty() /* KMK <-- */) {
             // It's first sync no need to restore data. (just update remote data)
             syncPreferences.lastSyncTimestamp.set(Date().time)
             notifier.showSyncSuccess("Updated remote data successfully")
             return
         }
 
+        // KMK -->
+        applyRemote(remoteBackup, backup, syncOptions)
+        // KMK <--
+    }
+
+    // KMK -->
+    /** The library of this device, as far as [syncOptions] wants it. */
+    private suspend fun createOwnBackup(syncOptions: SyncSettings): Backup {
+        // KMK <--
+        // Reset isSyncing in case it was left over or failed syncing during restore.
+        handler.await(inTransaction = true) {
+            mangasQueries.resetIsSyncing()
+            chaptersQueries.resetIsSyncing()
+        }
+
+        val databaseManga = getAllMangaThatNeedsSync()
+
+        val backupOptions = BackupOptions(
+            libraryEntries = syncOptions.libraryEntries,
+            categories = syncOptions.categories,
+            chapters = syncOptions.chapters,
+            tracking = syncOptions.tracking,
+            history = syncOptions.history,
+            extensionStores = syncOptions.extensionStores,
+            appSettings = syncOptions.appSettings,
+            sourceSettings = syncOptions.sourceSettings,
+            privateSettings = syncOptions.privateSettings,
+
+            // SY -->
+            customInfo = syncOptions.customInfo,
+            readEntries = syncOptions.readEntries,
+            savedSearchesFeeds = syncOptions.savedSearchesFeeds,
+            // SY <--
+        )
+
+        logcat(LogPriority.DEBUG) { "Begin create backup" }
+        val backupManga = backupCreator.backupMangas(databaseManga, backupOptions)
+        val backup = Backup(
+            backupManga = backupManga,
+            backupCategories = backupCreator.backupCategories(backupOptions),
+            backupSources = backupCreator.backupSources(backupManga),
+            backupPreferences = backupCreator.backupAppPreferences(backupOptions),
+            backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
+            backupExtensionStores = backupCreator.backupExtensionStores(backupOptions),
+
+            // SY -->
+            backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
+            // SY <--
+
+            // KMK -->
+            backupFeeds = backupCreator.backupFeeds(backupOptions),
+            // KMK <--
+        )
+        logcat(LogPriority.DEBUG) { "End create backup" }
+
+        // KMK -->
+        return backup
+    }
+    // KMK <--
+
+    // KMK -->
+    /** Writes what differs in [remoteBackup] into this device. */
+    private suspend fun applyRemote(
+        remoteBackup: Backup,
+        backup: Backup,
+        syncOptions: SyncSettings,
+        isQuiet: Boolean = false,
+    ) {
+        // KMK <--
         val (filteredFavorites, nonFavorites) = filterFavoritesAndNonFavorites(remoteBackup)
         // KMK -->
         // Removals from the library are library entries too, which this device may not sync
@@ -225,7 +264,7 @@ class SyncManager(
         if (filteredFavorites.isEmpty()) {
             // update the sync timestamp
             syncPreferences.lastSyncTimestamp.set(Date().time)
-            notifier.showSyncSuccess("Sync completed successfully")
+            /* KMK --> */ if (!isQuiet) /* KMK <-- */ notifier.showSyncSuccess("Sync completed successfully")
             return
         }
 
@@ -256,6 +295,54 @@ class SyncManager(
     }
 
     // KMK -->
+    // 69 mod FRK-23
+    /** Settings stay on each device: a phone and a tablet need different ones, and they carry no time of change. */
+    private fun mod69SyncOptions() = syncPreferences.getSyncSettings()
+        .copy(appSettings = false, sourceSettings = false, privateSettings = false)
+
+    private fun mod69Merger() = Mod69LanSyncService(context, json, syncPreferences)
+
+    private suspend fun mod69SyncOverWifi(isManual: Boolean) {
+        val peers = Mod69Lan.findPeers(context)
+        if (peers.isEmpty()) {
+            if (isManual) notifier.showSyncError(context.stringResource(KMR.strings.mod69_lan_nobody))
+            return
+        }
+        if (BackupRestoreJob.isRunning(context)) {
+            if (isManual) notifier.showSyncError(context.stringResource(KMR.strings.mod69_lan_restoring))
+            return
+        }
+        val syncOptions = mod69SyncOptions()
+        val own = createOwnBackup(syncOptions)
+        val ownCategories = own.backupCategories
+        val result = Mod69Lan.sync(context, peers, own, mod69Merger()::merge)
+        if (result == null) {
+            notifier.showSyncError(context.stringResource(KMR.strings.mod69_lan_failed, peers.joinToString { it.device.name }))
+            return
+        }
+        applyRemote(result.library.mod69WithCategoryNumbersOf(ownCategories), own, syncOptions, isQuiet = true)
+        when {
+            result.failed.isNotEmpty() -> notifier.showSyncError(
+                context.stringResource(KMR.strings.mod69_lan_failed, result.failed.joinToString()),
+            )
+            isManual -> notifier.showSyncSuccess(
+                context.stringResource(KMR.strings.mod69_lan_done, result.names.joinToString()),
+            )
+        }
+    }
+
+    /** Another device asks for the library of this one. */
+    internal suspend fun mod69OwnLibrary(): Backup = createOwnBackup(mod69SyncOptions())
+
+    /** Another device sends the library that it put together. What changed here in the meantime is kept. */
+    internal suspend fun mod69Take(library: Backup) {
+        val syncOptions = mod69SyncOptions()
+        val own = createOwnBackup(syncOptions)
+        val ownCategories = own.backupCategories
+        val merged = mod69Merger().merge(library, own, false)
+        applyRemote(merged.mod69WithCategoryNumbersOf(ownCategories), own, syncOptions, isQuiet = true)
+    }
+
     private fun List<BackupPreference>.withoutPrivate(syncOptions: SyncSettings): List<BackupPreference> {
         return if (syncOptions.privateSettings) this else filterNot { Preference.isPrivate(it.key) }
     }

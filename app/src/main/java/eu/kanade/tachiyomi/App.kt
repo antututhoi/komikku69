@@ -55,6 +55,7 @@ import eu.kanade.tachiyomi.data.coil.TachiyomiImageDecoder
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
+import eu.kanade.tachiyomi.data.sync.lan.Mod69Lan
 import eu.kanade.tachiyomi.di.AppModule
 import eu.kanade.tachiyomi.di.PreferenceModule
 import eu.kanade.tachiyomi.di.SYPreferenceModule
@@ -336,6 +337,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             SyncDataJob.startNow(this@App)
         }
 
+        // KMK --> 69 mod FRK-23
+        Mod69Lan.onAppOpen(this, true)
+        // KMK <--
+
         // AM (DISCORD) -->
         DiscordRPCService.start(applicationContext)
         // <-- AM (DISCORD)
@@ -343,6 +348,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     override fun onStop(owner: LifecycleOwner) {
         SecureActivityDelegate.onApplicationStopped()
+
+        // KMK --> 69 mod FRK-23
+        Mod69Lan.onAppOpen(this, false)
+        // KMK <--
 
         // AM (DISCORD) -->
         DiscordRPCService.stop(applicationContext)

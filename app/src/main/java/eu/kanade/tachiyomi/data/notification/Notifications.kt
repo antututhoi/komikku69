@@ -73,6 +73,10 @@ object Notifications {
     const val ID_SYNC_PROGRESS = -505
     const val ID_SYNC_COMPLETE = -506
 
+    // KMK --> 69 mod FRK-23
+    const val ID_MOD69_LAN = -6923
+    // KMK <--
+
     /**
      * Notification channel used for Incognito Mode
      */
