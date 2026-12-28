@@ -18,8 +18,8 @@ object Mod69BlockedTags {
 
     @Volatile private var cache: Set<String> = emptySet()
 
-    private fun blocked(): Set<String> {
-        val raw = prefs.mod69BlockedTags().get()
+    private fun blocked(preferences: SourcePreferences): Set<String> {
+        val raw = preferences.mod69BlockedTags().get()
         if (raw != cacheRaw) {
             cache = raw.split(',', '\n').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
             cacheRaw = raw
@@ -27,9 +27,9 @@ object Mod69BlockedTags {
         return cache
     }
 
-    fun isBlocked(manga: Manga): Boolean {
+    fun isBlocked(manga: Manga, preferences: SourcePreferences = prefs): Boolean {
         if (manga.favorite) return false
-        val tags = blocked()
+        val tags = blocked(preferences)
         if (tags.isEmpty()) return false
         return manga.genre.orEmpty().any { it.trim().lowercase() in tags }
     }

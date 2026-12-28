@@ -371,6 +371,7 @@ class SearchScreenModelTest {
                 every { enabledLanguages } returns preference(setOf("all", "en"))
                 every { disabledSources } returns preference(disabledIds)
                 every { pinnedSources } returns preference(pinnedIds)
+                every { mod69BlockedTags() } returns preference("")
                 every { globalSearchFilterState } returns preference(false)
                 every { globalSearchPinnedState } returns preference(SourceFilter.All)
             }

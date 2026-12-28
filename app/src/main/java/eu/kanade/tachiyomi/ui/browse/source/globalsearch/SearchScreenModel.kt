@@ -240,7 +240,7 @@ abstract class SearchScreenModel(
                             .distinctBy { it.url }
                             .let { networkToLocalManga(it) }
                             // KMK --> 69 mod SR-4: hide titles with a blocked tag
-                            .filterNot { eu.kanade.domain.source.Mod69BlockedTags.isBlocked(it) }
+                            .filterNot { eu.kanade.domain.source.Mod69BlockedTags.isBlocked(it, preferences) }
                         // KMK <--
 
                         if (isActive) {
