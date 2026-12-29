@@ -1,0 +1,54 @@
+# block n6  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity  time: 06:12:47
+! 24
+Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! tapt 'Ch2' at 144,1862
+! 
+! content-desc="Navigate up" "[43,181][106,244]"
+text="Test" "[148,148][260,222]"
+text="Ch2" "[148,222][214,275]"
+content-desc="Bookmark chapter" "[975,181][1038,244]"
+content-desc="Next chapter" "[53,2053][116,2116]"
+text="4" "[869,2053][891,2116]"
+text="4" "[189,2053][216,2116]"
+content-desc="Previous chapter" "[965,2053][1028,2116]"
+content-desc="Chapters" "[179,2211][242,2274]"
+content-desc="Crop borders" "[399,2211][462,2274]"
+content-desc="Page layout" "[619,2211][682,2274]"
+content-desc="Settings" "[839,2211][902,2274]"
+text="Previous:" "[168,989][351,1052]"
+text="� Ch1" "[168,1063][331,1137]"
+content-desc="Downloaded" "[168,1071][226,1129]"
+text="Current:" "[168,1263][324,1326]"
+text="� Ch2" "[168,1337][331,1411]"
+content-desc="Downloaded" "[168,1345][226,1403]"
+
+[C   ]  540,148  t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  204,185  t='Test' d='' id=
+[    ]  181,248  t='Ch2' d='' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='Bookmark chapter' id=
+[C   ]  540,360  t='' d='' id=
+[C   ]   85,2085 t='' d='' id=
+[    ]   84,2084 t='' d='Next chapter' id=
+[    ]  880,2084 t='4' d='' id=
+[    ]  202,2084 t='4' d='' id=
+[C   ]  997,2085 t='' d='' id=
+[    ]  996,2084 t='' d='Previous chapter' id=
+[C   ]  211,2243 t='' d='' id=
+[    ]  210,2242 t='' d='Chapters' id=
+[C   ]  431,2243 t='' d='' id=
+[    ]  430,2242 t='' d='Crop borders' id=
+[C   ]  651,2243 t='' d='' id=
+[    ]  650,2242 t='' d='Page layout' id=
+[C   ]  871,2243 t='' d='' id=
+[    ]  870,2242 t='' d='Settings' id=
+[S   ]  540,1200 t='' d='' id=reader_pager
+[    ]  259,1020 t='Previous:' d='' id=
+[    ]  249,1100 t='� Ch1' d='' id=
+[    ]  197,1100 t='' d='Downloaded' id=
+[    ]  246,1294 t='Current:' d='' id=
+[    ]  249,1374 t='� Ch2' d='' id=
+[    ]  197,1374 t='' d='Downloaded' id=
