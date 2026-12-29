@@ -104,3 +104,18 @@ host adb logcat -c
 tapt ^Ch2$
 sleep 6
 host adb logcat -d | grep -E "ActivityTaskManager|ActivityManager|AndroidRuntime|komikku" | grep -v "nexuslauncher" | cut -c1-330 | tail -40
+=== n6
+host bash /tmp/setp.sh mod69_reader_own_window=b:false mod69_zones_show=s:lines mod69_zones_colour=s:theme mod69_zones_flash=b:true mod69_zones_flash_time=i:2000 mod69_zones_flash_strength=i:70 mod69_info_bar=b:true; sleep 3; adb shell am force-stop app.komikku.mod69; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 21
+sleep 9
+tapt ^Ch2$
+sleep 10
+shot 1
+tap 900 1500
+host sleep 0.2
+shot 2
+sleep 6
+shot 3
+tap 540 1200
+sleep 2
+shot 4
+host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ index.*bounds=/ /;s/ resource.*bounds=/ /;s/ check.*bounds=/ /' | head -30
