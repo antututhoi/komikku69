@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen
 
+import eu.kanade.presentation.reader.Mod69ColourRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import eu.kanade.presentation.more.settings.Preference
@@ -168,6 +169,7 @@ internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.Preferenc
     val strength by prefs.mod69ZonesStrength().collectAsState()
     val flash by prefs.mod69ZonesFlash().collectAsState()
     val flashStrength by prefs.mod69ZonesFlashStrength().collectAsState()
+    val flashTime by prefs.mod69ZonesFlashTime().collectAsState()
     val guard by prefs.mod69EdgeGuard().collectAsState()
     return listOf(
         Preference.PreferenceItem.ListPreference(
@@ -175,7 +177,6 @@ internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.Preferenc
             entries = persistentMapOf(
                 "off" to stringResource(KMR.strings.mod69_zones_off),
                 "boxes" to stringResource(KMR.strings.mod69_zones_boxes),
-                "crosses" to stringResource(KMR.strings.mod69_zones_crosses),
                 "lines" to stringResource(KMR.strings.mod69_zones_lines),
             ),
             title = stringResource(KMR.strings.mod69_zones_show),
@@ -189,6 +190,11 @@ internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.Preferenc
             enabled = show != "off",
             onValueChanged = { prefs.mod69ZonesStrength().set(it) },
         ),
+        Preference.PreferenceItem.CustomPreference(
+            title = stringResource(KMR.strings.mod69_zones_colour),
+        ) {
+            Mod69ColourRow(stringResource(KMR.strings.mod69_zones_colour), prefs.mod69ZonesColour(), hasAuto = true)
+        },
         Preference.PreferenceItem.SwitchPreference(
             preference = prefs.mod69ZonesFlash(),
             title = stringResource(KMR.strings.mod69_zones_flash),
@@ -201,6 +207,20 @@ internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.Preferenc
             valueString = "$flashStrength %",
             enabled = flash,
             onValueChanged = { prefs.mod69ZonesFlashStrength().set(it) },
+        ),
+        Preference.PreferenceItem.CustomPreference(
+            title = stringResource(KMR.strings.mod69_zones_flash_colour),
+        ) {
+            Mod69ColourRow(stringResource(KMR.strings.mod69_zones_flash_colour), prefs.mod69ZonesFlashColour(), hasAuto = false)
+        },
+        Preference.PreferenceItem.SliderPreference(
+            value = flashTime,
+            valueRange = 100..2000,
+            steps = 18,
+            title = stringResource(KMR.strings.mod69_zones_flash_time),
+            valueString = stringResource(KMR.strings.mod69_ms, flashTime),
+            enabled = flash,
+            onValueChanged = { prefs.mod69ZonesFlashTime().set(it) },
         ),
         Preference.PreferenceItem.SliderPreference(
             value = guard,
@@ -220,6 +240,8 @@ internal fun mod69ZoneItems(prefs: ReaderPreferences): List<Preference.Preferenc
 @Composable
 internal fun mod69TextGroup(prefs: ReaderPreferences): Preference.PreferenceGroup {
     val on by prefs.mod69InfoBar().collectAsState()
+    val hasLine by prefs.mod69ReadLine().collectAsState()
+    val lineSize by prefs.mod69ReadLineSize().collectAsState()
     val choices = persistentMapOf(
         "none" to stringResource(KMR.strings.mod69_slot_none),
         "title" to stringResource(KMR.strings.mod69_slot_title),
@@ -243,6 +265,19 @@ internal fun mod69TextGroup(prefs: ReaderPreferences): Preference.PreferenceGrou
                     Mod69TextPlacesPreference(prefs, choices)
                 },
             ).filter { on } + listOf<Preference.PreferenceItem<out Any, out Any>>(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = prefs.mod69ReadLine(),
+                    title = stringResource(KMR.strings.mod69_read_line),
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    value = lineSize,
+                    valueRange = 2..10,
+                    steps = 7,
+                    title = stringResource(KMR.strings.mod69_read_line_size),
+                    valueString = "$lineSize",
+                    enabled = hasLine,
+                    onValueChanged = { prefs.mod69ReadLineSize().set(it) },
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = prefs.mod69HeaderFades(),
                     title = stringResource(KMR.strings.mod69_header_top),

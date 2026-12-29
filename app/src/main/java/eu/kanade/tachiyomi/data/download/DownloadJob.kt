@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.download
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.graphics.BitmapFactory

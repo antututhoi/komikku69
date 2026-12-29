@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.notification
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -73,7 +74,7 @@ object Mod69Progress {
         )
         val percent = if (total > 0) " (${current * 100 / total}%)" else ""
         context.notify(id, Notifications.CHANNEL_BACKUP_RESTORE_PROGRESS) {
-            setSmallIcon(R.drawable.ic_komikku)
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
             setContentTitle(title)
             setContentText(if (total > 0) "$current / $total$percent" else text)
             if (total > 0) setStyle(NotificationCompat.BigTextStyle().bigText("$current / $total$percent\n$text"))
@@ -91,7 +92,7 @@ object Mod69Progress {
         val stoppedNow = stopped.remove(id)
         val body = (if (stoppedNow) listOf("Stopped before the end") else emptyList()) + lines
         context.notify(id - 100, Notifications.CHANNEL_BACKUP_RESTORE_COMPLETE) {
-            setSmallIcon(R.drawable.ic_komikku)
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
             setContentTitle(title)
             setContentText(body.firstOrNull().orEmpty())
             setStyle(NotificationCompat.BigTextStyle().bigText(body.joinToString("\n")))

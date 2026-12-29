@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.library
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -8,7 +9,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -80,7 +80,7 @@ class LibraryUpdateNotifier(
         context.notificationBuilder(Notifications.CHANNEL_LIBRARY_PROGRESS) {
             setContentTitle(context.stringResource(MR.strings.app_name))
             setSmallIcon(R.drawable.ic_refresh_24dp)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setLargeIcon(notificationBitmap)
             setOngoing(true)
             setOnlyAlertOnce(true)
@@ -151,7 +151,7 @@ class LibraryUpdateNotifier(
                 NotificationCompat.BigTextStyle().bigText(context.stringResource(MR.strings.notification_size_warning)),
             )
             setSmallIcon(R.drawable.ic_warning_white_24dp)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setTimeoutAfter(Downloader.WARNING_NOTIF_TIMEOUT_MS)
             setContentIntent(NotificationHandler.openUrl(context, HELP_WARNING_URL))
         }
@@ -174,8 +174,8 @@ class LibraryUpdateNotifier(
                     text + "\n" + context.stringResource(KMR.strings.mod69_skipped_text),
                 ),
             )
-            setSmallIcon(R.drawable.ic_komikku)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setAutoCancel(true)
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 setContentIntent(
@@ -207,8 +207,8 @@ class LibraryUpdateNotifier(
         ) {
             setContentTitle(context.pluralStringResource(MR.plurals.notification_update_error, failed, failed))
             setContentText(context.stringResource(MR.strings.action_show_errors))
-            setSmallIcon(R.drawable.ic_komikku)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
 
             setContentIntent(NotificationReceiver.openErrorLogPendingActivity(context))
         }
@@ -248,8 +248,8 @@ class LibraryUpdateNotifier(
                 }
             }
 
-            setSmallIcon(R.drawable.ic_komikku)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setLargeIcon(notificationBitmap)
 
             setGroup(Notifications.GROUP_NEW_CHAPTERS)
@@ -284,8 +284,8 @@ class LibraryUpdateNotifier(
             val description = getNewChaptersDescription(chapters)
             setContentText(description)
 
-            setSmallIcon(R.drawable.ic_komikku)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
 
             if (icon != null) {
                 setLargeIcon(icon)

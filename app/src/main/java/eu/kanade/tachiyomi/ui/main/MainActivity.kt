@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.ui.main
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
+import eu.kanade.tachiyomi.ui.reader.Mod69Windows
+import androidx.compose.ui.graphics.toArgb
 import android.animation.ValueAnimator
 import android.app.SearchManager
 import android.app.assist.AssistContent
@@ -204,6 +207,9 @@ class MainActivity : BaseActivity() {
         val splashScreen = if (isLaunch) installSplashScreen() else null
 
         super.onCreate(savedInstanceState)
+        // KMK --> 69 mod
+        if (Mod69Windows.openReader(this, isLaunch)) return
+        // KMK <--
 
         val didMigration = if (isLaunch) {
             Migrator.awaitAndRelease()
@@ -241,6 +247,11 @@ class MainActivity : BaseActivity() {
             val restoringProgress by backupRestoreStatus.progress.collectAsState()
             val syncingProgress by syncStatus.progress.collectAsState()
             val updatingProgress by libraryUpdateStatus.progress.collectAsState()
+            // KMK <--
+
+            // KMK --> 69 mod: for an app icon in the colour of the theme
+            val mod69Primary = MaterialTheme.colorScheme.primary
+            LaunchedEffect(mod69Primary) { Mod69AppIcon.onTheme(mod69Primary.toArgb()) }
             // KMK <--
 
             val isSystemInDarkTheme = isSystemInDarkTheme()

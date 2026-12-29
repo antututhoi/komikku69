@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga
 
+import kotlin.math.roundToInt
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -1698,12 +1699,13 @@ private fun Mod69EntryPanelSheet(
     val listState = rememberLazyListState()
     // hold a chapter to select: the panel stays open and shows the selection itself
     val selected = remember(items) { items.filter { it.selected } }
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false)
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = {
             if (selected.isNotEmpty()) onAllChapterSelected(false)
             onDismiss()
         },
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false),
+        sheetState = sheetState,
         // Back first ends the selection, only then closes the panel
         properties = androidx.compose.material3.ModalBottomSheetProperties(shouldDismissOnBackPress = selected.isEmpty()),
         contentWindowInsets = { WindowInsets(0) },
@@ -1712,7 +1714,11 @@ private fun Mod69EntryPanelSheet(
         CompositionLocalProvider(LocalMod69InSheet provides true) {
             // the lower end of the panel is below the screen while it is only pulled up halfway;
             // the read button and the selection buttons stay at the end you can see
-            var below by remember { mutableIntStateOf(0) }
+            // How far that end is below the screen while the panel is at the very top. The rest is read from the panel
+            // itself while things are placed: a measured place is always one frame late, which made the button shake
+            var atTop by remember { mutableIntStateOf(0) }
+            fun sheetTop() = runCatching { sheetState.requireOffset() }.getOrDefault(0f)
+            fun below() = (atTop + sheetTop()).toInt()
             var barHeight by remember { mutableIntStateOf(0) }
             var panelHeight by remember { mutableIntStateOf(0) }
             val barSpace = with(LocalDensity.current) { barHeight.toDp() }
@@ -1722,7 +1728,7 @@ private fun Mod69EntryPanelSheet(
                     .fillMaxHeight(0.92f)
                     .onGloballyPositioned { place ->
                         panelHeight = place.size.height
-                        below = (place.positionInWindow().y + place.size.height - root.rootView.height).toInt()
+                        atTop = (place.positionInWindow().y + place.size.height - root.rootView.height - sheetTop()).roundToInt()
                     },
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -1826,10 +1832,10 @@ private fun Mod69EntryPanelSheet(
                                         }
                                         found
                                     },
-                                    below = { below },
+                                    below = ::below,
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
-                                        .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
+                                        .offset { IntOffset(0, -(below().coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
                                         .padding(end = 16.dp, bottom = barSpace + 12.dp),
                                 )
                             }
@@ -1855,7 +1861,7 @@ private fun Mod69EntryPanelSheet(
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .offset { IntOffset(0, -(below.coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
+                        .offset { IntOffset(0, -(below().coerceIn(0, (panelHeight - barHeight).coerceAtLeast(0)))) }
                         .fillMaxWidth()
                         .onSizeChanged { barHeight = it.height },
                 ) {
@@ -1865,6 +1871,7 @@ private fun Mod69EntryPanelSheet(
                             chapters = items,
                             onRead = onContinueReading,
                             onReadChapter = onChapterClicked,
+                            isPlain = true,
                         )
                     } else {
                         selectionMenu(selected)

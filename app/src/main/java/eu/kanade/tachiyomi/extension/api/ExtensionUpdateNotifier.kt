@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.api
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
@@ -37,7 +37,7 @@ class ExtensionUpdateNotifier(
                 setStyle(NotificationCompat.BigTextStyle().bigText(extNames))
             }
             setSmallIcon(R.drawable.ic_extension_24dp)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.komikku))
             setContentIntent(NotificationReceiver.openExtensionsPendingActivity(context))
             setAutoCancel(true)

@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.ui.main
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import coil3.imageLoader
-import eu.kanade.tachiyomi.R
 import kotlinx.coroutines.flow.first
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.history.interactor.GetHistory
@@ -28,7 +28,7 @@ object Mod69Shortcuts {
                 ShortcutInfoCompat.Builder(context, "mod69_manga_${item.mangaId}")
                     .setShortLabel(item.title.take(24))
                     .setLongLabel(item.title)
-                    .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+                    .setIcon(IconCompat.createWithResource(context, Mod69AppIcon.resource(context)))
                     .setIntent(
                         Intent(context, MainActivity::class.java)
                             .setAction(Constants.SHORTCUT_MANGA)
@@ -55,7 +55,7 @@ object Mod69Shortcuts {
             (image as? coil3.BitmapImage)?.bitmap?.let { IconCompat.createWithAdaptiveBitmap(squared(it)) }
         } catch (_: Throwable) {
             null
-        } ?: IconCompat.createWithResource(context, R.mipmap.ic_launcher)
+        } ?: IconCompat.createWithResource(context, Mod69AppIcon.resource(context))
         val shortcut = ShortcutInfoCompat.Builder(context, "mod69_pin_$mangaId")
             .setShortLabel(title.take(24).ifBlank { "69" })
             .setLongLabel(title.ifBlank { "69" })

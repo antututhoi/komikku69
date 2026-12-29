@@ -1,5 +1,11 @@
 package eu.kanade.presentation.reader
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -72,6 +78,22 @@ fun mod69TimeText(context: Context, format: String, now: Long = System.currentTi
         else -> android.text.format.DateFormat.is24HourFormat(context)
     }
     return SimpleDateFormat(if (use24) "HH:mm" else "h:mm a", Locale.getDefault()).format(Date(now))
+}
+
+/** 69 mod: a thin line at the bottom that fills up while you read the chapter, in the reading direction. */
+@Composable
+fun Mod69ReadLine(preferences: ReaderPreferences, page: Int, pages: Int, isRightToLeft: Boolean, modifier: Modifier = Modifier) {
+    val isOn by preferences.mod69ReadLine().collectAsState()
+    if (!isOn || pages <= 0) return
+    val size by preferences.mod69ReadLineSize().collectAsState()
+    val part by animateFloatAsState((page.toFloat() / pages).coerceIn(0f, 1f), tween(250), label = "read")
+    val colour = MaterialTheme.colorScheme.primary
+    Canvas(modifier.fillMaxWidth().height(size.dp)) {
+        drawRect(Color.Black.copy(alpha = 0.35f))
+        drawRect(colour.copy(alpha = 0.25f))
+        val width = this.size.width * part
+        drawRect(colour, Offset(if (isRightToLeft) this.size.width - width else 0f, 0f), Size(width, this.size.height))
+    }
 }
 
 /**

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.mod69.anime
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
@@ -14,7 +15,6 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -333,7 +333,7 @@ object Mod69AnimeLibrary {
         }
         val lines = result.newEpisodes.groupBy { it.title }.map { (title, eps) -> "$title: ${eps.size}" }
         val notification = NotificationCompat.Builder(context, Notifications.CHANNEL_NEW_CHAPTERS)
-            .setSmallIcon(R.drawable.ic_komikku)
+            .setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
             .setContentTitle(context.stringResource(KMR.strings.mod69_anime_new_episodes, result.newEpisodes.size))
             .setContentText(lines.joinToString())
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))

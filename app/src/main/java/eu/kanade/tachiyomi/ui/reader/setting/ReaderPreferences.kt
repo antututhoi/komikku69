@@ -303,8 +303,11 @@ class ReaderPreferences(
     /** P2: left and right zones change places when reading right to left. */
     fun mod69TouchMirror() = preferenceStore.getBoolean("mod69_touch_mirror", true)
 
-    /** Where the touch zones are, drawn over the page: "off", "boxes", "crosses" or "lines". */
+    /** Where the touch zones are, drawn over the page: "off", "boxes" or "lines". */
     fun mod69ZonesShow() = preferenceStore.getString("mod69_zones_show", "off")
+
+    /** Colour of these frames: "auto", "theme" or "#RRGGBB". */
+    fun mod69ZonesColour() = preferenceStore.getString("mod69_zones_colour", "auto")
 
     /** Percent, 100 = can't be seen through. */
     fun mod69ZonesStrength() = preferenceStore.getInt("mod69_zones_strength", 40)
@@ -313,6 +316,17 @@ class ReaderPreferences(
     fun mod69ZonesFlash() = preferenceStore.getBoolean("mod69_zones_flash", false)
 
     fun mod69ZonesFlashStrength() = preferenceStore.getInt("mod69_zones_flash_strength", 45)
+
+    /** Colour of the tapped zone: "theme" or "#RRGGBB". */
+    fun mod69ZonesFlashColour() = preferenceStore.getString("mod69_zones_flash_colour", "#FFFFFF")
+
+    /** How long the tapped zone is lit, in milliseconds. */
+    fun mod69ZonesFlashTime() = preferenceStore.getInt("mod69_zones_flash_time", 500)
+
+    /** A thin line at the bottom of the screen that shows how far you are in the chapter. */
+    fun mod69ReadLine() = preferenceStore.getBoolean("mod69_read_line", true)
+
+    fun mod69ReadLineSize() = preferenceStore.getInt("mod69_read_line_size", 3)
 
     /** Taps this near to the edge of the screen do nothing, in dp. */
     fun mod69EdgeGuard() = preferenceStore.getInt("mod69_edge_guard", 0)
@@ -404,7 +418,7 @@ class ReaderPreferences(
         },
     )
 
-    fun mod69HeaderFades() = preferenceStore.getBoolean("mod69_header_fades", true)
+    fun mod69HeaderFades() = preferenceStore.getBoolean("mod69_header_fades_away", false)
 
     fun mod69TextSize() = preferenceStore.getInt("mod69_text_size", 100)
 

@@ -66,6 +66,7 @@ internal fun mod69WithoutTitle(name: String, title: String): String {
 /**
  * 69 mod: the read button, always at the bottom of the entry page, with the chapter it opens.
  *
+ * @param isPlain only the button, without a bar behind it
  * @param onOpenPanel opens the pull-up panel with the chapters; null when the panel is off
  */
 @Composable
@@ -74,6 +75,7 @@ fun Mod69ReadBar(
     chapters: List<ChapterList.Item>,
     onRead: () -> Unit,
     onReadChapter: (Chapter) -> Unit,
+    isPlain: Boolean = false,
     onOpenPanel: (() -> Unit)? = null,
 ) {
     if (chapters.isEmpty()) return
@@ -96,10 +98,14 @@ fun Mod69ReadBar(
     val drag = rememberDraggableState { if (it < -6f) onOpenPanel?.invoke() }
 
     Surface(
-        color = if (LocalMod69PureBlack.current) Color.Black else scheme.surfaceContainer,
-        border = mod69OutlineOnBlack(),
+        color = when {
+            isPlain -> Color.Transparent
+            LocalMod69PureBlack.current -> Color.Black
+            else -> scheme.surfaceContainer
+        },
+        border = if (isPlain) null else mod69OutlineOnBlack(),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        shadowElevation = 6.dp,
+        shadowElevation = if (isPlain) 0.dp else 6.dp,
         modifier = Modifier.draggable(drag, Orientation.Vertical, enabled = onOpenPanel != null),
     ) {
         Column(modifier = Modifier.navigationBarsPadding()) {

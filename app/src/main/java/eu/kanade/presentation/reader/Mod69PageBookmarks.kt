@@ -36,6 +36,7 @@ object Mod69PageBookmarks {
         }
         return if (existing != null) {
             pref.set(pref.get() - existing)
+            Mod69BookmarkPictures.drop(item.chapterId, item.pageIndex)
             false
         } else {
             val others = if (Injekt.get<eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences>().mod69OneBookmark().get()) {
@@ -44,6 +45,7 @@ object Mod69PageBookmarks {
                 pref.get()
             }
             pref.set(others + key(item))
+            Mod69BookmarkPictures.keep(item.chapterId, item.pageIndex)
             true
         }
     }

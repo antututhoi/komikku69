@@ -1,11 +1,13 @@
 package eu.kanade.presentation.reader.settings
 
+import eu.kanade.presentation.more.settings.rememberMod69ScrollState
+import eu.kanade.presentation.more.settings.Mod69SettingsPlaces
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,7 +49,12 @@ fun ReaderSettingsDialog(
         stringResource(KMR.strings.mod69_panel_places),
         // KMK <--
     )
-    val pagerState = rememberPagerState { tabTitles.size }
+    // KMK --> 69 mod: opens where it was left
+    val pagerState = rememberPagerState(
+        initialPage = remember { Mod69SettingsPlaces["reader panel"].first.coerceIn(0, tabTitles.lastIndex) },
+    ) { tabTitles.size }
+    LaunchedEffect(pagerState.settledPage) { Mod69SettingsPlaces["reader panel"] = pagerState.settledPage to 0 }
+    // KMK <--
 
     BoxWithConstraints {
         TabbedDialog(
@@ -79,7 +86,7 @@ fun ReaderSettingsDialog(
                 Column(
                     modifier = Modifier
                         .padding(vertical = TabbedDialogPaddings.Vertical)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(/* KMK --> */ rememberMod69ScrollState("reader panel $page") /* KMK <-- */),
                 ) {
                     when (page) {
                         // KMK -->

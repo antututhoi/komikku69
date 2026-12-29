@@ -918,16 +918,6 @@
     <string name="mod69_jump_current">Go to the chapter you read last</string>
     <string name="mod69_outline_strength">Outline strength on pure black</string>
     <string name="mod69_migrate_searching">Searching source %1$d of %2$d</string>
-    <string name="mod69_reader_1">Reader 1</string>
-    <string name="mod69_reader_2">Reader 2</string>
-    <string name="mod69_reader_3">Reader 3</string>
-    <string name="mod69_reader_4">Reader 4</string>
-    <string name="mod69_reader_5">Reader 5</string>
-    <string name="mod69_reader_6">Reader 6</string>
-    <string name="mod69_reader_7">Reader 7</string>
-    <string name="mod69_reader_8">Reader 8</string>
-    <string name="mod69_reader_9">Reader 9</string>
-    <string name="mod69_reader_10">Reader 10</string>
     <string name="mod69_web_failed">Could not open this page in the reader</string>
     <string name="mod69_panel_quick">Quick</string>
     <string name="mod69_panel_all">All settings</string>
@@ -998,7 +988,7 @@
     <string name="mod69_theme_export">Save theme to a file</string>
     <string name="mod69_theme_import">Load theme from a file</string>
     <string name="mod69_theme_exported">Theme saved</string>
-    <string name="mod69_theme_import_failed">That file is not a 69-Komikku theme</string>
+    <string name="mod69_theme_import_failed">That file is not a Nigiri theme</string>
     <string name="mod69_app_font">69- App font</string>
     <string name="mod69_font_default">Default</string>
     <string name="mod69_pin_lock">69- PIN lock</string>
@@ -1441,7 +1431,6 @@
     <string name="mod69_zones_show">69- Show the touch zones while reading</string>
     <string name="mod69_zones_off">Off</string>
     <string name="mod69_zones_boxes">Boxes</string>
-    <string name="mod69_zones_crosses">Crosses</string>
     <string name="mod69_zones_lines">Lines</string>
     <string name="mod69_zones_show_strength">How visible the zones are</string>
     <string name="mod69_zones_flash">69- Light up the zone you tap</string>
@@ -1520,7 +1509,7 @@
     <string name="mod69_lan_devices_summary">Pair phones and tablets with a QR code. No cloud, no account</string>
     <string name="mod69_lan_waiting">Ready for your other devices</string>
     <string name="mod69_lan_waiting_text">They can sync with this one while the app is closed</string>
-    <string name="mod69_lan_nobody">No paired device found. Open 69-Komikku on the other device, in the same Wi-Fi</string>
+    <string name="mod69_lan_nobody">No paired device found. Open Nigiri on the other device, in the same Wi-Fi</string>
     <string name="mod69_lan_restoring">A backup or sync is still being written. Try again in a moment</string>
     <string name="mod69_lan_failed">Could not sync with %1$s. Try again in a moment</string>
     <string name="mod69_lan_done">Synced with %1$s</string>
@@ -1534,7 +1523,7 @@
     <string name="mod69_lan_type_hint">Code of the other device</string>
     <string name="mod69_lan_secret">Whoever has this code can read and change your library in this Wi-Fi. Show it only to your own devices.</string>
     <string name="mod69_lan_no_wifi">Connect to your Wi-Fi first</string>
-    <string name="mod69_lan_bad_code">This is not a code of 69-Komikku</string>
+    <string name="mod69_lan_bad_code">This is not a code of Nigiri</string>
     <string name="mod69_lan_unreachable">The other device does not answer. Is it in the same Wi-Fi, with this page open?</string>
     <string name="mod69_lan_paired">Paired with %1$s</string>
     <string name="mod69_lan_first">The first sync puts both libraries together: entries, categories, read chapters and history. Nothing is removed from either device.</string>
@@ -1551,4 +1540,22 @@
     <string name="mod69_lan_leave">Unpair this device</string>
     <string name="mod69_lan_leave_ask">This device forgets the others. Your library stays as it is.</string>
     <string name="mod69_lan_what">Settings and downloaded pages stay on each device. The other device needs the same extensions to open new entries.</string>
+    <string name="mod69_icon_style_coloured">Coloured</string>
+    <string name="mod69_icon_style_black">Black</string>
+    <string name="mod69_icon_style_white">White</string>
+    <string name="mod69_icon_style_theme">Theme colour</string>
+    <string name="mod69_icon_theme_note">The nearest of 13 colours to your theme. It changes with the theme after you leave the app</string>
+    <string name="mod69_zones_colour">Colour of the zone frames</string>
+    <string name="mod69_zones_flash_colour">Colour of the tapped zone</string>
+    <string name="mod69_zones_flash_time">How long the tapped zone stays lit</string>
+    <string name="mod69_colour_auto">Auto</string>
+    <string name="mod69_colour_own">Own</string>
+    <string name="mod69_colour_hue">Colour</string>
+    <string name="mod69_colour_full">Strength</string>
+    <string name="mod69_colour_bright">Brightness</string>
+    <string name="mod69_read_line">69- Progress line at the bottom</string>
+    <string name="mod69_read_line_size">Height of the progress line</string>
+    <string name="mod69_panel_zones">Touch zones</string>
+    <string name="mod69_fold_open">Open this group</string>
+    <string name="mod69_fold_close">Fold this group</string>
 </resources>

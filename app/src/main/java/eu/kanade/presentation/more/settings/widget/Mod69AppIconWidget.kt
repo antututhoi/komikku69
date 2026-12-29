@@ -1,5 +1,7 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,10 +69,34 @@ fun Mod69AppIconWidget() {
                     color = scheme.onSurfaceVariant,
                 )
                 Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
+                ) {
+                    Mod69AppIcon.Style.entries.forEach { style ->
+                        FilterChip(
+                            selected = style == picked.colour.style,
+                            onClick = {
+                                if (style != picked.colour.style) {
+                                    picked = picked.copy(colour = Mod69AppIcon.colourOf(style, scheme.primary.toArgb()))
+                                }
+                            },
+                            label = { Text(stringResource(style.titleRes)) },
+                        )
+                    }
+                }
+                if (picked.colour.style == Mod69AppIcon.Style.Theme) {
+                    Text(
+                        text = stringResource(KMR.strings.mod69_icon_theme_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
                 ) {
-                    Mod69AppIcon.Colour.entries.forEach { colour ->
+                    val colours = Mod69AppIcon.Colour.entries.filter { it.style == Mod69AppIcon.Style.Coloured }
+                    if (picked.colour in colours) colours.forEach { colour ->
                         val isPicked = colour == picked.colour
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,

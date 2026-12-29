@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.extension.util
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -8,7 +9,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import androidx.core.content.ContextCompat
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -33,8 +33,8 @@ class ExtensionInstallService : Service() {
 
     override fun onCreate() {
         val notification = notificationBuilder(Notifications.CHANNEL_EXTENSIONS_UPDATE) {
-            setSmallIcon(R.drawable.ic_komikku)
-            setColor(ContextCompat.getColor(applicationContext, R.color.ic_launcher))
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setLargeIcon(BitmapFactory.decodeResource(applicationContext.resources, R.drawable.komikku))
             setAutoCancel(false)
             setOngoing(true)

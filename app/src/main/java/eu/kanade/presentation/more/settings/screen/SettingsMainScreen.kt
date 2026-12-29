@@ -5,7 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ChromeReaderMode
@@ -113,7 +112,7 @@ object SettingsMainScreen : Screen() {
             },
             containerColor = containerColor,
             content = { contentPadding ->
-                val state = rememberLazyListState()
+                val state = /* KMK --> */ eu.kanade.presentation.more.settings.rememberMod69ListState("settings".takeIf { !twoPane }) /* KMK <-- */
                 // SY -->
                 val items = items.filter { it.screen !is SearchableSettings || it.screen.isEnabled() }
                 // SY <--

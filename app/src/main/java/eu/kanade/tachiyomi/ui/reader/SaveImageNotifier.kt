@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.CachePolicy
@@ -27,7 +27,7 @@ import tachiyomi.i18n.MR
 class SaveImageNotifier(private val context: Context) {
 
     private val notificationBuilder = context.notificationBuilder(Notifications.CHANNEL_COMMON) {
-        setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+        setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
     }
     private val notificationId: Int = Notifications.ID_DOWNLOAD_IMAGE
 

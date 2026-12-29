@@ -1,5 +1,13 @@
 package eu.kanade.presentation.reader.settings
 
+import tachiyomi.presentation.core.components.CheckboxItem
+import eu.kanade.presentation.reader.Mod69ColourRow
+import eu.kanade.presentation.reader.Mod69BookmarkPicture
+import eu.kanade.presentation.more.settings.Mod69FoldPart
+import eu.kanade.presentation.manga.components.MangaCover
+import androidx.compose.material.icons.outlined.LinearScale
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -122,79 +130,135 @@ internal fun Mod69QuickPage(
         )
     }
 
-    HeadingItem(KMR.strings.mod69_panel_switches)
-    val crop = when {
-        !strip -> prefs.cropBorders
-        readingMode == ReadingMode.CONTINUOUS_VERTICAL -> prefs.cropBordersContinuousVertical
-        else -> prefs.cropBordersWebtoon
-    }
-    Mod69Tiles {
-        Mod69SwitchTile(Icons.Outlined.Crop, MR.strings.pref_crop_borders, crop)
-        Mod69SwitchTile(Icons.Outlined.FilterBAndW, KMR.strings.mod69_fn_grey, prefs.grayscale)
-        Mod69SwitchTile(Icons.Outlined.InvertColors, KMR.strings.mod69_fn_invert, prefs.invertedColors)
-        Mod69SwitchTile(Icons.Outlined.Palette, KMR.strings.mod69_fn_colorfilter, prefs.colorFilter)
-        Mod69SwitchTile(Icons.Outlined.Fullscreen, KMR.strings.mod69_fn_fullscreen, prefs.fullscreen)
-        Mod69SwitchTile(Icons.Outlined.LightMode, MR.strings.pref_keep_screen_on, prefs.keepScreenOn)
-        Mod69SwitchTile(Icons.Outlined.Numbers, MR.strings.pref_show_page_number, prefs.showPageNumber)
-        Mod69SwitchTile(Icons.Outlined.BatteryStd, KMR.strings.mod69_info_bar, prefs.mod69InfoBar())
-        Mod69SwitchTile(Icons.Outlined.VolumeUp, MR.strings.pref_read_with_volume_keys, prefs.readWithVolumeKeys)
-        if (!strip) {
-            Mod69SwitchTile(Icons.Outlined.GridOn, KMR.strings.mod69_fn_panels, prefs.mod69PanelMode())
-            Mod69SwitchTile(Icons.Outlined.ViewCarousel, MR.strings.pref_page_transitions, prefs.pageTransitionsPager)
-            Mod69SwitchTile(Icons.Outlined.AspectRatio, MR.strings.pref_landscape_zoom, prefs.landscapeZoom)
+    Mod69FoldPart("quick", KMR.strings.mod69_panel_switches, "switches") {
+        val crop = when {
+            !strip -> prefs.cropBorders
+            readingMode == ReadingMode.CONTINUOUS_VERTICAL -> prefs.cropBordersContinuousVertical
+            else -> prefs.cropBordersWebtoon
         }
-        Mod69SwitchTile(Icons.Outlined.Brightness6, MR.strings.pref_custom_brightness, prefs.customBrightness)
-    }
-    val isCropping by crop.collectAsState()
-    if (isCropping) {
-        val offset by prefs.mod69CropOffset().collectAsState()
-        SliderItem(
-            value = offset,
-            valueRange = 0..10,
-            steps = 0,
-            valueString = "$offset %",
-            label = stringResource(KMR.strings.mod69_crop_offset),
-            onChange = { prefs.mod69CropOffset().set(it) },
-            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
-    }
-    val customBrightness by prefs.customBrightness.collectAsState()
-    if (customBrightness) {
-        val brightness by prefs.customBrightnessValue.collectAsState()
-        SliderItem(
-            value = brightness,
-            valueRange = -75..100,
-            steps = 0,
-            label = stringResource(MR.strings.pref_custom_brightness),
-            onChange = { prefs.customBrightnessValue.set(it) },
-            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
-    }
-
-    HeadingItem(KMR.strings.mod69_panel_actions)
-    Mod69Tiles {
-        listOf(
-            Icons.Outlined.GridView to Mod69ReaderFunction.TOUCH_EDITOR,
-            Icons.Outlined.TouchApp to Mod69ReaderFunction.TOUCH_ASSIGN,
-            Icons.Outlined.PhotoLibrary to Mod69ReaderFunction.ALL_PAGES,
-            Icons.Outlined.FormatListNumbered to Mod69ReaderFunction.CHAPTER_LIST,
-            Icons.Outlined.ViewModule to Mod69ReaderFunction.GOTO,
-            Icons.Outlined.PlayArrow to Mod69ReaderFunction.AUTOSCROLL,
-            Icons.Outlined.AutoAwesome to Mod69ReaderFunction.SHARPEN,
-            Icons.Outlined.BookmarkAdd to Mod69ReaderFunction.BOOKMARK_PAGE,
-            Icons.Outlined.Refresh to Mod69ReaderFunction.RETRY,
-            Icons.Outlined.ZoomIn to Mod69ReaderFunction.MAGNIFIER,
-            Icons.Outlined.Rotate90DegreesCw to Mod69ReaderFunction.ROTATE_PAGE,
-            Icons.Outlined.Wallpaper to Mod69ReaderFunction.WALLPAPER,
-            Icons.Outlined.Tune to Mod69ReaderFunction.PRESETS,
-        ).forEach { (icon, function) ->
-            Mod69Tile(icon, stringResource(function.titleRes), selected = false) { onFunction(function) }
+        Mod69Tiles {
+            Mod69SwitchTile(Icons.Outlined.Crop, MR.strings.pref_crop_borders, crop)
+            Mod69SwitchTile(Icons.Outlined.FilterBAndW, KMR.strings.mod69_fn_grey, prefs.grayscale)
+            Mod69SwitchTile(Icons.Outlined.InvertColors, KMR.strings.mod69_fn_invert, prefs.invertedColors)
+            Mod69SwitchTile(Icons.Outlined.Palette, KMR.strings.mod69_fn_colorfilter, prefs.colorFilter)
+            Mod69SwitchTile(Icons.Outlined.Fullscreen, KMR.strings.mod69_fn_fullscreen, prefs.fullscreen)
+            Mod69SwitchTile(Icons.Outlined.LightMode, MR.strings.pref_keep_screen_on, prefs.keepScreenOn)
+            Mod69SwitchTile(Icons.Outlined.Numbers, MR.strings.pref_show_page_number, prefs.showPageNumber)
+            Mod69SwitchTile(Icons.Outlined.LinearScale, KMR.strings.mod69_read_line, prefs.mod69ReadLine())
+            Mod69SwitchTile(Icons.Outlined.BatteryStd, KMR.strings.mod69_info_bar, prefs.mod69InfoBar())
+            Mod69SwitchTile(Icons.Outlined.VolumeUp, MR.strings.pref_read_with_volume_keys, prefs.readWithVolumeKeys)
+            if (!strip) {
+                Mod69SwitchTile(Icons.Outlined.GridOn, KMR.strings.mod69_fn_panels, prefs.mod69PanelMode())
+                Mod69SwitchTile(Icons.Outlined.ViewCarousel, MR.strings.pref_page_transitions, prefs.pageTransitionsPager)
+                Mod69SwitchTile(Icons.Outlined.AspectRatio, MR.strings.pref_landscape_zoom, prefs.landscapeZoom)
+            }
+            Mod69SwitchTile(Icons.Outlined.Brightness6, MR.strings.pref_custom_brightness, prefs.customBrightness)
+        }
+        val isCropping by crop.collectAsState()
+        if (isCropping) {
+            val offset by prefs.mod69CropOffset().collectAsState()
+            SliderItem(
+                value = offset,
+                valueRange = 0..10,
+                steps = 0,
+                valueString = "$offset %",
+                label = stringResource(KMR.strings.mod69_crop_offset),
+                onChange = { prefs.mod69CropOffset().set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+        }
+        val customBrightness by prefs.customBrightness.collectAsState()
+        if (customBrightness) {
+            val brightness by prefs.customBrightnessValue.collectAsState()
+            SliderItem(
+                value = brightness,
+                valueRange = -75..100,
+                steps = 0,
+                label = stringResource(MR.strings.pref_custom_brightness),
+                onChange = { prefs.customBrightnessValue.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
         }
     }
 
-    manga?.let {
-        HeadingItem(KMR.strings.mod69_crop_hand)
-        eu.kanade.presentation.reader.Mod69ManualCropSliders(prefs, it.id)
+    Mod69FoldPart("quick", KMR.strings.mod69_panel_zones, "zones") { QuickZones(prefs) }
+
+    Mod69FoldPart("quick", KMR.strings.mod69_panel_actions, "actions") {
+        Mod69Tiles {
+            listOf(
+                Icons.Outlined.GridView to Mod69ReaderFunction.TOUCH_EDITOR,
+                Icons.Outlined.TouchApp to Mod69ReaderFunction.TOUCH_ASSIGN,
+                Icons.Outlined.PhotoLibrary to Mod69ReaderFunction.ALL_PAGES,
+                Icons.Outlined.FormatListNumbered to Mod69ReaderFunction.CHAPTER_LIST,
+                Icons.Outlined.ViewModule to Mod69ReaderFunction.GOTO,
+                Icons.Outlined.PlayArrow to Mod69ReaderFunction.AUTOSCROLL,
+                Icons.Outlined.AutoAwesome to Mod69ReaderFunction.SHARPEN,
+                Icons.Outlined.BookmarkAdd to Mod69ReaderFunction.BOOKMARK_PAGE,
+                Icons.Outlined.Refresh to Mod69ReaderFunction.RETRY,
+                Icons.Outlined.ZoomIn to Mod69ReaderFunction.MAGNIFIER,
+                Icons.Outlined.Rotate90DegreesCw to Mod69ReaderFunction.ROTATE_PAGE,
+                Icons.Outlined.Wallpaper to Mod69ReaderFunction.WALLPAPER,
+                Icons.Outlined.Tune to Mod69ReaderFunction.PRESETS,
+            ).forEach { (icon, function) ->
+                Mod69Tile(icon, stringResource(function.titleRes), selected = false) { onFunction(function) }
+            }
+        }
+    }
+}
+
+/** The touch zones over the page, and the light on the one you tap. */
+@Composable
+private fun QuickZones(prefs: ReaderPreferences) {
+    val show by prefs.mod69ZonesShow().collectAsState()
+    val strength by prefs.mod69ZonesStrength().collectAsState()
+    val flash by prefs.mod69ZonesFlash().collectAsState()
+    val flashStrength by prefs.mod69ZonesFlashStrength().collectAsState()
+    val flashTime by prefs.mod69ZonesFlashTime().collectAsState()
+    val pill = MaterialTheme.colorScheme.surfaceContainerHighest
+    Mod69PictureRow(
+        title = KMR.strings.mod69_zones_show,
+        key = "mod69_zones_show",
+        options = listOf(
+            "off" to KMR.strings.mod69_zones_off,
+            "boxes" to KMR.strings.mod69_zones_boxes,
+            "lines" to KMR.strings.mod69_zones_lines,
+        ),
+        selected = show,
+        onPick = prefs.mod69ZonesShow()::set,
+    )
+    if (show != "off") {
+        SliderItem(
+            value = strength,
+            valueRange = 5..100,
+            steps = 18,
+            valueString = "$strength %",
+            label = stringResource(KMR.strings.mod69_zones_show_strength),
+            onChange = { prefs.mod69ZonesStrength().set(it) },
+            pillColor = pill,
+        )
+        Mod69ColourRow(stringResource(KMR.strings.mod69_zones_colour), prefs.mod69ZonesColour(), hasAuto = true)
+    }
+    CheckboxItem(stringResource(KMR.strings.mod69_zones_flash), prefs.mod69ZonesFlash())
+    if (flash) {
+        SliderItem(
+            value = flashStrength,
+            valueRange = 5..100,
+            steps = 18,
+            valueString = "$flashStrength %",
+            label = stringResource(KMR.strings.mod69_zones_flash_strength),
+            onChange = { prefs.mod69ZonesFlashStrength().set(it) },
+            pillColor = pill,
+        )
+        SliderItem(
+            value = flashTime,
+            valueRange = 100..2000,
+            steps = 18,
+            valueString = stringResource(KMR.strings.mod69_ms, flashTime),
+            label = stringResource(KMR.strings.mod69_zones_flash_time),
+            onChange = { prefs.mod69ZonesFlashTime().set(it) },
+            pillColor = pill,
+        )
+        Mod69ColourRow(stringResource(KMR.strings.mod69_zones_flash_colour), prefs.mod69ZonesFlashColour(), hasAuto = false)
     }
 }
 
@@ -275,7 +339,12 @@ internal fun Mod69AllSettingsPage() {
             label = { Text(stringResource(KMR.strings.mod69_panel_search)) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        PreferenceScreen(items = shown)
+        // the same folded groups as in Settings → Reader; a search shows everything
+        PreferenceScreen(
+            items = shown,
+            mod69Place = "reader panel all".takeIf { words.isEmpty() },
+            mod69Page = stringResource(MR.strings.pref_category_reader).takeIf { words.isEmpty() },
+        )
     }
 }
 
@@ -304,22 +373,37 @@ internal fun Mod69PlacesPage(
         )
     }
     bookmarks.forEach { item ->
-        Mod69PlaceRow(item.chapterName, stringResource(KMR.strings.mod69_page_number, item.pageIndex + 1)) {
+        Mod69PlaceRow(
+            title = item.chapterName,
+            detail = stringResource(KMR.strings.mod69_page_number, item.pageIndex + 1),
+            picture = { Mod69BookmarkPicture(item, manga, it) },
+        ) {
             onOpenPage(item.chapterId, item.pageIndex)
         }
     }
     HeadingItem(KMR.strings.mod69_panel_recent)
     recent.forEach { item ->
         val chapter = item.chapterNumber.toString().removeSuffix(".0")
-        Mod69PlaceRow(item.title, "Ch. $chapter") { onOpenEntry(item.mangaId, item.chapterId) }
+        Mod69PlaceRow(
+            title = item.title,
+            detail = "Ch. $chapter",
+            picture = { MangaCover.Book(data = item.coverData, modifier = it) },
+        ) { onOpenEntry(item.mangaId, item.chapterId) }
     }
 }
 
 @Composable
-private fun Mod69PlaceRow(title: String, detail: String, onClick: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 8.dp)) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Mod69PlaceRow(title: String, detail: String, picture: @Composable (Modifier) -> Unit, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 6.dp),
+    ) {
+        picture(Modifier.size(width = 44.dp, height = 64.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 // KMK <--

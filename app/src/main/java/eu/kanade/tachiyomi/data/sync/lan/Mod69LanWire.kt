@@ -92,7 +92,7 @@ internal class Mod69LanWire private constructor(
         fun answer(input: InputStream, output: OutputStream, key: ByteArray): Mod69LanWire {
             val data = DataInputStream(input)
             val hello = ByteArray(HELLO.size).also(data::readFully)
-            if (!hello.contentEquals(HELLO)) throw IOException("Not a 69-Komikku device")
+            if (!hello.contentEquals(HELLO)) throw IOException("Not a Nigiri device")
             val theirs = ByteArray(RANDOM_BYTES).also(data::readFully)
             val mine = randomBytes(RANDOM_BYTES)
             output.write(mine)

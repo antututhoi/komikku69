@@ -66,6 +66,6 @@ jobs:
           gh release delete mod69-latest --yes --cleanup-tag || true
           gh release create mod69-latest app/build/outputs/apk/release/*.apk \
             --target "$GITHUB_SHA" --prerelease \
-            --title "69-Komikku build #${{ github.run_number }}" \
+            --title "Nigiri build #${{ github.run_number }}" \
             --notes "$NOTES"
 

@@ -1,9 +1,8 @@
 package exh.md.network
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Application
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
@@ -33,8 +32,8 @@ class MangaDexSessionNotifier {
                 setContentTitle(context.stringResource(KMR.strings.mangadex_session_expired_notification_title))
                 setContentText(text)
                 setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                setSmallIcon(R.drawable.ic_komikku)
-                setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+                setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
+                setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
                 setContentIntent(NotificationReceiver.openMangadexSettingsPendingActivity(context))
                 setAutoCancel(true)
             }

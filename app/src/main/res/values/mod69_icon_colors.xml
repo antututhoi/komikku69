@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mod69_icon_black">#000000</color>
+    <color name="mod69_icon_black_ink">#FFFFFF</color>
+    <color name="mod69_icon_white">#FFFFFF</color>
+    <color name="mod69_icon_white_ink">#16171D</color>
+    <color name="mod69_icon_t000">#6D2C2C</color>
+    <color name="mod69_icon_t000_ink">#FABDBD</color>
+    <color name="mod69_icon_t030">#6D4C2C</color>
+    <color name="mod69_icon_t030_ink">#FADBBD</color>
+    <color name="mod69_icon_t060">#6D6D2C</color>
+    <color name="mod69_icon_t060_ink">#FAFABD</color>
+    <color name="mod69_icon_t090">#4D6D2C</color>
+    <color name="mod69_icon_t090_ink">#DBFABD</color>
+    <color name="mod69_icon_t120">#2C6D2C</color>
+    <color name="mod69_icon_t120_ink">#BDFABD</color>
+    <color name="mod69_icon_t150">#2C6D4D</color>
+    <color name="mod69_icon_t150_ink">#BDFADB</color>
+    <color name="mod69_icon_t180">#2C6D6D</color>
+    <color name="mod69_icon_t180_ink">#BDFAFA</color>
+    <color name="mod69_icon_t210">#2C4C6D</color>
+    <color name="mod69_icon_t210_ink">#BDDBFA</color>
+    <color name="mod69_icon_t240">#2C2C6D</color>
+    <color name="mod69_icon_t240_ink">#BDBDFA</color>
+    <color name="mod69_icon_t270">#4C2C6D</color>
+    <color name="mod69_icon_t270_ink">#DBBDFA</color>
+    <color name="mod69_icon_t300">#6D2C6D</color>
+    <color name="mod69_icon_t300_ink">#FABDFA</color>
+    <color name="mod69_icon_t330">#6D2C4D</color>
+    <color name="mod69_icon_t330_ink">#FABDDB</color>
+    <color name="mod69_icon_tgrey">#3A3B40</color>
+    <color name="mod69_icon_tgrey_ink">#E6E6EA</color>
+</resources>

@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.reader.mod69Cross
 import eu.kanade.presentation.reader.mod69Zone
 import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
@@ -230,10 +229,6 @@ class Mod69Picture(
                     Rect(r.right - side, r.top, r.right, r.bottom),
                 )
                 zones.forEach { mod69Zone(it, style, gap = 1.5.dp.toPx(), corner = 4.dp.toPx()) }
-                if (style == "crosses") {
-                    zones.flatMap { listOf(it.topLeft, it.topRight, it.bottomLeft, it.bottomRight) }.distinct()
-                        .forEach { mod69Cross(it, 3.dp.toPx()) }
-                }
             },
             "mod69_menu_place" to Mod69Picture { value, c, _ -> menuPlace(value as String, c) },
             "mod69_full_kind" to Mod69Picture { value, c, _ ->

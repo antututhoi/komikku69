@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.sync.lan
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -9,7 +10,6 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.notificationBuilder
@@ -26,7 +26,7 @@ class Mod69LanKeepService : Service() {
     override fun onCreate() {
         super.onCreate()
         val notification = notificationBuilder(Notifications.CHANNEL_SYNC_LIBRARY) {
-            setSmallIcon(R.drawable.ic_komikku)
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
             setContentTitle(stringResource(KMR.strings.mod69_lan_waiting))
             setContentText(stringResource(KMR.strings.mod69_lan_waiting_text))
             setOngoing(true)

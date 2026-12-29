@@ -189,8 +189,7 @@ open class ReaderActivity : BaseActivity() {
                 // KMK -->
                 // R20: the reader as its own window in the recent apps list
                 if (mod69OwnWindow) {
-                    component = Mod69Windows.freeReader(context)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                    Mod69Windows.asWindow(context, this)
                 } else {
                     // KMK <--
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -396,6 +395,13 @@ open class ReaderActivity : BaseActivity() {
 
                 // KMK --> 69 mod R12 / R14
                 if (!state.menuVisible) {
+                    eu.kanade.presentation.reader.Mod69ReadLine(
+                        preferences = readerPreferences,
+                        page = state.currentPage,
+                        pages = state.totalPages,
+                        isRightToLeft = state.viewer is eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                     eu.kanade.presentation.reader.Mod69ReaderInfoBar(
                         readerPreferences = readerPreferences,
                         mangaTitle = state.manga?.title,
@@ -744,6 +750,9 @@ open class ReaderActivity : BaseActivity() {
      */
     override fun onDestroy() {
         super.onDestroy()
+        // KMK -->
+        if (isFinishing) eu.kanade.presentation.reader.Mod69BookmarkPictures.findPage = null
+        // KMK <--
         viewModel.state.value.viewer?.destroy()
         config = null
         menuToggleToast?.cancel()
@@ -791,6 +800,9 @@ open class ReaderActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         // KMK -->
+        eu.kanade.presentation.reader.Mod69BookmarkPictures.findPage = { chapterId, index ->
+            viewModel.state.value.currentChapter?.takeIf { it.chapter.id == chapterId }?.pages?.getOrNull(index)
+        }
         mod69Strip?.visibility = View.INVISIBLE
         // KMK <--
         viewModel.restartReadTimer()

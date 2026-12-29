@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.annotation.SuppressLint
 import android.app.Application
 import android.app.PendingIntent
@@ -200,7 +201,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                         setContentTitle(stringResource(MR.strings.pref_incognito_mode))
                         setContentText(stringResource(MR.strings.notification_incognito_text))
                         setSmallIcon(R.drawable.ic_glasses_with_hat_24dp)
-                        setColor(ContextCompat.getColor(applicationContext, R.color.ic_launcher))
+                        setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
                         setLargeIcon(BitmapFactory.decodeResource(applicationContext.resources, R.drawable.komikku))
                         setOngoing(true)
 
@@ -351,6 +352,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
         // KMK --> 69 mod FRK-23
         Mod69Lan.onAppOpen(this, false)
+        runCatching { Mod69AppIcon.followTheme(this) }
         // KMK <--
 
         // AM (DISCORD) -->

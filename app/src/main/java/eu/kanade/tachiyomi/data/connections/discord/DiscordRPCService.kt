@@ -5,6 +5,7 @@
 
 package eu.kanade.tachiyomi.data.connections.discord
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -209,7 +210,7 @@ class DiscordRPCService : Service() {
 
         val builder = context.notificationBuilder(Notifications.CHANNEL_DISCORD_RPC) {
             setSmallIcon(R.drawable.ic_discord_24dp)
-            setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+            setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
             setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.komikku))
             // KMK -->
             setContentText(context.stringResource(KMR.strings.pref_discord_rpc))

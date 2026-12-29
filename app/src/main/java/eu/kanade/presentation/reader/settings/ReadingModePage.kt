@@ -77,6 +77,14 @@ internal fun ReadingModePage(
     } else {
         PagerViewerSettings(screenModel)
     }
+
+    // KMK --> 69 mod
+    manga?.let {
+        eu.kanade.presentation.more.settings.Mod69FoldPart("reading mode", KMR.strings.mod69_crop_hand, "crop") {
+            eu.kanade.presentation.reader.Mod69ManualCropSliders(screenModel.preferences, it.id)
+        }
+    }
+    // KMK <--
 }
 
 @Composable

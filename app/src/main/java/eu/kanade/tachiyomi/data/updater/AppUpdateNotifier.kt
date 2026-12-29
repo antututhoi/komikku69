@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.data.updater
 
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
@@ -23,7 +23,7 @@ import tachiyomi.i18n.kmk.KMR
 internal class AppUpdateNotifier(private val context: Context) {
 
     private val notificationBuilder = context.notificationBuilder(Notifications.CHANNEL_APP_UPDATE) {
-        setColor(ContextCompat.getColor(context, R.color.ic_launcher))
+        setColor(/* KMK --> */ Mod69AppIcon.notificationColour() /* KMK <-- */)
         setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.komikku))
     }
 
@@ -228,7 +228,7 @@ internal class AppUpdateNotifier(private val context: Context) {
         with(notificationBuilder) {
             setContentTitle(context.stringResource(KMR.strings.update_completed))
             setContentText(context.stringResource(MR.strings.updated_version, BuildConfig.VERSION_NAME))
-            setSmallIcon(R.drawable.ic_komikku)
+            setSmallIcon(/* KMK --> */ Mod69AppIcon.notification() /* KMK <-- */)
             setAutoCancel(true)
             setOngoing(false)
             setProgress(0, 0, false)

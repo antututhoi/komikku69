@@ -2,12 +2,13 @@ package eu.kanade.tachiyomi.ui.reader
 
 import android.app.Activity
 import android.app.ActivityManager
-import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
@@ -22,6 +23,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.util.formatChapterNumber
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.kmk.KMR
@@ -101,27 +103,36 @@ object Mod69Windows {
         return Bitmap.createBitmap(cover, (cover.width - side) / 2, 0, side, side)
     }
 
-    /** Whether [task] is a reader window, opened by its own name or by one of the numbered ones. */
+    private const val READER = "nigiri-reader"
+
+    /** Whether [task] is a reader window. */
     private fun isReader(task: ActivityManager.AppTask): Boolean {
         val info = task.taskInfo ?: return false
-        val name = Mod69ReaderWindowActivity::class.java.name
-        val component = info.baseIntent.component?.className
-        return info.baseActivity?.className == name || component == name || component?.startsWith(NUMBERED) == true
+        return info.baseIntent.data?.scheme == READER ||
+            info.baseActivity?.className == Mod69ReaderWindowActivity::class.java.name
     }
 
     /**
-     * The first of the names "Reader 1" to "Reader 10" that no open window has. Some home screens write the name from
-     * the app's manifest above a window, which can't be changed while the app runs.
+     * Makes [intent] open a reader window. The recent apps list takes the icon and the name of a window from the entry
+     * that started it, so it starts with the entry of the chosen app icon, and [openReader] goes on from there.
      */
-    fun freeReader(context: Context): ComponentName {
-        val used = runCatching {
-            context.getSystemService<ActivityManager>()!!.appTasks.mapNotNull { it.taskInfo?.baseIntent?.component?.className }
-        }.getOrDefault(emptyList())
-        val number = (1..10).firstOrNull { "$NUMBERED$it" !in used } ?: 10
-        return ComponentName(context, "$NUMBERED$number")
+    fun asWindow(context: Context, intent: Intent): Intent = intent.apply {
+        component = Mod69AppIcon.component(context)
+        // a different address each time: otherwise a tap on the app's icon could bring up this window
+        data = Uri.fromParts(READER, "${System.nanoTime()}", null)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
     }
 
-    private const val NUMBERED = "eu.kanade.tachiyomi.ui.reader.Mod69Reader_"
+    /** Whether [activity] was only started to open a reader window. It is closed then. */
+    fun openReader(activity: Activity, isNew: Boolean): Boolean {
+        val asked = activity.intent
+        if (asked?.data?.scheme != READER) return false
+        if (isNew) activity.startActivity(Intent(activity, Mod69ReaderWindowActivity::class.java).putExtras(asked))
+        activity.finish()
+        @Suppress("DEPRECATION")
+        activity.overridePendingTransition(0, 0)
+        return true
+    }
 
     /** Whether one of the app's own windows (a dialog, a menu) has the focus now. */
     fun hasOwnFocus(): Boolean =
