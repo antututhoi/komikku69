@@ -1,0 +1,111 @@
+# block n1  focus: app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01  time: 06:07:10
+! rclone.conf
+seed2.tachibk
+seed_kotatsu2.zip
+
+! 
+! 
+! 
+! 
+! 
+!   bash arg: -p
+  bash arg: app.komikku.mod69
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=52ms (0ms mobile, 0ms wifi, 52ms not connected)
+
+! tapt 'OK' at 768,1353
+! tapt 'Next' at 540,2253
+! tapt 'Select a folder' at 540,1053
+! tapt 'Download' at 757,1216
+! tapt 'tour' at 221,918
+! tapt 'USE THIS FOLDER' at 540,2274
+! tapt 'ALLOW' at 877,1361
+! tapt 'Next' at 540,2253
+! tapt 'Next' at 540,2253
+! tapt 'Get started' at 540,2253
+! tapt 'More' at 971,2295
+! tapt 'Data and storage' at 376,1571
+! tapt 'Restore backup' at 778,2055
+! tapt 'seed2.tachibk' at 311,2107
+! tapt 'Restore' at 540,2253
+! 15
+
+! /sdcard/Download/tour/local/Test:
+Ch1
+Ch2
+Ch3
+Ch4.cbz
+
+/sdcard/Download/tour/local/Test/Ch1:
+01.jpg
+02.jpg
+03.jpg
+04.jpg
+
+/sdcard/Download/tour/local/Test/Ch2:
+00.jpg
+01.jpg
+02.jpg
+03.jpg
+
+/sdcard/Download/tour/local/Test/Ch3:
+01.jpg
+02.jpg
+02b.webp
+03.jpg
+
+[S   ]  540,1300 t='' d='' id=
+[S   ]  540,1300 t='' d='' id=
+[CL  ]  190,713  t='' d='' id=
+[    ]  190,882  t='Tensei Shitara Slime datta Ken' d='' id=
+[CL  ]  540,713  t='' d='' id=
+[    ]  540,906  t='SPY×FAMILY' d='' id=
+[CL  ]  890,712  t='' d='' id=
+[    ]  890,880  t='Osoraku Kanojo wa Ore no Aniki o Neratteru' d='' id=
+[CL  ]  190,1222 t='' d='' id=
+[    ]  190,1415 t='Mieruko-chan' d='' id=
+[CL  ]  540,1222 t='' d='' id=
+[    ]  540,1391 t='Maou no Ore ga Dorei Elf o Yome ni Shitanda ga, Dou Medereba ii?' d='' id=
+[CL  ]  890,1221 t='' d='' id=
+[    ]  890,1389 t='Mairimashita! Iruma-kun' d='' id=
+[CL  ]  190,1731 t='' d='' id=
+[    ]  190,1900 t='Kumo desu ga, Nani ka?' d='' id=
+[CL  ]  540,1731 t='' d='' id=
+[    ]  540,1900 t='Ki ni Natteru Hito ga Otoko ja Nakatta' d='' id=
+[CL  ]  890,1730 t='' d='' id=
+[    ]  890,1898 t='Kaoru Hana wa Rin to Saku' d='' id=
+[CL  ]  190,2074 t='' d='' id=
+[CL  ]  540,2074 t='' d='' id=
+[CL  ]  890,2074 t='' d='' id=
+[    ]  135,369  t='Reading' d='' id=
+[C   ]  385,370  t='' d='' id=
+[    ]  385,369  t='Plan to read' d='' id=
+[C   ]  279,212  t='' d='' id=
+[C   ]  168,212  t='' d='' id=
+[    ]  142,212  t='Manga' d='' id=
+[    ]  314,212  t='·' d='' id=
+[    ]  425,212  t='Library' d='' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Search' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  540,154  t='Mountain waves' d='' id=
+[    ]  108,2295 t='Library' d='' id=
+[    ]  107,2221 t='' d='Library' id=
+[C   ]  324,2248 t='' d='' id=
+[    ]  323,2295 t='Updates' d='' id=
+[    ]  323,2221 t='' d='Updates' id=
+[C   ]  540,2248 t='' d='' id=
+[    ]  540,2295 t='History' d='' id=
+[    ]  539,2221 t='' d='History' id=
+[C   ]  756,2248 t='' d='' id=
+[    ]  756,2295 t='Browse' d='' id=
+[    ]  755,2221 t='' d='Browse' id=
+[C   ]  972,2248 t='' d='' id=
+[    ]  971,2295 t='More' d='' id=
+[    ]  971,2221 t='' d='More' id=
