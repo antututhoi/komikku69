@@ -1,0 +1,51 @@
+# block n8  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity  time: 06:19:06
+! tapt 'Bookmarks and recent' at 899,1054
+! 
+! tapt 'Settings' at 870,2242
+! tapt 'All settings' at 465,1054
+! tapt 'Quick' at 116,1054
+[C   ]  540,1264 t='' d='' id=
+[C   ]  540,1680 t='' d='' id=
+[S   ]  540,1054 t='' d='' id=
+[    ]  116,1054 t='Quick' d='' id=
+[C   ]  366,1055 t='' d='' id=
+[    ]  366,1054 t='Reading mode' d='' id=
+[C   ]  631,1055 t='' d='' id=
+[    ]  631,1054 t='General' d='' id=
+[C   ]  886,1055 t='' d='' id=
+[    ]  886,1054 t='Custom filter' d='' id=
+[C   ] 1060,1055 t='' d='' id=
+[    ] 1079,1054 t='All settings' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[C   ]  156,1185 t='' d='' id=
+[    ]  156,1216 t='Automatically zoom into wide images' d='' id=
+[C   ]  406,1185 t='' d='' id=
+[    ]  406,1216 t='Custom brightness' d='' id=
+[C   ]  540,1358 t='' d='' id=
+[    ]  508,1358 t='Touch zones' d='' id=
+[    ]  995,1358 t='' d='Fold this group' id=
+[    ]  540,1474 t='69- Show the touch zones while reading' d='' id=
+[Ck  ]  170,1665 t='' d='' id=
+[    ]  170,1783 t='Off' d='' id=
+[Ck  ]  416,1665 t='' d='' id=
+[    ]  416,1783 t='Boxes' d='' id=
+[xk  ]  662,1666 t='' d='' id=
+[    ]  662,1784 t='Lines' d='' id=
+[    ]  275,1886 t='How visible the zones are' d='' id=
+[    ]  961,1886 t='40 %' d='' id=
+[    ]  279,2120 t='Colour of the zone frames' d='' id=
+[S   ]  540,2241 t='' d='' id=
+[C   ]  126,2241 t='' d='' id=
+[    ]  127,2294 t='Auto' d='' id=
+[C   ]  284,2241 t='' d='' id=
+[    ]  284,2294 t='App colour' d='' id=
+[C   ]  442,2241 t='' d='' id=
+[    ]  442,2294 t='Own' d='' id=
+[C   ]  585,2241 t='' d='' id=
+[C   ]  712,2241 t='' d='' id=
+[C   ]  839,2241 t='' d='' id=
+[C   ]  966,2241 t='' d='' id=
+[C   ] 1055,2241 t='' d='' id=
+[C   ]  540,2368 t='' d='' id=
+[    ]  450,2378 t='69- Light up the zone you tap' d='' id=
