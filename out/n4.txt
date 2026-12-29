@@ -1,0 +1,60 @@
+# block n4  focus: app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01  time: 06:10:37
+! tapt 'Ch2' at 144,1761
+! 
+! 
+!   * Recent #0: Task{2415eb0 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+  * Recent #1: Task{e8393ce #12 type=standard A=10193:app.komikku.mod69}
+  * Recent #2: Task{1c66034 #5 type=home A=1000:com.android.settings.FallbackHome}
+    baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01 }
+
+! 
+! text="AniList" "[42,307][179,370]"
+text="Community recommendations" "[42,370][487,412]"
+text="Kano♥Bana: Kanojo to Koi to Monogatari" "[43,810][251,954]"
+text="Kimi, Hentai... da yo ne" "[306,810][514,906]"
+text="Hentai Family Game" "[569,810][777,906]"
+text="Tatoeba Haha ga" "[832,810][1040,906]"
+text="MangaUpdates" "[42,1008][337,1071]"
+text="Community recommendations" "[42,1071][487,1113]"
+text="No results found" "[416,1218][664,1260]"
+text="MangaUpdates" "[42,1292][337,1355]"
+text="Similar titles" "[42,1355][231,1397]"
+text="No results found" "[416,1502][664,1544]"
+text="MyAnimeList" "[42,1576][299,1639]"
+text="Community recommendations" "[42,1639][487,1681]"
+content-desc="Navigate up" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[43,181][106,244]"
+text="Similar to Test" "[148,175][520,249]"
+text="Grapes" "[465,91][615,217]"
+
+[C   ]  555,359  t='' d='' id=
+[    ]  110,338  t='AniList' d='' id=
+[    ]  264,391  t='Community recommendations' d='' id=
+[C   ] 1007,359  t='' d='' id=
+[S   ]  540,709  t='' d='' id=
+[CL  ]  147,709  t='' d='' id=
+[    ]  147,882  t='Kano♥Bana: Kanojo to Koi to Monogatari' d='' id=
+[CL  ]  410,685  t='' d='' id=
+[    ]  410,858  t='Kimi, Hentai... da yo ne' d='' id=
+[CL  ]  673,685  t='' d='' id=
+[    ]  673,858  t='Hentai Family Game' d='' id=
+[CL  ]  936,685  t='' d='' id=
+[    ]  936,858  t='Tatoeba Haha ga' d='' id=
+[CL  ] 1076,685  t='' d='' id=
+[C   ]  555,1060 t='' d='' id=
+[    ]  189,1039 t='MangaUpdates' d='' id=
+[    ]  264,1092 t='Community recommendations' d='' id=
+[C   ] 1007,1061 t='' d='' id=
+[    ]  540,1239 t='No results found' d='' id=
+[C   ]  555,1344 t='' d='' id=
+[    ]  189,1323 t='MangaUpdates' d='' id=
+[    ]  136,1376 t='Similar titles' d='' id=
+[C   ] 1007,1345 t='' d='' id=
+[    ]  540,1523 t='No results found' d='' id=
+[C   ]  555,1628 t='' d='' id=
+[    ]  170,1607 t='MyAnimeList' d='' id=
+[    ]  264,1660 t='Community recommendations' d='' id=
+[C   ] 1007,1629 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  334,212  t='Similar to Test' d='' id=
+[C   ]  540,154  t='Grapes' d='' id=
