@@ -213,7 +213,7 @@ class Mod69LanScreen : Screen() {
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            TextButton(onClick = { context.copyToClipboard("Nigiri", code) }) {
+                            TextButton(onClick = { context.copyToClipboard("69-Nigiri", code) }) {
                                 Text(stringResource(KMR.strings.mod69_lan_copy))
                             }
                         }

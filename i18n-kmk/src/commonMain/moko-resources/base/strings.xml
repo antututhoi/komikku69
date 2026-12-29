@@ -988,7 +988,7 @@
     <string name="mod69_theme_export">Save theme to a file</string>
     <string name="mod69_theme_import">Load theme from a file</string>
     <string name="mod69_theme_exported">Theme saved</string>
-    <string name="mod69_theme_import_failed">That file is not a Nigiri theme</string>
+    <string name="mod69_theme_import_failed">That file is not a 69-Nigiri theme</string>
     <string name="mod69_app_font">69- App font</string>
     <string name="mod69_font_default">Default</string>
     <string name="mod69_pin_lock">69- PIN lock</string>
@@ -1509,7 +1509,7 @@
     <string name="mod69_lan_devices_summary">Pair phones and tablets with a QR code. No cloud, no account</string>
     <string name="mod69_lan_waiting">Ready for your other devices</string>
     <string name="mod69_lan_waiting_text">They can sync with this one while the app is closed</string>
-    <string name="mod69_lan_nobody">No paired device found. Open Nigiri on the other device, in the same Wi-Fi</string>
+    <string name="mod69_lan_nobody">No paired device found. Open 69-Nigiri on the other device, in the same Wi-Fi</string>
     <string name="mod69_lan_restoring">A backup or sync is still being written. Try again in a moment</string>
     <string name="mod69_lan_failed">Could not sync with %1$s. Try again in a moment</string>
     <string name="mod69_lan_done">Synced with %1$s</string>
@@ -1523,7 +1523,7 @@
     <string name="mod69_lan_type_hint">Code of the other device</string>
     <string name="mod69_lan_secret">Whoever has this code can read and change your library in this Wi-Fi. Show it only to your own devices.</string>
     <string name="mod69_lan_no_wifi">Connect to your Wi-Fi first</string>
-    <string name="mod69_lan_bad_code">This is not a code of Nigiri</string>
+    <string name="mod69_lan_bad_code">This is not a code of 69-Nigiri</string>
     <string name="mod69_lan_unreachable">The other device does not answer. Is it in the same Wi-Fi, with this page open?</string>
     <string name="mod69_lan_paired">Paired with %1$s</string>
     <string name="mod69_lan_first">The first sync puts both libraries together: entries, categories, read chapters and history. Nothing is removed from either device.</string>
