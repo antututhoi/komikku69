@@ -293,3 +293,43 @@ sleep 1
 tapt ^Bookmarks and recent$
 sleep 4
 shot 4
+=== p4
+host cd /tmp; curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1; adb shell dumpsys package app.komikku.mod69 | grep versionCode; bash /tmp/setp.sh mod69_reader_own_window=b:true; adb logcat -c; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15; adb shell input keyevent 4; sleep 2; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 21 >/dev/null; sleep 9
+tapt (?i)^(Start|Continue).*
+sleep 10
+shot 1
+sh input keyevent 187
+sleep 3
+shot 2
+host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent|realAct" | head -16; adb shell input keyevent 3; sleep 2; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+shot 3
+host adb shell am force-stop app.komikku.mod69; bash /tmp/setp.sh mod69_reader_own_window=b:false; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
+tapt ^More$
+sleep 2
+swipe 540 1800 540 900
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Reader$
+sleep 3
+tapt ^Fold all$
+sleep 1
+shot 4
+tapt ^Open all$
+sleep 1
+swipe 540 2000 540 500 300
+sleep 1
+swipe 540 2000 540 500 300
+sleep 3
+shot 5
+host adb shell am force-stop app.komikku.mod69; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
+tapt ^More$
+sleep 2
+swipe 540 1800 540 900
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Reader$
+sleep 3
+shot 6
+host adb logcat -d | grep -E "FATAL EXC" -A6 | tail -12
