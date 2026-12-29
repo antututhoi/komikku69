@@ -265,3 +265,31 @@ host adb shell dumpsys activity recents | grep -E "Recent #" | head; adb shell i
 tap 100 2235
 sleep 4
 host python3 /tmp/m.py
+=== p3
+host bash /tmp/setp.sh mod69_reader_own_window=b:false mod69_zones_show=s:boxes "mod69_zones_colour=s:#F44336" mod69_zones_flash_colour=s:theme; sleep 1; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 21 >/dev/null; sleep 12
+tapt ^Start reading$
+sleep 10
+tap 60 1500
+sleep 2
+tap 60 1500
+host sleep 0.4
+shot 1
+sleep 3
+sh input swipe 540 1000 540 1000 900
+sleep 3
+shot 2
+tapt (?i)bookmark.*page|bookmark this page
+sleep 2
+sh input keyevent 4
+sleep 2
+tap 540 1200
+sleep 2
+tapt ^Settings$
+sleep 3
+shot 3
+swipe 1000 1054 100 1054 200
+swipe 1000 1054 100 1054 200
+sleep 1
+tapt ^Bookmarks and recent$
+sleep 4
+shot 4
