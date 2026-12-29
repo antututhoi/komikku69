@@ -333,3 +333,5 @@ tapt ^Reader$
 sleep 3
 shot 6
 host adb logcat -d | grep -E "FATAL EXC" -A6 | tail -12
+=== p5
+quit
