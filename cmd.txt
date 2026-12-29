@@ -97,3 +97,10 @@ tap 540 1100
 sleep 2
 shot 5
 host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ index.*bounds=/ /;s/ resource.*bounds=/ /' | head -30
+=== n5
+sh input keyevent 4
+sleep 2
+host adb logcat -c
+tapt ^Ch2$
+sleep 6
+host adb logcat -d | grep -E "ActivityTaskManager|ActivityManager|AndroidRuntime|komikku" | grep -v "nexuslauncher" | cut -c1-330 | tail -40
