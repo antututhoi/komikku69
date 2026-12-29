@@ -25,7 +25,7 @@ fun PreferenceScaffold(
         },
         content = { contentPadding ->
             PreferenceScreen(
-                items = itemsProvider(),
+                allItems = itemsProvider(),
                 contentPadding = contentPadding,
                 // KMK -->
                 mod69Place = "settings ${stringResource(titleRes)}",

@@ -1558,4 +1558,5 @@
     <string name="mod69_panel_zones">Touch zones</string>
     <string name="mod69_fold_open">Open this group</string>
     <string name="mod69_fold_close">Fold this group</string>
+    <string name="mod69_fold_main">Main settings</string>
 </resources>

@@ -341,7 +341,7 @@ internal fun Mod69AllSettingsPage() {
         )
         // the same folded groups as in Settings → Reader; a search shows everything
         PreferenceScreen(
-            items = shown,
+            allItems = shown,
             mod69Place = "reader panel all".takeIf { words.isEmpty() },
             mod69Page = stringResource(MR.strings.pref_category_reader).takeIf { words.isEmpty() },
         )

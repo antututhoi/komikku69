@@ -1,5 +1,8 @@
 package eu.kanade.presentation.more.settings
 
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.i18n.kmk.KMR
+import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +26,12 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Preference Screen composable which contains a list of [Preference] items
- * @param items [Preference] items which should be displayed on the preference screen. An item can be a single [PreferenceItem] or a group ([Preference.PreferenceGroup])
+ * @param allItems [Preference] items which should be displayed on the preference screen. An item can be a single [PreferenceItem] or a group ([Preference.PreferenceGroup])
  * @param modifier [Modifier] to be applied to the preferenceScreen layout
  */
 @Composable
 fun PreferenceScreen(
-    items: List<Preference>,
+    /* KMK --> */ allItems: List<Preference>, /* KMK <-- */
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     // KMK --> 69 mod: names under which the place and the folded groups are remembered
@@ -36,6 +39,15 @@ fun PreferenceScreen(
     mod69Page: String? = null,
     // KMK <--
 ) {
+    // KMK --> 69 mod: a long start without a title gets one, so it can be folded like the others
+    val mainTitle = stringResource(KMR.strings.mod69_fold_main)
+    val start = allItems.takeWhile { it is Preference.PreferenceItem<*, *> }.filterIsInstance<Preference.PreferenceItem<out Any, out Any>>()
+    val items = if (mod69Page == null || start.size < 4 || start.size == allItems.size) {
+        allItems
+    } else {
+        listOf(Preference.PreferenceGroup(mainTitle, preferenceItems = start.toImmutableList())) + allItems.drop(start.size)
+    }
+    // KMK <--
     val state = /* KMK --> */ rememberMod69ListState(mod69Place) /* KMK <-- */
     // KMK -->
     val isExpressive = LocalMod69Expressive.current
