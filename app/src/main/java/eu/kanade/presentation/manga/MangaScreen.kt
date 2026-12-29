@@ -1717,8 +1717,8 @@ private fun Mod69EntryPanelSheet(
             // How far that end is below the screen while the panel is at the very top. The rest is read from the panel
             // itself while things are placed: a measured place is always one frame late, which made the button shake
             var atTop by remember { mutableIntStateOf(0) }
-            fun sheetTop() = runCatching { sheetState.requireOffset() }.getOrDefault(0f)
-            fun below() = (atTop + sheetTop()).toInt()
+            fun sheetTop() = runCatching { sheetState.requireOffset() }.getOrDefault(0f).roundToInt()
+            fun below() = atTop + sheetTop()
             var barHeight by remember { mutableIntStateOf(0) }
             var panelHeight by remember { mutableIntStateOf(0) }
             val barSpace = with(LocalDensity.current) { barHeight.toDp() }
@@ -1728,7 +1728,7 @@ private fun Mod69EntryPanelSheet(
                     .fillMaxHeight(0.92f)
                     .onGloballyPositioned { place ->
                         panelHeight = place.size.height
-                        atTop = (place.positionInWindow().y + place.size.height - root.rootView.height - sheetTop()).roundToInt()
+                        atTop = place.positionInWindow().y.roundToInt() + place.size.height - root.rootView.height - sheetTop()
                     },
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
