@@ -245,3 +245,23 @@ sh input keyevent 187
 sleep 3
 shot 4
 host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent|realAct" | head -12; adb logcat -d | grep -E "FATAL EXC" -A6 | tail -12
+=== p2
+sh input keyevent 187
+sleep 2
+tapt ^Start reading$
+sleep 10
+shot 1
+sh input keyevent 187
+sleep 3
+shot 2
+host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent|realAct" | head -16; adb logcat -d | grep -E "FATAL EXC" -A6 | tail -12; adb shell input keyevent 3; sleep 2; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 5
+shot 3
+tapt ^Continue.*|^Start reading$
+sleep 9
+sh input keyevent 187
+sleep 3
+shot 4
+host adb shell dumpsys activity recents | grep -E "Recent #" | head; adb shell input keyevent 3; sleep 1; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 5 >/dev/null; sleep 12
+tap 100 2235
+sleep 4
+host python3 /tmp/m.py
