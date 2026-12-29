@@ -8803,6 +8803,12 @@
             android:documentLaunchMode="always"
             android:launchMode="standard"
             android:taskAffinity="${applicationId}.reader" />
+        <!-- KMK: 69 mod, opens a reader window with the chosen app icon -->
+        <activity
+            android:name=".ui.reader.Mod69WindowStartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- KMK: 69 mod CMP-OT-2, novel chapter reader -->
         <activity
             android:name=".ui.mod69.novel.Mod69NovelChapterActivity"

@@ -178,7 +178,7 @@ open class ReaderActivity : BaseActivity() {
             }
             // R20: a separate activity so it gets its own task (the main one is singleTask)
             val mod69OwnWindow = Injekt.get<ReaderPreferences>().mod69ReaderOwnWindow().get()
-            val mod69Target = if (mod69OwnWindow) Mod69ReaderWindowActivity::class.java else ReaderActivity::class.java
+            val mod69Target = if (mod69OwnWindow) Mod69WindowStartActivity::class.java else ReaderActivity::class.java
             // KMK <--
             return Intent(context, /* KMK --> */ mod69Target /* KMK <-- */).apply {
                 putExtra("manga", mangaId)
@@ -189,7 +189,7 @@ open class ReaderActivity : BaseActivity() {
                 // KMK -->
                 // R20: the reader as its own window in the recent apps list
                 if (mod69OwnWindow) {
-                    Mod69Windows.asWindow(context, this)
+                    // the starter gives the new window its flags
                 } else {
                     // KMK <--
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
