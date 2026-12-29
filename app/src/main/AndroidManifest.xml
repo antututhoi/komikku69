@@ -8795,14 +8795,12 @@
                 android:resource="@xml/searchable" />
         </activity>
 
-        <!-- KMK: 69 mod R20, reader in its own window -->
+        <!-- KMK: 69 mod R20, reader in its own window. It stays in the window of the icon entry that started it -->
         <activity
             android:name=".ui.reader.Mod69ReaderWindowActivity"
             android:exported="false"
             android:autoRemoveFromRecents="true"
-            android:documentLaunchMode="always"
-            android:launchMode="standard"
-            android:taskAffinity="${applicationId}.reader" />
+            android:launchMode="standard" />
         <!-- KMK: 69 mod, opens a reader window with the chosen app icon -->
         <activity
             android:name=".ui.reader.Mod69WindowStartActivity"
