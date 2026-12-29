@@ -46,3 +46,24 @@ host bash /tmp/setp.sh pref_theme_dark_amoled_key=b:true pref_theme_mode_key=s:D
 host cd /tmp; rm -rf G; for c in 1 2 3 4; do mkdir -p G/Test/Ch$c; for i in 01 02 03; do convert -size 900x1300 xc:white -fill '#334' -draw "rectangle $((c*60)),260 720,$((800+c*50))" -fill black -pointsize 160 -gravity center -annotate 0 "$c-$i" G/Test/Ch$c/$i.jpg; done; done; convert -size 1000x1400 plasma:navy-orange -seed 5 -fill white -draw "rectangle 100,300 900,900" -fill black -pointsize 70 -gravity center -annotate +0-100 "Team Rice Ball\nJoin our server" credits.png; convert credits.png -quality 95 G/Test/Ch1/04.jpg; convert credits.png -resize 720x -quality 60 G/Test/Ch2/00.jpg; convert credits.png -resize 1400x -quality 80 G/Test/Ch3/02b.webp; convert credits.png -quality 50 G/Test/Ch4/04.jpg; (cd G/Test/Ch4 && zip -q ../Ch4.cbz *); rm -r G/Test/Ch4; adb shell rm -rf /sdcard/Download/tour/local/Test; adb push G/Test /sdcard/Download/tour/local/ | tail -1; adb shell ls -R /sdcard/Download/tour/local/Test
 sleep 5
 shot 3
+=== n2
+host bash /tmp/setp.sh mod69_reader_own_window=b:true mod69_zones_show=s:lines mod69_zones_colour=s:theme mod69_zones_flash=b:true mod69_zones_flash_time=i:2000 mod69_zones_flash_strength=i:70 mod69_info_bar=b:true mod69_page_bookmarks=-: ; sleep 3; adb shell am force-stop app.komikku.mod69; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 21
+sleep 9
+shot 1
+tapt ^Ch2$
+sleep 9
+shot 2
+tap 900 1500
+host sleep 0.3
+shot 3
+sleep 3
+sh input keyevent 187
+sleep 3
+shot 4
+host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent|realActivity|intent=" | head -12
+sh input keyevent 4
+sleep 2
+tap 540 1200
+sleep 2
+shot 5
+host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ .*bounds=/ /' | head -30
