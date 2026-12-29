@@ -168,3 +168,18 @@ shot 5
 swipe 540 2100 540 1200 500
 sleep 2
 shot 6
+=== n9
+host K=$(grep -c x /dev/null); bash /tmp/setp.sh mod69_entry_panel=b:true mod69_details_panel=b:true; sleep 2; adb shell am force-stop app.komikku.mod69; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 5 >/dev/null; sleep 12
+shot 1
+swipe 540 2060 540 1500 300
+sleep 3
+shot 2
+host (adb shell screenrecord --time-limit 9 --bit-rate 12000000 /sdcard/r.mp4 &) ; sleep 1.5; adb shell input swipe 540 1500 540 700 900; sleep 0.8; adb shell input swipe 540 900 540 1900 1200; sleep 0.8; adb shell input swipe 540 1700 540 900 400; sleep 4; adb pull /sdcard/r.mp4 /tmp/r.mp4 >/dev/null; ffmpeg -loglevel error -y -i /tmp/r.mp4 -vf "crop=1080:700:0:1700,scale=270:-1,tile=8x5" -frames:v 1 /tmp/r.png; ffmpeg -loglevel error -y -i /tmp/r.mp4 -vf "crop=40:900:500:1500,scale=1:900:flags=area" -pix_fmt rgb24 -f rawvideo /tmp/r.raw; python3 -c "
+d=open('/tmp/r.raw','rb').read();n=len(d)//2700
+o=[]
+for k in range(n):
+  f=d[k*2700:(k+1)*2700]
+  y=[i for i in range(900) if f[i*3+2]>215 and 140<f[i*3]<200 and f[i*3+2]-f[i*3]>50]
+  o.append((min(y)+1500,max(y)+1500) if y else None)
+print(n,o)"
+shot 3
