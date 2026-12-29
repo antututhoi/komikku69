@@ -1,0 +1,63 @@
+# block n10  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 06:25:37
+! 
+! 36 [[(2153, 2310), 4], [(2155, 2311), 1], [(2153, 2310), 8], [(2155, 2311), 2], [(2154, 2310), 2], [(2153, 2310), 1], [(2155, 2311), 1], [(2153, 2310), 3], [(2155, 2311), 1], [(2153, 2310), 1], [(2154, 2311), 1], [(2155, 2311), 1], [(2153, 2309), 1], [(2155, 2311), 2], [(2153, 2310), 5], [(2155, 2311), 1], [(2153, 2310), 1]]
+
+[C   ]  540,91   t='' d='Close sheet' id=
+[CL  ]  540,245  t='' d='' id=
+[    ]  540,245  t='' d='Drag handle' id=
+[    ]  175,377  t='Chapters' d='' id=
+[C   ]  396,378  t='' d='' id=
+[    ]  396,377  t='Pages' d='' id=
+[C   ]  636,378  t='' d='' id=
+[    ]  636,377  t='Bookmarks' d='' id=
+[C   ]  997,379  t='' d='' id=
+[S   ]  540,1286 t='' d='' id=
+[CL  ]  540,535  t='' d='' id=
+[    ]  269,535  t='Chapters' d='' id=
+[CL  ]  540,717  t='' d='' id=
+[    ]  409,688  t='Ch.460 - A Message, Filled With Feelings' d='' id=
+[    ]  134,752  t='10/1/26' d='' id=
+[CL  ]  975,715  t='' d='' id=
+[    ]  975,715  t='' d='Download' id=
+[CL  ]  540,902  t='' d='' id=
+[    ]  432,873  t='Ch.459 - Reach the Other Side of This Night' d='' id=
+[    ]  134,937  t='9/17/26' d='' id=
+[CL  ]  975,900  t='' d='' id=
+[    ]  975,900  t='' d='Download' id=
+[CL  ]  540,1087 t='' d='' id=
+[    ]  365,1058 t='Ch.458 - Scrambling for the Human' d='' id=
+[    ]  134,1122 t='9/10/26' d='' id=
+[CL  ]  975,1085 t='' d='' id=
+[    ]  975,1085 t='' d='Download' id=
+[CL  ]  540,1272 t='' d='' id=
+[    ]  234,1243 t='Ch.457 - Ascension' d='' id=
+[    ]  125,1307 t='9/3/26' d='' id=
+[CL  ]  975,1270 t='' d='' id=
+[    ]  975,1270 t='' d='Download' id=
+[CL  ]  540,1457 t='' d='' id=
+[    ]  209,1428 t='Ch.456 - Captive' d='' id=
+[    ]  134,1492 t='8/27/26' d='' id=
+[CL  ]  975,1455 t='' d='' id=
+[    ]  975,1455 t='' d='Download' id=
+[CL  ]  540,1642 t='' d='' id=
+[    ]  260,1613 t='Ch.455 - Unforgettable' d='' id=
+[    ]  134,1677 t='8/20/26' d='' id=
+[CL  ]  975,1640 t='' d='' id=
+[    ]  975,1640 t='' d='Download' id=
+[CL  ]  540,1827 t='' d='' id=
+[    ]  294,1798 t='Ch.454 - To Where You Are' d='' id=
+[    ]  125,1862 t='8/6/26' d='' id=
+[CL  ]  975,1825 t='' d='' id=
+[    ]  975,1825 t='' d='Download' id=
+[CL  ]  540,2012 t='' d='' id=
+[    ]  230,1983 t='Ch.453 - The Same' d='' id=
+[    ]  134,2047 t='7/30/26' d='' id=
+[CL  ]  975,1952 t='' d='' id=
+[CL  ]  540,2118 t='' d='' id=
+[C   ]  969,2025 t='' d='' id=
+[    ]  969,2025 t='' d='Go to the chapter you read last' id=
+[C   ]  462,2231 t='' d='' id=
+[    ]  285,2194 t='Read again' d='' id=
+[    ]  517,2258 t='Vol.1 Ch.0.5 - Preparing For The School's Entrance Ceremony' d='' id=
+[C   ]  974,2231 t='' d='' id=
+[    ]  975,2232 t='' d='Start from another chapter' id=
