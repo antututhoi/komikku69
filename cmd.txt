@@ -78,3 +78,22 @@ tapt ^Test$
 sleep 6
 shot 2
 host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id,title from mangas where title='Test'; select _id,name from chapters where manga_id=(select _id from mangas where title='Test')\""
+=== n4
+tapt ^Ch2$
+sleep 10
+shot 1
+tap 900 1500
+host sleep 0.2
+shot 2
+sleep 6
+shot 3
+sh input keyevent 187
+sleep 3
+shot 4
+host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent" | head -12
+sh input keyevent 187
+sleep 3
+tap 540 1100
+sleep 2
+shot 5
+host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ index.*bounds=/ /;s/ resource.*bounds=/ /' | head -30
