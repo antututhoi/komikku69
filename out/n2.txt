@@ -1,0 +1,33 @@
+# block n2  focus: app.komikku.mod69/eu.kanade.tachiyomi.crash.CrashActivity  time: 06:08:30
+! 23
+Starting: Intent { act=eu.kanade.tachiyomi.SHOW_MANGA cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity (has extras) }
+
+! NOT FOUND: ^Ch2$
+! 
+! 
+!   * Recent #0: Task{2415eb0 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+  * Recent #1: Task{e558d17 #11 type=standard A=10193:app.komikku.mod69}
+    intent={act=eu.kanade.tachiyomi.SHOW_MANGA flg=0x10000000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity}
+  * Recent #2: Task{1c66034 #5 type=home A=1000:com.android.settings.FallbackHome}
+    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=com.android.settings/.FallbackHome}
+    baseIntent=Intent { act=eu.kanade.tachiyomi.SHOW_MANGA flg=0x10000000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity }
+    realActivity={app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity}
+
+! 
+! text="Whoops!" "[42,401][371,506]"
+text="Nigiri "[42,527][1038,633]"
+text="java.lang.Throwable: "[63,696][1017,2400]"
+text="Share "[403,2101][677,2154]"
+text="Restart "[355,2227][725,2280]"
+text="Moon "[422,91][658,217]"
+
+[S   ]  540,1200 t='' d='' id=
+[    ]  206,453  t='Whoops!' d='' id=
+[    ]  540,580  t='Nigiri ran into an unexpected error. We suggest you share the crash logs in our ' d='' id=
+[    ]  540,1548 t='java.lang.Throwable: java.lang.NullPointerException: ResultSet returned null for' d='' id=
+[C   ]  540,2128 t='' d='' id=
+[    ]  540,2127 t='Share crash logs' d='' id=
+[C   ]  540,2254 t='' d='' id=
+[    ]  540,2253 t='Restart the application' d='' id=
+[C   ]  540,154  t='Moon phases' d='' id=
