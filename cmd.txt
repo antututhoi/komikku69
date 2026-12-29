@@ -67,3 +67,14 @@ tap 540 1200
 sleep 2
 shot 5
 host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ .*bounds=/ /' | head -30
+=== n3
+host adb shell am force-stop app.komikku.mod69; sleep 1; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 9
+tapt ^Browse$
+sleep 3
+tapt (?i)^Local source$
+sleep 5
+shot 1
+tapt ^Test$
+sleep 6
+shot 2
+host adb shell "su 0 sqlite3 /data/data/app.komikku.mod69/databases/tachiyomi.db \"select _id,title from mangas where title='Test'; select _id,name from chapters where manga_id=(select _id from mangas where title='Test')\""
