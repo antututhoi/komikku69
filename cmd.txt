@@ -213,3 +213,35 @@ shot 3
 tapt ^White$
 sleep 3
 shot 4
+=== p1
+host cd /tmp; curl -sL -o k.apk https://github.com/antututhoi/komikku69/releases/download/mod69-latest/app-arm64-v8a-release.apk; adb install -r -g k.apk | tail -1; adb shell dumpsys package app.komikku.mod69 | grep versionCode; sleep 3; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 18
+tapt ^OK$
+sleep 1
+tapt ^More$
+sleep 2
+swipe 540 1800 540 900
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -q "Theme colour" && break; adb shell input swipe 540 1700 540 900 500; sleep 1; done; echo $i
+tapt ^Theme colour$
+sleep 2
+swipe 540 2000 540 1100 600
+sleep 2
+shot 1
+tapt Torii
+sleep 1
+host for i in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -q 'text="Apply"' && break; adb shell input swipe 540 1700 540 1100 500; sleep 1; done; echo $i
+tapt ^Apply$
+sleep 6
+shot 2
+host bash /tmp/setp.sh mod69_reader_own_window=b:true; sleep 1; adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER app.komikku.mod69; adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep komikku; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 9; adb shell am start -a eu.kanade.tachiyomi.SHOW_MANGA -n app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity --el manga 21 > /dev/null; sleep 6
+tapt ^Ch2$
+sleep 9
+shot 3
+sh input keyevent 187
+sleep 3
+shot 4
+host adb shell dumpsys activity recents | grep -E "Recent #|baseIntent|realAct" | head -12; adb logcat -d | grep -E "FATAL EXC" -A6 | tail -12
