@@ -1,0 +1,68 @@
+# block n11  focus: app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01  time: 06:27:09
+! 
+! 
+! tapt 'More' at 971,2295
+! tapt 'Settings' at 292,1893
+! tapt 'Appearance' at 328,449
+! 2
+
+! tapt 'Theme colour' at 879,2115
+! tapt 'Black' at 415,2115
+! tapt 'White' at 613,2115
+[S   ]  540,1200 t='' d='' id=
+[C   ]  540,45   t='' d='' id=
+[C   ]  219,19   t='' d='' id=
+[    ]  219,0    t='System' d='' id=
+[C   ]  540,19   t='' d='' id=
+[    ]  540,0    t='Light' d='' id=
+[    ]  861,0    t='Dark' d='' id=
+[C   ]  540,472  t='' d='' id=
+[S   ]  540,472  t='' d='' id=
+[C   ]  223,419  t='' d='' id=
+[    ]  223,759  t='Default' d='' id=
+[C   ]  543,445  t='' d='' id=
+[    ]  629,232  t='' d='Selected' id=
+[    ]  543,759  t='Dynamic' d='' id=
+[C   ]  863,419  t='' d='' id=
+[    ]  863,759  t='Custom Theme' d='' id=
+[C   ] 1062,419  t='' d='' id=
+[    ] 1041,759  t='Cotton Candy' d='' id=
+[    ]  219,916  t='69- My themes' d='' id=
+[    ]  540,990  t='Pick a main and a second color, then save it with a name. Tap a saved theme to u' d='' id=
+[C   ]  250,1138 t='' d='' id=
+[    ]  276,1137 t='Main color' d='' id=
+[C   ]  625,1138 t='' d='' id=
+[    ]  633,1137 t='Second color' d='' id=
+[C   ]  271,1264 t='' d='' id=
+[    ]  271,1263 t='Save as a theme' d='' id=
+[C   ]  297,1411 t='' d='' id=
+[    ]  297,1410 t='Save theme to a file' d='' id=
+[C   ]  773,1421 t='' d='' id=
+[    ]  773,1421 t='Load theme from a file' d='' id=
+[C   ]  540,1647 t='' d='' id=
+[    ]  244,1605 t='69- Japanese look' d='' id=
+[    ]  540,1684 t='Wallpapers, patterns and pictures behind the screens of the app' d='' id=
+[C   ]  540,2089 t='' d='' id=
+[    ]  191,1857 t='69- App icon' d='' id=
+[    ]  540,1957 t='The app closes once when you change it: just open it again. An icon you placed o' d='' id=
+[S   ]  540,2115 t='' d='' id=
+[Ck  ]  190,2115 t='' d='' id=
+[    ]  190,2115 t='Coloured' d='' id=
+[Ck  ]  415,2115 t='' d='' id=
+[    ]  415,2115 t='Black' d='' id=
+[Cxk ]  613,2115 t='' d='' id=
+[    ]  613,2115 t='White' d='' id=
+[Ck  ]  865,2115 t='' d='' id=
+[    ]  879,2115 t='Theme colour' d='' id=
+[C   ]  168,2315 t='' d='' id=
+[    ]  168,2399 t='Half-sun nigiri' d='' id=
+[C   ]  378,2315 t='' d='' id=
+[    ]  378,2399 t='Rising sun' d='' id=
+[C   ]  588,2315 t='' d='' id=
+[    ]  589,2399 t='Family crest' d='' id=
+[C   ]  798,2315 t='' d='' id=
+[    ]  798,2399 t='Salmon moon' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  302,212  t='Appearance' d='' id=
+[C   ]  540,154  t='Rolling hills of water' d='' id=
