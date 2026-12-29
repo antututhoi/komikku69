@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.updater
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -13,6 +12,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notify
 import tachiyomi.core.common.i18n.stringResource

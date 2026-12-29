@@ -1,22 +1,22 @@
 package eu.kanade.tachiyomi.util.system
 
-import kotlin.math.roundToInt
-import java.util.Locale
-import eu.kanade.tachiyomi.R
-import androidx.core.graphics.ColorUtils
-import androidx.annotation.DrawableRes
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.AdaptiveIconDrawable
+import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.R
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.util.Locale
+import kotlin.math.roundToInt
 
 // KMK -->
 /**

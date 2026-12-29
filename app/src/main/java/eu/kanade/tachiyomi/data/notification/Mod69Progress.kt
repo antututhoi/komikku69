@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.data.notification
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notify
 import java.util.concurrent.ConcurrentHashMap

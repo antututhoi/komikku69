@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.annotation.SuppressLint
 import android.app.Application
 import android.app.PendingIntent
@@ -65,6 +64,7 @@ import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.util.CrashLogUtil
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.GLUtil
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.system.cancelNotification

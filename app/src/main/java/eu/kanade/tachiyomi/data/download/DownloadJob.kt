@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.download
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.graphics.BitmapFactory
@@ -15,6 +14,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.NetworkState
 import eu.kanade.tachiyomi.util.system.activeNetworkState
 import eu.kanade.tachiyomi.util.system.networkStateFlow

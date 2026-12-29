@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.mod69.anime
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
@@ -18,6 +17,7 @@ import androidx.work.WorkerParameters
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

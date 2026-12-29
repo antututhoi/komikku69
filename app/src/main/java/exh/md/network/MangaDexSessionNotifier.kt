@@ -1,10 +1,10 @@
 package exh.md.network
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Application
 import androidx.core.app.NotificationCompat
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notify
 import logcat.LogPriority

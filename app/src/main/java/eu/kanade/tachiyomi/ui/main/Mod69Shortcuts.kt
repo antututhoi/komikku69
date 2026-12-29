@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.ui.main
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import coil3.imageLoader
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import kotlinx.coroutines.flow.first
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.history.interactor.GetHistory

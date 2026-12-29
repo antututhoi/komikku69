@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.sync.lan
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -12,6 +11,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import exh.log.xLogE
 import tachiyomi.core.common.i18n.stringResource

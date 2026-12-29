@@ -5,7 +5,6 @@
 
 package eu.kanade.tachiyomi.data.connections.discord
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -24,6 +23,7 @@ import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.toast
 import exh.log.xLogE

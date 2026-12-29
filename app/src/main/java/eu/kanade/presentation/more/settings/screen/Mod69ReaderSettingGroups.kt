@@ -1,12 +1,12 @@
 package eu.kanade.presentation.more.settings.screen
 
-import eu.kanade.presentation.reader.Mod69ColourRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.Mod69TextPlacesPreference
 import eu.kanade.presentation.reader.Mod69BackgroundPicker
 import eu.kanade.presentation.reader.Mod69BarFunctionsPreference
+import eu.kanade.presentation.reader.Mod69ColourRow
 import eu.kanade.presentation.reader.Mod69KeysPreference
 import eu.kanade.presentation.reader.Mod69PresetsPreference
 import eu.kanade.presentation.reader.Mod69SetupPreference

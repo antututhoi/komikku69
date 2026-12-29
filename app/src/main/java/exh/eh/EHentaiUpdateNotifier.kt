@@ -1,6 +1,5 @@
 package exh.eh
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -10,6 +9,7 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.lang.chop
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notify

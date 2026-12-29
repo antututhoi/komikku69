@@ -1,8 +1,5 @@
 package eu.kanade.presentation.reader.settings
 
-import eu.kanade.presentation.more.settings.rememberMod69ScrollState
-import eu.kanade.presentation.more.settings.Mod69SettingsPlaces
-import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -12,11 +9,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
+import eu.kanade.presentation.more.settings.Mod69SettingsPlaces
+import eu.kanade.presentation.more.settings.rememberMod69ScrollState
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.touch.Mod69ReaderFunction
 import kotlinx.collections.immutable.persistentListOf

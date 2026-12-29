@@ -1,7 +1,5 @@
 package eu.kanade.presentation.more.settings.widget
 
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -96,28 +96,30 @@ fun Mod69AppIconWidget() {
                     modifier = Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()),
                 ) {
                     val colours = Mod69AppIcon.Colour.entries.filter { it.style == Mod69AppIcon.Style.Coloured }
-                    if (picked.colour in colours) colours.forEach { colour ->
-                        val isPicked = colour == picked.colour
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.width(56.dp).clickable { picked = picked.copy(colour = colour) },
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(40.dp)
-                                    .border(3.dp, if (isPicked) scheme.primary else Color.Transparent, CircleShape)
-                                    .padding(5.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(colour.sample))
-                                    .border(1.dp, scheme.outlineVariant, CircleShape),
-                            )
-                            Text(
-                                stringResource(colour.titleRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                textAlign = TextAlign.Center,
-                                minLines = 2,
-                                maxLines = 2,
-                            )
+                    if (picked.colour in colours) {
+                        colours.forEach { colour ->
+                            val isPicked = colour == picked.colour
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.width(56.dp).clickable { picked = picked.copy(colour = colour) },
+                            ) {
+                                Box(
+                                    Modifier
+                                        .size(40.dp)
+                                        .border(3.dp, if (isPicked) scheme.primary else Color.Transparent, CircleShape)
+                                        .padding(5.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(colour.sample))
+                                        .border(1.dp, scheme.outlineVariant, CircleShape),
+                                )
+                                Text(
+                                    stringResource(colour.titleRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    textAlign = TextAlign.Center,
+                                    minLines = 2,
+                                    maxLines = 2,
+                                )
+                            }
                         }
                     }
                 }

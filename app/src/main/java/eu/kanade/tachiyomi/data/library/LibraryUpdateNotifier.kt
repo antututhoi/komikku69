@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.library
 
-import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -23,6 +22,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.lang.chop
+import eu.kanade.tachiyomi.util.system.Mod69AppIcon
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.notificationBuilder

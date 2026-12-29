@@ -1,7 +1,5 @@
 package eu.kanade.presentation.more.settings
 
-import tachiyomi.presentation.core.util.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
@@ -19,6 +18,7 @@ import eu.kanade.presentation.more.settings.widget.mod69IsSoftLook
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -106,18 +106,20 @@ fun PreferenceScreen(
                         }
                     }
                     // KMK --> 69 mod VIS-8: cards with the soft look
-                    if (!isFolded(preference)) itemsIndexed(preference.preferenceItems) { index, item ->
-                        Column(
-                            modifier = Modifier.mod69CardRow(
-                                isSoft = isSoftLook,
-                                isFirst = index <= preference.preferenceItems.indexOfFirst { it.enabled },
-                                isLast = index >= preference.preferenceItems.indexOfLast { it.enabled },
-                            ),
-                        ) {
-                            PreferenceItem(
-                                item = item,
-                                highlightKey = highlightKey,
-                            )
+                    if (!isFolded(preference)) {
+                        itemsIndexed(preference.preferenceItems) { index, item ->
+                            Column(
+                                modifier = Modifier.mod69CardRow(
+                                    isSoft = isSoftLook,
+                                    isFirst = index <= preference.preferenceItems.indexOfFirst { it.enabled },
+                                    isLast = index >= preference.preferenceItems.indexOfLast { it.enabled },
+                                ),
+                            ) {
+                                PreferenceItem(
+                                    item = item,
+                                    highlightKey = highlightKey,
+                                )
+                            }
                         }
                     }
                     // KMK <--
