@@ -119,3 +119,25 @@ tap 540 1200
 sleep 2
 shot 4
 host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ index.*bounds=/ /;s/ resource.*bounds=/ /;s/ check.*bounds=/ /' | head -30
+=== n7
+tapt ^Settings$
+sleep 3
+shot 1
+swipe 540 2000 540 1100 400
+sleep 2
+shot 2
+swipe 540 2000 540 1100 400
+sleep 2
+shot 3
+swipe 540 1150 300 1150 200
+swipe 1000 1120 100 1120 200
+sleep 1
+tapt ^All settings$
+sleep 3
+shot 4
+tapt ^Fold all$
+sleep 2
+shot 5
+swipe 540 2000 540 1500 400
+sleep 2
+host adb shell uiautomator dump /sdcard/x.xml >/dev/null; adb shell cat /sdcard/x.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/ index.*bounds=/ /;s/ resource.*bounds=/ /;s/ check.*bounds=/ /' | head -40
