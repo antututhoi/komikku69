@@ -191,3 +191,25 @@ shot 1
 host python3 /tmp/m.py
 sleep 1
 shot 2
+=== n11
+sh input keyevent 4
+host adb shell am force-stop app.komikku.mod69; sleep 1; adb shell monkey -p app.komikku.mod69 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 9
+tapt ^More$
+sleep 2
+swipe 540 1800 540 900
+sleep 2
+tapt ^Settings$
+sleep 3
+tapt ^Appearance$
+sleep 3
+shot 1
+host for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -q "Theme colour" && break; adb shell input swipe 540 1700 540 900 500; sleep 1; done; echo $i
+tapt ^Theme colour$
+sleep 3
+shot 2
+tapt ^Black$
+sleep 3
+shot 3
+tapt ^White$
+sleep 3
+shot 4
