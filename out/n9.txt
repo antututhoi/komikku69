@@ -1,0 +1,70 @@
+# block n9  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity  time: 06:24:52
+! 29
+
+! 
+! UNKNOWN: d=open('/tmp/r.raw','rb').read();n=len(d)//2700
+! UNKNOWN: o=[]
+! UNKNOWN: for k in range(n):
+! UNKNOWN: f=d[k*2700:(k+1)*2700]
+! UNKNOWN: y=[i for i in range(900) if f[i*3+2]>215 and 140<f[i*3]<200 and f[i*3+2]-f[i*3]>50]
+! UNKNOWN: o.append((min(y)+1500,max(y)+1500) if y else None)
+! UNKNOWN: print(n,o)"
+[S   ]  540,1049 t='' d='' id=
+[C   ]  173,211  t='' d='' id=
+[    ]  173,211  t='' d='Cover' id=
+[CL  ]  655,144  t='Mairimashita! Iruma-kun' d='' id=
+[CL  ]  510,212  t='Nishi Osamu' d='' id=
+[    ]  470,290  t='Ongoing' d='' id=
+[    ]  556,306  t='•' d='' id=
+[CL  ]  662,291  t='MangaDex' d='' id=
+[CL  ]  154,514  t='' d='' id=
+[    ]  154,549  t='Reading' d='' id=
+[C   ]  411,514  t='' d='' id=
+[    ]  411,549  t='6 days' d='' id=
+[C   ]  668,514  t='' d='' id=
+[    ]  668,549  t='Tracking' d='' id=
+[CL  ]  925,514  t='' d='' id=
+[    ]  925,549  t='WebView' d='' id=
+[L   ]  455,656  t='9.48 - Amazing' d='' id=rating
+[C   ]  899,656  t='More info' d='' id=more_info
+[C   ]  540,997  t='' d='' id=
+[    ]  540,968  t='Hopeless pushover Iruma Suzuki has found himself in a devil of a predicament... ' d='' id=
+[    ]  540,1238 t='' d='Less' id=
+[    ]  188,1378 t='Demographic' d='' id=
+[C   ]  464,1379 t='Shounen' d='' id=
+[    ]  119,1500 t='Tags' d='' id=
+[C   ]  332,1501 t='Monsters' d='' id=
+[C   ]  549,1493 t='Action' d='' id=
+[C   ]  756,1501 t='Demons' d='' id=
+[C   ]  331,1612 t='Romance' d='' id=
+[C   ]  560,1612 t='Comedy' d='' id=
+[C   ]  832,1612 t='Crossdressing' d='' id=
+[C   ]  304,1715 t='Magic' d='' id=
+[C   ]  489,1723 t='Isekai' d='' id=
+[C   ]  714,1723 t='School Life' d='' id=
+[C   ]  319,1834 t='Fantasy' d='' id=
+[C   ]  540,1985 t='' d='' id=
+[    ]  163,1997 t='Suggestions' d='' id=
+[S   ]  540,2069 t='' d='' id=
+[CL  ]  147,2080 t='' d='' id=
+[CL  ]  410,2080 t='' d='' id=
+[CL  ]  673,2080 t='' d='' id=
+[CL  ]  936,2080 t='' d='' id=
+[CL  ] 1076,2080 t='' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[CL  ]  755,213  t='' d='' id=
+[    ]  754,212  t='' d='Download' id=
+[CL  ]  881,213  t='' d='' id=
+[    ]  880,212  t='' d='Filter' id=
+[CL  ] 1007,213  t='' d='' id=
+[    ] 1006,212  t='' d='More options' id=
+[C   ]  103,2232 t='' d='' id=
+[    ]  104,2211 t='' d='Chapters (560)' id=
+[    ]  103,2261 t='560' d='' id=
+[C   ]  544,2231 t='' d='' id=
+[    ]  449,2194 t='Read again' d='' id=
+[    ]  599,2258 t='Vol.1 Ch.0.5 - Preparing For The School's Entrance Ceremony' d='' id=
+[C   ]  974,2231 t='' d='' id=
+[    ]  975,2232 t='' d='Start from another chapter' id=
+[C   ]  540,154  t='Windy shore' d='' id=
