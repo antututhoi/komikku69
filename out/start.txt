@@ -1,0 +1,8 @@
+# block start  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 06:03:22
+! agent ready
+[CL  ]  755,761  t='' d='' id=system_shortcut
+[    ]  755,761  t='Wallpaper & style' d='' id=bubble_text
+[CL  ]  755,903  t='' d='' id=system_shortcut
+[    ]  755,903  t='Widgets' d='' id=bubble_text
+[CL  ]  755,1045 t='' d='' id=system_shortcut
+[    ]  755,1045 t='Home settings' d='' id=bubble_text
