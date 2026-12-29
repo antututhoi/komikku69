@@ -1,8 +1,5 @@
 package eu.kanade.presentation.more.settings
 
-import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.i18n.kmk.KMR
-import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +15,12 @@ import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import eu.kanade.presentation.more.settings.widget.mod69CardRow
 import eu.kanade.presentation.more.settings.widget.mod69IsSoftLook
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.LocalMod69Expressive
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 
@@ -31,7 +31,8 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Composable
 fun PreferenceScreen(
-    /* KMK --> */ allItems: List<Preference>, /* KMK <-- */
+    /* KMK --> */
+    allItems: List<Preference>, /* KMK <-- */
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     // KMK --> 69 mod: names under which the place and the folded groups are remembered
