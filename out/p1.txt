@@ -1,0 +1,38 @@
+# block p1  focus: com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  time: 06:46:34
+! Success
+    versionCode=1146 minSdk=26 targetSdk=36
+
+! tapt 'OK' at 768,1353
+! tapt 'More' at 971,2295
+! tapt 'Settings' at 292,1932
+! tapt 'Appearance' at 328,449
+! 1
+
+! tapt 'Theme colour' at 879,2115
+! NOT FOUND: Torii
+! 3
+
+! tapt 'Apply' at 183,2150
+! 30
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01T210
+    app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01T210
+
+! NOT FOUND: ^Ch2$
+! 
+!   * Recent #0: Task{2415eb0 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+  * Recent #1: Task{5bc6a26 #19 type=standard A=10193:app.komikku.mod69}
+  * Recent #2: Task{1c66034 #5 type=home A=1000:com.android.settings.FallbackHome}
+    baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01T210 }
+    realActivity={app.komikku.mod69/eu.kanade.tachiyomi.ui.main.MainActivity}
+
+[S   ]  540,1200 t='' d='' id=overview_panel
+[C   ]  540,1106 t='' d='' id=
+[CL  ]  540,270  t='' d='' id=icon
+[C   ]  460,712  t='' d='Selectable image' id=
+[CL  ]  635,590  t='' d='' id=
+[    ]  540,1232 t='' d='Home' id=
+[C   ]  373,2132 t='Screenshot' d='' id=action_screenshot
+[C   ]  748,2132 t='Select' d='' id=action_select
