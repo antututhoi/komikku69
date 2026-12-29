@@ -1,0 +1,39 @@
+# block p3  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity  time: 06:49:53
+! 31
+
+! tapt 'Start reading' at 464,2213
+! 
+! 
+! tapt 'Bookmark page' at 355,1770
+! 
+! tapt 'Settings' at 870,2242
+! tapt 'Bookmarks and recent' at 827,1054
+[C   ]  540,1264 t='' d='' id=
+[C   ]  540,1680 t='' d='' id=
+[S   ]  540,1054 t='' d='' id=
+[C   ]   13,1055 t='' d='' id=
+[C   ]  180,1055 t='' d='' id=
+[    ]  180,1054 t='Custom filter' d='' id=
+[C   ]  465,1055 t='' d='' id=
+[    ]  465,1054 t='All settings' d='' id=
+[    ]  827,1054 t='Bookmarks and recent' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[    ]  540,1201 t='Bookmarked pages' d='' id=
+[C   ]  540,1354 t='' d='' id=
+[    ]  260,1333 t='Ch1' d='' id=
+[    ]  272,1386 t='Page 3' d='' id=
+[    ]  540,1506 t='Read recently' d='' id=
+[C   ]  540,1659 t='' d='' id=
+[    ]  586,1638 t='Kage no Jitsuryokusha ni Naritakute!' d='' id=
+[    ]  259,1691 t='Ch. 1' d='' id=
+[C   ]  540,1859 t='' d='' id=
+[    ]  619,1838 t='Akuyaku Reijou Level 99 ~Watashi wa Ura Boss desuga Maou de wa Arimasen~' d='' id=
+[    ]  259,1922 t='Ch. 0' d='' id=
+[C   ]  540,2059 t='' d='' id=
+[    ]  619,2038 t='Maou no Ore ga Dorei Elf o Yome ni Shitanda ga, Dou Medereba ii?' d='' id=
+[    ]  259,2122 t='Ch. 1' d='' id=
+[C   ]  540,2259 t='' d='' id=
+[    ]  619,2238 t='Chiyu Mahou no Machigatta Tsukaikata ~Senjou wo Kakeru Kaifuku Youin~' d='' id=
+[    ]  259,2322 t='Ch. 1' d='' id=
+[C   ]  540,2379 t='' d='' id=
