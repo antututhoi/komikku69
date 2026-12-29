@@ -1,0 +1,43 @@
+# block p5  focus: app.komikku.mod69/eu.kanade.tachiyomi.Mod69IconM01T210  time: 07:02:37
+! quit
+[S   ]  540,1200 t='' d='' id=
+[C   ]  540,104  t='' d='' id=
+[    ]  259,45   t='Show reading mode' d='' id=
+[    ]  429,124  t='Briefly show current mode when reader is opened' d='' id=
+[C   ]  540,318  t='' d='' id=
+[    ]  293,297  t='Show tap zones overlay' d='' id=
+[    ]  336,355  t='Briefly show when reader is opened' d='' id=
+[C   ]  540,507  t='' d='' id=
+[    ]  241,507  t='Smaller tap zones' d='' id=
+[C   ]  540,717  t='' d='' id=
+[    ]  303,675  t='Force horizontal seekbar' d='' id=
+[    ]  429,754  t='Removes vertical seekbar entirely in favour of horizontal' d='' id=
+[C   ]  540,948  t='' d='' id=
+[    ]  401,927  t='Show vertical seekbar in landscape' d='' id=
+[    ]  395,985  t='Enables vertical seekbar when in landscape' d='' id=
+[C   ]  540,1158 t='' d='' id=
+[    ]  338,1137 t='Left-handed vertical seekbar' d='' id=
+[    ]  354,1195 t='Switches which side the seekbar is on' d='' id=
+[C   ]  540,1358 t='' d='' id=
+[    ]  508,1358 t='Display' d='' id=
+[    ]  995,1358 t='' d='Fold this group' id=
+[C   ]  540,1913 t='' d='' id=
+[    ]  219,1506 t='Default rotation' d='' id=
+[xk  ]  178,1740 t='' d='' id=
+[    ]  178,1885 t='Free' d='' id=
+[Ck  ]  419,1740 t='' d='' id=
+[    ]  419,1885 t='Portrait' d='' id=
+[Ck  ]  660,1740 t='' d='' id=
+[    ]  660,1885 t='Landscape' d='' id=
+[Ck  ]  901,1761 t='' d='' id=
+[    ]  901,1906 t='Locked portrait' d='' id=
+[Ck  ]  178,2171 t='' d='' id=
+[    ]  178,2316 t='Locked landscape' d='' id=
+[Ck  ]  419,2171 t='' d='' id=
+[    ]  419,2316 t='Reverse portrait' d='' id=
+[Ck  ]  660,2171 t='' d='' id=
+[    ]  660,2316 t='Reverse landscape' d='' id=
+[C   ]   75,213  t='' d='' id=
+[    ]   74,212  t='' d='Navigate up' id=
+[    ]  239,212  t='Reader' d='' id=
+[C   ]  540,154  t='Bamboo at the edge' d='' id=
