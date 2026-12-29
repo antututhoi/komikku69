@@ -1,0 +1,47 @@
+# block n7  focus: app.komikku.mod69/eu.kanade.tachiyomi.ui.reader.ReaderActivity  time: 06:17:48
+! tapt 'Settings' at 870,2242
+! tapt 'All settings' at 1079,1054
+! tapt 'Fold all' at 328,1433
+! text="General" "[0,1028][64,1081]"
+text="Custom filter" "[149,1028][362,1081]"
+text="All settings" "[447,1028][633,1081]"
+text="Bookmarks and recent" "[718,1028][1080,1081]"
+text="Search reader settings" "[84,1212][533,1275]"
+text="Paged (left to right)" "[74,1513][283,1597]"
+text="Paged (right to left)" "[315,1513][524,1597]"
+text="Paged (vertical)" "[556,1513][765,1597]"
+text="Long strip" "[797,1513][1006,1555]"
+text="Long strip with gaps" "[74,1923][283,2007]"
+text="69- Mode for each category" "[74,2101][588,2175]"
+text="Double tap animation speed" "[74,2311][597,2385]"
+
+[C   ]  540,1264 t='' d='' id=
+[C   ]  540,1680 t='' d='' id=
+[S   ]  540,1054 t='' d='' id=
+[C   ]   50,1055 t='' d='' id=
+[    ]   32,1054 t='General' d='' id=
+[C   ]  255,1055 t='' d='' id=
+[    ]  255,1054 t='Custom filter' d='' id=
+[    ]  540,1054 t='All settings' d='' id=
+[C   ]  880,1055 t='' d='' id=
+[    ]  899,1054 t='Bookmarks and recent' d='' id=
+[S   ]  540,1764 t='' d='' id=
+[CL  ]  540,1212 t='' d='' id=
+[    ]  308,1243 t='Search reader settings' d='' id=
+[S   ]  540,1869 t='' d='' id=
+[C   ]  540,1662 t='' d='' id=
+[Ck  ]  178,1436 t='' d='' id=
+[    ]  178,1555 t='Paged (left to right)' d='' id=
+[xk  ]  419,1436 t='' d='' id=
+[    ]  419,1555 t='Paged (right to left)' d='' id=
+[Ck  ]  660,1436 t='' d='' id=
+[    ]  660,1555 t='Paged (vertical)' d='' id=
+[Ck  ]  901,1415 t='' d='' id=
+[    ]  901,1534 t='Long strip' d='' id=
+[Ck  ]  178,1820 t='' d='' id=
+[    ]  178,1965 t='Long strip with gaps' d='' id=
+[C   ]  540,2159 t='' d='' id=
+[    ]  331,2138 t='69- Mode for each category' d='' id=
+[    ]  411,2196 t='For example "Webtoon" always as a long strip' d='' id=
+[C   ]  540,2334 t='' d='' id=
+[    ]  335,2348 t='Double tap animation speed' d='' id=
